@@ -111,7 +111,7 @@ def test_submit_body_is_private_by_default_and_truncates_title():
     assert "is_only_self" not in public and public["dtime"] == 1_900_000_000
     from datetime import datetime, timezone
     target = datetime(2026, 9, 22, 6, 0, tzinfo=timezone.utc)
-    with pytest.raises(Exception, match="두 시간"):
+    with pytest.raises(Exception, match="2시간"):
         schedule_unix("2026-09-22T06:00:00", "UTC", now=target.timestamp() - 60)
     assert schedule_unix("2026-09-22T06:00:00", "UTC", now=target.timestamp() - 3 * 3600) == int(target.timestamp())
 

@@ -169,7 +169,7 @@ def test_zernio_verify_and_publish_presigned_flow(isolated_data_dir: Path, tmp_p
 
     # Mismatched key must be refused before calling DELETE
     zernio.save_config("sk_live_other_account_999")
-    with pytest.raises(zernio.ZernioError, match="不一致") as mismatch_exc:
+    with pytest.raises(zernio.ZernioError, match="계정과 달라") as mismatch_exc:
         up.cancel_record("proj-1", "zernio_post_987")
     assert mismatch_exc.value.status_code == 403
 
