@@ -39,7 +39,7 @@ const fills = {
       { text: '像', start_frame: 48, end_frame: 60, emphasis: '' },
     ],
     gloss: [{ id: 'g1', title: '飞行教练', body: '带着人起飞', start_frame: 48, end_frame: 90 }],
-    number: { value: 70, unit: '초', start_frame: 30, end_frame: 54, hold_frame: 72, steps: 4 },
+    number: { value: 70, unit: '秒', start_frame: 30, end_frame: 54, hold_frame: 72, steps: 4 },
   },
   street: {
     fps: 30,
@@ -51,7 +51,7 @@ const fills = {
       { text: '看', start_frame: 20, end_frame: 40, emphasis: '看' },
       { text: '这个', start_frame: 40, end_frame: 55, emphasis: '' },
     ],
-    number: { value: 70, unit: '초', start_frame: 15, end_frame: 45, hold_frame: 60, steps: 5 },
+    number: { value: 70, unit: '秒', start_frame: 15, end_frame: 45, hold_frame: 60, steps: 5 },
     stickers: [
       { id: 's1', text: '追问', start_frame: 20, end_frame: 50, x: 480, y: 360 },
       { id: 's2', text: '第二枚', start_frame: 20, end_frame: 40, x: 500, y: 460 },

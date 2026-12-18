@@ -22,9 +22,9 @@ for (const key of ['source_duration_sec', 'platform_count', 'is_first_success_de
 }
 
 const sql = fs.readFileSync(path.join(root, 'docs/analytics/success_rate.sql'), 'utf8')
-assert.match(sql, /图 7（M1）：一次成功占比/)
-assert.match(sql, /图 8（M1）：从未成功占比/)
-assert.match(sql, /图 9（M1）：按 provider/)
+assert.match(sql, /그림 7\(M1\): 한 번에 성공한 비율/)
+assert.match(sql, /그림 8\(M1\): 한 번도 성공 못 한 비율/)
+assert.match(sql, /그림 9\(M1\): provider 별/)
 assert.match(sql, /first_try_success_rate/)
 assert.match(sql, /never_succeeded_rate/)
 

@@ -109,10 +109,10 @@ test('cloud auto-select persists immediately and puts the notice on the speech s
   assert.equal(box.saves[0].transcription.model, 'qwen-audio-3.1-asr-flash')
   assert.equal(box.updates[0].transcription.model, 'qwen-audio-3.1-asr-flash')
   const speech = textOf(shown)
-  assert.match(speech, /已改用/)
+  assert.match(speech, /로 바꿨습니다/)
   assert.match(speech, /알리바바 클라우드 바이롄/)
   assert.match(speech, /qwen-audio-3.1-asr-flash/)
-  assert.doesNotMatch(speech, /正在检查可用的云端转写/)
+  assert.doesNotMatch(speech, /사용할 수 있는 클라우드 받아쓰기를 확인하는 중/)
 })
 
 test('an invalid key keeps the saved error and does not claim the cloud switch', async () => {
@@ -121,5 +121,5 @@ test('an invalid key keeps the saved error and does not claim the cloud switch',
   const shown = box.render()
   assert.equal(box.saves.length, 1)
   assert.equal(box.saves[0].transcription.provider, 'cloud')
-  assert.doesNotMatch(textOf(shown), /已改用/)
+  assert.doesNotMatch(textOf(shown), /로 바꿨습니다/)
 })

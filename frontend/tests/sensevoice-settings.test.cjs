@@ -49,7 +49,7 @@ test('DefaultModels switches local ASR engines without a cloud connection', () =
   assert.equal(settings.transcription.provider, 'sensevoice_local')
   assert.equal(settings.transcription.model, 'SenseVoiceSmall')
   assert.equal(settings.transcription.model_source, 'user')
-  choose('本机 Whisper · base')
+  choose('이 기기의 Whisper · base')
   assert.equal(settings.transcription.provider, 'whisper_local')
   assert.equal(settings.transcription.model, 'base')
   assert.equal(settings.transcription.model_source, 'user')

@@ -81,7 +81,7 @@ test('analysis custom seedream: option disabled and onChange blocked', () => {
   const custom = select.props.options.find(o => o.value === 'doubao-seedream-5-0-flash-260915')
   assert.ok(custom, 'custom seedream option missing')
   assert.equal(custom.disabled, true)
-  assert.match(custom.label, /이미지 모델/)
+  assert.match(custom.label, /이미지 생성 모델/)
   select.props.onChange('doubao-seedream-5-0-flash-260915')
   assert.equal(changed, null)
 })

@@ -70,7 +70,7 @@ test('UX-1: TranscriptionGatePrompt suppresses silent background warmup failures
     navigate: () => {},
   })
   assert.ok(explicitFailure, 'user-triggered failure must be shown')
-  assert.match(textOf(explicitFailure), /安装或模型다운로드 실패/)
+  assert.match(textOf(explicitFailure), /설치 또는 모델 다운로드에 실패/)
 })
 
 test('UX-2: UrlPreview without onConfirm avoids competing dual primary CTAs while preserving dismiss & 30m option', () => {

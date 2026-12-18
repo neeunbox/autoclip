@@ -52,7 +52,7 @@ test('ObsSettings collapses details when OBS is off, drops redundant recipients 
 
 test('index.css fixes light-theme Ant Design InputNumber background to use theme variables instead of hardcoded dark #2d2d2d', () => {
   const css = fs.readFileSync(path.join(__dirname, '../src/index.css'), 'utf8')
-  const numberBlock = css.slice(css.indexOf('/* 数字输入框 */'), css.indexOf('/* 选择器样式 */'))
+  const numberBlock = css.slice(css.indexOf('/* 숫자 입력창 */'), css.indexOf('/* 선택기 스타일 */'))
   assert.ok(numberBlock.includes('var(--ac-card)'), 'InputNumber must use var(--ac-card)')
   assert.ok(numberBlock.includes('var(--ac-ink)'), 'InputNumber must use var(--ac-ink)')
   assert.ok(!numberBlock.includes('#2d2d2d'), 'InputNumber must not hardcode dark #2d2d2d background')

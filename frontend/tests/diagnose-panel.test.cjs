@@ -56,7 +56,7 @@ test('X1 diagnose panel shows four readiness rows, the failure, one suggestion a
       visual: { ok: true, code: 'ok', repair: 'none' },
     },
   })
-  assert.equal(rows.map(row => `${row.key}:${row.status}`).join('|'), 'analysis:已就绪|transcription:还没准备好|visual:已就绪|ffmpeg:还在确认')
+  assert.equal(rows.map(row => `${row.key}:${row.status}`).join('|'), 'analysis:준비됨|transcription:아직 준비되지 않음|visual:준비됨|ffmpeg:확인 중')
   const settings = []
   const html = renderToStaticMarkup(React.createElement(panel.default, {
     open: true,
@@ -67,13 +67,13 @@ test('X1 diagnose panel shows four readiness rows, the failure, one suggestion a
   }))
   assert.match(html, /어디가 잘못됐는지 보기/)
   assert.match(html, /분석 모델 · 아직 준비되지 않음/)
-  assert.match(html, /转写 · 확인 중/)
+  assert.match(html, /음성 전사 · 확인 중/)
   assert.match(html, /화면 이해 · 확인 중/)
   assert.match(html, /영상 처리 · 확인 중/)
-  assert.match(html, /分析：/)
+  assert.match(html, /분석：/)
   assert.match(html, /다른 모델로 다시 시도/)
   assert.match(html, /예시 영상으로 한 번 해 보기/)
-  assert.match(html, /同一类错误已经连续出现/)
+  assert.match(html, /같은 오류가 연속으로 났습니다/)
   assert.equal(html.includes('studio-error-raw'), false)
   const vendor = 'Traceback (most recent call last):\n' + 'provider internal '.repeat(30)
   const detailed = renderToStaticMarkup(React.createElement(panel.default, {
@@ -84,7 +84,7 @@ test('X1 diagnose panel shows four readiness rows, the failure, one suggestion a
     onSettings() {},
     readiness: null,
   }))
-  assert.match(detailed, /分析：模型响应超时/)
+  assert.match(detailed, /분석：모델 응답 시간이 초과/)
   assert.match(detailed, /studio-error-raw">Traceback \(most recent call last\):/)
   assert.equal((detailed.match(/provider internal/g) || []).length, 30)
   assert.equal(panel.detailBeyond('모델 응답 시간이 초과되었습니다. 서비스와 네트워크를 확인한 뒤 다시 시도하세요. 로컬 모델은 서비스가 계속 실행 중인지 확인하세요.', vendor).includes('Traceback'), true)

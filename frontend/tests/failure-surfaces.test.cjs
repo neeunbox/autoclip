@@ -151,10 +151,10 @@ test('the same stage conflict renders 制作 on the list and the detail', () => 
     error_message: error, error_code: 'provider_error',
     processing_config: { failure_stage: 'render', studio_generation_status: 'failed', preserved_result_count: 0 },
   })
-  assert.match(card.html, /모델 서비스返回了无法识别的错误/)
+  assert.match(card.html, /모델 서비스가 인식할 수 없는 오류를 반환했습니다/)
   assert.doesNotMatch(card.html, /제작：|선별：/)
-  assert.match(detail.html, /制作：渲染失败/)
-  assert.doesNotMatch(detail.html, /筛选：/)
+  assert.match(detail.html, /제작：渲染失败/)
+  assert.doesNotMatch(detail.html, /선별：/)
   assert.ok(labels(card.buttons).includes('재시도'))
   assert.ok(labels(detail.buttons).includes('재시도'))
 })

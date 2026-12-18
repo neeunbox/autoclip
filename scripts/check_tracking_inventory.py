@@ -48,8 +48,8 @@ PLAN_NEEDLES = (
     "legacy_stopped_or_tagged",
     "`macos` / `windows` / `linux`",
     "envelope_properties()",
-    "用户主动提交",
-    "QA / MCP / 反馈",
+    "사용자가 직접 제출",
+    "QA / MCP / 피드백",
     "user_submitted",
     "ingest_app_feedback.py",
 )

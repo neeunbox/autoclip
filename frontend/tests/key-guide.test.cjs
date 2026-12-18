@@ -233,7 +233,7 @@ test('key guide dialog rows keep labels outside a full-width control', () => {
 test('deep link docs keep the New API placeholder line and do not log the key', () => {
   const doc = fs.readFileSync(path.join(__dirname, '../../docs/KEY_GUIDE.md'), 'utf8')
   assert.match(doc, /autoclip:\/\/import\?key=\{key\}&base_url=\{address\}\/v1/)
-  assert.match(doc, /不打印/)
+  assert.match(doc, /출력하지 않습니다/)
   const rust = fs.readFileSync(path.join(__dirname, '../../src-tauri/src/lib.rs'), 'utf8')
   assert.equal(/println!\([^)]*argv/.test(rust), false)
   assert.equal(/eprintln!\([^)]*argv/.test(rust), false)
