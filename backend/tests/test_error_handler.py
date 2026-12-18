@@ -1,5 +1,5 @@
 """
-错误处理系统单元测试
+오류 처리 시스템 단위 테스트
 """
 import time
 from unittest.mock import patch, MagicMock
@@ -14,81 +14,81 @@ from backend.utils.error_handler import (
 
 
 class TestAutoClipsException:
-    """测试基础异常类"""
+    """기본 예외 클래스 테스트"""
     
     def test_exception_creation(self):
-        """测试异常创建"""
-        error = AutoClipsException("测试错误", ErrorCategory.API)
-        assert error.message == "测试错误"
+        """예외 생성 테스트"""
+        error = AutoClipsException("테스트 오류", ErrorCategory.API)
+        assert error.message == "테스트 오류"
         assert error.category == ErrorCategory.API
         assert error.level == ErrorLevel.ERROR
         assert error.timestamp > 0
     
     def test_exception_to_dict(self):
-        """测试异常转字典"""
-        original_exception = ValueError("原始错误")
+        """예외를 딕셔너리로 변환하는 테스트"""
+        original_exception = ValueError("원본 오류")
         error = AutoClipsException(
-            "测试错误", 
+            "테스트 오류", 
             ErrorCategory.API, 
             ErrorLevel.WARNING,
-            {"detail": "详细信息"},
+            {"detail": "상세 정보"},
             original_exception
         )
         
         error_dict = error.to_dict()
-        assert error_dict["message"] == "测试错误"
+        assert error_dict["message"] == "테스트 오류"
         assert error_dict["category"] == "API"
         assert error_dict["level"] == "WARNING"
-        assert error_dict["details"]["detail"] == "详细信息"
-        assert "原始错误" in error_dict["original_exception"]
+        assert error_dict["details"]["detail"] == "상세 정보"
+        assert "원본 오류" in error_dict["original_exception"]
     
     def test_exception_str_representation(self):
-        """测试异常字符串表示"""
-        error = AutoClipsException("测试错误", ErrorCategory.NETWORK)
-        assert str(error) == "[NETWORK] 测试错误"
+        """예외의 문자열 표현 테스트"""
+        error = AutoClipsException("테스트 오류", ErrorCategory.NETWORK)
+        assert str(error) == "[NETWORK] 테스트 오류"
 
 
 class TestSpecificExceptions:
-    """测试特定异常类"""
+    """개별 예외 클래스 테스트"""
     
     def test_api_error(self):
-        """测试API错误"""
-        error = APIError("API调用失败", status_code=400)
+        """API 오류 테스트"""
+        error = APIError("API 호출 실패", status_code=400)
         assert error.category == ErrorCategory.API
         assert error.details["status_code"] == 400
     
     def test_network_error(self):
-        """测试网络错误"""
-        original_exception = ConnectionError("连接失败")
-        error = NetworkError("网络错误", original_exception=original_exception)
+        """네트워크 오류 테스트"""
+        original_exception = ConnectionError("연결 실패")
+        error = NetworkError("네트워크 오류", original_exception=original_exception)
         assert error.category == ErrorCategory.NETWORK
         assert error.original_exception == original_exception
     
     def test_file_io_error(self):
-        """测试文件IO错误"""
-        error = FileIOError("文件读取失败", file_path="/test/file.txt")
+        """파일 입출력 오류 테스트"""
+        error = FileIOError("파일 읽기 실패", file_path="/test/file.txt")
         assert error.category == ErrorCategory.FILE_IO
         assert error.details["file_path"] == "/test/file.txt"
     
     def test_processing_error(self):
-        """测试处理错误"""
+        """처리 오류 테스트"""
         error = ProcessingError("처리 실패", step="Step 1")
         assert error.category == ErrorCategory.PROCESSING
         assert error.details["step"] == "Step 1"
     
     def test_validation_error(self):
-        """测试验证错误"""
-        error = ValidationError("验证失败", field="api_key")
+        """검증 오류 테스트"""
+        error = ValidationError("검증 실패", field="api_key")
         assert error.category == ErrorCategory.VALIDATION
         assert error.level == ErrorLevel.WARNING
         assert error.details["field"] == "api_key"
 
 
 class TestRetryConfig:
-    """测试重试配置"""
+    """재시도 설정 테스트"""
     
     def test_retry_config_defaults(self):
-        """测试重试配置默认值"""
+        """재시도 설정 기본값 테스트"""
         config = RetryConfig()
         assert config.max_retries == 3
         assert config.base_delay == 1.0
@@ -97,7 +97,7 @@ class TestRetryConfig:
         assert len(config.retryable_exceptions) > 0
     
     def test_retry_config_custom_values(self):
-        """测试重试配置自定义值"""
+        """재시도 설정 사용자 지정 값 테스트"""
         config = RetryConfig(
             max_retries=5,
             base_delay=2.0,
@@ -109,16 +109,16 @@ class TestRetryConfig:
 
 
 class TestCircuitBreaker:
-    """测试熔断器"""
+    """서킷 브레이커 테스트"""
     
     def test_circuit_breaker_initial_state(self):
-        """测试熔断器初始状态"""
+        """서킷 브레이커 초기 상태 테스트"""
         cb = CircuitBreaker()
         assert cb.state == "CLOSED"
         assert cb.failure_count == 0
     
     def test_circuit_breaker_successful_call(self):
-        """测试熔断器成功调用"""
+        """서킷 브레이커 호출 성공 테스트"""
         cb = CircuitBreaker()
         
         def success_func():
@@ -129,20 +129,20 @@ class TestCircuitBreaker:
         assert cb.state == "CLOSED"
     
     def test_circuit_breaker_failure_threshold(self):
-        """测试熔断器失败阈值"""
+        """서킷 브레이커 실패 임계값 테스트"""
         cb = CircuitBreaker(failure_threshold=2)
         
         def failing_func():
-            raise ValueError("测试失败")
+            raise ValueError("테스트 실패")
         
-        # 第一次失败
+        # 첫 번째 실패
         with patch('time.time', return_value=1000):
             with pytest.raises(ValueError):
                 cb.call(failing_func)
             assert cb.state == "CLOSED"
             assert cb.failure_count == 1
         
-        # 第二次失败，触发熔断
+        # 두 번째 실패로 차단 발생
         with patch('time.time', return_value=1001):
             with pytest.raises(ValueError):
                 cb.call(failing_func)
@@ -150,33 +150,33 @@ class TestCircuitBreaker:
             assert cb.failure_count == 2
     
     def test_circuit_breaker_recovery(self):
-        """测试熔断器恢复"""
+        """서킷 브레이커 복구 테스트"""
         cb = CircuitBreaker(failure_threshold=1, recovery_timeout=1.0)
         
         def failing_func():
-            raise ValueError("测试失败")
+            raise ValueError("테스트 실패")
         
-        # 触发熔断
+        # 차단 발생
         with patch('time.time', return_value=1000):
             with pytest.raises(ValueError):
                 cb.call(failing_func)
             assert cb.state == "OPEN"
         
-        # 等待恢复时间后，状态变为半开
-        with patch('time.time', return_value=1002):  # 超过恢复时间
+        # 복구 시간이 지나면 상태가 반개방으로 바뀐다
+        with patch('time.time', return_value=1002):  # 복구 시간 초과
             def success_func():
                 return "success"
             
             result = cb.call(success_func)
             assert result == "success"
-            assert cb.state == "CLOSED"  # 成功后关闭
+            assert cb.state == "CLOSED"  # 성공하면 닫힌다
 
 
 class TestRetryDecorator:
-    """测试重试装饰器"""
+    """재시도 데코레이터 테스트"""
     
     def test_retry_success_on_first_try(self):
-        """测试第一次就成功"""
+        """첫 시도에 성공하는 경우 테스트"""
         @retry_with_backoff()
         def success_func():
             return "success"
@@ -185,7 +185,7 @@ class TestRetryDecorator:
         assert result == "success"
     
     def test_retry_success_after_failures(self):
-        """测试失败后重试成功"""
+        """실패 후 재시도 성공 테스트"""
         call_count = 0
         
         @retry_with_backoff(RetryConfig(max_retries=2, base_delay=0.1))
@@ -193,7 +193,7 @@ class TestRetryDecorator:
             nonlocal call_count
             call_count += 1
             if call_count < 3:
-                raise NetworkError("网络错误")
+                raise NetworkError("네트워크 오류")
             return "success"
         
         result = failing_then_success()
@@ -201,34 +201,34 @@ class TestRetryDecorator:
         assert call_count == 3
     
     def test_retry_max_attempts_exceeded(self):
-        """测试超过最大重试次数"""
+        """최대 재시도 횟수 초과 테스트"""
         @retry_with_backoff(RetryConfig(max_retries=1, base_delay=0.1))
         def always_failing():
-            raise APIError("API错误")
+            raise APIError("API 오류")
         
         with pytest.raises(APIError):
             always_failing()
 
 
 class TestErrorContext:
-    """测试错误上下文管理器"""
+    """오류 컨텍스트 관리자 테스트"""
     
     def test_error_context_no_exception(self):
-        """测试无异常的情况"""
+        """예외가 없는 경우 테스트"""
         with error_context(ErrorCategory.API):
             result = "success"
         
         assert result == "success"
     
     def test_error_context_with_exception(self):
-        """测试有异常的情况"""
+        """예외가 있는 경우 테스트"""
         with pytest.raises(APIError):
             with error_context(ErrorCategory.API):
-                raise ValueError("原始错误")
+                raise ValueError("원본 오류")
     
     def test_error_context_preserves_auto_clips_exception(self):
-        """测试保留AutoClipsException"""
-        original_error = APIError("API错误")
+        """AutoClipsException 유지 테스트"""
+        original_error = APIError("API 오류")
         with pytest.raises(APIError) as exc_info:
             with error_context(ErrorCategory.NETWORK):
                 raise original_error
@@ -237,48 +237,48 @@ class TestErrorContext:
 
 
 class TestErrorHandler:
-    """测试错误处理器"""
+    """오류 처리기 테스트"""
     
     def test_error_handler_initialization(self):
-        """测试错误处理器初始化"""
+        """오류 처리기 초기화 테스트"""
         handler = ErrorHandler()
         assert len(handler.error_log) == 0
         assert len(handler.circuit_breakers) == 0
     
     def test_error_handler_handle_error(self):
-        """测试错误处理"""
+        """오류 처리 테스트"""
         handler = ErrorHandler()
-        error = APIError("测试API错误")
+        error = APIError("테스트 API 오류")
         
         with patch('logging.Logger.error') as mock_logger:
-            handler.handle_error(error, "测试上下文")
+            handler.handle_error(error, "테스트 컨텍스트")
             
             assert len(handler.error_log) == 1
             assert handler.error_log[0] == error
             mock_logger.assert_called_once()
     
     def test_error_handler_get_circuit_breaker(self):
-        """测试获取熔断器"""
+        """서킷 브레이커 가져오기 테스트"""
         handler = ErrorHandler()
         
         cb1 = handler.get_circuit_breaker("test")
         cb2 = handler.get_circuit_breaker("test")
         
-        assert cb1 is cb2  # 同一个名称返回同一个实例
+        assert cb1 is cb2  # 같은 이름은 같은 인스턴스를 반환한다
         assert len(handler.circuit_breakers) == 1
     
     def test_error_handler_get_error_summary(self):
-        """测试获取错误摘要"""
+        """오류 요약 가져오기 테스트"""
         handler = ErrorHandler()
         
-        # 无错误时
+        # 오류가 없을 때
         summary = handler.get_error_summary()
         assert summary["total_errors"] == 0
         
-        # 有错误时
-        handler.handle_error(APIError("API错误1"))
-        handler.handle_error(NetworkError("网络错误"))
-        handler.handle_error(APIError("API错误2"))
+        # 오류가 있을 때
+        handler.handle_error(APIError("API 오류1"))
+        handler.handle_error(NetworkError("네트워크 오류"))
+        handler.handle_error(APIError("API 오류2"))
         
         summary = handler.get_error_summary()
         assert summary["total_errors"] == 3
@@ -287,9 +287,9 @@ class TestErrorHandler:
         assert summary["latest_error"] is not None
     
     def test_error_handler_clear_error_log(self):
-        """测试清空错误日志"""
+        """오류 로그 비우기 테스트"""
         handler = ErrorHandler()
-        handler.handle_error(APIError("测试错误"))
+        handler.handle_error(APIError("테스트 오류"))
         assert len(handler.error_log) == 1
         
         handler.clear_error_log()
@@ -297,62 +297,62 @@ class TestErrorHandler:
 
 
 class TestSafeExecute:
-    """测试安全执行函数"""
+    """안전 실행 함수 테스트"""
     
     def test_safe_execute_success(self):
-        """测试成功执行"""
+        """정상 실행 테스트"""
         def success_func():
             return "success"
         
-        result = safe_execute(success_func, context="测试")
+        result = safe_execute(success_func, context="테스트")
         assert result == "success"
     
     def test_safe_execute_with_retry(self):
-        """测试带重试的执行"""
+        """재시도가 있는 실행 테스트"""
         call_count = 0
         
         def failing_then_success():
             nonlocal call_count
             call_count += 1
             if call_count < 2:
-                raise NetworkError("网络错误")
+                raise NetworkError("네트워크 오류")
             return "success"
         
         retry_config = RetryConfig(max_retries=1, base_delay=0.1)
-        result = safe_execute(failing_then_success, context="测试", retry_config=retry_config)
+        result = safe_execute(failing_then_success, context="테스트", retry_config=retry_config)
         assert result == "success"
         assert call_count == 2
     
     def test_safe_execute_handles_auto_clips_exception(self):
-        """测试处理AutoClipsException"""
+        """AutoClipsException 처리 테스트"""
         def raise_auto_clips_error():
-            raise APIError("API错误")
+            raise APIError("API 오류")
         
         with pytest.raises(APIError):
-            safe_execute(raise_auto_clips_error, context="测试")
+            safe_execute(raise_auto_clips_error, context="테스트")
     
     def test_safe_execute_converts_generic_exception(self):
-        """测试转换通用异常"""
+        """일반 예외 변환 테스트"""
         def raise_generic_error():
-            raise ValueError("通用错误")
+            raise ValueError("일반 오류")
         
         with pytest.raises(AutoClipsException) as exc_info:
-            safe_execute(raise_generic_error, context="测试")
+            safe_execute(raise_generic_error, context="테스트")
         
         assert exc_info.value.category == ErrorCategory.SYSTEM
-        assert "通用错误" in str(exc_info.value)
+        assert "일반 오류" in str(exc_info.value)
 
 
-# 测试辅助函数
+# 테스트 보조 함수
 def test_error_level_enum():
-    """测试错误级别枚举"""
+    """오류 수준 열거형 테스트"""
     assert ErrorLevel.DEBUG.value == "DEBUG"
     assert ErrorLevel.ERROR.value == "ERROR"
     assert ErrorLevel.CRITICAL.value == "CRITICAL"
 
 
 def test_error_category_enum():
-    """测试错误分类枚举"""
+    """오류 분류 열거형 테스트"""
     assert ErrorCategory.API.value == "API"
     assert ErrorCategory.NETWORK.value == "NETWORK"
     assert ErrorCategory.CONFIGURATION.value == "CONFIGURATION"

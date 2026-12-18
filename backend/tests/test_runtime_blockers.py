@@ -177,16 +177,16 @@ def test_d5_validation_handler_wipes_secret_loc_string():
 def test_d6_http_exception_keeps_top_level_detail():
     from backend.core.error_middleware import handle_http_exception
 
-    resp = handle_http_exception(HTTPException(status_code=400, detail="请到「设置 → 服务商与模型」改密钥"), None)
+    resp = handle_http_exception(HTTPException(status_code=400, detail="「설정 → 서비스 제공자 및 모델」에서 키를 바꾸세요"), None)
     payload = json.loads(resp.body)
-    assert payload["detail"] == "请到「设置 → 服务商与模型」改密钥"
-    assert payload["error"]["message"] == "请到「设置 → 服务商与模型」改密钥"
+    assert payload["detail"] == "「설정 → 서비스 제공자 및 모델」에서 키를 바꾸세요"
+    assert payload["error"]["message"] == "「설정 → 서비스 제공자 및 모델」에서 키를 바꾸세요"
 
 
 def test_d6_error_text_reads_detail_and_envelope():
     """Mirror frontend errorText resolution against the new response shape."""
-    detail_shape = {"response": {"data": {"detail": "具体指引", "error": {"message": "具体指引"}}}}
-    envelope_only = {"response": {"data": {"error": {"message": "信封文案"}}}}
+    detail_shape = {"response": {"data": {"detail": "구체적인 안내", "error": {"message": "구체적인 안내"}}}}
+    envelope_only = {"response": {"data": {"error": {"message": "봉투 문구"}}}}
     # Inline the same priority as frontend/src/features/studio/api.ts errorText
     def error_text(error):
         data = error.get("response", {}).get("data") or {}
@@ -196,10 +196,10 @@ def test_d6_error_text_reads_detail_and_envelope():
         envelope = (data.get("error") or {}).get("message")
         if isinstance(envelope, str) and envelope.strip():
             return envelope
-        return "请求失败，请重试"
+        return "요청에 실패했습니다. 다시 시도하세요."
 
-    assert error_text(detail_shape) == "具体指引"
-    assert error_text(envelope_only) == "信封文案"
+    assert error_text(detail_shape) == "구체적인 안내"
+    assert error_text(envelope_only) == "봉투 문구"
 
 
 # ---------- D7: auto + text readiness ----------

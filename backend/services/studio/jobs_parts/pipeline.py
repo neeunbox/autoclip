@@ -522,7 +522,7 @@ def _produce_selected(project_id, plan, *, restore_source=None):
         for goal_idx, goal in enumerate(plan['selected_goals']):
             try:
                 prefs = _validate_goal_preferences(plan, goal)
-                stage('制作' + labels[goal])
+                stage('제작: ' + labels[goal])
                 if (goal == 'highlight' and plan.get('confirmed_analysis') == 'subtitle'
                         and (plan.get('local_evidence') or {}).get('commentary')):
                     from backend.services.studio.game_highlights import subtitle_drafts
@@ -819,7 +819,7 @@ def _produce_selected(project_id, plan, *, restore_source=None):
                                 try:
                                     scenes_valid.append(Scene(
                                         id=str(sc.get('id') or uuid.uuid4().hex),
-                                        label=str(sc.get('label') or d.get('title') or '快速保底片段')[:120],
+                                        label=str(sc.get('label') or d.get('title') or '빠른 기본 클립')[:120],
                                         start=float(sc['start']),
                                         end=float(sc['end']),
                                         evidence=str(sc.get('evidence') or '')[:1000],

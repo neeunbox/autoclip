@@ -1,8 +1,8 @@
-"""pip 子进程不能比后端活得久（1.5.7 Windows S3）。
+"""pip 자식 프로세스는 백엔드보다 오래 살면 안 된다(1.5.7 Windows S3).
 
-后端不是桌面壳拉起的（没有 Tauri 的 Job Object）时，后端退出后 pip 还活了约 5 分钟。
-这里用一个“像后端的”父进程跑假 pip，然后杀掉父进程，断言 pip 几秒内消失。
-也在 Windows CI 上跑（test_framing_concurrency.py 导入）。
+백엔드를 데스크톱 셸이 띄우지 않았을 때(Tauri의 Job Object 없음) 백엔드 종료 후에도 pip이 약 5분간 살아 있었다.
+여기서는 백엔드 역할을 하는 부모 프로세스로 가짜 pip을 돌린 뒤 부모를 종료하고, pip이 몇 초 안에 사라지는지 확인한다.
+Windows CI에서도 실행한다(test_framing_concurrency.py가 가져옴).
 """
 import os
 import signal
@@ -167,7 +167,7 @@ def test_shutdown_kills_every_live_pip():
 def test_framing_cancel_does_not_start_a_cooldown(tmp_path, monkeypatch):
     from backend.services.studio import framing
     monkeypatch.setattr(framing, "_data_dir", lambda: tmp_path)
-    monkeypatch.setattr(pip_install, "run_plan", lambda *a, **k: (pip_install.CANCEL_EXIT, ["pypi: 已取消"]))
+    monkeypatch.setattr(pip_install, "run_plan", lambda *a, **k: (pip_install.CANCEL_EXIT, ["pypi: 취소됨"]))
     monkeypatch.setattr(framing, "is_installed", lambda: False)
     framing._do_install(None)
     assert framing.get_status()["status"] == "not_installed"

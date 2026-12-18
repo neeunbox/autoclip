@@ -16,7 +16,7 @@ pytestmark = pytest.mark.stdlib_only
 def capture(monkeypatch):
     monkeypatch.setattr(ffmpeg_utils, 'get_ffmpeg_path', lambda: 'fixture-ffmpeg')
     monkeypatch.setattr(render_limits, 'low_priority', lambda cmd: (cmd, {}))
-    return boundaries.audio_silences('公开素材.mp4')
+    return boundaries.audio_silences('공개소재.mp4')
 
 
 @pytest.mark.parametrize('stderr', [None, 0, [], {}, object()],
@@ -38,7 +38,7 @@ def test_non_ascii_child_stderr_ignores_locale_and_replaces_invalid_bytes(monkey
     # for a Windows code page. This is not a native Windows/media acceptance test.
     monkeypatch.setattr(subprocess, '_text_encoding', lambda: 'ascii')
     run = subprocess.run
-    payload = ('素材 Ω\n[silencedetect] silence_start: 0.5\n'
+    payload = ('소재 Ω\n[silencedetect] silence_start: 0.5\n'
                '[silencedetect] silence_end: 1.5 | silence_duration: 1.0\n').encode('utf-8') + b'\xff\n'
     calls = []
 

@@ -502,7 +502,7 @@ class OpenAIProvider(LLMProvider):
                     logger.warning("OpenAI API Key 형식이 올바르지 않을 수 있습니다. 'sk-'로 시작해야 합니다")
 
             # 실제 소규모 요청: 한도가 조금만 남았을 때도 max_tokens=1이면 통과한다. 추론 모델의 출력 상한에는 추론 token도 포함된다.
-            response = self.call("测试", max_tokens=256 if uses_max_completion_tokens(self.model_name, self.base_url) else 16)
+            response = self.call("테스트", max_tokens=256 if uses_max_completion_tokens(self.model_name, self.base_url) else 16)
             return bool(response and str(response.content or "").strip())
         except Exception as e:
             logger.error(

@@ -270,7 +270,7 @@ def _private_unsupported_message(unsupported: list[str]) -> str:
 
 
 def is_private_request(visibility: str | None = None, extra: dict[str, Any] | None = None) -> bool:
-    """True when the caller requested private ('仅自己') delivery via visibility or platform extra fields."""
+    """True when the caller requested private ('나만 보기') delivery via visibility or platform extra fields."""
     if str(visibility or "").strip().lower() == "private":
         return True
     if not isinstance(extra, dict):
@@ -489,9 +489,9 @@ def publish_clip(req: PublishRequest, config: UploadPostConfig | None = None,
         from dataclasses import replace
         from backend.services.studio.publish_kit import caption_text
         req = replace(req, description=caption_text({"description": post.get("description", ""), "tags": post.get("tags", [])}) or None)
-    title = (req.title or post.get("title") or clip.get("generated_title") or clip.get("title") or clip.get("outline") or f"切片 {req.clip_id}").strip()
+    title = (req.title or post.get("title") or clip.get("generated_title") or clip.get("title") or clip.get("outline") or f"클립 {req.clip_id}").strip()
     if not title:
-        title = f"切片 {req.clip_id}"
+        title = f"클립 {req.clip_id}"
     if clip.get("strategy_id"):
         from backend.services.platform_strategy import platform_strategy
         from backend.services.studio.packaging import foreign_for

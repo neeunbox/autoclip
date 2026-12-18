@@ -40,7 +40,7 @@ after(() => {
 function makeOverview({ bili = false, bsky = false, zernio = [], up = [] } = {}) {
   const overseasList = ['youtube', 'tiktok', 'instagram', 'x', 'linkedin', 'threads']
   const platforms = [
-    { platform: 'bilibili', strategy_ids: ['bilibili'], mode: 'direct', connected: bili, gateway: bili ? 'bilibili' : null, account_label: bili ? '小舟UP' : '', needs_reconnect: false, creator_upload_url: null },
+    { platform: 'bilibili', strategy_ids: ['bilibili'], mode: 'direct', connected: bili, gateway: bili ? 'bilibili' : null, account_label: bili ? '나룻배UP' : '', needs_reconnect: false, creator_upload_url: null },
     { platform: 'bluesky', strategy_ids: ['bluesky'], mode: 'direct', connected: bsky, gateway: bsky ? 'bluesky' : null, account_label: bsky ? '@alice.bsky.social' : '', needs_reconnect: false, creator_upload_url: null },
     ...overseasList.map(p => ({
       platform: p,
@@ -64,7 +64,7 @@ function makeOverview({ bili = false, bsky = false, zernio = [], up = [] } = {})
     overseas_preferred: up.length && !zernio.length ? 'upload_post' : 'zernio',
     platforms,
     channels: {
-      bilibili: { configured: bili, source: bili ? 'file' : 'none', nickname: bili ? '小舟UP' : '', uid: bili ? '7' : '', partitions: [{ tid: 21, name: '生活 · 日常' }] },
+      bilibili: { configured: bili, source: bili ? 'file' : 'none', nickname: bili ? '나룻배UP' : '', uid: bili ? '7' : '', partitions: [{ tid: 21, name: '생활 · 일상' }] },
       bluesky: { configured: bsky, source: bsky ? 'file' : 'none', handle: bsky ? 'alice.bsky.social' : '', did: bsky ? 'did:plc:1' : '', pds_url: 'https://bsky.social' },
       zernio: { configured: zernio.length > 0, source: zernio.length ? 'file' : 'none', api_key_masked: zernio.length ? 'sk_l…1234' : '', accounts: [], connected_platforms: zernio, reconnect_platforms: [] },
       upload_post: { configured: up.length > 0, source: up.length ? 'file' : 'none', api_key_masked: up.length ? 'up_k…9999' : '', user: up.length ? 'up-main' : '', profiles: up.length ? [{ username: 'up-main', connected_platforms: up, reconnect_platforms: [] }] : [], connected_platforms: up, reconnect_platforms: [] },
@@ -191,7 +191,7 @@ test('PublishClipPage authorizes an unconnected platform in place without naviga
     '../features/studio/api': {},
     '../utils/externalLinks': {},
     '../publish/coverApi': { coverApi: { get: async () => ({ ok: true, platform: 'bilibili', url: 'data:image/png;base64,' }) } },
-    '../publish/bilibiliApi': { DEFAULT_BILIBILI_PARTITIONS: [{ tid: 21, name: '生活 · 日常' }], bilibiliApi: {} },
+    '../publish/bilibiliApi': { DEFAULT_BILIBILI_PARTITIONS: [{ tid: 21, name: '생활 · 일상' }], bilibiliApi: {} },
     '../publish/uploadPostApi': { uploadPostApi: {} },
     '../publish/connectorsApi': { connectorsApi: {
       getOverview: async () => currentOverview,
@@ -240,7 +240,7 @@ test('PublishClipPage authorizes an unconnected platform in place without naviga
     assert.equal(bskyStarts.length, 0)
     assert.match(host.textContent, /publish\.connectors\.public_only_hint/)
 
-    // Switch visibility to '公开' -> now both Zernio (YouTube) and Bluesky publish cleanly
+    // Switch visibility to '공개' -> now both Zernio (YouTube) and Bluesky publish cleanly
     const publicBtn = [...host.querySelectorAll('button')].find(b => b.textContent === '공개')
     await React.act(async () => publicBtn.click())
     await React.act(async () => {

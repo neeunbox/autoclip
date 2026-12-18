@@ -1,4 +1,4 @@
-/* 정보 메모(干货便签) 1080x1920. Warm paper card outside the 16:9 band (y 656..1264). No animation. */
+/* 정보 메모 1080x1920. Warm paper card outside the 16:9 band (y 656..1264). No animation. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
   width: 1080px;

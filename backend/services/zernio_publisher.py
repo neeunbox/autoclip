@@ -615,9 +615,9 @@ def publish_clip(
             req,
             description=caption_text({"description": post_meta.get("description", ""), "tags": post_meta.get("tags", [])}) or None,
         )
-    title = (req.title or post_meta.get("title") or clip.get("generated_title") or clip.get("title") or clip.get("outline") or f"切片 {req.clip_id}").strip()
+    title = (req.title or post_meta.get("title") or clip.get("generated_title") or clip.get("title") or clip.get("outline") or f"클립 {req.clip_id}").strip()
     if not title:
-        title = f"切片 {req.clip_id}"
+        title = f"클립 {req.clip_id}"
     if clip.get("strategy_id"):
         from backend.services.platform_strategy import platform_strategy
         from backend.services.studio.packaging import foreign_for

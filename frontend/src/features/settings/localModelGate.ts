@@ -32,7 +32,7 @@ export function belowLocalAnalysisGate(model: LocalSizeFields | null | undefined
   return false
 }
 
-/** Size / context label for the picker. LM Studio without a size → 「未知」. */
+/** Size / context label for the picker. LM Studio without a size → 「알 수 없음」. */
 export function localModelSizeLabel(
   model: LocalSizeFields & { id?: string },
   provider?: string | null,
@@ -51,7 +51,7 @@ export function localModelSizeLabel(
       : String(model.context_tokens)
     parts.push(`ctx ${k}`)
   } else if (provider === 'lmstudio' && typeof model.params_b !== 'number') {
-    // already 「未知」 for params; skip duplicate
+    // already 「알 수 없음」 for params; skip duplicate
   } else if (provider === 'lmstudio') {
     parts.push('ctx 알 수 없음')
   }

@@ -248,7 +248,7 @@ def load_settings(mgr: Any) -> Dict[str, Any]:
     try:
         configured = ai.load()
     except Exception:
-        raise ValueError("已保存的模型配置需要修复，请到「设置 → 服务商与模型」修复并保存后再生成。") from None
+        raise ValueError("저장된 모델 설정을 고쳐야 합니다. 「설정 → 서비스 제공자 및 모델」에서 고쳐 저장한 뒤 다시 만드세요.") from None
     if configured is not None:
         binding = ai.require_analysis(configured)
         connection = ai.connection_for(configured, binding)

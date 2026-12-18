@@ -46,8 +46,8 @@ def test_captions_off_overlay_cache_keeps_each_clips_duration(tmp_path, monkeypa
     monkeypatch.setenv('AUTOCLIP_FLAGS', '')
     monkeypatch.setenv('AUTOCLIP_TEMPLATE_BUDGET_SEC', '90')
     blob = _png(tmp_path)
-    short_pack = _off('短片标题', '第一条字幕')
-    long_pack = _off('更长成片的标题', '另一条字幕')
+    short_pack = _off('짧은 영상 제목', '첫 번째 자막')
+    long_pack = _off('더 긴 완성본 제목', '다른 자막')
     # #475: captions-off used to paint the same pixels past the hook, so only the frame count
     # kept a short overlay from being reused on a longer clip.
     # The fill now records the clip duration (`T`). That still must not collapse the two movies.
@@ -88,7 +88,7 @@ def test_captions_off_overlay_cache_keeps_each_clips_duration(tmp_path, monkeypa
     assert reused.path == long.path and seen == [short_frames, long_frames, long_frames]
     # Same length, different painted content stays a different movie.
     # Editorial captions-off clears the kicker; the folio issue is still painted.
-    other = long_pack.model_copy(update={'issue': '另一期'})
+    other = long_pack.model_copy(update={'issue': '다른 회차'})
     assert _painted(other, 5, template) != _painted(long_pack, 5, template)
     different = html.prepare_overlay(
         'p1', template, other, 5, features={'pkg_templates_v1': True}, capture=capture,
@@ -133,8 +133,8 @@ def test_editor_reexport_captions_off_does_not_cut_the_longer_clip(tmp_path, mon
             packaging=_off(title, cue),
         )
 
-    short = draft('d-short', '短片标题', 3, '第一条字幕')
-    long = draft('d-long', '更长成片的标题', 5, '另一条字幕')
+    short = draft('d-short', '짧은 영상 제목', 3, '첫 번째 자막')
+    long = draft('d-long', '더 긴 완성본 제목', 5, '다른 자막')
     variant = {'html_template': template, 'strategy_id': 'xiaohongshu', 'branding': {'outro_enabled': False}}
     store.write('p1', {
         'schema_version': 2, 'drafts': [short.model_dump(), long.model_dump()], 'jobs': [], 'events': [],
@@ -174,7 +174,7 @@ def test_a_fresh_overlay_shorter_than_the_clip_is_discarded(tmp_path, monkeypatc
 
     monkeypatch.setattr(html, 'encode_ffv1', shrink)
     job = html.prepare_overlay(
-        'p1', 'editorial', _off('标题', '字幕'), 3,
+        'p1', 'editorial', _off('제목', '자막'), 3,
         features={'pkg_templates_v1': True},
         capture=lambda count, _fps: [{'index': 0, 'count': count, 'png': blob}],
     )

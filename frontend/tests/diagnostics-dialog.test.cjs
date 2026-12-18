@@ -232,7 +232,7 @@ async function submitFrom(entry, render) {
     }
     const open = button(page.document, '진단 보내기') || [...page.document.querySelectorAll('[role="menuitem"]')]
       .find(item => item.textContent === '진단 보내기')
-    assert.ok(open, `${entry} renders 提交诊断`)
+    assert.ok(open, `${entry} renders 진단 보내기`)
     await React.act(async () => { open.click() })
     await page.settle()
     const submit = button(page.document, '내용을 확인하고 보내기')

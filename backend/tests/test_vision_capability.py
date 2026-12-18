@@ -1,4 +1,4 @@
-"""视觉能力识别：OpenAI 新一代型号（gpt-5.x、gpt-6.x）和 o 系列。1.5.7 Windows 验收 S3。"""
+"""비전 기능 인식: OpenAI 차세대 모델(gpt-5.x, gpt-6.x)과 o 시리즈. 1.5.7 Windows 인수 시험 S3."""
 import pytest
 
 from backend.core.model_catalog import supports_vision

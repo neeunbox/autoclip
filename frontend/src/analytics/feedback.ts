@@ -2,7 +2,7 @@
  * 앱 내 피드백(PostHog Surveys).
  *
  * 목표: 사용자가 앱을 떠나거나 GitHub에 가입하지 않고도 "어디가 잘못됐는지 / 무엇을 원하는지"를 보낼 수 있게 하고,
- * 원인 파악에 필요한 맥락(버전 / 시스템 / 아키텍처 / LLM provider & 模型 / 실패 단계와 오류)을 자동으로 함께 보낸다.
+ * 원인 파악에 필요한 맥락(버전 / 시스템 / 아키텍처 / LLM provider & 모델 / 실패 단계와 오류)을 자동으로 함께 보낸다.
  *
  * 구현 요점:
  * - 피드백은 `feedback_submitted` 이벤트로 PostHog에 들어간다(Survey 설정 여부와 관계없이 전송).
@@ -28,9 +28,9 @@ import {
   type FeedbackDraft,
 } from './feedbackDraft'
 
-export const FEEDBACK_SURVEY_NAME = 'AutoClip 应用内反馈'
-export const FEEDBACK_ISSUES_URL = 'https://github.com/zhouxiaoka/autoclip/issues/new/choose'
-export const FEEDBACK_DISCUSSIONS_URL = 'https://github.com/zhouxiaoka/autoclip/discussions'
+export const FEEDBACK_SURVEY_NAME = 'AutoClip 앱 내 의견'
+export const FEEDBACK_ISSUES_URL = 'https://github.com/neeunbox/autoclip-ko/issues/new/choose'
+export const FEEDBACK_DISCUSSIONS_URL = 'https://github.com/neeunbox/autoclip-ko/discussions'
 
 const SURVEY_ID_ENV = import.meta.env.VITE_PUBLIC_POSTHOG_FEEDBACK_SURVEY_ID as string | undefined
 

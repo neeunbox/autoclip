@@ -41,7 +41,7 @@ def test_duplicate_runtime_install_does_not_spawn_two_pip_processes(monkeypatch)
 @pytest.mark.parametrize('fenced', [False, True])
 def test_outline_accepts_actual_category_json_contract(fenced):
     obj = OutlineExtractor.__new__(OutlineExtractor)
-    data = [{'title':'演讲主题','subtopics':['第一点', '第二点']}]
+    data = [{'title':'강연 주제','subtopics':['첫 번째 요점', '두 번째 요점']}]
     text = json.dumps(data)
     if fenced: text = '```json\n' + text + '\n```'
     assert obj._parse_outline_response(text, 3) == [{**data[0], 'chunk_index': 3}]

@@ -87,7 +87,7 @@ def test_stage_annotation_and_quick_fallback_preserve_diagnostics(monkeypatch):
         lambda: {'ok': True, 'code': 'whisper_installed', 'repair': 'none'},
     )
     monkeypatch.setattr(ap, 'load', lambda: ap.AnalysisPreferences(analysis_mode='auto', allow_visual_screening=True))
-    def fail(*a,**k):raise vision.VisionRequestError('timeout','模型超时',elapsed_seconds=30)
+    def fail(*a,**k):raise vision.VisionRequestError('timeout','모델 시간 초과',elapsed_seconds=30)
     monkeypatch.setattr(vision,'vision_call',fail)
     with pytest.raises(vision.VisionRequestError) as caught:vision.vision_call_at('refine',[])
     assert caught.value.diagnostics()['phase']=='refine'

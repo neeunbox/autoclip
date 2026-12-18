@@ -1,4 +1,4 @@
-"""封面：提示词、OCR 校对、本地排版、截帧兜底、生图 HTTP 替身。不连真生图服务。"""
+"""표지: 프롬프트, OCR 교정, 로컬 조판, 프레임 캡처 대체, 이미지 생성 HTTP 대역. 실제 이미지 생성 서비스에는 연결하지 않는다."""
 from __future__ import annotations
 
 import io
@@ -37,11 +37,11 @@ def _project(data_dir: Path, project_id: str = "p1", clip_id: str = "1") -> Path
     (root / "metadata").mkdir(parents=True)
     (root / "metadata" / "clips_metadata.json").write_text(json.dumps([{
         "id": clip_id,
-        "generated_title": "为什么大厂都在裁员，普通人该怎么办？",
+        "generated_title": "왜 대기업은 모두 감원할까, 우리는 어떻게 해야 할까?",
         "start_time": "00:00:01,000",
         "end_time": "00:00:20,000",
     }]), encoding="utf-8")
-    # CI 没有 ffmpeg；测试用假成片 + 假截帧，不连真编码器。
+    # CI에는 ffmpeg가 없어 가짜 완성본과 가짜 프레임으로 테스트하고 실제 인코더는 쓰지 않는다.
     (root / "raw" / "input.mp4").write_bytes(b"mp4")
     return root
 
@@ -88,7 +88,7 @@ def test_split_title_and_prompt_keep_chinese_verbatim():
     lines = split_title("为什么大厂都在裁员，普通人该怎么办？")
     assert len(lines) == 2
     prompt = build_prompt(
-        title_lines=lines, subtitle="3个真实案例", badge="职场观察",
+        title_lines=lines, subtitle="실제 사례 3가지", badge="직장 관찰",
         platform="bilibili", content_type="knowledge", has_reference=True,
     )
     assert "为什么大厂都在裁员" in prompt
@@ -117,7 +117,7 @@ def test_local_overlay_and_frame_fallback_do_not_need_api(data_dir, fake_frame):
     _project(data_dir)
     result = cover_svc.generate_cover(
         project_id="p1", clip_id="1", platform="bilibili",
-        title="越努力越焦虑", subtitle="心理学解释", badge="科普",
+        title="노력할수록 불안하다", subtitle="심리학적 해석", badge="교양",
         force_local=True,
     )
     assert result["ok"] and result["method"] in ("local_overlay", "frame")
@@ -201,7 +201,7 @@ def test_seedream_uses_generations_with_image_field(data_dir):
         api_key="ark-key",
         base_url="https://ark.cn-beijing.volces.com/api/v3",
         request=ImageRequest(
-            prompt="封面标题",
+            prompt="표지 제목",
             width=1280,
             height=720,
             reference=b"\xff\xd8\xffframe",
@@ -250,7 +250,7 @@ def test_seedream_text_to_image_skips_n_and_uses_url(data_dir):
     out = generate_openai(
         api_key="ark",
         base_url="https://ark.cn-beijing.volces.com/api/v3",
-        request=ImageRequest(prompt="横屏封面", width=1280, height=720, model="doubao-seedream-4-5-251128"),
+        request=ImageRequest(prompt="가로형 표지", width=1280, height=720, model="doubao-seedream-4-5-251128"),
         session=session,
         force_seedream=True,
     )
@@ -320,7 +320,7 @@ def test_openai_generations_returns_b64(data_dir):
     out = generate_openai(
         api_key="sk",
         base_url="http://127.0.0.1:9/v1",
-        request=ImageRequest(prompt="封面", width=1280, height=720, model="gpt-image-1"),
+        request=ImageRequest(prompt="표지", width=1280, height=720, model="gpt-image-1"),
         session=session,
     )
     assert out.startswith(b"\x89PNG") or len(out) > 10
@@ -331,7 +331,7 @@ def test_ensure_publish_cover_prefers_designed_then_frame(data_dir, fake_frame):
 
     _project(data_dir)
     designed = cover_svc.generate_cover(
-        project_id="p1", clip_id="1", force_local=True, title="设计封面",
+        project_id="p1", clip_id="1", force_local=True, title="디자인 표지",
     )
     jpeg = cover_svc.ensure_publish_cover_jpeg("p1", "1", platform="bilibili")
     assert jpeg == Path(designed["path"]).read_bytes()
@@ -353,7 +353,7 @@ def test_model_failure_falls_back_to_local_or_frame(data_dir, fake_frame, monkey
 
     monkeypatch.setattr("backend.services.cover.generate_image", boom)
     result = cover_svc.generate_cover(
-        project_id="p1", clip_id="1", title="翻盘高光", content_type="game", design_options='{"mode":"editorial_edit"}',
+        project_id="p1", clip_id="1", title="역전 하이라이트", content_type="game", design_options='{"mode":"editorial_edit"}',
     )
     assert result["ok"]
     assert result["method"] in ("local_overlay", "frame")
@@ -385,7 +385,7 @@ def test_cover_reuses_same_family_text_key_without_persisting(data_dir, monkeypa
     assert cover.load_config().api_key == "ark-seed"
     cover.save_config(provider="openai", base_url="https://infistar.cc/v1")
     assert cover.load_config().api_key == "sk-infistar"
-    # 自己填的 key 优先，且会保存
+    # 직접 입력한 key가 우선이며 저장된다
     cover.save_config(api_key="sk-own-cover-key")
     cfg = cover.load_config()
     assert cfg.api_key == "sk-own-cover-key" and cfg.key_source == "own"
@@ -406,7 +406,7 @@ def test_cover_follows_text_model_service(data_dir, monkeypatch):
     from backend.services import cover
     for name in ("IMAGE_API_KEY", "IMAGE_PROVIDER", "IMAGE_BASE_URL", "IMAGE_MODEL"):
         monkeypatch.delenv(name, raising=False)
-    # 没保存过：跟随模型，但默认不开
+    # 저장한 적 없음: 모델을 따르되 기본은 꺼짐
     _text_keys(monkeypatch, llm_provider="openai", cloud_preset="seed", seed_api_key="ark-seed")
     cfg = cover.load_config()
     assert cfg.mode == "text_model" and not cfg.enabled
@@ -414,7 +414,7 @@ def test_cover_follows_text_model_service(data_dir, monkeypatch):
     cfg = cover.load_config()
     assert (cfg.provider, cfg.api_key, cfg.enabled, cfg.configured) == ("seedream", "ark-seed", True, True)
     assert "ark-seed" not in cover.config_path().read_text()
-    # 换成 Infistar：跟着换到 OpenAI 兼容 images + Infistar 的 key
+    # Infistar로 변경: OpenAI 호환 images와 Infistar key로 함께 바뀐다
     _text_keys(monkeypatch, llm_provider="openai", cloud_preset="infistar", infistar_api_key="sk-inf", openai_base_url="https://infistar.cc/v1")
     cfg = cover.load_config()
     assert (cfg.provider, cfg.base_url, cfg.api_key) == ("openai", "https://infistar.cc/v1", "sk-inf")
@@ -429,7 +429,7 @@ def test_cover_follows_text_model_service(data_dir, monkeypatch):
     assert (cfg.provider, cfg.base_url, cfg.api_key) == ("openai", "https://88api.ai/v1", "sk-88")
     assert cover._text_model_key("openai", "https://88api.ai/v1") == "sk-88"
     assert cover._text_model_key("openai", "https://88api.ai.evil.example/v1") == ""
-    # 换成没有生图的 DeepSeek：自动关掉，封面走截帧
+    # 이미지 생성이 없는 DeepSeek로 변경: 자동으로 꺼지고 표지는 프레임 캡처를 쓴다
     _text_keys(monkeypatch, llm_provider="openai", cloud_preset="deepseek", deepseek_api_key="sk-ds")
     cfg = cover.load_config()
     assert not cfg.enabled and not cfg.configured
@@ -504,7 +504,7 @@ def test_request_failure_still_produces_local_cover_without_private_error(data_d
         def post(self, *args, **kwargs):
             calls.append(1)
             raise getattr(requests.exceptions, failure)('private-url synthetic-key private-provider-body')
-    result = cover.generate_cover(project_id='p1', clip_id='1', title='采访观点', design_options='{"mode":"editorial_edit"}', session=BrokenSession())
+    result = cover.generate_cover(project_id='p1', clip_id='1', title='인터뷰 관점', design_options='{"mode":"editorial_edit"}', session=BrokenSession())
     assert result['ok'] and result['method'] in ('local_overlay', 'frame')
     assert Path(result['path']).read_bytes().startswith(b'\xff\xd8')
     assert len(calls) == 1  # A failed paid request is not replayed automatically.
@@ -528,7 +528,7 @@ def test_ocr_connection_failure_preserves_already_generated_cover(data_dir, fake
             if len(calls) == 1:
                 return _Resp(200, {'data': [{'b64_json': base64.b64encode(_jpeg()).decode()}]})
             raise requests.exceptions.ConnectionError('private-url synthetic-key')
-    result = cover.generate_cover(project_id='p1', clip_id='1', title='采访观点', design_options='{"mode":"editorial_edit"}',session=InterruptedOCR())
+    result = cover.generate_cover(project_id='p1', clip_id='1', title='인터뷰 관점', design_options='{"mode":"editorial_edit"}',session=InterruptedOCR())
     assert result['ok'] and result['method'] == 'local_overlay'
     assert cover.read_cover_meta('p1','1','bilibili')['model_text_validation']=='unavailable'
     assert len(calls) == 2

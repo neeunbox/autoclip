@@ -313,7 +313,7 @@ def test_project_reason_prefers_the_generation_over_a_stale_task_error(sessions)
     from backend.models.task import Task, TaskStatus, TaskType
     _project(sessions, _production())
     with sessions() as db:
-        db.add(Task(project_id='p', name='old', task_type=TaskType.VIDEO_PROCESSING, status=TaskStatus.FAILED, error_message='上一次的旧错误'))
+        db.add(Task(project_id='p', name='old', task_type=TaskType.VIDEO_PROCESSING, status=TaskStatus.FAILED, error_message='지난번의 오래된 오류'))
         db.commit()
     reconcile_interrupted_projects(sessions)
     assert _row(sessions).error_message == store.RESTART_MESSAGE
@@ -366,7 +366,7 @@ def test_long_video_stuck_in_processing_across_restarts_is_failed(sessions):
     disk = _disk()
     assert disk['generation']['status'] == 'failed'
     assert disk['analysis']['error'] == store.RESTART_MESSAGE and 'message' not in disk['analysis']
-    # Home card reads studio_generation_status=failed → 「重新生成」 entry.
+    # Home card reads studio_generation_status=failed → 「다시 생성」 entry.
     assert (row.settings or {}).get('studio_generation_status') == 'failed'
 
 

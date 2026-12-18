@@ -29,7 +29,7 @@ def test_preserves_real_pauses_and_punctuation(sample):
 def test_edited_or_translated_srt_rejects_old_alignment(sample):
     srt,segments=sample
     write_word_timing(srt,segments,'en')
-    srt.write_text(srt.read_text().replace('Can you escape?', '你能逃出去吗？'))
+    srt.write_text(srt.read_text().replace('Can you escape?', '탈출할 수 있나요?'))
     assert load_word_timing(srt) is None
 
 

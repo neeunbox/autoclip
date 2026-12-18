@@ -1,4 +1,4 @@
-"""链接导入：yt-dlp 要拿到打包的 ffmpeg，下载期间要有真实进度。"""
+"""링크 가져오기: yt-dlp는 함께 배포된 ffmpeg를 받아야 하고, 다운로드 중에는 실제 진행률이 보여야 한다."""
 from pathlib import Path
 
 from backend.utils import ffmpeg_utils
@@ -48,11 +48,11 @@ def test_legacy_download_hook_maps_progress_monotonically(monkeypatch):
 
     hook({"status": "downloading", "downloaded_bytes": 0, "total_bytes": 100})
     hook({"status": "downloading", "downloaded_bytes": 50, "total_bytes": 100})
-    # 视频下完换音频，百分比回落，不能倒退
+    # 영상을 받고 오디오로 넘어가면 퍼센트가 떨어지지만 진행률이 뒤로 가면 안 된다
     hook({"status": "downloading", "downloaded_bytes": 10, "total_bytes": 100})
     hook({"status": "downloading", "downloaded_bytes": 100, "total_bytes_estimate": 100})
     hook({"status": "finished"})
-    hook({"status": "downloading", "downloaded_bytes": 5})  # 没有总大小
+    hook({"status": "downloading", "downloaded_bytes": 5})  # 전체 크기 없음
 
     assert writes == sorted(writes)
     assert writes[0] > youtube.DOWNLOAD_PROGRESS_START
@@ -71,8 +71,8 @@ def test_studio_download_hook_writes_percent(monkeypatch):
     hook({"status": "downloading", "downloaded_bytes": 10, "total_bytes": 100})
     assert state["analysis"]["percent"] == 30
     hook({"status": "downloading", "downloaded_bytes": 100, "total_bytes": 100})
-    assert state["analysis"]["percent"] == 99  # 下完还要合并，不显示 100
-    hook({"status": "finished"})  # 单个文件下完，还没进入合并
+    assert state["analysis"]["percent"] == 99  # 다 받아도 병합이 남아 있어 100을 표시하지 않는다
+    hook({"status": "finished"})  # 파일 하나만 다 받았고 아직 병합 전이다
     assert state["analysis"]["percent"] == 99
     assert state["analysis"]["message"] == "미디어 준비 중"
 
@@ -91,7 +91,7 @@ def test_studio_merge_hook_clears_capped_download_percent(monkeypatch):
     hook({"status": "started", "postprocessor": "Merger"})
     assert state["analysis"]["message"] == jobs.MERGE_MESSAGE == "오디오와 영상 합치는 중"
     assert "percent" not in state["analysis"]
-    # 合并期间再来的下载百分比不能把 99 写回去
+    # 병합 중에 들어온 다운로드 퍼센트가 99를 되돌리면 안 된다
     hook({"status": "downloading", "downloaded_bytes": 100, "total_bytes": 100})
     hook({"status": "finished", "postprocessor": "Merger"})
     hook({"status": "started", "postprocessor": "VideoRemuxer"})

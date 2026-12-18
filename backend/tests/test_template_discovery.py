@@ -133,7 +133,7 @@ def test_write_report_generates_markdown_json_and_contact_sheet(tmp_path: Path):
         archetype='headline_sandwich', aspect='portrait', width=360, height=640,
         has_top_bottom_bars=True, palette=['#2878D2', '#111111'],
         keyframe_paths=[str(kf)], existing_match=[], is_new_opportunity=True,
-        notes='上下标题/字幕留白三明治结构',
+        notes='위아래 제목/자막 여백 샌드위치 구조',
     )
     out = report.write_report([(cand, ana)], tmp_path / 'out')
     assert out['json'].is_file()

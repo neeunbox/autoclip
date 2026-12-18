@@ -46,7 +46,7 @@ def test_packaging_deadline_keeps_source_captions_and_parent_budget(packaging_ru
 def test_packaging_timeout_preserves_completed_cache(packaging_run, monkeypatch):
     now, items, cache, _ = packaging_run
     key = (((0, 5),), 'interview_zh', 'zh')
-    completed = {'title_lines': ['已完成'], 'fallback': False}
+    completed = {'title_lines': ['완료됨'], 'fallback': False}
     cache[key] = completed
     def slow(*args):
         now[0] += 301

@@ -53,7 +53,7 @@ def _disk_full_http_error(message: str | None = None) -> HTTPException:
         status_code=507,
         detail={
             "code": "disk_full",
-            "message": message or "磁盘空间不足，请清理硬盘空间后重试。",
+            "message": message or "디스크 공간이 부족합니다. 공간을 정리한 뒤 다시 시도하세요.",
         },
     )
 
@@ -322,7 +322,7 @@ def test_vision_settings(body: vision_settings.VisionSettingsInput):
         return vision_settings.test(body)
     except Exception as error:  # noqa: BLE001 - convert provider errors to HTTP 502
         _studio().capture_studio_exception(error, "vision_test", analysis_mode="visual")
-        raise HTTPException(502, "视觉连接测试失败，请检查接口地址、密钥和模型是否支持图片输入") from None
+        raise HTTPException(502, "비전 연결 테스트에 실패했습니다. API 엔드포인트와 키, 모델의 이미지 입력 지원 여부를 확인하세요") from None
 
 
 def _build_import_options(
@@ -370,7 +370,7 @@ async def import_visual(
     brand_outro_enabled: bool = Form(True),
     skip_transcription: bool = Form(False),
     subtitle: UploadFile | None = File(None),
-    name: str = Form("智能剪辑", max_length=200),
+    name: str = Form("스마트 편집", max_length=200),
     url: str | None = Form(None),
     browser: Literal["chrome", "edge", "firefox", "safari"] | None = Form(None),
     video: UploadFile | None = File(None),
@@ -561,7 +561,7 @@ async def import_visual(
         )
         from backend.services.studio.models import import_project_data
 
-        data = import_project_data(name.strip() or "智能剪辑", prefs, url=url, browser=browser)
+        data = import_project_data(name.strip() or "스마트 편집", prefs, url=url, browser=browser)
         if prefs.replay_source:
             data.settings["import_source"] = prefs.replay_source
         if twitch_video_id and twitch_source:

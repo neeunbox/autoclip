@@ -1,4 +1,4 @@
-"""高级包装组件：按需安装、系统浏览器优先、缺组件时退回 classic。"""
+"""고급 패키징 구성 요소: 필요할 때 설치, 시스템 브라우저 우선, 구성 요소가 없으면 classic으로 대체."""
 import io
 import os
 from pathlib import Path
@@ -200,12 +200,12 @@ def test_status_reports_not_installed_and_remembers_a_failure(tmp_path, monkeypa
 
 def test_installing_status_is_not_overwritten(monkeypatch):
     monkeypatch.setattr(runtime, "is_installed", lambda: True)
-    runtime._set_state(status="installing", progress=40, message="正在下载", log_tail="")
+    runtime._set_state(status="installing", progress=40, message="다운로드 중", log_tail="")
     assert runtime.get_status()["status"] == "installing"
 
 
 def test_start_install_refuses_a_second_concurrent_install():
-    runtime._set_state(status="installing", progress=10, message="正在安装", log_tail="")
+    runtime._set_state(status="installing", progress=10, message="설치 중", log_tail="")
     assert runtime.start_install() == {"started": False, "message": "설치 중입니다"}
 
 
@@ -293,14 +293,14 @@ def test_install_failure_is_remembered_without_a_local_path(tmp_path, monkeypatc
 
 
 def test_uninstall_removes_the_runtime_and_refuses_while_installing(tmp_path):
-    runtime._set_state(status="installing", progress=3, message="正在安装", log_tail="")
+    runtime._set_state(status="installing", progress=3, message="설치 중", log_tail="")
     assert runtime.uninstall()["success"] is False
     runtime._set_state(status="installed", progress=100, message="", log_tail="")
     root = runtime.get_install_dir()
     _install_package(tmp_path)
     (root / "browsers" / "chromium_headless_shell-1" / "chrome-linux").mkdir(parents=True)
     runtime.sys.path.insert(0, str(root))
-    runtime._write_install_error("旧错误")
+    runtime._write_install_error("이전 오류")
     assert runtime.uninstall()["success"] is True
     assert not root.exists()
     assert str(root) not in runtime.sys.path

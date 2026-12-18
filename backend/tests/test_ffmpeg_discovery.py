@@ -1,4 +1,4 @@
-"""应用外查找 ffmpeg：环境变量，然后安装包 resources，然后 PATH。"""
+"""앱 밖에서 ffmpeg 찾기: 환경 변수, 설치 패키지 resources, PATH 순서."""
 from pathlib import Path
 
 from backend.utils import ffmpeg_utils

@@ -60,12 +60,12 @@ def test_end_to_end_find_editorial_clips_to_studio_drafts_skips_redundant_refine
                     "start_quote": "Why do most engineering teams fail",
                     "end_quote": "reliability jumps overnight",
                     "arc_type": "qa_exchange",
-                    "thesis": "AI团队失败源于跳过确定性校验与测试。",
+                    "thesis": "AI 팀의 실패는 결정론적 검증과 테스트를 건너뛴 데서 비롯된다.",
                     "payoff_quote": "reliability jumps overnight",
                     "standalone_score": 0.92,
                     "has_substantive_answer": True,
-                    "title": "为什么多数AI团队会失败",
-                    "reason": "一针见血指出缺乏确定性测试才是最大瓶颈",
+                    "title": "대부분의 AI 팀이 실패하는 이유",
+                    "reason": "결정론적 테스트 부족이 가장 큰 병목임을 정확히 짚음",
                 },
                 {
                     "start": 4,
@@ -73,12 +73,12 @@ def test_end_to_end_find_editorial_clips_to_studio_drafts_skips_redundant_refine
                     "start_quote": "What should founders build first",
                     "end_quote": "durable software companies are built",
                     "arc_type": "qa_exchange",
-                    "thesis": "创业者应先切入耗时最高的人工痛点流程。",
+                    "thesis": "창업자는 시간이 가장 많이 드는 수작업 과정부터 파고들어야 한다.",
                     "payoff_quote": "durable software companies are built",
                     "standalone_score": 0.88,
                     "has_substantive_answer": True,
-                    "title": "2026年创业者该先做什么",
-                    "reason": "给出可落地的切入点与建立信任的路径",
+                    "title": "2026년 창업자가 먼저 할 일",
+                    "reason": "실행 가능한 출발점과 신뢰를 쌓는 길을 제시함",
                 },
             ]
         }
@@ -139,8 +139,8 @@ def test_mixed_batch_drafts_only_refines_non_v2_indices(
             "id": "1",
             "start_time": "00:00:05,000",
             "end_time": "00:00:35,000",
-            "generated_title": "V2已校验片段",
-            "recommend_reason": "核心论点完整",
+            "generated_title": "V2 검증 완료 클립",
+            "recommend_reason": "핵심 논점이 온전함",
             "final_score": 0.9,
             "editorial_v2": {"version": 2, "verified": True},
         },
@@ -148,8 +148,8 @@ def test_mixed_batch_drafts_only_refines_non_v2_indices(
             "id": "2",
             "start_time": "00:00:40,000",
             "end_time": "00:01:10,000",
-            "generated_title": "旧版未校验片段",
-            "recommend_reason": "需要边界精修",
+            "generated_title": "이전 버전 미검증 클립",
+            "recommend_reason": "경계를 다듬어야 함",
             "final_score": 0.8,
         },
     ]
@@ -217,12 +217,12 @@ def test_simple_pipeline_adapter_routes_to_editorial_v2_and_is_r3_resume_compati
                     "start_quote": "Why do most engineering teams fail",
                     "end_quote": "reliability jumps overnight",
                     "arc_type": "qa_exchange",
-                    "thesis": "AI团队失败源于跳过确定性校验。",
+                    "thesis": "AI 팀의 실패는 결정론적 검증을 건너뛴 데서 비롯된다.",
                     "payoff_quote": "reliability jumps overnight",
                     "standalone_score": 0.91,
                     "has_substantive_answer": True,
-                    "title": "AI团队失败根因",
-                    "reason": "一针见血指出缺乏确定性校验",
+                    "title": "AI 팀 실패의 근본 원인",
+                    "reason": "결정론적 검증 부족을 정확히 짚음",
                 }
             ]
         }
@@ -326,12 +326,12 @@ def test_en_podcast_45s_host_preamble_rescued_by_shift_to_answer(
                     "start_quote": "strong power law in terms of",
                     "end_quote": "expect it to become more diffused",
                     "arc_type": "qa_exchange",
-                    "thesis": "企业AI消费的幂律分布是否会持续还是会向全行业扩散？",
+                    "thesis": "기업 AI 지출의 멱법칙 분포는 계속될까, 아니면 업계 전체로 퍼질까?",
                     "payoff_quote": "expect it to become more diffused",
                     "standalone_score": 0.90,
                     "has_substantive_answer": True,
-                    "title": "企业AI幂律会持续吗",
-                    "reason": "主持人抛出头部公司与普通企业AI支出差距的关键提问",
+                    "title": "기업 AI 멱법칙은 계속될까",
+                    "reason": "진행자가 선두 기업과 일반 기업의 AI 지출 격차에 관한 핵심 질문을 던짐",
                 }
             ]
         }
@@ -558,12 +558,12 @@ def test_multi_window_empty_clips_response_does_not_waste_retries() -> None:
                     "start_quote": f"statement number {first_id + 1}",
                     "end_quote": f"statement number {first_id + 5}",
                     "arc_type": "standalone_thesis",
-                    "thesis": "清晰的独立观点阐述。",
+                    "thesis": "명확하고 독립적인 관점 설명.",
                     "payoff_quote": f"statement number {first_id + 5}",
                     "standalone_score": 0.88,
                     "has_substantive_answer": True,
-                    "title": "完整观点片段",
-                    "reason": "论点完整清晰",
+                    "title": "온전한 관점 클립",
+                    "reason": "논점이 온전하고 명확함",
                 }
             ]
         }

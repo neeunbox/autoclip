@@ -67,23 +67,16 @@ def looks_like_llm_setup_error(text: str) -> bool:
     """모델 호출이 실패한 이유가 콘텐츠가 아니라, 사용 가능한 키가 없거나 연결 테스트가 통과하지 못해서인지 판단합니다."""
     raw = (text or "").lower()
     needles = (
-        "没有可用的 llm",
         "사용 가능한 llm이 없습니다",
+        "llm 제공업체가 설정되지 않았습니다",
         "api key가 없습니다",
         "llm이 설정되지 않았습니다",
         "api key가 설정되지 않았습니다",
         "api key가 비어 있습니다",
         "api 연결 테스트에 실패했습니다",
         "연결 테스트에 실패했습니다",
-        "缺少 api key",
-        "未配置llm",
-        "未配置 api",
-        "api key为空",
-        "api key 为空",
         "invalid api key",
         "incorrect api key",
-        "api连接测试失败",
-        "连接测试失败",
         "authentication",
         "unauthorized",
         "missing api key",
@@ -322,23 +315,23 @@ def missing_subtitle_failure() -> PipelineFailure:
 
 def failure_from_speech_error(message: str) -> PipelineFailure:
     """전사 예외를 하나의 실패 코드 체계로 모읍니다. 「설정 → 음성 인식」와 「설정 → 기본 모델 → 음성을 자막으로」가 겹쳐 나오지 않게 합니다."""
-    text = (message or "").strip().replace("设置 → 语音识别", "设置 → 默认模型 → 语音转字幕").replace("设置 → 转写", "设置 → 默认模型 → 语音转字幕").replace("설정 → 음성 인식", "설정 → 기본 모델 → 음성을 자막으로").replace("설정 → 전사", "설정 → 기본 모델 → 음성을 자막으로")
+    text = (message or "").strip().replace("설정 → 음성 인식", "설정 → 기본 모델 → 음성을 자막으로").replace("설정 → 전사", "설정 → 기본 모델 → 음성을 자막으로")
     from backend.pipeline import media_precheck
 
     if media_precheck.is_no_audio_text(text):
         # 영상 자체에 오디오 트랙이 없음: 전사 설정 문제가 아니므로 「설정 → 기본 모델 → 음성을 자막으로」를 가리키지 마세요.
         return media_precheck.no_audio_failure("SUBTITLE")
-    if "已超过时间上限" in text or "시간 제한을 넘어" in text:
+    if "시간 제한을 넘어" in text:
         # Local Whisper wall clock (C2), same studio code as the clip-job cap.
         return PipelineFailure("SUBTITLE", text, code="timeout")
     if 'SenseVoice' in text:
         return PipelineFailure('SUBTITLE', text,
-                               '' if ('设置 → 默认模型 → 语音转字幕' in text or '설정 → 기본 모델 → 음성을 자막으로' in text) else '「설정 → 기본 모델 → 음성을 자막으로」에서 SenseVoiceSmall을 확인하거나 .srt 자막을 가져오세요.',
+                               '' if ('설정 → 기본 모델 → 음성을 자막으로' in text) else '「설정 → 기본 모델 → 음성을 자막으로」에서 SenseVoiceSmall을 확인하거나 .srt 자막을 가져오세요.',
                                code='subtitle_setup')
     from backend.services import whisper_runtime
 
     state = whisper_runtime.get_status().get("status")
-    not_installed = any(token in text for token in ("未安装", "没有可用的语音识别", "설치되지 않았", "사용 가능한 음성 인식"))
+    not_installed = any(token in text for token in ("설치되지 않았", "사용 가능한 음성 인식"))
     if not_installed:
         if state == "error":
             return missing_subtitle_failure()
@@ -348,12 +341,12 @@ def failure_from_speech_error(message: str) -> PipelineFailure:
             "「설정 → 기본 모델 → 음성을 자막으로」에서 Whisper를 설치하고 모델을 하나 내려받거나, .srt 자막과 함께 다시 가져오세요.",
             code="whisper_not_installed",
         )
-    if any(token in text for token in ("未识别出任何语音", "没有从这段视频", "可用语音", "음성을 인식하지 못했습니다", "사용 가능한 음성")):
+    if any(token in text for token in ("음성을 인식하지 못했습니다", "사용 가능한 음성")):
         return PipelineFailure(
             "SUBTITLE",
             "분석할 자막이 없습니다: 영상에 자막이 없고 Whisper는 설치되어 있지만 이번 전사에서 쓸 수 있는 자막이 생성되지 않았습니다.",
             "영상에 또렷한 음성이 있는지 확인한 뒤 다시 시도하거나, .srt 자막과 함께 다시 가져오세요.",
             code="transcription_empty",
         )
-    hint = "" if ("设置 → 默认模型 → 语音转字幕" in text or "설정 → 기본 모델 → 음성을 자막으로" in text) else HINT_SUBTITLE
+    hint = "" if ("설정 → 기본 모델 → 음성을 자막으로" in text) else HINT_SUBTITLE
     return PipelineFailure("SUBTITLE", text, hint, code="subtitle_setup")

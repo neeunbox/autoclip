@@ -231,7 +231,7 @@ export function setCoverEnabled(s: ModelSettings, enabled: boolean, lists: Recor
   return { ...s, cover_enabled: true, prefer_local_cover: false, ...(!s.cover && main ? { cover_follows_analysis: true, cover: { ...cleanBinding(main.id), model: defaultModel(main.provider, lists[main.id]?.models || [], true) } } : {}) }
 }
 
-/** The "画面识别" switch: on = smart selection (multimodal models sample frames), off = subtitles only. */
+/** The "화면 인식" switch: on = smart selection (multimodal models sample frames), off = subtitles only. */
 export function setVisual(s: ModelSettings, enabled: boolean): ModelSettings {
   return { ...s, analysis_mode: enabled ? 'auto' : 'subtitle', allow_visual_screening: enabled }
 }
@@ -246,7 +246,7 @@ export const isTextOnly = (s: ModelSettings, lists: Record<string, ModelList>) =
 /** The assignment visual understanding follows (explicit vision, else analysis). */
 /** Model picked in the cover section: stays following only when it is on the analysis connection. */
 export function setCoverModel(s: ModelSettings, connectionId: string, model: string): ModelSettings {
-  // E1: an explicit cover model pick is independent; only 「跟随分析」 turns following on.
+  // E1: an explicit cover model pick is independent; only 「분석 모델 따르기」 turns following on.
   return {
     ...s,
     cover_enabled: true,

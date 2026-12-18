@@ -35,7 +35,7 @@ def test_templates_follow_the_audience_of_each_platform():
 
 
 def test_only_youtube_long_imposes_a_hard_minimum():
-    assert long_form_minimum(["youtube_long", "douyin"]) == (180, "YouTube 横屏")
+    assert long_form_minimum(["youtube_long", "douyin"]) == (180, "YouTube 가로형")
     assert long_form_minimum(["bilibili", "tiktok"]) == (None, "")
     assert long_form_minimum([]) == (None, "")
 

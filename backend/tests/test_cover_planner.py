@@ -25,16 +25,16 @@ def setup_plan(monkeypatch):
     reply = dict(
         best=2,
         runner_up=1,
-        reason="第二机位露出完整肩线",
-        rejection="第一机位的亮带占满文字区",
-        subject="黑衣人物看向右侧",
-        crop_boundary="人物在原片胸口截止",
+        reason="두 번째 카메라에 어깨선이 온전히 보임",
+        rejection="첫 번째 카메라의 밝은 띠가 글자 영역을 채움",
+        subject="검은 옷의 인물이 오른쪽을 바라봄",
+        crop_boundary="인물이 원본에서 가슴까지만 나옴",
         text_zone="right",
-        composition="把标题放在眼神右方的暗墙上",
-        lines=["最好的", "12个月？"],
+        composition="제목을 시선 오른쪽의 어두운 벽에 배치",
+        lines=["최고의", "12개월?"],
         emphasis="12",
-        typography="第一行较轻，第二行加重",
-        color_reason="蓝色压住暖墙的橙色",
+        typography="첫 줄은 가볍게, 둘째 줄은 굵게",
+        color_reason="파란색이 따뜻한 벽의 주황색을 눌러 줌",
         accent="#4285FF",
     )
 
@@ -51,7 +51,7 @@ def pick(rows=()):
 
     opts = cb.Options(mode="editorial_edit")
     context = planner.context(
-        "最好的12个月？", "douyin", (720, 1280), opts, locked=True
+        "최고의 12개월?", "douyin", (720, 1280), opts, locked=True
     )
     trace = {}
     photo, _, _ = cd.pick_frame(
@@ -80,11 +80,11 @@ def test_one_visual_request_links_chosen_pixels_to_final_prompt(setup_plan):
     assert brief.design["layout"] == "right"
     prompt = cb.compile_prompt(brief)
     for part in [
-        "眼神右方的暗墙",
-        "胸口截止",
-        "第一行较轻",
+        "시선 오른쪽의 어두운 벽",
+        "가슴까지만",
+        "첫 줄은 가볍게",
         "#4285FF",
-        "最好的\n12个月？",
+        "최고의\n12개월?",
     ]:
         assert part in prompt
 
@@ -97,7 +97,7 @@ def test_unusable_plan_keeps_local_selection_and_locked_copy(
     if fault == "best":
         reply["best"] = 99
     elif fault == "copy":
-        reply["lines"] = ["广告"]
+        reply["lines"] = ["광고"]
     else:
         monkeypatch.setattr(
             intelligence, "source_frame_analysis_allowed", lambda: False
@@ -105,8 +105,8 @@ def test_unusable_plan_keeps_local_selection_and_locked_copy(
     photo, brief = pick()
     assert len(calls) == (0 if fault == "consent" else 1)
     assert brief.source["editorial_plan"]["status"] != "planned"
-    assert brief.copy_spec["exact_text"] == "最好的12个月？"
-    assert "广告" not in cb.compile_prompt(brief)
+    assert brief.copy_spec["exact_text"] == "최고의 12개월?"
+    assert "광고" not in cb.compile_prompt(brief)
 
 
 def test_fixed_frame_redesign_keeps_photo_and_replans_when_intent_changes(setup_plan):
@@ -114,9 +114,9 @@ def test_fixed_frame_redesign_keeps_photo_and_replans_when_intent_changes(setup_
 
     _, reply, calls = setup_plan
     photo, first = pick()
-    reply.update(best=1, runner_up=0, rejection="", composition="由右侧问句读回眼睛")
+    reply.update(best=1, runner_up=0, rejection="", composition="오른쪽 질문에서 눈으로 시선이 돌아옴")
     ctx = planner.context(
-        "最好的12个月？",
+        "최고의 12개월?",
         "douyin",
         (720, 1280),
         cb.Options(mode="editorial_edit"),
@@ -126,7 +126,7 @@ def test_fixed_frame_redesign_keeps_photo_and_replans_when_intent_changes(setup_
     new = planner.bound(photo, first.source, ctx, [])
     assert len(calls) == 2 and sum(c["type"] == "image_url" for c in calls[-1]) == 1
     assert new["frame_sha256"] == first.source["frame_sha256"]
-    assert new["direction"]["composition"] == "由右侧问句读回眼睛"
+    assert new["direction"]["composition"] == "오른쪽 질문에서 눈으로 시선이 돌아옴"
     assert (
         planner.bound(photo, dict(editorial_plan=new), ctx, []) == new
         and len(calls) == 2
@@ -139,7 +139,7 @@ def test_change_frame_excludes_previous_candidate_before_vision(setup_plan):
     candidates, reply, calls = setup_plan
     reply.update(best=1, runner_up=0, rejection="")
     ctx = planner.context(
-        "最好的12个月？",
+        "최고의 12개월?",
         "douyin",
         (720, 1280),
         cb.Options(change_frame=True),
@@ -176,7 +176,7 @@ def test_studio_first_cover_then_automatic_model_job_reuses_decision(
 
     candidates, _, calls = setup_plan
     monkeypatch.setenv("AUTOCLIP_DATA_DIR", str(tmp_path))
-    title = "最好的12个月？"
+    title = "최고의 12개월?"
     rows = [{"text": title, "start": 1.0, "end": 7.0}]
     cfg = cover.CoverConfig(
         enabled=True,
@@ -207,7 +207,7 @@ def test_studio_first_cover_then_automatic_model_job_reuses_decision(
     assert kit.ai_cover(*args, variant_id="variant", reuse=True) == "model"
     assert len(calls) == len(requests) == 1
     assert requests[0].reference == candidates[1][0]
-    assert "眼神右方的暗墙" in requests[0].prompt
+    assert "시선 오른쪽의 어두운 벽" in requests[0].prompt
     meta = json.loads(kit.cd_meta_path(*args, "variant").read_bytes())
     assert (
         meta["visual_review"] == "pending"
@@ -242,9 +242,9 @@ def test_local_question_cover_prioritizes_the_approved_question_cue(
 
 def test_per_line_type_directions_from_visual_provider_reach_image_prompt(setup_plan):
     _, reply, calls = setup_plan
-    reply["typography"] = ["第一行使用细黑体", "第二行使用窄粗黑体"]
+    reply["typography"] = ["첫 줄은 가는 고딕체", "둘째 줄은 좁고 굵은 고딕체"]
     _, brief = pick()
     assert len(calls) == 1
     assert brief.source["editorial_plan"]["status"] == "planned"
     prompt = cb.compile_prompt(brief)
-    assert "第一行使用细黑体" in prompt and "第二行使用窄粗黑体" in prompt
+    assert "첫 줄은 가는 고딕체" in prompt and "둘째 줄은 좁고 굵은 고딕체" in prompt

@@ -57,7 +57,7 @@ def _render_tier2_deterministic_fallback(
     if _is_disk_full_error(cause):
         if isinstance(cause, OSError):
             raise cause
-        raise OSError(errno.ENOSPC, '磁盘空间不足，无法写入渲染文件') from None
+        raise OSError(errno.ENOSPC, '디스크 공간이 부족하여 렌더링 파일을 쓸 수 없습니다') from None
     r.project_cancellation.checkpoint(project_id)
 
     started = time.monotonic()
@@ -117,7 +117,7 @@ def _render_tier2_deterministic_fallback(
                 ]
                 proc = _run_t2(audio_cmd, scene_timeout, part_path)
                 if proc.returncode and r._stderr_indicates_disk_full(proc.stderr):
-                    raise OSError(errno.ENOSPC, '磁盘空间不足，无法写入渲染文件')
+                    raise OSError(errno.ENOSPC, '디스크 공간이 부족하여 렌더링 파일을 쓸 수 없습니다')
                 if proc.returncode:
                     tier2_has_audio = False
                     proc = _run_t2([*base_cmd, '-map', '0:v:0', '-an', '-movflags', '+faststart', '-y', str(part_path)], scene_timeout, part_path)
@@ -125,7 +125,7 @@ def _render_tier2_deterministic_fallback(
                 proc = _run_t2([*base_cmd, '-map', '0:v:0', '-an', '-movflags', '+faststart', '-y', str(part_path)], scene_timeout, part_path)
             if proc.returncode:
                 if r._stderr_indicates_disk_full(proc.stderr):
-                    raise OSError(errno.ENOSPC, '磁盘空间不足，无法写入渲染文件')
+                    raise OSError(errno.ENOSPC, '디스크 공간이 부족하여 렌더링 파일을 쓸 수 없습니다')
                 raise RuntimeError('Tier 2 scene encode failed: ' + (proc.stderr or '')[-400:])
             tier2_parts.append(part_path)
 
@@ -162,7 +162,7 @@ def _render_tier2_deterministic_fallback(
             proc = _run_t2(concat_cmd, concat_timeout, partial)
         if proc.returncode:
             if r._stderr_indicates_disk_full(proc.stderr):
-                raise OSError(errno.ENOSPC, '磁盘空间不足，无法写入渲染文件')
+                raise OSError(errno.ENOSPC, '디스크 공간이 부족하여 렌더링 파일을 쓸 수 없습니다')
             raise RuntimeError('Tier 2 concat failed: ' + (proc.stderr or '')[-400:])
     except (r.project_cancellation.ProjectDeleted, r.project_cancellation.JobStopped):
         raise
@@ -545,7 +545,7 @@ def _encode_draft(
 
                         proc = video_encoder.run_with_fallback(build, run)
                         if proc.returncode and r._stderr_indicates_disk_full(proc.stderr):
-                            raise OSError(errno.ENOSPC, '磁盘空间不足，无法写入渲染文件')
+                            raise OSError(errno.ENOSPC, '디스크 공간이 부족하여 렌더링 파일을 쓸 수 없습니다')
                         if proc.returncode and scene_overlay:
                             # One classic retry for the whole clip. An encoder miss must not fail the export.
                             from backend.services.studio.packaging_html import OverlayJob
@@ -590,7 +590,7 @@ def _encode_draft(
                                 if degrade_note not in warnings:
                                     warnings.append(degrade_note)
                             elif r._stderr_indicates_disk_full(fallback_proc.stderr):
-                                raise OSError(errno.ENOSPC, '磁盘空间不足，无法写入渲染文件')
+                                raise OSError(errno.ENOSPC, '디스크 공간이 부족하여 렌더링 파일을 쓸 수 없습니다')
                         if proc.returncode and not scene_overlay and draft.layout == 'crop':
                             static_built = r._build_filter(req, spec, None, None, None, draft.subtitle_style)
                             if static_built:
@@ -624,7 +624,7 @@ def _encode_draft(
                                     if degrade_note not in warnings:
                                         warnings.append(degrade_note)
                                 elif r._stderr_indicates_disk_full(static_proc.stderr):
-                                    raise OSError(errno.ENOSPC, '磁盘空间不足，无法写入渲染文件')
+                                    raise OSError(errno.ENOSPC, '디스크 공간이 부족하여 렌더링 파일을 쓸 수 없습니다')
                         if proc.returncode and not scene_overlay:
                             # Level 4 ultimate safe software fallback (PYTHON-FASTAPI-6D):
                             # strip complex filtergraphs, hardware encoders, and anullsrc mixing
@@ -651,12 +651,12 @@ def _encode_draft(
                             r.logger.warning('Classic scene %d failed; retrying with ultimate software compatibility fallback', i)
                             safe_proc = run([*safe_base, *safe_audio_args, '-y', str(clip_path)])
                             if safe_proc.returncode and r._stderr_indicates_disk_full(safe_proc.stderr):
-                                raise OSError(errno.ENOSPC, '磁盘空间不足，无法写入渲染文件')
+                                raise OSError(errno.ENOSPC, '디스크 공간이 부족하여 렌더링 파일을 쓸 수 없습니다')
                             if safe_proc.returncode and keep_audio:
                                 r.logger.warning('Software compatibility fallback with audio failed on scene %d; retrying video-only', i)
                                 safe_proc = run([*safe_base, '-map', '0:v:0', '-an', '-y', str(clip_path)])
                                 if safe_proc.returncode and r._stderr_indicates_disk_full(safe_proc.stderr):
-                                    raise OSError(errno.ENOSPC, '磁盘空间不足，无法写入渲染文件')
+                                    raise OSError(errno.ENOSPC, '디스크 공간이 부족하여 렌더링 파일을 쓸 수 없습니다')
                             if safe_proc.returncode:
                                 # Final corrupt-GOP / broken-keyframe recovery: pure software decode with output-side accurate seek
                                 r.logger.warning('Input-side seek failed on scene %d; retrying with output-side accurate seek and corrupt-packet tolerance', i)
@@ -672,18 +672,18 @@ def _encode_draft(
                                 ]
                                 safe_proc = run([*accurate_base, *safe_audio_args, '-y', str(clip_path)])
                                 if safe_proc.returncode and r._stderr_indicates_disk_full(safe_proc.stderr):
-                                    raise OSError(errno.ENOSPC, '磁盘空间不足，无法写入渲染文件')
+                                    raise OSError(errno.ENOSPC, '디스크 공간이 부족하여 렌더링 파일을 쓸 수 없습니다')
                                 if safe_proc.returncode and keep_audio:
                                     safe_proc = run([*accurate_base, '-map', '0:v:0', '-an', '-y', str(clip_path)])
                                     if safe_proc.returncode and r._stderr_indicates_disk_full(safe_proc.stderr):
-                                        raise OSError(errno.ENOSPC, '磁盘空间不足，无法写入渲染文件')
+                                        raise OSError(errno.ENOSPC, '디스크 공간이 부족하여 렌더링 파일을 쓸 수 없습니다')
                             if safe_proc.returncode == 0:
                                 proc = safe_proc
                                 degrade_note = '복잡한 렌더링에 실패하여 호환 모드 완성 영상으로 자동 전환했습니다'
                                 if degrade_note not in warnings:
                                     warnings.append(degrade_note)
                         if proc.returncode:
-                            raise RuntimeError('渲染镜头失败：' + proc.stderr[-600:])
+                            raise RuntimeError('장면 렌더링에 실패했습니다: ' + proc.stderr[-600:])
                         parts.append(clip_path)
                         progress(round(10 + (i + 1) / len(draft.scenes) * 80))
                     break
@@ -701,7 +701,7 @@ def _encode_draft(
                     overlay_retried = True
                 except HtmlRetry:
                     if overlay_retried:
-                        raise RuntimeError('渲染镜头失败') from None
+                        raise RuntimeError('장면 렌더링에 실패했습니다') from None
                     overlay_retried = True
                 except Exception as error:
                     # A hang, filter error or encode error on the HTML path becomes classic.
@@ -760,7 +760,7 @@ def _encode_draft(
                     r.project_cancellation.run(_concat_cmd(audio_filter), check=True, capture_output=True, timeout=concat_timeout, progress_path=partial)
                 except subprocess.CalledProcessError as concat_err:
                     if _is_disk_full_error(concat_err):
-                        raise OSError(errno.ENOSPC, '磁盘空间不足，无法写入渲染文件') from None
+                        raise OSError(errno.ENOSPC, '디스크 공간이 부족하여 렌더링 파일을 쓸 수 없습니다') from None
                     retried_plain_ok = False
                     if keep_audio and audio_filter and audio_filter != plain_audio_filter:
                         r.logger.warning('Concat loudnorm failed; retrying concat with plain audio resample')
@@ -774,7 +774,7 @@ def _encode_draft(
                         except subprocess.CalledProcessError as plain_err:
                             concat_err = plain_err
                             if _is_disk_full_error(concat_err):
-                                raise OSError(errno.ENOSPC, '磁盘空间不足，无法写入渲染文件') from None
+                                raise OSError(errno.ENOSPC, '디스크 공간이 부족하여 렌더링 파일을 쓸 수 없습니다') from None
                     if not retried_plain_ok:
                         _render_tier2_deterministic_fallback(
                             project_id=project_id,

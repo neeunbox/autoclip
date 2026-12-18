@@ -1,6 +1,6 @@
 // #419 real chain: backend workspace snapshots + the backend's retry-command response (JSON on stdin, produced by
 // backend/tests/test_studio_attempts.py through the real store/jobs) -> real tracker + real studio api +
-// real StudioResults 「重试这条」 button -> captured events (stdout) -> the real v4 SQL in the Python test.
+// real StudioResults 「이것만 다시 시도」 button -> captured events (stdout) -> the real v4 SQL in the Python test.
 const { setup, renderResults } = require('./studio-harness.cjs')
 
 async function run(input) {

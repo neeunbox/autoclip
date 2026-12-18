@@ -93,7 +93,7 @@ def _split_cli_platforms(raw_platforms: list[str], up_module) -> tuple[list[str]
             name = part.strip().lower()
             if not name:
                 continue
-            if name in ("bilibili", "b站"):
+            if name == "bilibili":
                 want_bili = True
             else:
                 overseas_raw.append(name)

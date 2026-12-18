@@ -76,7 +76,7 @@ def test_clone_refine_revert_save_and_export_roundtrip(tmp_path, monkeypatch):
         }
 
     job = cloner.start_clone_job(
-        prompt_hint='亮黄跳词风格',
+        prompt_hint='밝은 노란색 단어 강조 스타일',
         depth_mode='off',
         render_preview=False,
         vision_caller=fake_vision,
@@ -636,7 +636,7 @@ def test_v3_refine_instruction_flat_and_nested_deltas_stay_single_source_of_trut
     # Refine via natural-language instruction returning flat delta only (no caption_spec key)
     r2 = cloner.refine_clone_job(
         job['job_id'],
-        instruction='改为 90px 蓝色整行底框',
+        instruction='90px 파란색 줄 전체 배경 상자로 바꿔 줘',
         render_preview=False,
         vision_caller=lambda _c: {'caption_px': 90, 'caption_paint': 'line_box', 'accent_color': '#1122FF'},
     )
@@ -648,7 +648,7 @@ def test_v3_refine_instruction_flat_and_nested_deltas_stay_single_source_of_trut
     # Refine via nested caption_spec delta and verify flat fields sync too
     r3 = cloner.refine_clone_job(
         job['job_id'],
-        instruction='字号微调到 84',
+        instruction='글자 크기를 84로 살짝 조정해 줘',
         render_preview=False,
         vision_caller=lambda _c: {'caption_spec': {'font': {'size_px': 84}}},
     )
@@ -792,7 +792,7 @@ def test_v3_full_json_refine_with_stale_caption_spec_applies_flat_changes(tmp_pa
 
     r2 = cloner.refine_clone_job(
         job['job_id'],
-        instruction='改为 90px 蓝色整行底框',
+        instruction='90px 파란색 줄 전체 배경 상자로 바꿔 줘',
         render_preview=False,
         vision_caller=lambda _c: stale_full,
     )
@@ -823,7 +823,7 @@ def test_v3_consecutive_refines_preserve_backdrop_and_glow_strength(tmp_path, mo
     # Round 1: set backdrop + glow.strength=0.9 via nested caption_spec
     r2 = cloner.refine_clone_job(
         job['job_id'],
-        instruction='加蓝底和0.9强度发光',
+        instruction='파란 배경과 강도 0.9 발광을 넣어 줘',
         render_preview=False,
         vision_caller=lambda _c: {
             'caption_spec': {
@@ -838,7 +838,7 @@ def test_v3_consecutive_refines_preserve_backdrop_and_glow_strength(tmp_path, mo
     # Round 2: only change accent_color via flat delta -> backdrop.mode, independent backdrop.color, and glow.strength must survive
     r3 = cloner.refine_clone_job(
         job['job_id'],
-        instruction='强调色改为绿色',
+        instruction='강조색을 초록색으로 바꿔 줘',
         render_preview=False,
         vision_caller=lambda _c: {'accent_color': '#00CC66'},
     )
@@ -867,7 +867,7 @@ def test_v3_nested_backdrop_can_be_cleared_by_flat_highlight_and_accent_color_is
     # Round 1: nested sets independent blue line backdrop + glow strength 1.6
     r2 = cloner.refine_clone_job(
         job['job_id'],
-        instruction='加蓝底和1.6发光',
+        instruction='파란 배경과 1.6 발광을 넣어 줘',
         render_preview=False,
         vision_caller=lambda _c: {
             'caption_spec': {
@@ -890,7 +890,7 @@ def test_v3_nested_backdrop_can_be_cleared_by_flat_highlight_and_accent_color_is
     # P1 check: flat caption_paint='highlight' clears the backdrop set via nested caption_spec
     r3 = cloner.refine_clone_job(
         job['job_id'],
-        instruction='取消底板回到高亮',
+        instruction='배경판을 없애고 형광 강조로 되돌려 줘',
         render_preview=False,
         vision_caller=lambda _c: {'caption_paint': 'highlight'},
     )

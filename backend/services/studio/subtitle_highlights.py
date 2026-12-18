@@ -15,7 +15,7 @@ def make_highlights(clips, preferences, source_duration):
             if not math.isfinite(score):
                 continue
             scene = Scene(id=uuid.uuid4().hex,
-                label=str(clip.get('generated_title') or clip.get('outline') or '字幕高光')[:120],
+                label=str(clip.get('generated_title') or clip.get('outline') or '자막 하이라이트')[:120],
                 start=TextProcessor.time_to_seconds(clip['start_time']),
                 end=TextProcessor.time_to_seconds(clip['end_time']))
             validate_scenes([scene], source_duration)

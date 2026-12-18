@@ -1,8 +1,8 @@
-"""项目枚举旧值不能让列表查询失败。
+"""프로젝트 열거형의 옛 값 때문에 목록 조회가 실패하면 안 됩니다.
 
-SQLAlchemy Enum 只按成员名查找。库里的 CANCELLED / pending 会在
-``_object_value_for_elem`` 抛 LookupError，``Query.all()`` 整批失败
-（Sentry PYTHON-FASTAPI-D，get_projects → get_all）。
+SQLAlchemy Enum은 멤버 이름으로만 찾습니다. DB의 CANCELLED / pending은
+``_object_value_for_elem``에서 LookupError를 던져 ``Query.all()`` 전체가 실패합니다
+(Sentry PYTHON-FASTAPI-D, get_projects → get_all).
 """
 
 import enum
@@ -42,7 +42,7 @@ def _engine():
 
 
 def test_stock_enum_lookup_error_on_legacy_values():
-    """对照：标准 Enum 读到旧值时，整次 all() 失败。"""
+    """대조: 표준 Enum이 옛 값을 읽으면 all() 전체가 실패합니다."""
 
     class Status(str, enum.Enum):
         PENDING = "pending"

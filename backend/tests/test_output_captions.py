@@ -50,10 +50,10 @@ def _clip(template):
 
 def test_landscape_title_is_unchanged_when_captions_are_off():
     scenes = [{'id': 's', 'label': 's', 'start': 0.0, 'end': 4.0}]
-    base = {'id': 'd', 'title': 't', 'hook': '横版标题', 'scenes': scenes}
+    base = {'id': 'd', 'title': 't', 'hook': '가로 영상 제목', 'scenes': scenes}
     off = jobs._apply_strategy(base, 'youtube_long', output_captions=False)
     on = jobs._apply_strategy(base, 'youtube_long', output_captions=True)
-    assert off.hook == on.hook == '横版标题'
+    assert off.hook == on.hook == '가로 영상 제목'
     assert off.title_style == on.title_style == 'editorial'
     assert off.title_template_version == on.title_template_version
     assert off.subtitles is False and on.subtitles is True
@@ -116,7 +116,7 @@ def _arm_derive(monkeypatch, state):
 
 
 def _content():
-    return {'id': 'd0', 'title': '一次完整的话', 'scenes': [{'id': 's0', 'label': 'x', 'start': 0.0, 'end': 210.0}]}
+    return {'id': 'd0', 'title': '한 번의 온전한 말', 'scenes': [{'id': 's0', 'label': 'x', 'start': 0.0, 'end': 210.0}]}
 
 
 def test_first_generation_uses_the_snapshot_not_the_live_switch(monkeypatch):
@@ -183,11 +183,11 @@ def test_import_snapshots_the_switch_and_a_later_change_does_not_rewrite_it(tmp_
 
 def test_captions_over_face_follows_the_packaging_switch():
     from backend.services.studio.qa import record
-    off = record._context('p', {'subtitles': True, 'packaging': {'title_lines': ['标题'], 'captions_enabled': False}}, {}, 'douyin')
+    off = record._context('p', {'subtitles': True, 'packaging': {'title_lines': ['제목'], 'captions_enabled': False}}, {}, 'douyin')
     assert off.captions is False and off.title is True and off.packaged is True
-    on = record._context('p', {'subtitles': False, 'packaging': {'title_lines': ['标题'], 'captions_enabled': True}}, {}, 'douyin')
+    on = record._context('p', {'subtitles': False, 'packaging': {'title_lines': ['제목'], 'captions_enabled': True}}, {}, 'douyin')
     assert on.captions is True and on.title is True
-    missing = record._context('p', {'subtitles': False, 'packaging': {'title_lines': ['标题']}}, {}, 'douyin')
+    missing = record._context('p', {'subtitles': False, 'packaging': {'title_lines': ['제목']}}, {}, 'douyin')
     assert missing.captions is True
     landscape = record._context('p', {'subtitles': True}, {}, 'youtube_long')
     assert landscape.captions is True and landscape.packaged is False

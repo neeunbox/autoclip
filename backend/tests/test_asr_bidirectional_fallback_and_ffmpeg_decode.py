@@ -71,7 +71,7 @@ def test_whisper_runtime_failure_falls_back_to_ready_sensevoice(tmp_path, monkey
 
     def fake_sv_transcribe(vpath, opath, lang, timeout):
         sv_calls.append((Path(vpath), Path(opath), lang, timeout))
-        Path(opath).write_text('1\n00:00:00,000 --> 00:00:02,000\n回退成功\n', encoding='utf-8')
+        Path(opath).write_text('1\n00:00:00,000 --> 00:00:02,000\n대체 성공\n', encoding='utf-8')
         return Path(opath)
 
     monkeypatch.setattr('backend.services.sensevoice_runtime.transcribe', fake_sv_transcribe)
@@ -79,7 +79,7 @@ def test_whisper_runtime_failure_falls_back_to_ready_sensevoice(tmp_path, monkey
     result = speech_recognizer.generate_subtitle_for_video(video, out, method='auto', language='zh')
     assert result == out
     assert len(sv_calls) == 1
-    assert '回退成功' in out.read_text(encoding='utf-8')
+    assert '대체 성공' in out.read_text(encoding='utf-8')
 
 
 def test_sensevoice_runtime_failure_falls_back_to_installed_whisper(tmp_path, monkeypatch):
@@ -105,7 +105,7 @@ def test_sensevoice_runtime_failure_falls_back_to_installed_whisper(tmp_path, mo
 
     def fake_whisper_generate(self, vpath, opath, config):
         whisper_calls.append((config.method.value, config.model))
-        Path(opath).write_text('1\n00:00:00,000 --> 00:00:02,000\nWhisper 兜底\n', encoding='utf-8')
+        Path(opath).write_text('1\n00:00:00,000 --> 00:00:02,000\nWhisper 대체\n', encoding='utf-8')
         return Path(opath)
 
     monkeypatch.setattr(SpeechRecognizer, 'generate_subtitle', fake_whisper_generate)
@@ -113,7 +113,7 @@ def test_sensevoice_runtime_failure_falls_back_to_installed_whisper(tmp_path, mo
     result = speech_recognizer.generate_subtitle_for_video(video, out, method='auto', language='zh')
     assert result == out
     assert whisper_calls == [('whisper_local', 'base')]
-    assert 'Whisper 兜底' in out.read_text(encoding='utf-8')
+    assert 'Whisper 대체' in out.read_text(encoding='utf-8')
 
 
 def test_whisper_timeout_does_not_double_run_sensevoice_fallback(tmp_path, monkeypatch):

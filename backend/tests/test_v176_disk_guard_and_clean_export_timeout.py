@@ -97,7 +97,7 @@ def test_batch_import_queue_pauses_immediately_on_disk_full(monkeypatch, tmp_pat
         _raw_video=lambda _pid: src_file,
         _ensure_project=lambda item, prefs: ("proj-1", src_file),
         _update_item=lambda *args, **kwargs: None,
-        _wait_for_project=lambda item, prefs, pid, features: ("failed", "磁盘可用空间不足（剩余约 120 MB）"),
+        _wait_for_project=lambda item, prefs, pid, features: ("failed", "디스크 여유 공간이 부족합니다(약 120 MB 남음)"),
         _generation_state=lambda _pid: ("failed", {"error_code": "disk"}, {}),
         _mark_item_and_pause=lambda item_id, status, issue, reason: paused_calls.append((item_id, status, issue, reason)),
     )
@@ -121,7 +121,7 @@ def test_batch_import_queue_pauses_immediately_on_disk_full(monkeypatch, tmp_pat
 def test_visual_recovery_rescues_model_response_invalid_but_not_plain_value_error():
     """ModelResponseInvalid subclasses ValueError; recovery must rescue it (CB) while keeping plain ValueError non-rescuable."""
     policy = AnalysisRecoveryPolicy()
-    err = ModelResponseInvalid("视觉模型返回的候选格式无效，请重试")
+    err = ModelResponseInvalid("비전 모델이 반환한 후보 형식이 올바르지 않습니다. 다시 시도해 주세요")
     assert isinstance(err, ValueError)
     assert policy.can_rescue_visual_local_quick_cut(err) is True
     assert policy.can_rescue_visual_local_quick_cut(ValueError("plain bad arg")) is False
@@ -180,7 +180,7 @@ def test_clean_source_video_returns_http_504_on_timeout_and_507_on_enospc(monkey
     monkeypatch.setattr(
         editor_export,
         "_render_clean_source_mp4",
-        lambda *args, **kwargs: (_ for _ in ()).throw(OSError(errno.ENOSPC, "磁盘可用空间不足")),
+        lambda *args, **kwargs: (_ for _ in ()).throw(OSError(errno.ENOSPC, "디스크 여유 공간이 부족")),
     )
     with pytest.raises(HTTPException) as exc_507:
         editor_export.clean_source_video("proj-1", "d1", download=True, db=SimpleNamespace(close=lambda: None))

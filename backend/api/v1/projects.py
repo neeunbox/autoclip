@@ -144,7 +144,7 @@ async def upload_files(
             existing_task = project_service.db.query(Task).filter(
                 Task.project_id == project_id,
                 Task.status == TaskStatus.RUNNING,
-                Task.name.like('%导入%')
+                Task.name.like('%가져오기%')
             ).first()
 
             if existing_task:

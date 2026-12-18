@@ -88,7 +88,7 @@ def test_d8_download_recovery_strips_bad_cookies_and_headers_on_request_unicode_
 
         def download(self, urls):
             if len(seen_opts) == 1:
-                cause = UnicodeEncodeError("latin-1", "中文cookie", 0, 2, "ordinal not in range(256)")
+                cause = UnicodeEncodeError("latin-1", "한글cookie", 0, 2, "ordinal not in range(256)")
                 raise RequestError(cause=cause)
             return 0
 
@@ -98,7 +98,7 @@ def test_d8_download_recovery_strips_bad_cookies_and_headers_on_request_unicode_
         "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
         {
             "cookiesfrombrowser": ("chrome",),
-            "http_headers": {"User-Agent": "AutoClip/1.7.8", "X-Bad": "中文头"},
+            "http_headers": {"User-Agent": "AutoClip/1.7.8", "X-Bad": "한글헤더"},
         },
     )
     assert result == 0
@@ -122,7 +122,7 @@ def test_d8_download_recovery_raises_pipeline_failure_when_unicode_error_persist
             return False
 
         def download(self, urls):
-            cause = UnicodeEncodeError("latin-1", "中文", 0, 2, "ordinal not in range(256)")
+            cause = UnicodeEncodeError("latin-1", "한글", 0, 2, "ordinal not in range(256)")
             raise RequestError(cause=cause)
 
     monkeypatch.setattr(yt_dlp, "YoutubeDL", _AlwaysUnicodeFailYDL)

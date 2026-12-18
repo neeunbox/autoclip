@@ -1,4 +1,4 @@
-/** X2: connections eligible for 「换模型重试」 (configured + F2 try-run ok / ready). */
+/** X2: connections eligible for 「다른 모델로 다시 시도」 (configured + F2 try-run ok / ready). */
 import { qualityFor, type SuccessTier } from '../settings/providerQuality'
 import { connectionReady } from '../settings/modelSettingsLogic'
 import { getProvider } from '../settings/providerPresets'

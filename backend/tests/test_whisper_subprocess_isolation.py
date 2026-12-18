@@ -86,7 +86,7 @@ def test_whisper_subprocess_streams_progress_and_returns_srt(tmp_path, monkeypat
 
     def fake_spawn(cmd, **kwargs):
         seen_cmds.append(list(cmd))
-        out.write_text('1\n00:00:00,000 --> 00:00:02,000\n子进程成功\n', encoding='utf-8')
+        out.write_text('1\n00:00:00,000 --> 00:00:02,000\n하위 프로세스 성공\n', encoding='utf-8')
         return _FakePopen(
             stdout_lines=[
                 json.dumps({'type': 'progress', 'processed': 5.0, 'total': 10.0}) + '\n',
@@ -265,7 +265,7 @@ def test_whisper_subprocess_model_load_outside_transcription_deadline_and_synthe
                 # Real duration event MUST trigger adopt_duration
                 self._q.put(json.dumps({'type': 'duration', 'duration': 42.0}) + '\n')
                 time.sleep(0.05)
-                out.write_text('1\n00:00:00,000 --> 00:00:02,000\n加载不占转写配额\n', encoding='utf-8')
+                out.write_text('1\n00:00:00,000 --> 00:00:02,000\n로딩은 전사 할당량을 쓰지 않음\n', encoding='utf-8')
                 self._done = True
                 self._q.put(None)
 

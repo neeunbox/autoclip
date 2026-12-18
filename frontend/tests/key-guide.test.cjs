@@ -42,7 +42,7 @@ test('extraction keeps one key and rejects urls, sentences, and short tokens', (
   assert.equal(guide.extractApiKey(`api_key: ${GENERIC}`), GENERIC)
   assert.equal(guide.extractApiKey(`{"token":"${GENERIC}"}`), GENERIC)
   assert.equal(guide.extractApiKey(`Bearer ${OPENAI}`), OPENAI)
-  assert.equal(guide.extractApiKey('密钥：' + GEMINI), GEMINI)
+  assert.equal(guide.extractApiKey('키：' + GEMINI), GEMINI)
   assert.equal(guide.extractApiKey('https://example.com/' + GENERIC), null)
   assert.equal(guide.extractApiKey('please paste the key from the dashboard'), null)
   assert.equal(guide.extractApiKey('dQw4w9WgXcQ'), null)

@@ -63,7 +63,7 @@ WITH version_releases AS (
     argMax(toString(properties.outcome), timestamp) AS o_raw,
     argMax(coalesce(toString(properties.error_code), ''), timestamp) AS ec,
     argMax(coalesce(toString(properties.upstream_error_type), ''), timestamp) AS ue,
-    argMax(coalesce(toString(properties.failure_stage), '(空)'), timestamp) AS stage,
+    argMax(coalesce(toString(properties.failure_stage), '(없음)'), timestamp) AS stage,
     argMax(toString(properties.app_version), timestamp) AS v,
     argMax(coalesce(toString(properties.retry_of), ''), timestamp) AS rof
   FROM events
@@ -182,7 +182,7 @@ WITH version_releases AS (
     argMax(toString(properties.outcome), timestamp) AS o_raw,
     argMax(coalesce(toString(properties.error_code), ''), timestamp) AS ec,
     argMax(coalesce(toString(properties.upstream_error_type), ''), timestamp) AS ue,
-    argMax(coalesce(toString(properties.failure_stage), '(空)'), timestamp) AS stage
+    argMax(coalesce(toString(properties.failure_stage), '(없음)'), timestamp) AS stage
   FROM events
   LEFT JOIN version_releases vr ON vr.app_version = toString(properties.app_version)
   WHERE event IN ('studio_generation_finished', 'studio_production_finished')
@@ -203,7 +203,7 @@ WITH version_releases AS (
     (user_hard OR ec IN ('connection', 'source_too_short', 'source_no_audio', 'source_unreadable', 'source_blocked', 'source_not_found', 'source_unsupported')) AS user_x
   FROM base
 )
-SELECT stage, if(ec = '', '(空)', ec) AS error_code, o AS outcome,
+SELECT stage, if(ec = '', '(없음)', ec) AS error_code, o AS outcome,
   multiIf(user_hard, 'user_both', user_x, 'user_product_only', 'product') AS attribution, count() AS attempts
 FROM c WHERE o != 'success'
 GROUP BY stage, error_code, outcome, attribution
@@ -254,7 +254,7 @@ WITH version_releases AS (
     argMax(toString(properties.outcome), timestamp) AS o_raw,
     argMax(coalesce(toString(properties.error_code), ''), timestamp) AS ec,
     argMax(coalesce(toString(properties.upstream_error_type), ''), timestamp) AS ue,
-    argMax(coalesce(toString(properties.failure_stage), '(空)'), timestamp) AS stage,
+    argMax(coalesce(toString(properties.failure_stage), '(없음)'), timestamp) AS stage,
     argMax(toString(properties.app_version), timestamp) AS v,
     argMax(coalesce(toString(properties.retry_of), ''), timestamp) AS rof
   FROM events

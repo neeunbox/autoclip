@@ -312,16 +312,16 @@ def cmd_providers(args: argparse.Namespace) -> int:
 
     c = _cli()
     rows = [
-        ("dashscope", "알리바바 통의천문(通义千问)", "key 필요, 중국 내 직접 연결, qwen-plus 가성비 우수"),
-        ("openai", "OpenAI / 호환 API", "key 필요, --base-url로 DeepSeek / Zhipu(智谱) / OpenRouter / vLLM 지정 가능"),
+        ("dashscope", "알리바바 통의천문", "key 필요, 중국 내 직접 연결, qwen-plus 가성비 우수"),
+        ("openai", "OpenAI / 호환 API", "key 필요, --base-url로 DeepSeek / Zhipu / OpenRouter / vLLM 지정 가능"),
         ("gemini", "Google Gemini", "key 필요"),
         ("deepseek", "DeepSeek", "key 필요, 공식 인터페이스, deepseek-flash"),
-        ("seed", "Seed(화산방주 火山方舟)", "key 필요, 중국 내 직접 연결, Doubao(豆包) Seed 2.1"),
-        ("kimi", "Kimi(월지암면 月之暗面)", "key 필요, 중국 내 직접 연결"),
-        ("glm", "즈푸(智谱) GLM", "key 필요, 중국 내 직접 연결"),
+        ("seed", "Seed(화산방주)", "key 필요, 중국 내 직접 연결, Doubao Seed 2.1"),
+        ("kimi", "Kimi(월지암면)", "key 필요, 중국 내 직접 연결"),
+        ("glm", "즈푸 GLM", "key 필요, 중국 내 직접 연결"),
         ("grok", "Grok（xAI）", "key 필요"),
         ("api88", "88API 토큰 통합 플랫폼(후원)", "key 필요, 신규 가입 시 체험 크레딧 제공"),
-        ("infistar", "Infistar(无限星河)(후원)", "key 필요, 전용 링크로 가입하면 체험 크레딧 수령 가능"),
+        ("infistar", "Infistar(후원)", "key 필요, 전용 링크로 가입하면 체험 크레딧 수령 가능"),
         ("apimart", "APIMart(후원)", "key 필요, Key 하나로 언어·이미지·영상 모델 호출"),
     ] + [
         (

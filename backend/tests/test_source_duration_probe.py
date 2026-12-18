@@ -28,7 +28,7 @@ def _paths(monkeypatch):
 
 
 def test_unreadable_is_its_own_code_with_sanitized_stderr(monkeypatch):
-    video = 'C:\\Users\\alice\\Videos\\我的 视频.mp4'
+    video = 'C:\\Users\\alice\\Videos\\내 영상.mp4'
     monkeypatch.setattr(subprocess, 'run', _fake_run('{}', f'{video}: Invalid data found when processing input', 'Invalid data'))
     error = preflight.classify_source(preflight.probe_material(video), srt_available=True, subtitle_route=False)
     assert error.code == 'source_unreadable'
@@ -36,7 +36,7 @@ def test_unreadable_is_its_own_code_with_sanitized_stderr(monkeypatch):
     assert "원본 파일을 찾을 수 없습니다" in str(error) and "이동되었거나 삭제되었을 수 있습니다" in str(error)
     assert "손상되었" in str(error)
     assert 'Invalid data found' in error.probe_detail
-    assert 'alice' not in error.probe_detail and '我的 视频' not in error.probe_detail
+    assert 'alice' not in error.probe_detail and '내 영상' not in error.probe_detail
     assert sentry_setup.studio_error_code(error) == 'source_unreadable'
     assert 'source_unreadable' not in sentry_setup.UNREPORTED_STUDIO_ERROR_CODES
 

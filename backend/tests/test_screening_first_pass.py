@@ -187,7 +187,7 @@ def test_attached_srt_keeps_a_silent_download(monkeypatch, tmp_path):
     video = store.directory('p1') / 'raw' / 'input.mp4'
     video.parent.mkdir(parents=True)
     video.write_bytes(b'\x00\x00\x00\x18ftypmp42')
-    (video.parent / 'input.srt').write_text('1\n00:00:00,000 --> 00:00:30,000\n你好\n', encoding='utf-8')
+    (video.parent / 'input.srt').write_text('1\n00:00:00,000 --> 00:00:30,000\n안녕하세요\n', encoding='utf-8')
     monkeypatch.setattr(media_precheck, 'probe', lambda path: {'duration': 45.0, 'audio': False})
     jobs._classify_landed_source(video, ImportOptions(auto_start=True, goal='content'))
 

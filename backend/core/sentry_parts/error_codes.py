@@ -136,7 +136,7 @@ def studio_error_code(error: Exception) -> str:
         return "source_unreadable"
     if isinstance(error, ValueError):
         return "validation"
-    if type(error) is RuntimeError and str(error).startswith("渲染镜头失败"):
+    if type(error) is RuntimeError and str(error).startswith("장면 렌더링에 실패했습니다"):
         return "frame_extract_failed"
     io_code = _local_io_code(error)
     if io_code:

@@ -85,7 +85,7 @@ def test_outline_outer_repair_rounds_share_http_budget(tmp_path, monkeypatch, ht
 
     def handler(request):
         body = json.loads(request.content)
-        chunk = json.loads(body["messages"][0]["content"].split("输入内容：\n", 1)[1])["text"]
+        chunk = json.loads(body["messages"][0]["content"].split("입력 내용:\n", 1)[1])["text"]
         hits[chunk] += 1
         # Every outer round: SDK retries a 500, then the manager gets invalid JSON.
         if hits[chunk] % 3:
@@ -111,7 +111,7 @@ def test_timeline_can_recover_within_budget_and_new_run_resets_it(
 
     def handler(request):
         body = json.loads(request.content)
-        data = json.loads(body["messages"][0]["content"].split("输入内容：\n", 1)[1])
+        data = json.loads(body["messages"][0]["content"].split("입력 내용:\n", 1)[1])
         chunk = data["outline"][0]["title"]
         hits[chunk] += 1
         offset = 0 if chunk == "chunk-a" else 90
@@ -178,7 +178,7 @@ def test_each_outline_chunk_can_recover_in_third_round(tmp_path, monkeypatch, ht
 
     def handler(request):
         body = json.loads(request.content)
-        chunk = json.loads(body["messages"][0]["content"].split("输入内容：\n", 1)[1])["text"]
+        chunk = json.loads(body["messages"][0]["content"].split("입력 내용:\n", 1)[1])["text"]
         hits[chunk] += 1
         return _response(request, "[]" if hits[chunk] < 3 else json.dumps([{"title": chunk}]))
 
@@ -197,7 +197,7 @@ def test_timeline_outer_repair_rounds_share_http_budget(tmp_path, monkeypatch, h
 
     def handler(request):
         body = json.loads(request.content)
-        data = json.loads(body["messages"][0]["content"].split("输入内容：\n", 1)[1])
+        data = json.loads(body["messages"][0]["content"].split("입력 내용:\n", 1)[1])
         chunk = data["outline"][0]["title"]
         hits[chunk] += 1
         # Five HTTP sends per outer round: SDK retry, JSON repair, then a

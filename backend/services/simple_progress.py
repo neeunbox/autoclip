@@ -289,7 +289,7 @@ def note_activity(project_id: str, message: str) -> None:
     if not current:
         return
     existing = current.get("message") or ""
-    if any(word in existing for word in ("失败", "错误", "실패", "오류")):
+    if any(word in existing for word in ("실패", "오류")):
         return
     stage = current.get("stage") or ""
     percent = int(current.get("percent") or 0)

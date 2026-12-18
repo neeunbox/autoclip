@@ -109,7 +109,7 @@ def test_connection_adds_https_and_v1_when_scheme_is_missing():
 
 def test_connection_does_not_add_v1_to_dedicated_bailian_host():
     host = 'https://llm-x.cn-beijing.maas.aliyuncs.com'
-    connection = ai.Connection(id='b', name='百炼', provider='dashscope', base_url=host)
+    connection = ai.Connection(id='b', name='알리바바 클라우드 바이롄', provider='dashscope', base_url=host)
     assert connection.base_url == host
     assert ai.chat_endpoint(connection, 'qwen-plus')['base_url'] == host + '/compatible-mode/v1'
 

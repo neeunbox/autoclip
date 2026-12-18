@@ -169,17 +169,17 @@ def test_classic_scene_render_degrades_to_clean_video_when_subtitle_filter_fails
         title="Subtitle fallback",
         scenes=[Scene(id="s1", label="A", start=0.0, end=10.0)],
         subtitles=True,
-        hook="开场标题",
+        hook="오프닝 제목",
         title_style="plain",
         aspect="portrait",
     )
-    entries = [{"start_time": "00:00:00,000", "end_time": "00:00:05,000", "text": "字幕内容"}]
+    entries = [{"start_time": "00:00:00,000", "end_time": "00:00:05,000", "text": "자막 내용"}]
     warnings = []
     from backend.services.studio.packaging_render import FONT_DIR
     result = render._encode_draft(
         "p1", tmp_path / "src.mp4", draft, "j1", lambda _p: None,
         {"width": 1080, "height": 1920, "duration": 20.0},
-        1080, 1920, warnings, False, entries, "开场标题", FONT_DIR / "NotoSansSC-Medium.ttf",
+        1080, 1920, warnings, False, entries, "오프닝 제목", FONT_DIR / "NotoSansSC-Medium.ttf",
         brand_outro=False, html_template=None, html_fallback=None,
         features=None, safe_area="xiaohongshu", requested_template=None,
     )
@@ -294,17 +294,17 @@ def test_classic_window_layout_bare_retry_preserves_portrait_canvas(monkeypatch,
         title="Window fallback",
         scenes=[Scene(id="s1", label="A", start=0.0, end=10.0)],
         subtitles=True,
-        hook="开场标题",
+        hook="오프닝 제목",
         layout="window",
         aspect="portrait",
         packaging=Packaging(template="interview_zh", audience_language="zh", palette="azure"),
     )
-    entries = [{"start_time": "00:00:00,000", "end_time": "00:00:05,000", "text": "字幕内容"}]
+    entries = [{"start_time": "00:00:00,000", "end_time": "00:00:05,000", "text": "자막 내용"}]
     from backend.services.studio.packaging_render import FONT_DIR
     render._encode_draft(
         "p1", tmp_path / "src.mp4", draft, "j1", lambda _p: None,
         {"width": 1920, "height": 1080, "duration": 20.0},
-        1080, 1920, [], False, entries, "开场标题", FONT_DIR / "NotoSansSC-Medium.ttf",
+        1080, 1920, [], False, entries, "오프닝 제목", FONT_DIR / "NotoSansSC-Medium.ttf",
         brand_outro=False, html_template=None, html_fallback=None,
         features=None, safe_area="xiaohongshu", requested_template=None,
     )

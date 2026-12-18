@@ -46,7 +46,7 @@ def test_local_whisper_reports_each_decoded_segment_against_total_audio(tmp_path
         def transcribe(self, path, **kwargs):
             def lazy():
                 for end in (300.0, 900.0, 1500.0, 2125.0):
-                    yield SimpleNamespace(start=end - 5, end=end, text='片段', words=[])
+                    yield SimpleNamespace(start=end - 5, end=end, text='구간', words=[])
             return lazy(), SimpleNamespace(language='zh', duration=total)
 
     _install_fake_whisper(monkeypatch, FakeModel)
@@ -130,21 +130,21 @@ def test_unmeasured_stage_eases_forward_and_never_claims_done(tmp_path, monkeypa
     monkeypatch.setattr(progress, '_listeners', [])
     progress._measured.pop('ease', None)
     progress._ease_anchor.pop('ease', None)
-    progress.emit_progress('ease', 'ANALYZE', '思考')
+    progress.emit_progress('ease', 'ANALYZE', '생각')
     start = progress.store.get('ease')['percent']
     assert start == progress.compute_percent('ANALYZE')
     clock[0] += 90
-    progress.note_activity('ease', '模型思考中')
+    progress.note_activity('ease', '모델이 생각하는 중')
     mid = progress.store.get('ease')['percent']
     assert mid > start
     clock[0] += 10_000
-    progress.note_activity('ease', '模型持续返回中')
+    progress.note_activity('ease', '모델이 계속 응답하는 중')
     cap = progress.store.get('ease')['percent']
     band_start, band_end = progress.stage_band('ANALYZE')
     assert band_start < cap < band_end
     assert cap <= progress.EASE_CAP and cap < 99
     clock[0] -= 50
-    progress.note_activity('ease', '模型思考中')
+    progress.note_activity('ease', '모델이 생각하는 중')
     assert progress.store.get('ease')['percent'] == cap
 
 
@@ -160,16 +160,16 @@ def test_measured_subpercent_does_not_ease_and_done_is_not_one_hundred(tmp_path,
     for key in ('measured', 'done-p'):
         progress._measured.pop(key, None)
         progress._ease_anchor.pop(key, None)
-    progress.emit_progress('measured', 'SUBTITLE', '字幕', subpercent=50)
+    progress.emit_progress('measured', 'SUBTITLE', '자막', subpercent=50)
     held = progress.store.get('measured')['percent']
     clock[0] += 10_000
-    progress.note_activity('measured', '模型思考中')
+    progress.note_activity('measured', '모델이 생각하는 중')
     assert progress.store.get('measured')['percent'] == held
 
     (store.directory('done-p') / 'metadata').mkdir(parents=True)
     store.write('done-p', {'generation': {'status': 'production'}, 'drafts': [], 'jobs': [], 'output_variants': [],
                             'analysis': {'status': 'running', 'phase': 'production', 'message': adapter.STUDIO_PRODUCTION_MESSAGE, 'instance': store.INSTANCE}})
-    progress.emit_progress('done-p', 'HIGHLIGHT', '片段定位完成', subpercent=100)
+    progress.emit_progress('done-p', 'HIGHLIGHT', '구간 찾기 완료', subpercent=100)
     progress.emit_progress('done-p', 'DONE', '처리 완료')
     analysis = store.read('done-p')['analysis']
     kept = progress.compute_percent('HIGHLIGHT', 100)

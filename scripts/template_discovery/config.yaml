@@ -10,7 +10,7 @@ defaults:
 
 tracks:
   gaming:
-    label: "游戏直播切片"
+    label: "게임 방송 클립"
     category: "gaming"
     bilibili_tids: 4
     bilibili_exclude_types: ["舞蹈", "宅舞", "街舞", "明星舞蹈", "翻跳", "动物"]
@@ -31,7 +31,7 @@ tracks:
       - "黑神话 影之刃零 实机 切片"
 
   interview:
-    label: "AI / 科技访谈"
+    label: "AI / 기술 인터뷰"
     category: "interview"
     bilibili_tids: 188
     bilibili_exclude_types: ["舞蹈", "宅舞", "鬼畜"]
@@ -48,7 +48,7 @@ tracks:
       - "硅谷 科技大佬 访谈 切片"
 
   knowledge:
-    label: "知识干货口播"
+    label: "지식 정보 단독 발화"
     category: "knowledge"
     bilibili_tids: 36
     bilibili_exclude_types: ["舞蹈", "宅舞", "明星舞蹈"]

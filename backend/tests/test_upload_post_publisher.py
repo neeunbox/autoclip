@@ -1,4 +1,4 @@
-"""Upload-Post 发布：配置优先级、表单拼装、错误映射、状态归一化、CLI / MCP / API 注册（不联网、不跑 ffmpeg）"""
+"""Upload-Post 게시: 설정 우선순위, 폼 조립, 오류 매핑, 상태 정규화, CLI / MCP / API 등록(네트워크와 ffmpeg 없이)"""
 import json
 import os
 import sys
@@ -36,7 +36,7 @@ class _Resp:
 
 
 class _Session:
-    """记录请求、按顺序返回预设响应"""
+    """요청을 기록하고 미리 정한 응답을 순서대로 반환"""
 
     def __init__(self, responses):
         self.responses = list(responses)
@@ -50,7 +50,7 @@ class _Session:
         return self._take()
 
     def post(self, url, **kw):
-        # 文件句柄在 with 里会被关掉，先把表单快照下来
+        # 파일 핸들은 with에서 닫히므로 폼을 먼저 복사해 둔다
         self.calls.append(("POST", url, {k: v for k, v in kw.items() if k != "files"} | {"files": list(kw.get("files", {}).keys())}))
         return self._take()
 
@@ -59,7 +59,7 @@ class _Session:
         return self._take()
 
 
-def _fake_clip(data_dir: Path, project_id="p1", clip_id="2", title="高分片段") -> Path:
+def _fake_clip(data_dir: Path, project_id="p1", clip_id="2", title="고득점 클립") -> Path:
     from backend.core.path_utils import get_project_directory
     pdir = get_project_directory(project_id)
     (pdir / "metadata").mkdir(parents=True, exist_ok=True)
@@ -87,7 +87,7 @@ def test_config_env_overrides_file(data_dir, monkeypatch):
     monkeypatch.setenv("UPLOAD_POST_API_KEY", "env-key-0987654321")
     cfg = up.load_config()
     assert cfg.source == "env" and cfg.api_key == "env-key-0987654321"
-    # 环境变量没给 user 时，沿用文件里的
+    # 환경 변수에 user가 없으면 파일 값을 쓴다
     assert cfg.user == "file-profile"
 
     monkeypatch.setenv("UPLOAD_POST_USER", "env-profile")
@@ -148,7 +148,7 @@ def test_publish_clip_builds_multipart_and_writes_record(data_dir, monkeypatch):
         extra={"privacy_level": "SELF_ONLY", "youtube_notify_subscribers": False, "user": "should-be-ignored"},
     ), config=cfg, session=session)
 
-    # 预设按平台自动选，导出走的是既有 export_clip
+    # 프리셋은 플랫폼에 맞춰 자동 선택되고, 내보내기는 기존 export_clip을 쓴다
     assert calls["export"].preset == "shorts" and calls["export"].clip_id == "2"
 
     method, url, kw = session.calls[0]
@@ -157,9 +157,9 @@ def test_publish_clip_builds_multipart_and_writes_record(data_dir, monkeypatch):
     assert kw["headers"]["Idempotency-Key"] == kw["data"]["request_id"]
     assert kw["files"] == ["video"]
     form = kw["data"]
-    assert form["user"] == "default-profile"                      # extra 里的 user 不能覆盖
-    assert form["platform[]"] == ["tiktok", "youtube"]              # 重复字段按 list 传
-    assert form["title"] == "高分片段" and form["description"] == "desc"
+    assert form["user"] == "default-profile"                      # extra의 user로 덮어쓸 수 없다
+    assert form["platform[]"] == ["tiktok", "youtube"]              # 반복 필드는 list로 전달
+    assert form["title"] == "고득점 클립" and form["description"] == "desc"
     assert form["async_upload"] == "true"
     assert form["external_id"] == "autoclip:p1:2"
     assert form["privacy_level"] == "SELF_ONLY" and form["youtube_notify_subscribers"] == "false"
@@ -180,10 +180,10 @@ def test_publish_clip_scheduled_and_explicit_user(data_dir, monkeypatch):
 
     r = up.publish_clip(up.PublishRequest(
         project_id="p1", clip_id="3", platforms=["linkedin"], user="brand", preset="original",
-        title="自定义标题", scheduled_date="2026-10-01T09:00:00", timezone="Asia/Shanghai",
+        title="사용자 지정 제목", scheduled_date="2026-10-01T09:00:00", timezone="Asia/Shanghai",
     ), config=cfg, session=session)
     form = session.calls[0][2]["data"]
-    assert form["user"] == "brand" and form["title"] == "自定义标题"
+    assert form["user"] == "brand" and form["title"] == "사용자 지정 제목"
     assert form["scheduled_date"] == "2026-10-01T09:00:00" and form["timezone"] == "Asia/Shanghai"
     assert r["job_id"] == "job-9" and r["status"] == "scheduled"
 
@@ -219,7 +219,7 @@ def test_publish_clip_maps_http_errors(data_dir, monkeypatch):
         with pytest.raises(up.UploadPostError, match=f"HTTP {redirect_status}") as redir_exc:
             up.publish_clip(up.PublishRequest("p1", "2", ["tiktok"]), config=cfg, session=session)
         assert redir_exc.value.status_code == redirect_status
-    assert up.list_records("p1") == []  # 失败不落记录
+    assert up.list_records("p1") == []  # 실패하면 기록을 남기지 않는다
 
 
 # ---------------------------------------------------------------- status / profiles ---
@@ -302,7 +302,7 @@ def test_cancel_scheduled_record(data_dir):
         "request_id": "req-sched",
         "job_id": "job-9",
         "status": "scheduled",
-        "title": "明天发",
+        "title": "내일 게시",
         "platforms": ["tiktok"],
     })
     session = _Session([_Resp(200, {"success": True})])
@@ -328,7 +328,7 @@ def test_reddit_is_refused_and_long_youtube_titles_are_capped():
     )
     assert form["title"] == long_title
     assert len(form["youtube_title"]) == up.YOUTUBE_TITLE_LIMIT
-    short = up.build_form(up.PublishRequest("p", "1", ["tiktok"]), ["tiktok"], "main", "短标题", "req-2")
+    short = up.build_form(up.PublishRequest("p", "1", ["tiktok"]), ["tiktok"], "main", "짧은 제목", "req-2")
     assert "youtube_title" not in short
 
 
@@ -351,7 +351,7 @@ def test_publish_job_is_reloaded_from_disk(data_dir, monkeypatch):
 
 
 def test_real_http_client_against_local_upload_post(data_dir, monkeypatch):
-    """用真实 requests 打一个按文档回包的本地服务，确认 multipart、鉴权头和状态解析。"""
+    """문서대로 응답하는 로컬 서버를 실제 requests로 호출해 multipart, 인증 헤더, 상태 해석을 확인한다."""
     import threading
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -428,8 +428,8 @@ def test_live_upload_post_rejects_unknown_key():
         assert "Invalid API key" in str(exc)
         return
     except requests.RequestException as exc:
-        pytest.skip(f"Upload-Post 连不上: {exc}")
-    raise AssertionError("线上接口接受了无效 key")
+        pytest.skip(f"Upload-Post에 연결할 수 없음: {exc}")
+    raise AssertionError("실제 API가 잘못된 key를 받아들였습니다")
 
 
 def test_verify_api_key(data_dir):
@@ -594,12 +594,12 @@ def test_api_config_roundtrip_and_publish_validation(data_dir, monkeypatch):
     assert r["configured"] and r["user"] == "brand" and r["account"]["email"] == "a@b.c" and r["api_key_masked"] == "k-12…7890"
 
     def bad_verify(config=None, session=None):
-        raise up.UploadPostError("校验 API Key失败（HTTP 401）: Invalid", 401)
+        raise up.UploadPostError("API Key 검증 실패(HTTP 401): Invalid", 401)
     monkeypatch.setattr(up, "verify_api_key", bad_verify)
     with pytest.raises(HTTPException) as exc:
         asyncio.run(api.put_upload_post_config(api.UploadPostConfigBody(api_key="wrong")))
     assert exc.value.status_code == 401
-    assert up.load_config().api_key == "k-1234567890"  # 坏 key 不覆盖好 key
+    assert up.load_config().api_key == "k-1234567890"  # 잘못된 key가 정상 key를 덮어쓰지 않는다
 
     _fake_clip(data_dir)
     with pytest.raises(HTTPException) as exc:
@@ -670,7 +670,7 @@ def test_an_english_platform_version_is_never_posted_with_a_chinese_title(data_d
 
     video = _fake_clip(data_dir)
     monkeypatch.setattr("backend.services.studio.publishing.output_variant_meta",
-                        lambda _p, _v: _variant_meta(video, "tiktok", title="自动版本"))
+                        lambda _p, _v: _variant_meta(video, "tiktok", title="자동 버전"))
     session = _Session([])
     cfg = up.UploadPostConfig(api_key="k-1234567890", user="me", base_url="https://api.example.test")
     with pytest.raises(up.UploadPostError, match="영어"):

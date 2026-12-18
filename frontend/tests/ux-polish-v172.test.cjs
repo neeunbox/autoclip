@@ -204,8 +204,8 @@ test('UX-6: FullTranscriptEditor hides left timestamp gutter when no timestamps 
   React.useLayoutEffect = () => {}
   try {
     const emptyTree = FullTranscriptEditor({
-      value: '第一句\n第二句',
-      cues: [{ id: '1', start: 0, end: 2, text: '第一句' }],
+      value: '첫 문장\n둘째 문장',
+      cues: [{ id: '1', start: 0, end: 2, text: '첫 문장' }],
       getSubtitlePosition: () => null,
       currentTime: 0,
       invalid: false,
@@ -218,8 +218,8 @@ test('UX-6: FullTranscriptEditor hides left timestamp gutter when no timestamps 
     assert.equal(emptyGutters.length, 0, 'empty timestamp gutter must not render')
 
     const populatedTree = FullTranscriptEditor({
-      value: '第一句',
-      cues: [{ id: '1', start: 0, end: 2, text: '第一句' }],
+      value: '첫 문장',
+      cues: [{ id: '1', start: 0, end: 2, text: '첫 문장' }],
       getSubtitlePosition: () => ({ clipTime: 0, sourceTime: 0 }),
       currentTime: 0,
       invalid: false,
@@ -240,7 +240,7 @@ test('UX-6: FullTranscriptEditor hides left timestamp gutter when no timestamps 
 
 test('UX-7: legacy copy cleaned up, splitter grip added, and all 20 locales carry new keys', () => {
   const projectCard = fs.readFileSync(path.join(src, 'components/ProjectCard.tsx'), 'utf8')
-  assert.doesNotMatch(projectCard, /t\("클립: {{count}}"|t\("모음: {{count}}"/, 'ProjectCard drops legacy 切片/合集 counts')
+  assert.doesNotMatch(projectCard, /t\("클립: {{count}}"|t\("모음: {{count}}"/, 'ProjectCard drops legacy 클립/모음 counts')
   assert.match(projectCard, /t\('완성 영상: {{count}}'/)
 
   const publishList = fs.readFileSync(path.join(src, 'pages/PublishListPage.tsx'), 'utf8')

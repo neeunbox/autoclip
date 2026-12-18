@@ -39,7 +39,7 @@ NO_AUDIO_AFTER_SCREENING_MESSAGE = (
     "이 영상에는 소리가 없어 자막을 만들 수 없고, 화면 판단에서도 화면 기준으로 편집할 내용을 찾지 못했습니다. SRT 자막을 첨부해 다시 가져오세요."
 )
 # The visual route ran on a silent source and found nothing usable (RC156 Win QA #19): say why,
-# instead of the bare validation sentence 「没有找到可用镜头」(사용 가능한 샷을 찾지 못함).
+# instead of the bare validation sentence 「사용 가능한 장면을 찾지 못했습니다」.
 NO_AUDIO_VISUAL_MESSAGE = (
     "이 영상에는 소리가 없어 자막을 만들 수 없고, 화면 분석에서도 쓸 만한 구간을 찾지 못했습니다. SRT 자막을 첨부해 다시 가져오면 자막 기준으로 제작할 수 있습니다."
 )
@@ -111,7 +111,7 @@ def silent_visual_failure(video, srt_available: bool) -> Optional[PipelineFailur
 
 
 def is_no_audio_text(text: str) -> bool:
-    return (text or "").startswith(("这个视频没有声音", "이 영상에는 소리가 없"))
+    return (text or "").startswith("이 영상에는 소리가 없")
 
 
 # ---------------------------------------------------------------- duration (#345) ---

@@ -298,7 +298,7 @@ def settle_generation(data):
             data['generation'].pop('error_code', None)
             data['generation'].pop('failure_stage', None)
         if not variants:
-            data['generation']['error'] = '没有自动生成的成片，可选择备选片段继续生成'
+            data['generation']['error'] = '자동으로 만든 완성 영상이 없습니다. 후보 클립을 골라 계속 만들 수 있습니다'
         elif code == s.RESTART_CODE:
             # Killed mid-render (RC156 #13 case 4b, #30): the project index needs a reason, also when some
             # videos were already saved (partial), otherwise the project fails with no reason and no code.

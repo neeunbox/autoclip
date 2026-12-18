@@ -45,25 +45,25 @@ def test_visual_analyze_honors_source_window_on_over_2h_video(monkeypatch, tmp_p
             return {
                 "events": [{
                     "id": "ev-1",
-                    "label": "关键瞬间",
+                    "label": "결정적 순간",
                     "start": 120.0,
                     "end": 145.0,
-                    "evidence": "清晰动作",
+                    "evidence": "또렷한 동작",
                     "event_type": "other",
                     "watch_score": 85,
-                    "selection_reason": "明确动作",
+                    "selection_reason": "분명한 동작",
                 }]
             }
         return {
             "events": [{
                 "id": "ev-1",
-                "label": "关键瞬间",
+                "label": "결정적 순간",
                 "start": 121.0,
                 "end": 144.0,
-                "evidence": "复核确认",
+                "evidence": "재확인 완료",
                 "event_type": "other",
                 "watch_score": 88,
-                "selection_reason": "起止清晰",
+                "selection_reason": "시작과 끝이 명확함",
             }]
         }
 
@@ -112,13 +112,13 @@ def test_content_drafts_visual_passes_source_window(monkeypatch, tmp_path: Path)
     def fake_analyze(vid, prefs, **kwargs):
         captured.update(kwargs)
         from backend.services.studio.models import Scene
-        return [Scene(id="s1", start=10.0, end=35.0, label="高光")], {}
+        return [Scene(id="s1", start=10.0, end=35.0, label="하이라이트")], {}
 
     monkeypatch.setattr(jobs, "analyze", fake_analyze)
     monkeypatch.setattr(
         jobs,
         "make_drafts",
-        lambda events, *_a, **_k: [{"id": "d1", "title": "高光", "scenes": [{"id": "s1", "start": 10.0, "end": 35.0}]}],
+        lambda events, *_a, **_k: [{"id": "d1", "title": "하이라이트", "scenes": [{"id": "s1", "start": 10.0, "end": 35.0}]}],
     )
 
     plan = {

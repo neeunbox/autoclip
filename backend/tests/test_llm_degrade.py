@@ -434,13 +434,13 @@ def test_degrade_log_and_telemetry_omit_secrets():
         "model": "qwen-plus",
         "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
         "api_key": "sk-secret-value",
-        "prompt": "用户字幕不应出现",
-        "title": "私密标题",
+        "prompt": "사용자 자막은 나오면 안 됨",
+        "title": "비공개 제목",
     })
     blob = str(props)
     assert "sk-secret-value" not in blob
-    assert "用户字幕" not in blob
-    assert "私密标题" not in blob
+    assert "사용자 자막" not in blob
+    assert "비공개 제목" not in blob
     assert "https://dashscope.aliyuncs.com" not in blob
     assert props.get("base_url_host") == "dashscope.aliyuncs.com"
     assert "api_key" not in props

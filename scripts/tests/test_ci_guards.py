@@ -231,7 +231,7 @@ def test_vision(monkeypatch):
                 patch.object(ci_guards, 'catalog_sentence_copies', return_value=[]), \
                 patch.object(ci_guards, 'tracked_paths', return_value=['Foo/a.ts', 'foo/b.ts']), \
                 patch.object(ci_guards, 'global_urlopen_telemetry_mixes', return_value=[
-                    'backend/tests/test_mix.py:4: 未过滤的 JSON body 被当成 PostHog 事件',
+                    'backend/tests/test_mix.py:4: 필터링하지 않은 JSON body를 PostHog 이벤트로 취급함',
                 ]), \
                 patch.dict(os.environ, {'GITHUB_BASE_REF': ''}):
             with redirect_stderr(stderr):

@@ -23,7 +23,7 @@ def project(tmp_path, monkeypatch):
     sessions = sessionmaker(bind=engine)
     monkeypatch.setattr('backend.core.database.SessionLocal', sessions)
     with sessions() as db:
-        db.add(Project(id='visual', name='公开 游戏', status=ProjectStatus.PROCESSING,
+        db.add(Project(id='visual', name='공개 게임', status=ProjectStatus.PROCESSING,
                        processing_config={'smart_import': {'auto_start': True}, 'creative': {'goal': 'highlight'}, 'kept': 'original'},
                        project_metadata={'kept': 'original'}))
         db.commit()
@@ -167,7 +167,7 @@ def test_malformed_receipt_never_breaks_the_project_list(project, bad):
 def test_budget_timeout_projects_stage_phase_and_request_count():
     from backend.services.studio.project_completion import _failure
     message, code, stage, phase, calls, upstream, secondary = _failure(
-        {'error': '没有自动生成的成片，可选择备选片段继续生成', 'error_code': 'validation'},
+        {'error': '자동으로 만든 완성 영상이 없습니다. 후보 클립을 골라 계속 만들 수 있습니다', 'error_code': 'validation'},
         {
             'error': '이번 제작이 시간 제한을 넘어 중지되었습니다. 다시 시도하세요. 서비스가 계속 느리면 더 빠른 모델로 바꿔 보세요.',
             'error_code': 'job_budget',
@@ -188,14 +188,14 @@ def test_budget_timeout_projects_stage_phase_and_request_count():
 def test_same_code_keeps_the_generation_stage_and_a_same_run_receipt():
     from backend.services.studio.project_completion import _failure, preserved_result_count
     plain = _failure(
-        {'error': '渲染失败', 'error_code': 'provider_error', 'failure_stage': 'render'},
-        {'error': '渲染失败', 'error_code': 'provider_error', 'failure_stage': 'screening', 'phase': 'production', 'run_id': 'run-1'},
+        {'error': '렌더링 실패', 'error_code': 'provider_error', 'failure_stage': 'render'},
+        {'error': '렌더링 실패', 'error_code': 'provider_error', 'failure_stage': 'screening', 'phase': 'production', 'run_id': 'run-1'},
     )
     assert plain[1] == 'provider_error'
     assert plain[2] == 'render'
     message, code, stage, phase, calls, upstream, secondary = _failure(
-        {'error': '渲染失败', 'error_code': 'provider_error', 'failure_stage': 'render'},
-        {'error': '渲染失败', 'error_code': 'provider_error', 'failure_stage': 'screening', 'phase': 'production', 'run_id': 'run-1'},
+        {'error': '렌더링 실패', 'error_code': 'provider_error', 'failure_stage': 'render'},
+        {'error': '렌더링 실패', 'error_code': 'provider_error', 'failure_stage': 'screening', 'phase': 'production', 'run_id': 'run-1'},
         [{'sequence': 2, 'state': 'failed', 'run_id': 'run-1', 'causes': [
             {'code': 'timeout', 'stage': 'analyze', 'upstream': 'timeout'},
             {'code': 'insufficient_quota', 'stage': 'analyze', 'upstream': 'insufficient_quota'},
@@ -205,10 +205,10 @@ def test_same_code_keeps_the_generation_stage_and_a_same_run_receipt():
     assert stage == 'analyze'
     assert upstream == 'timeout'
     assert secondary[0] == ['insufficient_quota']
-    assert '渲染失败' in message
+    assert '렌더링 실패' in message
     wrong = _failure(
-        {'error': '频率', 'error_code': 'rate_limited', 'failure_stage': 'render', 'upstream_error_type': 'rate_limited'},
-        {'error': '频率', 'error_code': 'rate_limited', 'failure_stage': 'screening', 'run_id': 'run-1', 'phase': 'production'},
+        {'error': '요청 빈도', 'error_code': 'rate_limited', 'failure_stage': 'render', 'upstream_error_type': 'rate_limited'},
+        {'error': '요청 빈도', 'error_code': 'rate_limited', 'failure_stage': 'screening', 'run_id': 'run-1', 'phase': 'production'},
         [{'sequence': 1, 'state': 'failed', 'run_id': 'other-run', 'causes': [
             {'code': 'invalid_key', 'stage': 'analyze', 'upstream': 'invalid_key'},
         ]}],
@@ -217,14 +217,14 @@ def test_same_code_keeps_the_generation_stage_and_a_same_run_receipt():
     assert wrong[2] == 'render'
     assert wrong[5] == 'rate_limited'
     missing_stage = _failure(
-        {'error': '无法连接模型服务。', 'error_code': 'connection'},
-        {'error': '无法连接模型服务。', 'error_code': 'connection', 'failure_stage': 'download', 'run_id': 'run-1'},
+        {'error': '모델 서비스에 연결할 수 없습니다.', 'error_code': 'connection'},
+        {'error': '모델 서비스에 연결할 수 없습니다.', 'error_code': 'connection', 'failure_stage': 'download', 'run_id': 'run-1'},
     )
     assert missing_stage[1] == 'connection'
     assert missing_stage[2] is None
     receipt_without_stage = _failure(
-        {'error': '无法连接模型服务。', 'error_code': 'connection'},
-        {'error': '无法连接模型服务。', 'error_code': 'connection', 'failure_stage': 'download', 'run_id': 'run-1'},
+        {'error': '모델 서비스에 연결할 수 없습니다.', 'error_code': 'connection'},
+        {'error': '모델 서비스에 연결할 수 없습니다.', 'error_code': 'connection', 'failure_stage': 'download', 'run_id': 'run-1'},
         [{'sequence': 1, 'state': 'failed', 'run_id': 'run-1', 'causes': [
             {'code': 'connection', 'upstream': 'connection'},
         ]}],
@@ -232,16 +232,16 @@ def test_same_code_keeps_the_generation_stage_and_a_same_run_receipt():
     assert receipt_without_stage[2] is None
     assert receipt_without_stage[5] == 'connection'
     wrong_run_stage = _failure(
-        {'error': '无法连接模型服务。', 'error_code': 'connection'},
-        {'error': '无法连接模型服务。', 'error_code': 'connection', 'failure_stage': 'download', 'run_id': 'run-1'},
+        {'error': '모델 서비스에 연결할 수 없습니다.', 'error_code': 'connection'},
+        {'error': '모델 서비스에 연결할 수 없습니다.', 'error_code': 'connection', 'failure_stage': 'download', 'run_id': 'run-1'},
         [{'sequence': 1, 'state': 'failed', 'run_id': 'other-run', 'causes': [
             {'code': 'connection', 'stage': 'download', 'upstream': 'connection'},
         ]}],
     )
     assert wrong_run_stage[2] is None
     explicit_download = _failure(
-        {'error': '下载中断', 'error_code': 'connection', 'failure_stage': 'download'},
-        {'error': '下载中断', 'error_code': 'connection', 'failure_stage': 'screening', 'run_id': 'run-1'},
+        {'error': '다운로드 중단', 'error_code': 'connection', 'failure_stage': 'download'},
+        {'error': '다운로드 중단', 'error_code': 'connection', 'failure_stage': 'screening', 'run_id': 'run-1'},
     )
     assert explicit_download[2] == 'download'
     assert preserved_result_count([], [], [{'job_id': 'j1', 'status': 'completed'}]) == 1
@@ -251,7 +251,7 @@ def test_same_code_keeps_the_generation_stage_and_a_same_run_receipt():
 def test_failed_generation_mirrors_billable_calls_onto_home_settings(project):
     """Home ProjectCard reads processing_config.billable_calls_before_failure for 「이번 작업에서 요청 N회를 사용했습니다」."""
     data = state(['failed'])
-    data['generation'].update(status='failed', error='错误', error_code='provider_error',
+    data['generation'].update(status='failed', error='오류', error_code='provider_error',
                                billable_calls_before_failure=4)
     data['analysis'].update(status='failed', billable_calls_before_failure=2)
     path = store.directory('visual') / 'metadata' / 'studio.json'
@@ -264,7 +264,7 @@ def test_failed_generation_mirrors_billable_calls_onto_home_settings(project):
 
 
 def test_list_recovers_confirmed_manual_failure_from_workspace(project):
-    reason = '精彩高光：时间线提取为空：4 个有效候选在字幕边界校正后均未达到最短时长（20 秒）。'
+    reason = '하이라이트: 타임라인 추출 결과가 비어 있습니다: 유효한 후보 4개가 자막 경계 보정 후 모두 최소 길이(20초)에 미치지 못했습니다.'
     with project() as db:
         row = db.get(Project, 'visual')
         row.status = ProjectStatus.FAILED

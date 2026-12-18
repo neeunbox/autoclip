@@ -383,7 +383,7 @@ def test_142_every_rate_division_is_guarded():
         assert re.fullmatch(r'[\w.]+ / nullIf\([\w.]+', expr.strip()), expr
 
 
-# 203: the overall (全量) denominators can be 0 too: NULL, never 0%
+# 203: the overall denominators can be 0 too: NULL, never 0%
 
 OVERALL_RATES = ('overall_attempt_rate', 'overall_flow_rate')
 ALL_RATES = (*OVERALL_RATES, 'product_attempt_rate', 'product_flow_rate', 'partial_delivery_rate')
@@ -591,7 +591,7 @@ PLAN = (Path(__file__).resolve().parents[2] / 'docs/analytics/TRACKING_PLAN.md')
 
 
 def test_204_dashboard_null_claim_waits_for_the_post_merge_sync():
-    assert '看板显示为空' not in PLAN
+    assert '빈 값으로 표시' not in PLAN
     assert '비어 있게 표시' not in PLAN and '빈칸으로 표시' not in PLAN
     assert '병합 후 이 저장소 SQL로 동기화' in PLAN
 
@@ -601,7 +601,7 @@ def test_205_416_can_merge_without_419_producer():
     assert '#419' in PLAN and '#416' in PLAN
     assert '단독으로 병합할 수도' in PLAN
     assert '#419보다 먼저 병합할 수도' in PLAN
-    assert '同批合入' not in PLAN
+    assert '한꺼번에 병합' not in PLAN
     assert '함께 병합' not in PLAN and '같이 병합' not in PLAN
 
 
@@ -610,7 +610,7 @@ def test_225_sql_header_does_not_claim_live_dashboard_is_aligned():
 already match. Fails on 101deaf4."""
     sql = (Path(__file__).resolve().parents[2] / 'docs/analytics/success_rate.sql').read_text(encoding='utf-8')
     header = sql.splitlines()[0]
-    assert '对齐' not in header
+    assert '동일' not in header
     assert '일치' not in header and '맞춰' not in header
     assert '병합 후 동기화' in header
 """run identity survives analysis_history and reaches the terminal event on the real
@@ -715,7 +715,7 @@ def test_identity_survives_history_to_terminal(project, phase, kind, watch_id, m
         assert receipt['analysis'][key] == value, key
     finished = _capture(kind, watch_id, snapshot)
     if phase == 'production':
-        assert finished == []  # 成功率终态由后端在结算时发出，打开结果页不再补一条
+        assert finished == []  # 성공률 최종 상태는 백엔드가 정산할 때 보내며, 결과 페이지를 열어도 추가로 보내지 않는다
         assert len([item for item in posted if item['event'] == 'studio_production_finished']) == 1
         return
     assert len(finished) == 1, finished
@@ -793,7 +793,7 @@ def test_degrade_reason_reaches_terminal_event_from_stored_record(project, reaso
     monkeypatch.setenv('AUTOCLIP_POSTHOG_KEY', 'phc_test')
     posted = _posted(monkeypatch)
     store.write(project, start(store.read(project)))
-    assert posted == []  # 还没到终态
+    assert posted == []  # 아직 최종 상태가 아님
     done = store.read(project)
     done.update({k: v for k, v in _terminal(reason, auto).items() if k != 'generation'})
     done['generation'] = {**_terminal(reason, auto)['generation'], **({'attempt_id': opened['attempt_id']} if auto else {})}
@@ -808,7 +808,7 @@ def test_degrade_reason_reaches_terminal_event_from_stored_record(project, reaso
     later['plan'] = {'id': 'plan2', 'mode': 'local', 'recommended_analysis': 'vision'}
     later['analysis'] = {'status': 'running', 'phase': 'analysis', 'run_id': 'run2', 'instance': store.INSTANCE}
     store.write(project, later)
-    assert len(posted) == 1  # 结果页打开时任务已经结束：前端不再补发，后端也不再发一次
+    assert len(posted) == 1  # 결과 페이지를 열 때 작업은 이미 끝났다. 프런트엔드도 백엔드도 다시 보내지 않는다
     snapshot = store.read(project)
     settled = attempts.find(snapshot, opened['attempt_id'])
     assert settled['state'] == 'completed' and settled['degrade_reason'] == reason

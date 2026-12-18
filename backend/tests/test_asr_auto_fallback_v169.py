@@ -67,7 +67,7 @@ def test_speech_recognizer_routes_to_ready_sensevoice_when_whisper_missing(tmp_p
 
     def fake_sv_transcribe(vpath, opath, lang, timeout):
         called.append((Path(vpath), Path(opath), lang, timeout))
-        Path(opath).write_text('1\n00:00:00,000 --> 00:00:02,000\n你好\n', encoding='utf-8')
+        Path(opath).write_text('1\n00:00:00,000 --> 00:00:02,000\n안녕하세요\n', encoding='utf-8')
         return Path(opath)
 
     monkeypatch.setattr('backend.services.sensevoice_runtime.transcribe', fake_sv_transcribe)

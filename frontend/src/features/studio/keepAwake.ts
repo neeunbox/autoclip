@@ -1,7 +1,7 @@
 /**
  * System keep-awake while any project is producing.
  * Acquire when a source is active; release 10s after the last one stops.
- * Setting 「制作时阻止电脑休眠」 defaults on (localStorage).
+ * Setting 「제작 중 절전 방지」 defaults on (localStorage).
  *
  * The native lock has three states: held, released, unknown. Unknown means the
  * last command failed or a newer command superseded it, so the UI must not say

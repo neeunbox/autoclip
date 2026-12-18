@@ -122,7 +122,7 @@ def test_http_import_checks_actual_subtitle_before_asr_gate(tmp_path, monkeypatc
 @pytest.mark.parametrize('with_srt', [False, True])
 @pytest.mark.parametrize('asr_state', ['ready', 'missing'])
 def test_i1_content_pipeline_broken_video_makes_zero_paid_calls(tmp_path, monkeypatch, with_srt, asr_state):
-    """坏视频 × 有/无 SRT × ASR 就绪/未就绪 → source_unreadable, 0 paid calls (#285, #231a)."""
+    """손상된 영상 × SRT 있음/없음 × ASR 준비됨/준비 안 됨 → source_unreadable, 0 paid calls (#285, #231a)."""
     settings('subtitle'); asr(monkeypatch, asr_state)
     from backend.services import simple_pipeline_adapter as mod
     monkeypatch.setattr(mod, 'clear_progress', lambda pid: None)
@@ -373,7 +373,7 @@ def test_i9_mcp_job_keeps_the_pipeline_source_code_after_running(tmp_path, monke
     monkeypatch.setattr(local_runner, 'configure_llm', lambda *a, **k: None)
     monkeypatch.setattr(local_runner, 'prepare_project', lambda req, link=False: video)
     monkeypatch.setattr(local_runner, 'run_pipeline', lambda req, v, on_progress=None: {
-        'status': 'failed', 'error_code': 'source_no_audio', 'error': '这个视频没有声音'})
+        'status': 'failed', 'error_code': 'source_no_audio', 'error': '이 영상에는 소리가 없습니다'})
     req = RunRequest(video=video, project_id='mcp418')
     mcp_server._jobs[req.project_id] = {'status': 'queued'}
     job = mcp_server._run_job(req, None, False)

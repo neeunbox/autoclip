@@ -181,7 +181,7 @@ class DashScopeProvider(LLMProvider):
                 logger.warning("API Key 형식이 올바르지 않을 수 있습니다. 'sk-'로 시작해야 합니다")
 
             try:
-                response = self.call("测试", max_tokens=1)
+                response = self.call("테스트", max_tokens=1)
                 if response and str(response.content or "").strip():
                     logger.info("DashScope API 연결 테스트 성공")
                     return True
@@ -200,7 +200,7 @@ class DashScopeProvider(LLMProvider):
 
 
 class SiliconFlowProvider(LLMProvider):
-    """SiliconFlow(硅基流动) 제공자"""
+    """SiliconFlow 제공자"""
 
     def __init__(self, api_key: str, model_name: str = "Qwen/Qwen2.5-7B-Instruct", **kwargs):
         super().__init__(api_key, model_name, **kwargs)
@@ -250,7 +250,7 @@ class SiliconFlowProvider(LLMProvider):
     def test_connection(self) -> bool:
         """SiliconFlow 연결을 테스트한다"""
         try:
-            response = self.call("测试", max_tokens=10)
+            response = self.call("테스트", max_tokens=10)
             if response and str(response.content or "").strip():
                 return True
             return False

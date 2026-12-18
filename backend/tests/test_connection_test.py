@@ -332,7 +332,7 @@ def test_visual_probe_http_status_is_kept(monkeypatch, status, code):
     monkeypatch.setattr(ai, 'chat_endpoint', lambda *a, **k: {'base_url': 'https://gw.example/v1', 'api_key': SECRET, 'model': 'm1'})
 
     def fail(_body):
-        raise intelligence.VisionRequestError('http_error', '视觉接口请求失败', http_status=status)
+        raise intelligence.VisionRequestError('http_error', '비전 인터페이스 요청 실패', http_status=status)
     monkeypatch.setattr(vision_settings, 'test', fail)
     app = FastAPI()
     from backend.api.v1.settings import router

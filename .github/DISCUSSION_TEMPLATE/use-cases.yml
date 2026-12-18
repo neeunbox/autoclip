@@ -9,7 +9,7 @@ body:
     attributes:
       label: 무엇을 만들고 있나요
       description: 콘텐츠 유형, 한 편의 길이, 최종 게시 위치.
-      placeholder: "게임 실황 / 팟캐스트 / 강의 / 숏드라마… 한 편에 약 40분, 최종적으로 B 站와 抖音에 게시합니다."
+      placeholder: "게임 실황 / 팟캐스트 / 강의 / 숏드라마… 한 편에 약 40분, 최종적으로 Bilibili와 Douyin에 게시합니다."
     validations:
       required: true
   - type: textarea

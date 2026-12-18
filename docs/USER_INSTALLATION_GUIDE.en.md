@@ -1,6 +1,6 @@
 # Installation and your first clips
 
-[简体中文](USER_INSTALLATION_GUIDE.md) · [README](../README.md) · [Troubleshooting](FAQ.en.md)
+[한국어](USER_INSTALLATION_GUIDE.md) · [README](../README.md) · [Troubleshooting](FAQ.en.md)
 
 ## Choose how to run AutoClip
 
@@ -45,7 +45,7 @@ Subtitle analysis is the default and suits interviews, podcasts, and courses. As
 
 ## See the example, then use your own clip
 
-After install, when the home screen has no projects, click “See an example project” (“用示例项目看看效果”). The example is inside the installer (`source.mp4` and `source.srt`) and needs no API key.
+After install, when the home screen has no projects, click “See an example project”. The example is inside the installer (`source.mp4` and `source.srt`) and needs no API key.
 
 Then use a short video you are allowed to use:
 

@@ -118,7 +118,7 @@ def test_clip_windows_resume_after_failure_without_replaying_completed_windows(t
         {
             "start_time": f"00:00:{index * 10:02d},000",
             "end_time": f"00:00:{index * 10 + 9:02d},000",
-            "text": f"完整句子 {index}。",
+            "text": f"온전한 문장 {index}.",
         }
         for index in range(4)
     ]
@@ -282,7 +282,7 @@ def test_step2_partial_split_does_not_publish_a_root_cache_hit(tmp_path):
         srt_text = (input_data or {}).get("srt_text", "")
         if len(srt_text) >= 1200:
             raise _http_error(413, "context_length_exceeded")
-        if "第1句" in srt_text:
+        if "제1문장" in srt_text:
             return json.dumps([{
                 "outline": "left survives",
                 "start_time": "00:00:00,000",

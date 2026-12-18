@@ -406,9 +406,9 @@ def _render_beat_inner_html(beat: OverlayBeat) -> str:
         )
     if beat.kind == "compounding_scale":
         start_yr = html_lib.escape(str(p.get("start_label", "2000")))
-        start_val = html_lib.escape(str(p.get("start_value", "$1,000 亿")))
+        start_val = html_lib.escape(str(p.get("start_value", "$1,000억")))
         end_yr = html_lib.escape(str(p.get("end_label", "Today")))
-        end_val = html_lib.escape(str(p.get("end_value", "$1 万亿")))
+        end_val = html_lib.escape(str(p.get("end_value", "$1조")))
         rate_note = html_lib.escape(str(p.get("rate_note", "~8% Compounding · 10×")))
         return (
             '<svg class="comp-svg" viewBox="0 0 420 210">'

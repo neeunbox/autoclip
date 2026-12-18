@@ -28,42 +28,42 @@ async def get_video_categories() -> Dict[str, Any]:
         "categories": [
             {
                 "value": "knowledge",
-                "name": "知识科普",
+                "name": "교육·과학",
                 "description": "과학, 기술, 역사, 문화 등 지식 콘텐츠",
                 "icon": "book",
                 "color": "#1890ff"
             },
             {
                 "value": "entertainment", 
-                "name": "娱乐休闲",
+                "name": "엔터테인먼트",
                 "description": "게임, 음악, 영화, 예능 등 엔터테인먼트 콘텐츠",
                 "icon": "play-circle",
                 "color": "#52c41a"
             },
             {
                 "value": "experience",
-                "name": "生活经验",
+                "name": "생활 경험",
                 "description": "생활 팁, 음식, 여행, 수공예 등 실용 콘텐츠",
                 "icon": "heart",
                 "color": "#fa8c16"
             },
             {
                 "value": "opinion",
-                "name": "观点评论",
+                "name": "의견·논평",
                 "description": "시사 논평, 의견 공유, 사회 이슈 등",
                 "icon": "message",
                 "color": "#722ed1"
             },
             {
                 "value": "business",
-                "name": "商业财经",
+                "name": "경제·금융",
                 "description": "비즈니스 분석, 경제 정보, 투자·재테크 등",
                 "icon": "dollar",
                 "color": "#13c2c2"
             },
             {
                 "value": "speech",
-                "name": "演讲访谈",
+                "name": "강연·인터뷰",
                 "description": "강연, 인터뷰, 대화 등 구어체 콘텐츠",
                 "icon": "sound",
                 "color": "#eb2f96"

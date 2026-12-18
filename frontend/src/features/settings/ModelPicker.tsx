@@ -96,7 +96,7 @@ export default function ModelPicker({ role, model, capability, connection, list,
       open={open} onDropdownVisibleChange={o => { setOpen(o); if (!o) setSearch('') }} onSearch={setSearch}
       placeholder={busy ? t('사용 가능한 모델을 가져오는 중…') : t(role === 'transcription' && connection?.provider !== 'compatible' ? '받아쓰기 모델 선택' : '모델을 선택하거나 검색하세요. 모델 이름을 직접 입력할 수도 있습니다')}
       loading={busy} optionFilterProp="value"
-      notFoundContent={t(role === 'cover' ? '该服务没有可用的生图模型。' : '暂无可用模型，请检查 API Key 后刷新。')}
+      notFoundContent={t(role === 'cover' ? '이 서비스에는 사용할 수 있는 이미지 모델이 없습니다.' : '사용할 수 있는 모델이 없습니다. API 키를 확인한 뒤 새로고침하세요.')}
       options={[...customOption, ...models.map(m => ({ value: m.id, label: optionLabel(m), disabled: role === 'transcription' && !m.asr_supported }))]}
       onChange={(value: string) => { if ((role === 'analysis' || role === 'vision') && isImageMarker(value)) return; onChange(value); setOpen(false) }} />
     {(actions || stale) && <div className="ac-model-control-action">

@@ -1,6 +1,6 @@
 # ModelGo 연결 안내(AutoClip)
 
-[English](MODELGO_SETUP.en.md) · **简体中文**
+[English](MODELGO_SETUP.en.md) · **한국어**
 
 **ModelGo**는 개발자, 팀, 기업을 위한 원스톱 AI 모델 통합 플랫폼입니다. API Key 하나로 Claude, GPT, Gemini, DeepSeek 같은 인기 텍스트 모델과 이미지·음성·영상 멀티모달 모델을 호출할 수 있고, OpenAI와 Anthropic 프로토콜을 완전히 지원합니다. 서비스 가용성은 99.99%이며, 연중무휴 24시간 기술 지원과 건별 청구서/예산 상한 관리를 제공합니다.
 

@@ -1,4 +1,4 @@
-"""Whisper 런타임安装：只装 wheel，Windows 钉版本，源码编译立刻停，官方源失败换镜像。"""
+"""Whisper 런타임 설치: wheel만 설치하고, Windows에서는 버전을 고정하며, 소스 컴파일은 즉시 멈추고, 공식 소스가 실패하면 미러로 바꿉니다."""
 import sys
 
 import pytest

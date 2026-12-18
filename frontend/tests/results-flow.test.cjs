@@ -30,17 +30,17 @@ function tracker() {
 }
 
 test('a clip reason never becomes an event property', () => {
-  const props = workflow.safeStudioProperties({ evidence: '完整讲完一个例子', title: '私人标题', share_target: 'copy_and_save', artifact_type: 'cover_3x4', ttfc_ms: 1200 })
+  const props = workflow.safeStudioProperties({ evidence: '예시 하나를 전체 설명', title: '비공개 제목', share_target: 'copy_and_save', artifact_type: 'cover_3x4', ttfc_ms: 1200 })
   assert.equal(JSON.stringify(props).includes('전체'), false)
-  assert.equal(JSON.stringify(props).includes('私人'), false)
+  assert.equal(JSON.stringify(props).includes('비공개'), false)
   assert.equal(props.share_target, 'copy_and_save')
   assert.equal(props.artifact_type, 'cover_3x4')
   assert.equal(props.ttfc_ms, 1200)
 })
 
 test('the combined caption adds a credit line without replacing the post', () => {
-  const text = pack.captionWithCredit('标题\n\n简介', 'xiaohongshu')
-  assert.match(text, /^标题/)
+  const text = pack.captionWithCredit('제목\n\n소개', 'xiaohongshu')
+  assert.match(text, /^제목/)
   assert.match(text, /AutoClip으로 편집/)
   assert.match(pack.captionWithCredit('Title', 'tiktok'), /Made with AutoClip/)
   assert.equal(pack.coverArtifact('xiaohongshu'), 'cover_3x4')
@@ -92,7 +92,7 @@ test('saving a pack records combined, and the 3:4 cover only for Xiaohongshu', a
 test('first-clip time uses the backend finish time and stays quiet until the flag is assigned', () => {
   const snapshot = {
     generation: { created_at: '2026-10-09T00:00:00Z', status: 'rendering' },
-    drafts: [{ id: 'd1', title: '不要上传', packaging: { template: 'interview_zh' } }],
+    drafts: [{ id: 'd1', title: '올리지 마세요', packaging: { template: 'interview_zh' } }],
     jobs: [{ job_id: 'j1', status: 'completed', finished_at: '2026-10-09T00:01:30Z', duration_ms: 40000 }],
     output_variants: [{ id: 'v1', draft_id: 'd1', render_job_id: 'j1', strategy_id: 'xiaohongshu', status: 'completed' }],
   }
@@ -101,7 +101,7 @@ test('first-clip time uses the backend finish time and stays quiet until the fla
   assert.equal(ready.strategy_id, 'xiaohongshu')
   assert.equal(ready.template, 'interview_zh')
   assert.equal(ready.stage_ms_render, 40000)
-  assert.equal(JSON.stringify(ready).includes('不要上传'), false)
+  assert.equal(JSON.stringify(ready).includes('올리지 마세요'), false)
   assert.equal(workflow.firstClipReady({ ...snapshot, jobs: [{ job_id: 'j1', status: 'completed', duration_ms: 10 }] }), null)
 
   const { current, events } = tracker()

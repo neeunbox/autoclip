@@ -16,15 +16,15 @@ from backend.tests.test_cover import _project, data_dir, fake_frame  # noqa: F40
 @pytest.mark.parametrize(
     "observed",
     [
-        "最好的12个月",
-        "最好的12个月？记者",
-        "最好的13个月？",
-        "最坏的12个月？",
-        "最好的12个月？最好的12个月？",
+        "최고의 12개월",
+        "최고의 12개월? 기자",
+        "최고의 13개월?",
+        "최악의 12개월?",
+        "최고의 12개월? 최고의 12개월?",
     ],
 )
 def test_copy_is_a_whitelist(observed):
-    assert not cb.matches(observed, "最好的12个月？")
+    assert not cb.matches(observed, "최고의 12개월?")
     assert not cb.matches("can do it", "cannot do it")
     assert cb.matches("I LOVE\nCOMPETITION", "I LOVE COMPETITION")
 
@@ -66,7 +66,7 @@ def test_wrong_text_retries_with_same_photo_and_delivers_target_size(data_dir, f
     )
     monkeypatch.setattr(cover, "load_config", lambda: cfg)
     requests = []
-    title = "最好的12个月？"
+    title = "최고의 12개월?"
 
     def generate(*, request, **_):
         requests.append(request)
@@ -78,7 +78,7 @@ def test_wrong_text_retries_with_same_photo_and_delivers_target_size(data_dir, f
         monkeypatch.setattr(
             cover,
             "read_image_text",
-            lambda **_: title.rstrip("？") if len(requests) == 1 else title,
+            lambda **_: title.rstrip("?") if len(requests) == 1 else title,
         )
         cover.generate_cover(project_id="p1", clip_id="1", title=title)
         meta = cover.read_cover_meta("p1", "1", "bilibili")
@@ -195,7 +195,7 @@ def test_failed_replacement_preserves_previous_file_and_records_unavailable(data
     from backend.core.image_providers import ImageError
 
     _project(data_dir)
-    prior = cover.generate_cover(project_id="p1", clip_id="1", title="保留原图", force_local=True)
+    prior = cover.generate_cover(project_id="p1", clip_id="1", title="원본 이미지 유지", force_local=True)
     meta = cover.meta_path("p1", "1", "bilibili")
     before = meta.read_bytes()
     cfg = cover.CoverConfig(
@@ -210,7 +210,7 @@ def test_failed_replacement_preserves_previous_file_and_records_unavailable(data
     monkeypatch.setattr(cover, "read_image_text", fail)
     with pytest.raises(cover.ModelCoverRejected):
         cover.generate_cover(
-            project_id="p1", clip_id="1", title="换封面？", design_options='{"mode":"editorial_edit"}'
+            project_id="p1", clip_id="1", title="커버 교체?", design_options='{"mode":"editorial_edit"}'
         )
     assert meta.read_bytes() == before and cover.get_cover("p1", "1")["path"] == prior["path"]
     rejection = json.loads(meta.with_suffix(".last-failure.json").read_text())
@@ -257,7 +257,7 @@ def test_model_request_is_independent_of_local_poster_geometry(fake_frame):
 
 def test_local_face_collision_does_not_block_editorial_image_request(fake_frame, monkeypatch):
     def collision(_brief):
-        raise ValueError("画幅与文字要求冲突，无法保留清晰脸部")
+        raise ValueError("화면비와 문구 요구가 충돌하여 선명한 얼굴을 남길 수 없습니다")
 
     monkeypatch.setattr(cb, "_measure", collision)
     b = brief(fake_frame)

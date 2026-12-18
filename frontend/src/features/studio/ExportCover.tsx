@@ -77,7 +77,7 @@ export function resolvedCoverTitle(headline: string | null, savedTitle: string, 
   return raw.trim() || undefined
 }
 
-/** Visual Cover Image Generator: preview + lightbox, mode (排版 / AI 生成), visual frame thumbnails, title, and style. */
+/** Visual Cover Image Generator: preview + lightbox, mode (레이아웃 / AI 생성), visual frame thumbnails, title, and style. */
 export default function ExportCover({ projectId, job, variant, coverStamp = 0, currentTime, onCoverChanged }: Props) {
   const clip = `studio-${job.job_id}`
   const platform = exportCoverSlot(job)

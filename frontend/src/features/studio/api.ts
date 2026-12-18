@@ -195,7 +195,7 @@ signal); every HTTP answer (even a 500) is seen. */
     workflow.watch('studio-screen', pid, undefined, undefined, props, true, _result.analysis_run_id)
     if (automatic) workflow.watch('studio-generation', pid, undefined, undefined, props, false, _result.analysis_run_id)
   }, workflow.context(pid)),
-  /** The failed-state 「重试」/「继续制作」 (#419): one backend retry command; the receipt carries retry_of. A manual
+  /** The failed-state 「다시 시도」/「제작 계속」 (#419): one backend retry command; the receipt carries retry_of. A manual
    * project's production receipt is bound immediately when the list resumes a confirmed plan,
    * or at the next confirmation when screening is required. */
   retry: (pid: string, opts?: { scope?: 'project'; retry_kind?: 'same' | 'switch_model' | 'after_install'; fresh?: boolean }) => observeStudioOperation('studio_rescreen', () => api.post<unknown, RetryReceipt & { analysis_run_id?: string }>(`/studio/${pid}/retry`, { scope: opts?.scope || 'analysis', idempotency_key: retryKey(), fresh: !!opts?.fresh }), (result, props) => {

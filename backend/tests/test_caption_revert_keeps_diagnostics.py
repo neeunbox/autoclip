@@ -28,7 +28,7 @@ def test_caption_correction_routes_are_gone_and_diagnostics_routes_remain():
 def test_draft_saved_with_caption_correction_fields_loads_without_keeping_them():
     payload = {
         'id': 'd1',
-        'title': '保留的标题',
+        'title': '유지할 제목',
         'ending_review_required': True,
         'scenes': [{
             'id': 's1', 'start': 1.0, 'end': 3.0,
@@ -40,12 +40,12 @@ def test_draft_saved_with_caption_correction_fields_loads_without_keeping_them()
         'packaging': {
             'template': 'interview_zh',
             'audience_language': 'zh',
-            'untranslated_cues': [{'start': 1.0, 'end': 2.0, 'text': '漏译'}],
+            'untranslated_cues': [{'start': 1.0, 'end': 2.0, 'text': '번역 누락'}],
             'translation_status': 'partial',
             'translated_rows': 1,
             'translation_total_rows': 2,
             'cues': [{
-                'start': 1.0, 'end': 2.0, 'text': '保留的字幕',
+                'start': 1.0, 'end': 2.0, 'text': '유지할 자막',
                 'source_id': 'b' * 64, 'source_text': 'source line', 'manually_edited': True,
             }],
         },
@@ -53,14 +53,14 @@ def test_draft_saved_with_caption_correction_fields_loads_without_keeping_them()
     draft = Draft.model_validate(payload)
     dumped = draft.model_dump()
     assert 'ending_review_required' not in dumped
-    assert dumped['title'] == '保留的标题'
+    assert dumped['title'] == '유지할 제목'
     scene = dumped['scenes'][0]
     assert scene['id'] == 's1' and 'caption_end' not in scene
     packaging = dumped['packaging']
     for key in ('untranslated_cues', 'translation_status', 'translated_rows', 'translation_total_rows'):
         assert key not in packaging
     cue = packaging['cues'][0]
-    assert cue['text'] == '保留的字幕'
+    assert cue['text'] == '유지할 자막'
     assert cue['source_text'] == 'source line'
     assert 'source_id' not in cue and 'manually_edited' not in cue
     with pytest.raises(ValidationError):

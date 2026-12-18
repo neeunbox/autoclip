@@ -1,8 +1,8 @@
-"""文件 SQLite 不能再把连接囤在 QueuePool 里（#175）。
+"""파일 SQLite는 더 이상 연결을 QueuePool에 쌓아 두면 안 된다(#175).
 
-桌面端多个入口同时打出 QueuePool limit of size 5 overflow 10 reached。
-根因是 next(get_db()) 丢掉生成器，finally 里的 close() 不会执行，连接不归还。
-症状栈停在 get_multi，漏的是更早打开、没关掉的会话。
+데스크톱의 여러 진입점에서 동시에 QueuePool limit of size 5 overflow 10 reached가 났다.
+근본 원인은 next(get_db())가 제너레이터를 버려 finally의 close()가 실행되지 않고 연결이 반환되지 않는 것이다.
+증상 스택은 get_multi에서 멈추지만, 새는 것은 더 일찍 열고 닫지 않은 세션이다.
 """
 
 from contextlib import contextmanager
@@ -44,7 +44,7 @@ def test_configured_engine_matches_url():
 
 
 def test_abandoned_get_db_exhausts_queue_pool_session_scope_does_not(tmp_path):
-    """同一条小池：丢掉生成器会超时；session_scope 可以反复借用。"""
+    """같은 작은 풀에서 제너레이터를 버리면 시간이 초과되고, session_scope는 반복해서 빌려 쓸 수 있다."""
     engine = create_engine(
         f"sqlite:///{tmp_path / 'pool.db'}",
         connect_args={"check_same_thread": False},

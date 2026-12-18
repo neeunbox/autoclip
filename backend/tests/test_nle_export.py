@@ -23,15 +23,15 @@ def _sample_draft(**overrides) -> Draft:
     base = dict(
         id='draft-nle-1',
         revision=3,
-        title='访谈高光 01 / Demo',
+        title='인터뷰 하이라이트 01 / Demo',
         aspect='portrait',
         layout='crop',
         crop_x=0.75,
         original_audio=True,
         subtitles=True,
         scenes=[
-            Scene(id='sc1', label='开场钩子', start=0.0, end=5.0, crop_x=0.75),
-            Scene(id='sc2', label='核心观点', start=10.0, end=18.0, crop_x=0.25),
+            Scene(id='sc1', label='오프닝 훅', start=0.0, end=5.0, crop_x=0.75),
+            Scene(id='sc2', label='핵심 관점', start=10.0, end=18.0, crop_x=0.25),
         ],
         packaging=Packaging(
             template='interview_zh',

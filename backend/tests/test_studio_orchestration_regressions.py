@@ -17,12 +17,12 @@ def test_boundary_refinement_caps_model_calls_respects_local_concurrency_and_deg
 
     # 1. Local concurrency=1 must serialize refine_clips workers (never >1 in flight).
     rows = [
-        (0.0, 5.0, "第一句话。"),
-        (5.0, 10.0, "第二句话。"),
-        (10.0, 15.0, "第三句话。"),
-        (15.0, 20.0, "第四句话。"),
-        (20.0, 25.0, "第五句话。"),
-        (25.0, 30.0, "第六句话。"),
+        (0.0, 5.0, "첫 번째 말입니다."),
+        (5.0, 10.0, "두 번째 말입니다."),
+        (10.0, 15.0, "세 번째 말입니다."),
+        (15.0, 20.0, "네 번째 말입니다."),
+        (20.0, 25.0, "다섯 번째 말입니다."),
+        (25.0, 30.0, "여섯 번째 말입니다."),
     ]
     in_flight = 0
     peak_in_flight = 0
@@ -50,7 +50,7 @@ def test_boundary_refinement_caps_model_calls_respects_local_concurrency_and_deg
     # 2. _drafts_from_content_clips caps LLM boundary polish to AUTO_RENDER_LIMIT while keeping all clips.
     called_counts = {"n": 0}
     monkeypatch.setattr("backend.services.publish_export._load_srt_entries", lambda _pid: [
-        {"start_time": f"00:{i:02d}:00,000", "end_time": f"00:{i:02d}:50,000", "text": f"段落 {i}。"}
+        {"start_time": f"00:{i:02d}:00,000", "end_time": f"00:{i:02d}:50,000", "text": f"단락 {i}."}
         for i in range(20)
     ])
     monkeypatch.setattr(jobs, "source", lambda _pid: SimpleNamespace(exists=lambda: False))

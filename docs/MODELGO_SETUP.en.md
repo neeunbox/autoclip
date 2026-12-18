@@ -1,6 +1,6 @@
 # ModelGo Setup Guide (AutoClip)
 
-**English** · [简体中文](MODELGO_SETUP.md)
+**English** · [한국어](MODELGO_SETUP.md)
 
 **ModelGo** is an all-in-one AI model gateway for developers, teams, and enterprises. With one API key, you can call leading text models (Claude, GPT, Gemini, DeepSeek) alongside multimodal image, audio, and video models. It supports both OpenAI and Anthropic protocols with 99.99% uptime, 24/7 engineering support, per-call billing visibility, and budget spend caps.
 

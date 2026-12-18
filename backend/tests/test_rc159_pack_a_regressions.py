@@ -146,7 +146,7 @@ def test_settings_test_vision_user_facing_error_returns_200_vision_unsupported(t
     )
 
     def fail_vision(*_a, **_k):
-        raise intelligence.UserFacingError('接口已响应，但图像识别测试未通过；请确认所选模型支持图片输入')
+        raise intelligence.UserFacingError('인터페이스는 응답했지만 이미지 인식 테스트를 통과하지 못했습니다. 선택한 모델이 이미지 입력을 지원하는지 확인해 주세요')
 
     monkeypatch.setattr(vision_settings, 'test', fail_vision)
 

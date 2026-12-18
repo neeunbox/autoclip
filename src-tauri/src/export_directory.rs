@@ -132,7 +132,7 @@ mod tests {
     #[test]
     fn selection_survives_a_fresh_disk_read_and_reset() {
         let temp = Sandbox::new();
-        let directory = temp.folder("成片 folder");
+        let directory = temp.folder("완성본 folder");
         let downloads = temp.folder("Downloads");
         save(&temp.config(), Some(&directory)).unwrap();
         assert_eq!(read(&temp.config()).unwrap(), Some(directory.clone()));

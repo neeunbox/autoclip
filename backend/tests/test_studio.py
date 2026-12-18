@@ -56,7 +56,7 @@ def test_visual_refinement_uses_valid_source_timestamps(root,monkeypatch):
     calls=[]
     monkeypatch.setattr(intelligence,'_probe',lambda _: {'duration':30})
     monkeypatch.setattr(intelligence,'sample',lambda video,times,folder: calls.append(times) or [])
-    responses=iter([{'events':[{'id':'e1','label':'避障','start':5,'end':20,'evidence':'障碍密集'}]}, {'events':[{'id':'r','label':'连续避障','start':6,'end':19,'evidence':'复核'}]}])
+    responses=iter([{'events':[{'id':'e1','label':'장애물 회피','start':5,'end':20,'evidence':'장애물이 밀집함'}]}, {'events':[{'id':'r','label':'연속 장애물 회피','start':6,'end':19,'evidence':'재확인'}]}])
     monkeypatch.setattr(intelligence,'vision_call',lambda _, **_kwargs: next(responses))
     stages=[]
     events, coverage=intelligence.analyze(Path('unused'),Preferences(goal='highlight'),stages.append)
@@ -153,7 +153,7 @@ def test_translation_is_applied_and_warning_for_missing_srt(root,source,monkeypa
     from backend.services.studio import render
     monkeypatch.setattr(render,'text_json',lambda *args: {'title':'A new opening','subtitles':[]})
     if not render.resolve_cjk_font(): pytest.skip('No title font')
-    d=draft(language='en',hook='新开头');d.subtitles=True
+    d=draft(language='en',hook='새 오프닝');d.subtitles=True
     result=render.render_draft('p1',source,d,'translated',lambda _:None)
     assert result['warnings']==['원본에 사용 가능한 자막이 없어 자막을 삽입하지 않았습니다.']
     assert (root/'output'/'studio'/'translated.mp4').stat().st_size>0
@@ -239,7 +239,7 @@ def test_visual_import_worker_persists_project_status(client,root,source,monkeyp
     from backend.core.database import SessionLocal
     from backend.models.project import Project, ProjectStatus
     monkeypatch.setattr(intelligence,'ready',lambda:True)
-    monkeypatch.setattr(jobs,'analyze',lambda *a: ([Scene(id='e1',label='真实事件',start=0,end=1)],{}))
+    monkeypatch.setattr(jobs,'analyze',lambda *a: ([Scene(id='e1',label='실제 사건',start=0,end=1)],{}))
     class Immediate:
         def submit(self,fn,*args,**kwargs): fn(*args,**kwargs)
     monkeypatch.setattr(jobs,'executor',Immediate())
@@ -258,9 +258,9 @@ def test_visual_import_worker_persists_project_status(client,root,source,monkeyp
     assert client.get('/studio/'+pid+'/source').status_code==200
 
 def test_duplicate_copies_unsaved_edits_preserving_parent_and_exports(client):
-    original = client.post('/studio/p1/drafts', json={'clip_ids': ['c2', 'c1'], 'title': '原版'}).json()
+    original = client.post('/studio/p1/drafts', json={'clip_ids': ['c2', 'c1'], 'title': '원본'}).json()
     store.change('p1', lambda state: state['jobs'].append({'job_id': 'old-export', 'draft_id': original['id'], 'revision': 1, 'status': 'completed', 'snapshot': original}))
-    snapshot = {**original, 'hook': '未保存的新开头', 'scenes': list(reversed(original['scenes']))}
+    snapshot = {**original, 'hook': '저장하지 않은 새 오프닝', 'scenes': list(reversed(original['scenes']))}
     response = client.post('/studio/p1/drafts/' + original['id'] + '/duplicate', json={'draft': snapshot, 'title': '  English variant  ', 'language': 'en'})
     assert response.status_code == 200, response.text
     copied = response.json()
@@ -471,7 +471,7 @@ def test_title_wrapping_bounds_and_literal_text():
         lines,size=title_layout(text,'impact',1080,1920)
         assert 1<=len(lines)<=3
         assert all(text_width(line)*size <= 1080*.80+.1 for line in lines)
-    with pytest.raises(ValueError,match='너무 깁니다'): title_layout('非常长的文字'*100,'card',1080,1920)
+    with pytest.raises(ValueError,match='너무 깁니다'): title_layout('아주 긴 글자'*100,'card',1080,1920)
 
 
 @pytest.mark.parametrize('style,x,expected', [('impact',.5,'blue'),('card',0,'red')])

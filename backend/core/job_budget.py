@@ -2,7 +2,7 @@
 
 A single provider read may wait 600s and the SDK may retry it once. The manager
 can retry that whole attempt again, and a job makes several calls. Without a
-cap the Studio screen stays on 「正在制作可发布成片」. One production tracked
+cap the Studio screen stays on 「게시할 영상을 만드는 중」. One production tracked
 job and one render tracked job each get this budget, so boundaries, burned
 captions, post copy, packaging and render model calls share it with the content
 pipeline. Local Whisper and ffmpeg / HTML template encode are paused: they are

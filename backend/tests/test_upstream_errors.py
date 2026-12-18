@@ -1,4 +1,4 @@
-"""上游错误分类契约：各家真实信封样例。不触及调用链。"""
+"""상위 서비스 오류 분류 계약: 업체별 실제 응답 봉투 예시. 호출 체인은 건드리지 않는다."""
 from __future__ import annotations
 
 import json
@@ -318,7 +318,7 @@ def test_every_type_has_hint_and_closed_set():
 
 @pytest.mark.stdlib_only
 def test_model_call_error_code_separates_auth_from_missing_configuration():
-    """401/403 使用独立鉴权失败码；402 仍是 provider_error。"""
+    """401/403은 별도의 인증 실패 코드를 쓰고, 402는 그대로 provider_error다."""
     from backend.pipeline.failures import model_call_error_code
 
     def _err(status: int) -> Exception:

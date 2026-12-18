@@ -216,7 +216,7 @@ def test_build_routing_summary_maps_raw_builtin_provider_slug_to_friendly_name()
     summary = build_routing_summary(settings)
     assert summary["primary_provider"] == "dashscope"
     assert summary["primary_provider_name"] != "dashscope"
-    assert "百炼" in summary["primary_provider_name"] or "Bailian" in summary["primary_provider_name"]
+    assert "바이롄" in summary["primary_provider_name"] or "Bailian" in summary["primary_provider_name"]
 
     custom_conn = SimpleNamespace(id="c2", provider="compatible", name="My Relay", api_key="sk-test", base_url="https://example.com")
     custom_settings = SimpleNamespace(

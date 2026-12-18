@@ -63,9 +63,9 @@ def test_pipeline_resume_reuses_transcribed_srt_in_metadata_and_clears_on_fresh(
     video = raw_dir / "source_clip.mp4"
     video.write_bytes(b"video-bytes")
     meta_srt = meta_dir / "source_clip.srt"
-    meta_srt.write_text("1\n00:00:00,000 --> 00:00:05,000\n你好，这是一句完整台词。\n", encoding="utf-8")
+    meta_srt.write_text("1\n00:00:00,000 --> 00:00:05,000\n안녕하세요, 온전한 대사 한 문장입니다.\n", encoding="utf-8")
     (meta_dir / "step4_titles.json").write_text(
-        json.dumps([{"id": "1", "start_time": "00:00:00,000", "end_time": "00:00:05,000", "generated_title": "开场"}]),
+        json.dumps([{"id": "1", "start_time": "00:00:00,000", "end_time": "00:00:05,000", "generated_title": "오프닝"}]),
         encoding="utf-8",
     )
     pipeline_resume.write_stamp(meta_dir, video=video, extra={"srt_origin": "asr"})
@@ -84,7 +84,7 @@ def test_pipeline_resume_reuses_transcribed_srt_in_metadata_and_clears_on_fresh(
 
     # Fresh redo must delete generated metadata SRT while preserving any user-attached raw/input.srt.
     attached = raw_dir / "input.srt"
-    attached.write_text("1\n00:00:00,000 --> 00:00:02,000\n用户上传字幕\n", encoding="utf-8")
+    attached.write_text("1\n00:00:00,000 --> 00:00:02,000\n사용자가 올린 자막\n", encoding="utf-8")
     pipeline_resume.write_stamp(meta_dir, video=video, extra={"srt_origin": "attached"})
     pipeline_resume.clear_pipeline_cache(meta_dir, raw_dir=raw_dir)
     assert not meta_srt.exists()
@@ -153,7 +153,7 @@ def test_manual_content_goal_with_zero_drafts_fails_with_timeline_empty(monkeypa
     monkeypatch.setattr(
         jobs,
         "run_content",
-        lambda *a, **k: [{"id": "1", "start_time": "00:00:05,000", "end_time": "00:00:35,000", "generated_title": "窗口外"}],
+        lambda *a, **k: [{"id": "1", "start_time": "00:00:05,000", "end_time": "00:00:35,000", "generated_title": "창 밖"}],
     )
 
     jobs._produce_selected(pid, plan)

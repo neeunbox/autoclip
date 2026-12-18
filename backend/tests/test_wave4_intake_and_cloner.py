@@ -98,7 +98,7 @@ def test_start_clone_job_handles_enospc_and_timeout_gracefully(tmp_path: Path, m
     )
     job = cloner.start_clone_job(prompt_hint="clean editorial", render_preview=False, sync_run=True)
     assert job["status"] == "failed"
-    assert "磁盘空间不足" in (job.get("error") or "")
+    assert "디스크 공간이 부족" in (job.get("error") or "")
 
     monkeypatch.setattr(
         cloner,

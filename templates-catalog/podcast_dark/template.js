@@ -1,4 +1,4 @@
-/* 다크 팟캐스트(暗黑播客). Powered by ACTemplate SDK; pure function of (fill, t). */
+/* 다크 팟캐스트. Powered by ACTemplate SDK; pure function of (fill, t). */
 (function () {
   var state = {};
   function $(id) { return document.getElementById(id); }

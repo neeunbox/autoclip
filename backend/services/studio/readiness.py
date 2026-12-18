@@ -144,7 +144,7 @@ def _whisper_ready_fallback() -> dict | None:
                 continue
             seen.add(candidate)
             if candidate in manager.model_configs and manager.get_local_model_path(candidate) is not None:
-                return _check(True, 'whisper_installed', label=f'本地 {candidate}', fallback_from='sensevoice_local')
+                return _check(True, 'whisper_installed', label=f'로컬 {candidate}', fallback_from='sensevoice_local')
     except Exception:  # noqa: BLE001
         return None
     return None
@@ -157,7 +157,7 @@ def _transcription(settings: ai_models.ModelSettings) -> dict:
     if choice.provider == 'whisper_local':
         from backend.services import whisper_runtime
         model = choice.model or 'base'
-        label = f'本地 {model}'
+        label = f'로컬 {model}'
         status = whisper_runtime.get_status().get('status')
         if status == 'installed':
             model_check = {**_whisper_model(model), 'label': label}

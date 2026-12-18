@@ -264,49 +264,49 @@ def create_app(mode: str = "web") -> FastAPI:
             "categories": [
                 {
                     "value": "default",
-                    "name": "默认",
+                    "name": "기본값",
                     "description": "일반 영상 콘텐츠 처리",
                     "icon": "🎬",
                     "color": "#4facfe"
                 },
                 {
                     "value": "knowledge",
-                    "name": "知识科普",
+                    "name": "교육·과학",
                     "description": "과학, 기술, 역사, 문화 등 지식 콘텐츠",
                     "icon": "📚",
                     "color": "#52c41a"
                 },
                 {
                     "value": "entertainment",
-                    "name": "娱乐",
+                    "name": "엔터테인먼트",
                     "description": "게임, 음악, 영화 등 엔터테인먼트 콘텐츠",
                     "icon": "🎮",
                     "color": "#722ed1"
                 },
                 {
                     "value": "business",
-                    "name": "商业",
+                    "name": "비즈니스",
                     "description": "비즈니스, 창업, 투자 등 비즈니스 콘텐츠",
                     "icon": "💼",
                     "color": "#fa8c16"
                 },
                 {
                     "value": "experience",
-                    "name": "经验分享",
+                    "name": "경험 공유",
                     "description": "개인 경험, 삶의 깨달음 등 경험 콘텐츠",
                     "icon": "🌟",
                     "color": "#eb2f96"
                 },
                 {
                     "value": "opinion",
-                    "name": "观点评论",
+                    "name": "의견·논평",
                     "description": "시사 논평, 의견 분석 등 논평 콘텐츠",
                     "icon": "💭",
                     "color": "#13c2c2"
                 },
                 {
                     "value": "speech",
-                    "name": "演讲",
+                    "name": "강연",
                     "description": "공개 강연, 강좌 등 강연 콘텐츠",
                     "icon": "🎤",
                     "color": "#f5222d"

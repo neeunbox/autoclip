@@ -67,7 +67,7 @@ class AutoPipelineService:
                 # 실행 중인 작업이 이미 있는지 확인
                 existing_task = db.query(Task).filter(
                     Task.project_id == project_id,
-                    Task.name == "自动视频处理流水线",
+                    Task.name == "자동 영상 처리 파이프라인",
                     Task.status.in_([TaskStatus.PENDING, TaskStatus.RUNNING])
                 ).first()
                 
@@ -166,11 +166,11 @@ class AutoPipelineService:
         try:
             task = Task(
                 project_id=project_id,
-                name="自动视频处理流水线",
+                name="자동 영상 처리 파이프라인",
                 task_type="video_processing",
                 status=TaskStatus.PENDING,
                 progress=0.0,
-                current_step="初始化",
+                current_step="초기화",
                 priority=0,
                 metadata={
                     "auto_started": True,

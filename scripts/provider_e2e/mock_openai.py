@@ -45,18 +45,18 @@ def classify_injected_fault(fault: str) -> ClassifiedUpstreamError | None:
 def classify(text: str) -> str:
     if 'final_score' in text or 'recommend_reason' in text:
         return 'scores'
-    if 'title_hint' in text or '为 platforms' in text:
+    if 'title_hint' in text or 'platforms의 각 플랫폼' in text:
         return 'posts'
     if 'start_time' in text and 'end_time' in text:
         return 'timeline'
-    if '标题党' in text or '最佳标题' in text:
+    if '낚시성 제목' in text or '최고 제목' in text:
         return 'titles'
     return 'outline'
 
 
 def _ids_from(text: str) -> list[str]:
     try:
-        marker = '输入内容：'
+        marker = '입력 내용:'
         raw = text.split(marker, 1)[1] if marker in text else text
         start = raw.find('[')
         end = raw.rfind(']')
@@ -73,7 +73,7 @@ def _ids_from(text: str) -> list[str]:
 
 def _titles_from(text: str) -> list[str]:
     try:
-        marker = '输入内容：'
+        marker = '입력 내용:'
         raw = text.split(marker, 1)[1] if marker in text else text
         start = raw.find('[')
         end = raw.rfind(']')
@@ -88,14 +88,14 @@ def _titles_from(text: str) -> list[str]:
             title = item.get('outline') or item.get('title')
             if isinstance(title, str) and title.strip():
                 titles.append(title.strip())
-    return titles or ['测试话题']
+    return titles or ['테스트 주제']
 
 
 def completion_body(text: str) -> str:
     kind = classify(text)
     if kind == 'outline':
         return json.dumps([
-            {'title': '测试话题：完整观点', 'subtopics': ['引入主题', '核心结论']},
+            {'title': '테스트 주제: 완결된 관점', 'subtopics': ['주제 소개', '핵심 결론']},
         ], ensure_ascii=False)
     if kind == 'timeline':
         title = _titles_from(text)[0]
@@ -104,18 +104,18 @@ def completion_body(text: str) -> str:
         ], ensure_ascii=False)
     if kind == 'scores':
         return json.dumps([
-            {'id': clip_id, 'outline': '测试话题：完整观点', 'final_score': 0.92,
-             'recommend_reason': '结构完整，适合切成一条成片。'}
+            {'id': clip_id, 'outline': '테스트 주제: 완결된 관점', 'final_score': 0.92,
+             'recommend_reason': '구성이 완결되어 클립 하나로 자르기에 알맞습니다.'}
             for clip_id in _ids_from(text)
         ], ensure_ascii=False)
     if kind == 'titles':
-        return json.dumps({clip_id: f'测试成片标题 {clip_id}' for clip_id in _ids_from(text)}, ensure_ascii=False)
+        return json.dumps({clip_id: f'테스트 완성본 제목 {clip_id}' for clip_id in _ids_from(text)}, ensure_ascii=False)
     return json.dumps({
         'posts': {
             'original': {
-                'title': '测试成片标题',
-                'description': '本地 mock 生成的发布文案。',
-                'tags': ['测试', '回归', '出片'],
+                'title': '테스트 완성본 제목',
+                'description': '로컬 mock이 만든 게시 문구입니다.',
+                'tags': ['테스트', '회귀', '출력'],
             }
         }
     }, ensure_ascii=False)

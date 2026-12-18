@@ -26,7 +26,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-REPO = os.environ.get("AUTOCLIP_REPO", "zhouxiaoka/autoclip")
+REPO = os.environ.get("AUTOCLIP_REPO", "neeunbox/autoclip-ko")
 POSTHOG_HOST = os.environ.get("POSTHOG_HOST", "https://us.posthog.com").rstrip("/")
 DEFAULT_PROJECT_ID = "450605"
 MAX_PER_RUN = 20
@@ -51,7 +51,7 @@ UUID_RE = re.compile(
     re.I,
 )
 ID_RE = re.compile(
-    r"(?:反馈编号：\s*|<!--\s*feedback-id:\s*)([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})",
+    r"(?:의견 번호:\s*|<!--\s*feedback-id:\s*)([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})",
     re.I,
 )
 SECRET_RE = re.compile(
@@ -161,38 +161,38 @@ def normalize_event(raw: dict[str, Any]) -> dict[str, str] | None:
 
 
 def title_for(item: dict[str, str]) -> str:
-    prefix = "[想法] " if item["category"] == "idea" else "[反馈] "
-    line = " ".join(item["text"].split())[:60] or "应用内反馈"
+    prefix = "[아이디어] " if item["category"] == "idea" else "[의견] "
+    line = " ".join(item["text"].split())[:60] or "앱 내 의견"
     return (prefix + line)[:120]
 
 
 def public_body(item: dict[str, str]) -> str:
     lines = [
-        "来自应用内反馈，由自动收件写入。",
+        "앱 내 의견이며 자동 수집으로 작성되었습니다.",
         "",
-        f"反馈编号：{item['feedback_id']}",
+        f"의견 번호: {item['feedback_id']}",
         f"<!-- feedback-id:{item['feedback_id']} -->",
         "",
         item["text"],
         "",
-        "环境",
-        f"- 版本：{item['version'] or '未知'}",
-        f"- 系统：{item['os'] or '未知'} / {item['arch'] or '未知'}",
-        f"- 来源：{item['source'] or '未知'}",
+        "환경",
+        f"- 버전: {item['version'] or '알 수 없음'}",
+        f"- 시스템: {item['os'] or '알 수 없음'} / {item['arch'] or '알 수 없음'}",
+        f"- 출처: {item['source'] or '알 수 없음'}",
     ]
     if item["stage"]:
-        lines.append(f"- 阶段：{item['stage']}")
+        lines.append(f"- 단계: {item['stage']}")
     if item.get("error_code"):
-        lines.append(f"- 错误码：{item['error_code']}")
+        lines.append(f"- 오류 코드: {item['error_code']}")
     if item.get("transcription_provider"):
         model = f" / {item['transcription_model']}" if item.get("transcription_model") else ""
-        lines.append(f"- 转写模型：{item['transcription_provider']}{model}")
+        lines.append(f"- 전사 모델: {item['transcription_provider']}{model}")
     if item["llm_provider"]:
         model = f" / {item['llm_model']}" if item["llm_model"] else ""
-        lines.append(f"- 模型：{item['llm_provider']}{model}")
+        lines.append(f"- 모델: {item['llm_provider']}{model}")
     if item["error_message"]:
-        lines.extend(["", "错误", item["error_message"]])
-    lines.extend(["", "邮箱留在维护者的收件记录里，不写在这条公开帖上。"])
+        lines.extend(["", "오류", item["error_message"]])
+    lines.extend(["", "이메일은 관리자의 수집 기록에만 남으며 이 공개 글에는 적지 않습니다."])
     return "\n".join(lines)
 
 
@@ -356,7 +356,7 @@ def fetch_known_ids() -> set[str]:
     texts = [item.get("body") or "" for item in issues or []]
     rc, out, err = _run([
         "gh", "issue", "list", "--repo", REPO, "--state", "all", "--limit", "30",
-        "--search", "反馈编号 in:body", "--json", "body",
+        "--search", "의견 번호 in:body", "--json", "body",
     ])
     if rc == 0:
         texts.extend((item.get("body") or "") for item in json.loads(out or "[]"))

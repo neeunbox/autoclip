@@ -31,10 +31,10 @@ def _import_guide_text(ir: NleTimelineIR, fmt: NleFormat) -> str:
         '- Premiere Pro / DaVinci Resolve: File -> Import -> Timeline / Project -> select timeline.xml, then drag subtitles.srt onto the caption track.\n'
         '- Final Cut Pro: File -> Import -> XML -> select timeline.fcpxml.\n'
         '- Jianying Pro / CapCut (5.x plain JSON drafts): extract the draft folder into your Jianying/CapCut draft directory and relaunch the app. If a newer 6.x version restricts plain JSON drafts, import the included timeline.xml + subtitles.srt instead.\n\n'
-        '--- 中文 ---\n'
-        '- Premiere Pro / 达芬奇：文件 -> 导入 -> 选择 timeline.xml，再将同目录 subtitles.srt 拖入字幕轨。\n'
-        '- Final Cut Pro：文件 -> 导入 -> XML -> 选择 timeline.fcpxml。\n'
-        '- 剪映专业版 / CapCut：将整个草稿文件夹解压放入剪映草稿目录后重启剪映即可打开（如新版剪映 6.x 对明文草稿有限制，可用同包附带的 timeline.xml + subtitles.srt 兜底）。\n'
+        '--- 한국어 ---\n'
+        '- Premiere Pro / 다빈치 리졸브: 파일 -> 가져오기 -> timeline.xml 선택 후, 같은 폴더의 subtitles.srt를 자막 트랙으로 끌어 놓으세요.\n'
+        '- Final Cut Pro: 파일 -> 가져오기 -> XML -> timeline.fcpxml 선택.\n'
+        '- Jianying Pro / CapCut: 초안 폴더 전체를 Jianying/CapCut 초안 폴더에 풀고 앱을 다시 시작하면 열립니다(6.x 새 버전이 일반 JSON 초안을 제한하면 함께 든 timeline.xml + subtitles.srt를 쓰세요).\n'
     )
 
 
@@ -137,7 +137,7 @@ def write_local_jianying_draft(
     else:
         detected = m.detect_local_nle_draft_dirs().get(target_app, {})
         if not detected.get('detected') or not detected.get('path'):
-            raise UserFacingError('이 PC에서 Jianying(剪映) 또는 CapCut 초안 폴더를 찾지 못했습니다. 「초안 ZIP 다운로드」를 이용해 주세요')
+            raise UserFacingError('이 PC에서 Jianying 또는 CapCut 초안 폴더를 찾지 못했습니다. 「초안 ZIP 다운로드」를 이용해 주세요')
         root = Path(detected['path']).resolve()
 
     if not root.is_dir():

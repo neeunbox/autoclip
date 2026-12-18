@@ -34,7 +34,7 @@ usage() { sed -n '2,4p' "$0"; cat <<'U'
   --model ID             10단계의 분석 모델(또는 WINQA_MODEL)
   --model-provider NAME  10단계의 제공사(또는 WINQA_MODEL_PROVIDER, 기본값 dashscope)
   --hf-mirror            11단계에서 Whisper 모델을 huggingface.co에서 내려받지 못하면 사용자 수준 HF_ENDPOINT=hf-mirror.com을 임시로 설정하고 앱을 재시작해 다시 시도(우회 방법이며 제품 통과로 치지 않음, 14단계에서 되돌림)
-  --bili-url URL         13단계에서 쓸 B 站 공개 숏 영상 링크(5분 미만), 지정하지 않으면 건너뜀
+  --bili-url URL         13단계에서 쓸 Bilibili 공개 숏 영상 링크(5분 미만), 지정하지 않으면 건너뜀
   --local-seconds N      12단계 로컬 영상 잘라낼 초 수(기본값 150)
   필수 환경 변수: WINQA_HOST(검수기 주소), WINQA_USER(검수기에서 대화형 데스크톱에 로그인된 Windows 계정)
   선택 환경 변수: WINQA_SSH_IDENTITY, WINQA_REPO(기본값은 이 저장소 루트), WINQA_EVIDENCE_ROOT
@@ -192,7 +192,7 @@ if want 12; then
   remote "$RP local --seconds $LOCAL_SECONDS" && record real_local ok || record real_local FAIL
 fi
 if want 13 && [ -n "$BILI_URL" ]; then
-  step "13. B 站 링크 가져오기 → 진행 → 출력   $BILI_URL"
+  step "13. Bilibili 링크 가져오기 → 진행 → 출력   $BILI_URL"
   remote "$RP link --url '$BILI_URL'" && record real_link ok || record real_link FAIL
 fi
 if want 14; then

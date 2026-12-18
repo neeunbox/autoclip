@@ -57,23 +57,23 @@ class ServiceSettings(BaseModel):
 class ApiKeys(BaseModel):
     """API 키 설정"""
     model_config = ConfigDict(hide_input_in_errors=True)
-    dashscope: str = Field(default="", description="Tongyi Qianwen(通义千问) API 키")
+    dashscope: str = Field(default="", description="Tongyi Qianwen API 키")
     openai: str = Field(default="", description="OpenAI API 키")
     gemini: str = Field(default="", description="Gemini API 키")
     siliconflow: str = Field(default="", description="SiliconFlow API 키(독립 제공자가 아니며 기존 설정 호환용으로만 유지)")
     deepseek: str = Field(default="", description="DeepSeek 공식 API 키")
-    kimi: str = Field(default="", description="Kimi / Moonshot(月之暗面) API 키")
-    glm: str = Field(default="", description="Zhipu(智谱) GLM API 키")
+    kimi: str = Field(default="", description="Kimi / Moonshot API 키")
+    glm: str = Field(default="", description="Zhipu GLM API 키")
     grok: str = Field(default="", description="xAI Grok API 키")
-    infistar: str = Field(default="", description="Infistar (无限星河) API 키")
+    infistar: str = Field(default="", description="Infistar API 키")
     api88: str = Field(default="", description="88API API 키")
     apimart: str = Field(default="", description="APIMart API 키")
     cometapi: str = Field(default="", description="CometAPI API 키")
     novita: str = Field(default="", description="Novita AI API 키")
     poyo: str = Field(default="", description="PoYo AI API 키")
-    seed: str = Field(default="", description="Volcano Ark(火山方舟) Seed / Doubao(豆包) API 키")
-    jimeng_access: str = Field(default="", description="Jimeng AI(即梦) 액세스 키")
-    jimeng_secret: str = Field(default="", description="Jimeng AI(即梦) 시크릿 키")
+    seed: str = Field(default="", description="Volcano Ark Seed / Doubao API 키")
+    jimeng_access: str = Field(default="", description="Jimeng AI 액세스 키")
+    jimeng_secret: str = Field(default="", description="Jimeng AI 시크릿 키")
 
 
 class ApiSettings(BaseModel):

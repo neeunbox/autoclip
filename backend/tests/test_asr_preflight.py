@@ -49,7 +49,7 @@ def test_visual_only_skips_asr_and_may_call_vision(monkeypatch, tmp_path):
     _asr(monkeypatch, False)
     monkeypatch.setattr(
         intelligence, 'vision_call',
-        lambda *a, **k: {'content_type': 'gameplay', 'goal': 'highlight', 'reason': '画面', 'confidence': 0.8},
+        lambda *a, **k: {'content_type': 'gameplay', 'goal': 'highlight', 'reason': '화면', 'confidence': 0.8},
     )
     plan = planning.recommend(video, ImportOptions())
     assert plan['mode'] == 'ai'
@@ -66,7 +66,7 @@ def test_attached_srt_skips_asr_gate(monkeypatch, tmp_path):
     monkeypatch.setattr(intelligence, 'sample', lambda *a, **k: [])
     monkeypatch.setattr(
         intelligence, 'vision_call',
-        lambda *a, **k: {'content_type': 'talk', 'goal': 'content', 'reason': '口播', 'confidence': 0.7},
+        lambda *a, **k: {'content_type': 'talk', 'goal': 'content', 'reason': '내레이션', 'confidence': 0.7},
     )
     plan = planning.recommend(video, ImportOptions())
     assert plan['mode'] == 'ai'

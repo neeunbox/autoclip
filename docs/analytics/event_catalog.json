@@ -586,7 +586,7 @@
       }
     },
     "user_cause": {
-      "_doc": "Shared user-cause classification (1.5.7). Same set the v4 overall success rate excludes as user cause (minus cancellation). Studio failed-state UI shows 「去设置」 instead of Retry for these; success_rate.sql / contract tests must match.",
+      "_doc": "Shared user-cause classification (1.5.7). Same set the v4 overall success rate excludes as user cause (minus cancellation). Studio failed-state UI shows 「설정 열기」 instead of Retry for these; success_rate.sql / contract tests must match.",
       "error_codes": [
         "authentication",
         "llm_auth_invalid",

@@ -352,7 +352,7 @@ def test_sensevoice_error_does_not_point_to_whisper(monkeypatch):
     from backend.pipeline.failures import failure_from_speech_error
     from backend.services import whisper_runtime
     monkeypatch.setattr(whisper_runtime, 'get_status', lambda: pytest.fail('unrelated Whisper probe'))
-    failure = failure_from_speech_error('SenseVoice 词与时间戳未完整配对')
+    failure = failure_from_speech_error('SenseVoice의 단어와 타임스탬프가 완전히 짝지어지지 않았습니다')
     assert failure.code == 'subtitle_setup' and 'SenseVoice' in failure.hint
     assert 'Whisper' not in failure.user_message()
 

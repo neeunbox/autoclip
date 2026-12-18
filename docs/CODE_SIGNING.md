@@ -32,8 +32,8 @@ spctl -a -vvv -t exec "/Applications/AutoClip Desktop.app"
 
 Official OSS Authenticode signing via SignPath Foundation is still pending ([#119](https://github.com/zhouxiaoka/autoclip/issues/119)). When running `AutoClip Desktop_*_x64-setup.exe`, if **Windows Defender SmartScreen** appears:
 
-1. Click **More info** (*更多信息*).
-2. Click **Run anyway** (*仍要运行*).
+1. Click **More info**.
+2. Click **Run anyway**.
 
 ---
 

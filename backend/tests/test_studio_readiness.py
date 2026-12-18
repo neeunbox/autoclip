@@ -72,7 +72,7 @@ def test_saved_document_is_ready_without_a_provider_call(monkeypatch):
     assert result['analysis_mode'] == 'auto'
     assert result['ready'] is True
     assert_check(result['checks']['analysis'], ok=True, code='configured', repair='none', label='qwen2.5:7b', trial_ok=None)
-    assert_check(result['checks']['transcription'], ok=True, code='whisper_installed', repair='none', label='本地 base')
+    assert_check(result['checks']['transcription'], ok=True, code='whisper_installed', repair='none', label='로컬 base')
     assert_check(result['checks']['visual'], ok=True, code='optional', repair='none', label='사용 안 함')
     assert_check(result['checks']['ffmpeg'], ok=True, code='available', repair='none', label='FFmpeg')
     assert 'sk-test-key' not in json.dumps(result)
@@ -152,9 +152,9 @@ def test_sensevoice_ready_skips_whisper_install(monkeypatch):
 def test_missing_whisper_offers_install(monkeypatch):
     monkeypatch.setattr('backend.services.whisper_runtime.get_status', lambda: {'status': 'not_installed'})
     result = report_for(monkeypatch, document())
-    assert_check(result['checks']['transcription'], ok=False, code='whisper_not_installed', repair='install_whisper', label='本地 base')
+    assert_check(result['checks']['transcription'], ok=False, code='whisper_not_installed', repair='install_whisper', label='로컬 base')
     monkeypatch.setattr('backend.services.whisper_runtime.get_status', lambda: {'status': 'installing'})
-    assert_check(report_for(monkeypatch, document())['checks']['transcription'], ok=False, code='whisper_installing', repair='none', label='本地 base')
+    assert_check(report_for(monkeypatch, document())['checks']['transcription'], ok=False, code='whisper_installing', repair='none', label='로컬 base')
 
 
 @pytest.mark.own_whisper_status  # simulates its own Whisper runtime / model state
@@ -163,17 +163,17 @@ def test_runtime_without_the_selected_model_is_not_ready(monkeypatch, isolated):
     from backend.services.whisper_model_manager import get_model_manager
     small = document(transcription=Transcription(model='small'))
     assert_check(report_for(monkeypatch, small)['checks']['transcription'],
-                 ok=False, code='whisper_model_missing', repair='install_whisper', model='small', label='本地 small')
+                 ok=False, code='whisper_model_missing', repair='install_whisper', model='small', label='로컬 small')
     manager = get_model_manager()
     manager._download_state['small'] = {'status': 'downloading', 'progress': 0, 'error': None}
     assert_check(report_for(monkeypatch, small)['checks']['transcription'],
-                 ok=False, code='whisper_model_downloading', repair='none', model='small', label='本地 small')
+                 ok=False, code='whisper_model_downloading', repair='none', model='small', label='로컬 small')
     manager._download_state['small'] = {'status': 'error', 'progress': 0, 'error': 'timeout'}
     assert_check(report_for(monkeypatch, small)['checks']['transcription'],
-                 ok=False, code='whisper_model_failed', repair='install_whisper', model='small', label='本地 small')
+                 ok=False, code='whisper_model_failed', repair='install_whisper', model='small', label='로컬 small')
     model_snapshot(isolated, 'small')
     assert_check(report_for(monkeypatch, small)['checks']['transcription'],
-                 ok=True, code='whisper_installed', repair='none', label='本地 small')
+                 ok=True, code='whisper_installed', repair='none', label='로컬 small')
 
 
 @pytest.mark.own_whisper_status  # simulates its own Whisper runtime / model state
@@ -350,7 +350,7 @@ def test_completed_download_flips_readiness_immediately(monkeypatch, isolated):
     manager._download_state['small'] = {'status': 'downloaded', 'progress': 100, 'error': None}
     try:
         assert_check(report_for(monkeypatch, small)['checks']['transcription'],
-                     ok=True, code='whisper_installed', repair='none', label='本地 small')
+                     ok=True, code='whisper_installed', repair='none', label='로컬 small')
     finally:
         manager._download_state.pop('small', None)
 
@@ -396,7 +396,7 @@ def test_f5_labels_and_trial_ok_on_analysis(monkeypatch):
         transcription=Transcription(model='small'),
     ))
     assert_check(result['checks']['analysis'], ok=True, code='configured', label='deepseek-chat', trial_ok=True)
-    assert result['checks']['transcription']['label'] == '本地 small'
+    assert result['checks']['transcription']['label'] == '로컬 small'
 
     failed = Connection(id='ai', name='OpenAI', provider='openai', api_key='sk-test-key', trial_status='failed')
     failed_report = report_for(monkeypatch, document(

@@ -17,8 +17,8 @@ def test_render_event_keeps_enums_and_drops_paths_titles_and_free_text():
         'strategy_id': 'xiaohongshu',
         'flow_id': 't-abc123def456',
         'path': '/Users/private/clip.mp4',
-        'title': '秘密标题',
-        'caption': '原话不该出现',
+        'title': '비밀 제목',
+        'caption': '원문은 나오면 안 됨',
         'reason': 'ffmpeg said /tmp/secret',
         'cpu_count_raw': 8.5,
     })
@@ -33,7 +33,7 @@ def test_render_event_keeps_enums_and_drops_paths_titles_and_free_text():
     assert render_event({'os': 'darwin', 'outcome': 'failed'}) == {'os': 'macos', 'outcome': 'error'}
     assert props['duration_ms'] == 4200 and props['outcome'] == 'downgraded'
     blob = str(props)
-    assert 'private' not in blob and '秘密' not in blob and '原话' not in blob and '/tmp' not in blob
+    assert 'private' not in blob and '비밀' not in blob and '원문' not in blob and '/tmp' not in blob
     assert 'path' not in props and 'title' not in props
 
 

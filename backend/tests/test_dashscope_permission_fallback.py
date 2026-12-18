@@ -9,7 +9,7 @@ from backend.services import provider_validation as pv
 def _dashscope_conn() -> pv.ai_models.Connection:
     return pv.ai_models.Connection(
         id="ds1",
-        name="阿里云百炼",
+        name="알리바바 클라우드 바이롄",
         provider="dashscope",
         base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
         api_key="sk-bailian-test-key",

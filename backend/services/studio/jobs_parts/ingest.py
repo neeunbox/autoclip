@@ -23,9 +23,9 @@ _MERGE_POSTPROCESSORS = frozenset({
 def download_progress_hook(project_id, min_interval=1.0):
     """yt-dlp의 다운로드 퍼센트를 analysis.percent에 기록하고, 병합이 시작되면 단계 문구로 바꿉니다.
 
-    예전에는 다운로드 내내 「准备素材」만 표시되어 몇 분간 변화가 없자 사용자가 멈춘 것으로 오해했습니다. 음성과 영상을 두 파일로 나눠 내려받을 때
+    예전에는 다운로드 내내 「소재 준비」만 표시되어 몇 분간 변화가 없자 사용자가 멈춘 것으로 오해했습니다. 음성과 영상을 두 파일로 나눠 내려받을 때
     퍼센트가 되돌아가므로 단조 증가하는 값만 기록하고, 최대 초당 한 번만 기록하며 99로 상한을 둡니다(다 받은 뒤에도 병합이 남아 있음).
-    병합/먹싱 postprocessor가 시작되자마자 문구를 「正在合并音视频」로 바꾸고 퍼센트를 지웁니다.
+    병합/먹싱 postprocessor가 시작되자마자 문구를 「오디오와 영상 합치는 중」로 바꾸고 퍼센트를 지웁니다.
     화면이 99에서 멈춰 보이는 일을 막기 위해서입니다. 가짜 병합 진행률은 기록하지 않습니다.
     """
     _j = jobs_facade()
@@ -497,7 +497,7 @@ def _fetch_platform_subtitles(url, options, info, folder):
         return False
 
     def _record_origin(origin: str) -> None:
-        # P1 #6: platform captions must survive 「从头重做」.
+        # P1 #6: platform captions must survive 「처음부터 다시 만들기」.
         try:
             from backend.services.studio import pipeline_resume
             video = next((p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in {

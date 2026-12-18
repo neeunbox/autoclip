@@ -459,7 +459,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
   }
   // #418 rewrite: the one install-recovery controller (shared with the confirm page): install -> download ->
   // ready (continues by itself) / failed / timeout (retry or transcription settings).
-  // Done waiting -> the same import continues by itself (#232); the 继续导入 button is the manual exit.
+  // Done waiting -> the same import continues by itself (#232); the 가져오기 계속 button is the manual exit.
   // #349: continue with the report the controller just read, never the page's cached readiness.
   // #370: only a submit that was blocked on the install continues by itself; a download started from the list
   // (or in the background) just refreshes readiness when it finishes.

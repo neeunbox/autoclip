@@ -13,7 +13,7 @@ export function outputVariantPublishQuery(variant: OutputVariant) {
   return new URLSearchParams({ variant: variant.id, strategy: variant.strategy_id }).toString()
 }
 
-/** Which completed variant the publish page was opened for; only a bilibili variant goes straight to B站. */
+/** Which completed variant the publish page was opened for; only a bilibili variant goes straight to Bilibili. */
 export function outputVariantPublishTarget(search: string) {
   const params = new URLSearchParams(search)
   const id = params.get('variant') || ''

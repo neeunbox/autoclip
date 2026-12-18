@@ -81,7 +81,7 @@ def test_status_handles_string_display_label_in_current_step():
         id="task-1",
         created_at=1,
         status=SimpleNamespace(value="running"),
-        current_step="排队等待中",
+        current_step="순서 대기 중",
         total_steps=6,
         progress=12.5,
         error_message=None,
@@ -94,5 +94,5 @@ def test_status_handles_string_display_label_in_current_step():
 
     assert result["status"] == "running"
     assert result["current_step"] == 0
-    assert result["step_name"] == "排队等待中"
+    assert result["step_name"] == "순서 대기 중"
     assert result["progress"] == 12.5

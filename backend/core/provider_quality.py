@@ -242,7 +242,7 @@ def display_catalog_group(group: str, *, sponsor: bool, success_tier_value: Opti
     """Where a catalog card is shown.
 
     Stored ``group`` stays in the catalog JSON. A low tier never enters
-    recommended (it falls into 热门 / popular, unless it is local or more).
+    recommended (it falls into 인기 / popular, unless it is local or more).
     Sponsors that are not low stay in recommended. Popular high/mid rows are
     promoted after the sponsors. Local mid rows stay local. An id in
     ``_PACKAGED_QUALITY_HOLD`` stays neutral in this packaged list. That hold

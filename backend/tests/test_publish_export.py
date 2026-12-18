@@ -1,4 +1,4 @@
-"""发布导出：SRT 切片、预设、ffmpeg 真导出一条（有 ffmpeg 才跑）"""
+"""게시용 내보내기: SRT 자르기, 프리셋, ffmpeg로 실제 한 편 내보내기(ffmpeg가 있을 때만 실행)"""
 import json
 import shutil
 import subprocess
@@ -24,12 +24,12 @@ def data_dir(tmp_path, monkeypatch):
 def test_slice_srt_shifts_to_zero():
     from backend.services.publish_export import slice_srt
     entries = [
-        {"start_time": "00:00:08,000", "end_time": "00:00:10,000", "text": "前"},
-        {"start_time": "00:00:12,000", "end_time": "00:00:14,500", "text": "中"},
-        {"start_time": "00:00:20,000", "end_time": "00:00:22,000", "text": "后"},
+        {"start_time": "00:00:08,000", "end_time": "00:00:10,000", "text": "앞"},
+        {"start_time": "00:00:12,000", "end_time": "00:00:14,500", "text": "가운데"},
+        {"start_time": "00:00:20,000", "end_time": "00:00:22,000", "text": "뒤"},
     ]
     body = slice_srt(entries, 10.0, 16.0)
-    assert "中" in body and "前" not in body and "后" not in body
+    assert "가운데" in body and "앞" not in body and "뒤" not in body
     assert "00:00:02,000 --> 00:00:04,500" in body
 
 
@@ -39,7 +39,7 @@ def test_list_presets_has_vertical_and_horizontal():
     assert keys == {"douyin", "xiaohongshu", "shorts", "bilibili", "original", "1080p60"}
 
 
-@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="本机没有 ffmpeg")
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="이 컴퓨터에 ffmpeg가 없음")
 @pytest.mark.parametrize('temp_name', ['export temp', "Ana's [editing], café"])
 def test_export_original_reencodes_and_is_idempotent(data_dir, tmp_path, monkeypatch, temp_name):
     from backend.core.path_utils import get_project_directory
@@ -61,10 +61,10 @@ def test_export_original_reencodes_and_is_idempotent(data_dir, tmp_path, monkeyp
     )
     (pdir / "metadata").mkdir(parents=True, exist_ok=True)
     (pdir / "metadata" / "clips_metadata.json").write_text(json.dumps([
-        {"id": cid, "generated_title": "测试片", "start_time": "00:00:00,500", "end_time": "00:00:02,500"}
+        {"id": cid, "generated_title": "테스트 영상", "start_time": "00:00:00,500", "end_time": "00:00:02,500"}
     ]), encoding="utf-8")
     (pdir / "raw" / "input.srt").write_text(
-        "1\n00:00:00,000 --> 00:00:02,000\n你好世界\n\n2\n00:00:02,000 --> 00:00:03,000\n第二句\n",
+        "1\n00:00:00,000 --> 00:00:02,000\n안녕하세요 세계\n\n2\n00:00:02,000 --> 00:00:03,000\n두 번째 문장\n",
         encoding="utf-8",
     )
 
@@ -76,7 +76,7 @@ def test_export_original_reencodes_and_is_idempotent(data_dir, tmp_path, monkeyp
     assert r2.get("cached") is True and r2["path"] == r1["path"]
 
 
-@pytest.mark.skipif(not shutil.which('ffmpeg'), reason='本机没有 ffmpeg')
+@pytest.mark.skipif(not shutil.which('ffmpeg'), reason='이 컴퓨터에 ffmpeg가 없음')
 def test_1080p60_actual_file_and_cache_keep_spec(data_dir, tmp_path, monkeypatch):
     from backend.services import publish_export as export
     video = tmp_path / '24fps portrait.mp4'
@@ -99,7 +99,7 @@ def test_1080p60_actual_file_and_cache_keep_spec(data_dir, tmp_path, monkeypatch
         export.export_clip(export.ExportRequest('spec','1','1080p60',layout='none'))
 
 
-@pytest.mark.skipif(not shutil.which('ffmpeg'), reason='本机没有 ffmpeg')
+@pytest.mark.skipif(not shutil.which('ffmpeg'), reason='이 컴퓨터에 ffmpeg가 없음')
 @pytest.mark.parametrize('size, rotation, preset, layout, portrait', [
     ('180x320', None, 'original', None, True),
     ('320x180', 90, 'original', None, True),    # a phone clip: stored landscape, shown portrait
@@ -124,7 +124,7 @@ def test_captions_are_sized_for_the_frame_they_are_burned_on(data_dir, tmp_path,
             rotated.check_returncode()
     monkeypatch.setattr(export, 'find_source_video', lambda _: video)
     monkeypatch.setattr(export, 'load_clip_meta', lambda *_: {'id': '1', 'title': 't', 'start_time': '00:00:00,000', 'end_time': '00:00:01,000'})
-    monkeypatch.setattr(export, '_load_srt_entries', lambda _: [{'start_time': '00:00:00,000', 'end_time': '00:00:01,000', 'text': '字幕'}])
+    monkeypatch.setattr(export, '_load_srt_entries', lambda _: [{'start_time': '00:00:00,000', 'end_time': '00:00:01,000', 'text': '자막'}])
     seen = {}
     slice_srt, build_filter = export.slice_srt, export._build_filter
 
@@ -148,7 +148,7 @@ def test_captions_are_sized_for_the_frame_they_are_burned_on(data_dir, tmp_path,
     assert ('Fontsize=16,' in seen['graph']) != portrait
 
 
-@pytest.mark.skipif(not shutil.which('ffmpeg'), reason='本机没有 ffmpeg')
+@pytest.mark.skipif(not shutil.which('ffmpeg'), reason='이 컴퓨터에 ffmpeg가 없음')
 def test_studio_1080p60_reencodes_final_file_without_double_text(data_dir, tmp_path, monkeypatch):
     from backend.services import publish_export as export
     video = tmp_path / 'studio final.mp4'
@@ -164,7 +164,7 @@ def test_studio_1080p60_reencodes_final_file_without_double_text(data_dir, tmp_p
     assert '다시 입히지 않습니다' in output['warnings'][0]
 
 
-@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="本机没有 ffmpeg")
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="이 컴퓨터에 ffmpeg가 없음")
 @pytest.mark.parametrize("cleanup_denied", [False, True])
 def test_export_finalizes_atomically_on_project_volume(data_dir, tmp_path, monkeypatch, cleanup_denied):
     import errno

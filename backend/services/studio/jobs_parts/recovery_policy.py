@@ -451,7 +451,7 @@ def _build_visual_local_quick_cut_drafts(project_id: str, video, prefs, plan: di
     seg_len = min(45.0, max(15.0, span / 3.0))
     count = 1 if span < 28.0 else min(3, max(2, int(span // seg_len)))
     step = span / count
-    base_title = str((plan.get('overrides') or {}).get('title') or Path(video).stem or '精彩片段').strip()[:24]
+    base_title = str((plan.get('overrides') or {}).get('title') or Path(video).stem or '하이라이트').strip()[:24]
     drafts: list[dict] = []
     for idx in range(count):
         s = round(win_start + idx * step, 2)

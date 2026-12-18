@@ -431,7 +431,7 @@ export default function EditorInspector({
                     <div className="studio-actions">
                       {runtime === 'installed' && (
                         <Btn size="sm" loading={framing.busy} disabled={framing.busy} onClick={onAutoFrame}>
-                          {t(framing.busy ? '分析中…' : '자동 구도')}
+                          {t(framing.busy ? '분석 중…' : '자동 구도')}
                         </Btn>
                       )}
                       {runtime === 'not_installed' && (

@@ -141,8 +141,8 @@ function cta(buttons) {
   return buttons.filter(button => button.variant === 'cta').map(button => button.children)
 }
 
-test('the same stage conflict renders 制作 on the list and the detail', () => {
-  const error = '渲染失败'
+test('the same stage conflict renders 제작 on the list and the detail', () => {
+  const error = '렌더링 실패'
   const { card, detail } = pair({
     analysis: { status: 'failed', error, error_code: 'provider_error', failure_stage: 'screening', phase: 'production', run_id: 'run-1' },
     generation: { auto_start: true, status: 'failed', error, error_code: 'provider_error', failure_stage: 'render' },
@@ -153,7 +153,7 @@ test('the same stage conflict renders 制作 on the list and the detail', () => 
   })
   assert.match(card.html, /모델 서비스가 인식할 수 없는 오류를 반환했습니다/)
   assert.doesNotMatch(card.html, /제작：|선별：/)
-  assert.match(detail.html, /제작：渲染失败/)
+  assert.match(detail.html, /제작：렌더링 실패/)
   assert.doesNotMatch(detail.html, /선별：/)
   assert.ok(labels(card.buttons).includes('재시도'))
   assert.ok(labels(detail.buttons).includes('재시도'))
@@ -161,16 +161,16 @@ test('the same stage conflict renders 制作 on the list and the detail', () => 
 
 test('a collection alone, or a completed export alone, is a kept result on both surfaces', () => {
   const base = {
-    analysis: { status: 'failed', error: '后来失败', error_code: 'provider_error', failure_stage: 'render', run_id: 'run-1' },
-    generation: { auto_start: true, status: 'failed', error: '后来失败', error_code: 'provider_error', failure_stage: 'render' },
+    analysis: { status: 'failed', error: '나중에 실패했습니다', error_code: 'provider_error', failure_stage: 'render', run_id: 'run-1' },
+    generation: { auto_start: true, status: 'failed', error: '나중에 실패했습니다', error_code: 'provider_error', failure_stage: 'render' },
     drafts: [], output_variants: [], attempts: [], events: [],
   }
   const collection = pair({ ...base, jobs: [] }, {
-    error_message: '后来失败', error_code: 'provider_error', collections: [{ id: 'c1' }],
+    error_message: '나중에 실패했습니다', error_code: 'provider_error', collections: [{ id: 'c1' }],
     processing_config: { failure_stage: 'render', preserved_result_count: 1, studio_generation_status: 'failed' },
   })
   const job = pair({ ...base, jobs: [{ job_id: 'j1', status: 'completed' }] }, {
-    error_message: '后来失败', error_code: 'provider_error',
+    error_message: '나중에 실패했습니다', error_code: 'provider_error',
     processing_config: { failure_stage: 'render', preserved_result_count: 1, studio_generation_status: 'failed' },
   })
   for (const side of [collection.card, collection.detail, job.card, job.detail]) {
@@ -184,7 +184,7 @@ test('a collection alone, or a completed export alone, is a kept result on both 
 test('a same-run receipt secondary quota is the primary on both, and another run is ignored', () => {
   const matched = pair({
     analysis: { status: 'failed', error: TIMEOUT, error_code: 'timeout', failure_stage: 'analyze', run_id: 'run-1', phase: 'production' },
-    generation: { auto_start: true, status: 'failed', error: '没有自动生成的成片，可选择备选片段继续生成', error_code: 'validation' },
+    generation: { auto_start: true, status: 'failed', error: '자동으로 만든 완성 영상이 없습니다. 후보 클립을 골라 계속 만들 수 있습니다', error_code: 'validation' },
     drafts: [], jobs: [], output_variants: [], events: [],
     attempts: [{ sequence: 1, state: 'failed', run_id: 'run-1', causes: [
       { code: 'timeout', stage: 'analyze', upstream: 'timeout' },
@@ -227,7 +227,7 @@ test('a same-run receipt secondary quota is the primary on both, and another run
 })
 
 test('a chosen connection failure without a stage does not borrow the analysis download stage', () => {
-  const error = '无法连接模型服务。请检查 API 地址和网络；如果是本地模型，请先启动服务再重试。'
+  const error = '모델 서비스에 연결할 수 없습니다. API 엔드포인트와 네트워크를 확인하세요. 로컬 모델은 먼저 서비스를 시작한 뒤 다시 시도하세요.'
   const workspace = {
     analysis: { status: 'failed', error, error_code: 'connection', failure_stage: 'download', run_id: 'run-1' },
     generation: { auto_start: true, status: 'failed', error, error_code: 'connection' },
@@ -282,8 +282,8 @@ test('detail retry clicks in the same turn share one request', async () => {
   let release
   const pending = new Promise(resolve => { release = resolve })
   const detail = renderStudio({
-    analysis: { status: 'failed', error: '中断', error_code: 'service_restarted', failure_stage: 'render' },
-    generation: { auto_start: true, status: 'failed', error: '中断', error_code: 'service_restarted', failure_stage: 'render' },
+    analysis: { status: 'failed', error: '중단됨', error_code: 'service_restarted', failure_stage: 'render' },
+    generation: { auto_start: true, status: 'failed', error: '중단됨', error_code: 'service_restarted', failure_stage: 'render' },
     drafts: [], jobs: [], output_variants: [], attempts: [], events: [],
   }, {}, calls, async (...args) => { calls.push(args); await pending })
   const retry = detail.buttons.find(button => button.children === '이번 제작을 다시 시도')

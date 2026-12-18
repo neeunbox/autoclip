@@ -88,7 +88,7 @@ def test_review_outcomes_salvages_partial_group_and_subtitle_drafts_falls_back_t
                     "score": 92,
                     "outcome": "play",
                     "quote": "insane dodge",
-                    "label": "极限闪避反打",
+                    "label": "극한 회피 후 반격",
                 }
             ]
         },
@@ -125,7 +125,7 @@ def test_review_outcomes_salvages_partial_group_and_subtitle_drafts_falls_back_t
         selection_log=audit_log,
     )
     assert len(drafts) == 1
-    assert drafts[0]["title"] == "极限闪避反打"
+    assert drafts[0]["title"] == "극한 회피 후 반격"
     assert any(r.get("disposition") == "fallback_selected" for r in audit_log)
 
 
@@ -147,7 +147,7 @@ def test_review_outcomes_tolerates_missing_scene_id_and_invalid_standalone(tmp_p
                     "standalone": "independent",
                     "frame": "4",
                     "proof": "Cleared stage",
-                    "subject": "通关节点",
+                    "subject": "클리어 지점",
                 }
             ]
         },
@@ -174,7 +174,7 @@ def test_visual_analyze_clamps_minor_refine_drift_and_rejects_gross_drift(
                 "events": [
                     {
                         "id": "e1",
-                        "label": "核心转折",
+                        "label": "핵심 반전",
                         "start": 20.0,
                         "end": 50.0,
                         "evidence": "Big moment",
@@ -187,7 +187,7 @@ def test_visual_analyze_clamps_minor_refine_drift_and_rejects_gross_drift(
             "events": [
                 {
                     "id": "e1",
-                    "label": "核心转折",
+                    "label": "핵심 반전",
                     "start": 16.8,
                     "end": 48.0,  # 31.2s, 1.2s outside window start=18.0
                     "evidence": "Refined moment",
@@ -211,7 +211,7 @@ def test_visual_analyze_clamps_minor_refine_drift_and_rejects_gross_drift(
             "events": [
                 {
                     "id": "e1",
-                    "label": "核心转折",
+                    "label": "핵심 반전",
                     "start": 90.0,
                     "end": 110.0,
                     "evidence": "Out of window hallucination",
@@ -232,7 +232,7 @@ def test_visual_analyze_clamps_minor_refine_drift_and_rejects_gross_drift(
                 "events": [
                     {
                         "id": "e_long",
-                        "label": "超长高光",
+                        "label": "아주 긴 하이라이트",
                         "start": 10.0,
                         "end": 60.0,  # 50s > 30s -> duration_filtered
                         "evidence": "Long segment",
@@ -241,7 +241,7 @@ def test_visual_analyze_clamps_minor_refine_drift_and_rejects_gross_drift(
                     },
                     {
                         "id": "e_tail",
-                        "label": "收尾高光",
+                        "label": "마무리 하이라이트",
                         "start": 95.0,
                         "end": 120.4,  # +0.4s past duration=120.0 -> clamped to 120.0
                         "evidence": "Tail highlight",
@@ -337,11 +337,11 @@ def test_step2_timeline_accepts_small_model_envelopes_aliases_and_high_precision
         {
             "results": [
                 {
-                    "topic": "核心架构解析",
+                    "topic": "핵심 구조 분석",
                     "time_range": "00:00:10.123456 - 00:01:05.500000",
                 },
                 {
-                    "name": "实战演示",
+                    "name": "실전 시연",
                     "begin_time": "70.5s",
                     "to": "115.25s",
                 },
@@ -351,7 +351,7 @@ def test_step2_timeline_accepts_small_model_envelopes_aliases_and_high_precision
     )
     items = extractor._parse_and_validate_response(raw, "00:00:00,000", "00:03:00,000", 0)
     assert len(items) == 2
-    assert items[0]["outline"] == "核心架构解析"
+    assert items[0]["outline"] == "핵심 구조 분석"
     assert items[0]["start_time"] == "00:00:10,123"
-    assert items[1]["outline"] == "实战演示"
+    assert items[1]["outline"] == "실전 시연"
     assert items[1]["start_time"] == "00:01:10,500"

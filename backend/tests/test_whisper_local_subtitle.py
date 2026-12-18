@@ -1,7 +1,7 @@
-"""本地 Whisper 转写失败要留在进程里，并变成客户端能读的错误。
+"""로컬 Whisper 전사 실패는 프로세스 안에 머물고 클라이언트가 읽을 수 있는 오류로 바뀌어야 합니다.
 
-PYTHON-FASTAPI-5：faster-whisper 1.2.1 在 detect_language → encode，
-以及 vad_filter 的 onnxruntime，把 RuntimeError / Fail 抛回
+PYTHON-FASTAPI-5: faster-whisper 1.2.1은 detect_language → encode와
+vad_filter의 onnxruntime에서 RuntimeError / Fail을 다음으로 던집니다:
 ``_generate_subtitle_whisper_local``。
 """
 import sys
@@ -25,7 +25,7 @@ from backend.utils.speech_recognizer import (
 
 
 class Fail(Exception):
-    """与 onnxruntime 的异常类名一致。"""
+    """onnxruntime의 예외 클래스 이름과 같습니다."""
 
 
 @pytest.mark.parametrize('kind', ['cancel', 'restart', 'budget'])
@@ -110,7 +110,7 @@ def test_vad_failure_is_classified_without_treating_encode_as_vad():
 
 @pytest.mark.own_whisper_status  # simulates its own Whisper runtime / model state
 def test_install_error_is_not_reported_as_not_installed(monkeypatch):
-    """设置页靠 status=error 显示「重试安装」。轮询不能把它盖成 not_installed。"""
+    """설정 페이지는 status=error를 보고 「설치 다시 시도」를 표시합니다. 폴링이 이를 not_installed로 덮으면 안 됩니다."""
     monkeypatch.setattr(whisper_runtime, "is_installed", lambda: False)
     whisper_runtime._set_state(status="error", progress=12, message="설치 실패(pip 종료 코드 1)", log_tail="boom")
     try:
@@ -154,7 +154,7 @@ def test_missing_runtime_points_at_transcription_settings(tmp_path, monkeypatch)
     with pytest.raises(SpeechRecognitionError) as exc:
         recognizer._generate_subtitle_whisper_local(video, tmp_path / "clip.srt", SpeechRecognitionConfig())
     assert "설정 → 기본 모델 → 음성을 자막으로" in str(exc.value)
-    assert "语音识别" not in str(exc.value)
+    assert "음성 인식" not in str(exc.value)
     assert ".srt" in str(exc.value)
 
 
@@ -257,7 +257,7 @@ def test_failed_model_download_is_a_readable_settings_error(tmp_path, monkeypatc
 
 
 def _recognizer():
-    # 跳过 __init__ 里对其它识别后端的探测
+    # __init__에서 다른 인식 백엔드를 탐지하는 단계를 건너뜀
     recognizer = SpeechRecognizer.__new__(SpeechRecognizer)
     recognizer.config = SpeechRecognitionConfig()
     recognizer.available_methods = {}
@@ -342,7 +342,7 @@ def test_vad_fail_retries_without_filter_and_still_writes_srt(tmp_path, monkeypa
 
 
 def test_generate_subtitle_accepts_import_keyword_arguments(tmp_path):
-    """导入任务会传入时间戳、超时和密钥。这些参数不能在进到 Whisper 之前变成 TypeError。"""
+    """가져오기 작업은 타임스탬프, 시간 제한, 키를 넘깁니다. 이 인수들이 Whisper에 닿기 전에 TypeError가 되면 안 됩니다."""
     missing = tmp_path / "missing.mp4"
     with pytest.raises(SpeechRecognitionError, match="동영상 파일이 존재하지 않습니다"):
         generate_subtitle_for_video(
@@ -402,7 +402,7 @@ def test_existing_blank_srt_is_transcribed_again(tmp_path, monkeypatch):
         def transcribe(self, path, language=None, vad_filter=False, word_timestamps=False):
             assert word_timestamps is True
             calls.append(vad_filter)
-            return [SimpleNamespace(start=0.0, end=1.2, text="有人声")], None
+            return [SimpleNamespace(start=0.0, end=1.2, text="사람 목소리 있음")], None
 
     _install_fake_whisper(monkeypatch, FakeModel)
     video = tmp_path / "clip.mp4"
@@ -414,24 +414,24 @@ def test_existing_blank_srt_is_transcribed_again(tmp_path, monkeypatch):
 
     assert calls == [True]
     assert result == output
-    assert "有人声" in output.read_text(encoding="utf-8")
+    assert "사람 목소리 있음" in output.read_text(encoding="utf-8")
 
 
 def test_existing_srt_with_cue_text_skips_whisper(tmp_path, monkeypatch):
     class FakeModel:
         def __init__(self, model, device="auto", compute_type="int8", download_root=None, **kwargs):
-            raise AssertionError("已有字幕正文时不应再加载 Whisper")
+            raise AssertionError("자막 본문이 이미 있으면 Whisper를 다시 불러오면 안 됩니다")
 
     _install_fake_whisper(monkeypatch, FakeModel)
     video = tmp_path / "clip.mp4"
     video.write_bytes(b"video")
     output = tmp_path / "clip.srt"
-    output.write_text("1\n00:00:00,000 --> 00:00:01,000\n已有\n", encoding="utf-8")
+    output.write_text("1\n00:00:00,000 --> 00:00:01,000\n기존 자막\n", encoding="utf-8")
 
     result = _recognizer()._generate_subtitle_whisper_local(video, output, SpeechRecognitionConfig())
 
     assert result == output
-    assert "已有" in output.read_text(encoding="utf-8")
+    assert "기존 자막" in output.read_text(encoding="utf-8")
 
 
 def test_gpu_runtime_error_retries_on_cpu(tmp_path, monkeypatch):

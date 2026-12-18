@@ -322,7 +322,7 @@ def _safe_name(text: str) -> str:
 
 def _write_kit(target, video: Path, cover: Path | None, post: dict[str, Any], platform_label: str, *, english: bool) -> str:
     name = _safe_name(post.get('title') or video.stem)
-    cover_name, copy_name, platform = ('cover', 'post', 'Platform: ') if english else ('封面', '发布文案', '平台：')
+    cover_name, copy_name, platform = ('cover', 'post', 'Platform: ') if english else ('표지', '게시 문구', '플랫폼: ')
     with zipfile.ZipFile(target, 'w', compression=zipfile.ZIP_STORED) as archive:  # mp4/jpg are already compressed
         archive.write(video, f'{name}.mp4')
         if cover is not None:

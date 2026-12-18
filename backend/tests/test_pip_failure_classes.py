@@ -1,4 +1,4 @@
-"""pip 失败分类（W157-F2）和换源后的进度文案（W157-F3）。"""
+"""pip 실패 분류(W157-F2)와 소스 변경 후 진행 문구(W157-F3)."""
 import sys
 
 import pytest
@@ -74,7 +74,7 @@ def test_error_code(code, failures, expected):
 
 
 def test_network_message_mentions_network_proxy_and_pip_index_url():
-    message = pip_install.failure_message(NETWORK_EXIT, ["pypi: 네트워크 연결 불가", "mirror: 네트워크 연결 불가"], "人物识别组件")
+    message = pip_install.failure_message(NETWORK_EXIT, ["pypi: 네트워크 연결 불가", "mirror: 네트워크 연결 불가"], "인물 인식 구성 요소")
     assert "네트워크" in message and "프록시" in message and "PIP_INDEX_URL" in message
     assert "사전 빌드 패키지" not in message and "최신 버전으로 업데이트" not in message
 

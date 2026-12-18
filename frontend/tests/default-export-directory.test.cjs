@@ -107,7 +107,7 @@ async function mount(Component, props = {}) {
 }
 function button(host, name) { return [...host.querySelectorAll('button')].find(node => node.textContent === name) }
 async function click(node) { assert.ok(node); await act(async () => node.click()); await flush() }
-function reset() { saved = null; calls = []; chooseResult = '/isolated/成片 folder'; fail = ''; gate = null }
+function reset() { saved = null; calls = []; chooseResult = '/isolated/완성본 folder'; fail = ''; gate = null }
 
 test('application settings exposes the native default export folder control', async () => {
   const closeDom = await open(); reset(); let ui

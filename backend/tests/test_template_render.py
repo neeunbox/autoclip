@@ -86,10 +86,10 @@ def test_finished_clips_do_not_burn_the_cover_title():
     from backend.services.studio.cover_design import title_lines_for
     scenes = [Scene(id='s', label='s', start=0, end=8)]
     cover_lines, accent = title_lines_for(
-        {'title': 'post', 'packaging': {'title_lines': ['封面标题', '第二行'], 'title_accent_line': 0}},
+        {'title': 'post', 'packaging': {'title_lines': ['표지 제목', '둘째 줄'], 'title_accent_line': 0}},
         '', 'douyin',
     )
-    assert cover_lines == ['封面标题', '第二行'] and accent == 0
+    assert cover_lines == ['표지 제목', '둘째 줄'] and accent == 0
     specs = [
         ('editorial', dict(template='interview_zh', audience_language='zh', title_lines=['好的投资人', '应该像飞行教练'], title_accent_line=1)),
         ('street', dict(template='interview_zh', audience_language='zh', title_lines=['街头一问', '七十秒'], title_accent_line=0)),

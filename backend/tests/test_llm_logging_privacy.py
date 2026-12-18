@@ -306,7 +306,7 @@ def test_missing_configuration_keeps_settings_recovery_after_redaction(tmp_path,
     from backend.utils.llm_client import LLMClient
 
     def missing(*args, **kwargs):
-        raise ValueError("未配置LLM提供商，请在设置页面配置API密钥")
+        raise ValueError("LLM 제공업체가 설정되지 않았습니다. 설정 페이지에서 API 키를 입력하세요")
 
     client = object.__new__(LLMClient)
     client.llm_manager = SimpleNamespace(call_with_retry=missing)

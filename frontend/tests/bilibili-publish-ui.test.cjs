@@ -65,7 +65,7 @@ test('PlatformPicker offline fallback includes instagram_reels when expanded and
 test('PublishSettings QR login via PlatformConnectors polls pending -> scanned -> confirmed and updates connected status', async () => {
   const polls = [
     { status: 'scanned', session_id: 'qr1' },
-    { status: 'confirmed', session_id: 'qr1', configured: true, nickname: '扫码UP', uid: '42', source: 'file' },
+    { status: 'confirmed', session_id: 'qr1', configured: true, nickname: '스캔UP', uid: '42', source: 'file' },
   ]
   const successes = []
   let biliConnected = false
@@ -80,11 +80,11 @@ test('PublishSettings QR login via PlatformConnectors polls pending -> scanned -
     connected_strategy_ids: biliConnected ? ['bilibili'] : [],
     overseas_preferred: 'zernio',
     platforms: [
-      { platform: 'bilibili', strategy_ids: ['bilibili'], mode: 'direct', connected: biliConnected, gateway: biliConnected ? 'bilibili' : null, account_label: biliConnected ? '扫码UP' : '', needs_reconnect: false, creator_upload_url: null },
+      { platform: 'bilibili', strategy_ids: ['bilibili'], mode: 'direct', connected: biliConnected, gateway: biliConnected ? 'bilibili' : null, account_label: biliConnected ? '스캔UP' : '', needs_reconnect: false, creator_upload_url: null },
       { platform: 'bluesky', strategy_ids: ['bluesky'], mode: 'direct', connected: false, gateway: null, account_label: '', needs_reconnect: false, creator_upload_url: null },
     ],
     channels: {
-      bilibili: { configured: biliConnected, source: biliConnected ? 'file' : 'none', nickname: biliConnected ? '扫码UP' : '', uid: biliConnected ? '42' : '' },
+      bilibili: { configured: biliConnected, source: biliConnected ? 'file' : 'none', nickname: biliConnected ? '스캔UP' : '', uid: biliConnected ? '42' : '' },
       bluesky: { configured: false, source: 'none', handle: '', did: '', pds_url: 'https://bsky.social' },
       zernio: { configured: false, source: 'none', api_key_masked: '', accounts: [], connected_platforms: [], reconnect_platforms: [] },
       upload_post: { configured: false, source: 'none', api_key_masked: '', user: '', profiles: [], connected_platforms: [], reconnect_platforms: [] },
@@ -136,8 +136,8 @@ test('PublishSettings QR login via PlatformConnectors polls pending -> scanned -
     const secondTick = queued.shift()
     assert.ok(secondTick)
     await React.act(async () => { await secondTick() })
-    assert.match(host.textContent, /扫码UP/)
-    assert.ok(successes.some(m => m.includes('扫码UP')))
+    assert.match(host.textContent, /스캔UP/)
+    assert.ok(successes.some(m => m.includes('스캔UP')))
   } finally {
     global.setTimeout = origSetTimeout
     global.clearTimeout = origClearTimeout
@@ -167,12 +167,12 @@ test('PublishClip passes selected Bilibili partition tid when publishing to bili
       profiles: async () => ({ profiles: [] }),
     } },
     '../publish/bilibiliApi': {
-      DEFAULT_BILIBILI_PARTITIONS: [{ tid: 21, name: '生活 · 日常' }, { tid: 188, name: '科技 · 科普' }],
+      DEFAULT_BILIBILI_PARTITIONS: [{ tid: 21, name: '생활 · 일상' }, { tid: 188, name: '과학기술 · 디지털' }],
       bilibiliApi: {
         getConfig: async () => ({
           configured: true,
-          nickname: '测试UP',
-          partitions: [{ tid: 21, name: '生活 · 日常' }, { tid: 188, name: '科技 · 科普' }],
+          nickname: '테스트UP',
+          partitions: [{ tid: 21, name: '생활 · 일상' }, { tid: 188, name: '과학기술 · 디지털' }],
         }),
         start: async (_projectId, _clipId, body) => {
           biliStarts.push(body)
@@ -225,8 +225,8 @@ test('PublishWeekPage supports Bilibili-only accounts and schedules via bilibili
     'react-router-dom': { useParams: () => ({ id: 'p1' }), useNavigate: () => () => {} },
     '../services/api': { projectApi: {
       getClips: async () => [
-        { id: 'c1', title: '高分切片1', final_score: 0.95 },
-        { id: 'c2', title: '高分切片2', final_score: 0.85 },
+        { id: 'c1', title: '고득점 클립1', final_score: 0.95 },
+        { id: 'c2', title: '고득점 클립2', final_score: 0.85 },
       ],
     } },
     antd: antdStub,
@@ -240,12 +240,12 @@ test('PublishWeekPage supports Bilibili-only accounts and schedules via bilibili
     '../publish/connectorsApi': { connectorsApi: { getOverview: async () => { throw new Error('legacy stub') } } },
     '../publish/PlatformConnectors': { PlatformAuthDialog: () => null, PlatformConnectorsDialog: () => null },
     '../publish/bilibiliApi': {
-      DEFAULT_BILIBILI_PARTITIONS: [{ tid: 21, name: '生活 · 日常' }, { tid: 188, name: '科技 · 科普' }],
+      DEFAULT_BILIBILI_PARTITIONS: [{ tid: 21, name: '생활 · 일상' }, { tid: 188, name: '과학기술 · 디지털' }],
       bilibiliApi: {
         getConfig: async () => ({
           configured: true,
-          nickname: '周排期UP',
-          partitions: [{ tid: 21, name: '生活 · 日常' }, { tid: 188, name: '科技 · 科普' }],
+          nickname: '주간예약UP',
+          partitions: [{ tid: 21, name: '생활 · 일상' }, { tid: 188, name: '과학기술 · 디지털' }],
         }),
         start: async (_projectId, _clipId, body) => {
           biliStarts.push(body)
@@ -278,7 +278,7 @@ test('PublishWeekPage keeps Bilibili selectable when Upload-Post profile loading
     'react-i18next': { useTranslation() {} },
     'react-router-dom': { useParams: () => ({ id: 'p1' }), useNavigate: () => () => {} },
     '../services/api': { projectApi: {
-      getClips: async () => [{ id: 'c1', title: '高分切片1', final_score: 0.95 }],
+      getClips: async () => [{ id: 'c1', title: '고득점 클립1', final_score: 0.95 }],
     } },
     antd: antdStub,
     '../ui': ui,
@@ -291,9 +291,9 @@ test('PublishWeekPage keeps Bilibili selectable when Upload-Post profile loading
     '../publish/connectorsApi': { connectorsApi: { getOverview: async () => { throw new Error('legacy stub') } } },
     '../publish/PlatformConnectors': { PlatformAuthDialog: () => null, PlatformConnectorsDialog: () => null },
     '../publish/bilibiliApi': {
-      DEFAULT_BILIBILI_PARTITIONS: [{ tid: 21, name: '生活 · 日常' }],
+      DEFAULT_BILIBILI_PARTITIONS: [{ tid: 21, name: '생활 · 일상' }],
       bilibiliApi: {
-        getConfig: async () => ({ configured: true, nickname: '周排期UP', partitions: [{ tid: 21, name: '生活 · 日常' }] }),
+        getConfig: async () => ({ configured: true, nickname: '주간예약UP', partitions: [{ tid: 21, name: '생활 · 일상' }] }),
       },
     },
   })
@@ -319,7 +319,7 @@ test('PublishWeekPage retry after Bilibili failure skips already-accepted Upload
       'react-i18next': { useTranslation() {} },
       'react-router-dom': { useParams: () => ({ id: 'p1' }), useNavigate: () => () => {} },
       '../services/api': { projectApi: {
-        getClips: async () => [{ id: 'c1', title: '高分切片1', final_score: 0.95 }],
+        getClips: async () => [{ id: 'c1', title: '고득점 클립1', final_score: 0.95 }],
       } },
       antd: antdStub,
     '../ui': ui,
@@ -334,12 +334,12 @@ test('PublishWeekPage retry after Bilibili failure skips already-accepted Upload
       '../publish/connectorsApi': { connectorsApi: { getOverview: async () => { throw new Error('legacy stub') } } },
       '../publish/PlatformConnectors': { PlatformAuthDialog: () => null, PlatformConnectorsDialog: () => null },
       '../publish/bilibiliApi': {
-        DEFAULT_BILIBILI_PARTITIONS: [{ tid: 21, name: '生活 · 日常' }],
+        DEFAULT_BILIBILI_PARTITIONS: [{ tid: 21, name: '생활 · 일상' }],
         bilibiliApi: {
-          getConfig: async () => ({ configured: true, nickname: '周排期UP', partitions: [{ tid: 21, name: '生活 · 日常' }] }),
+          getConfig: async () => ({ configured: true, nickname: '주간예약UP', partitions: [{ tid: 21, name: '생활 · 일상' }] }),
           start: async (_p, clipId, body) => { biliStarts.push({ clipId, body }); return { job_id: 'b-' + biliStarts.length } },
           job: async () => {
-            if (biliFailOnce) { biliFailOnce = false; return { status: 'failed', error: 'B站临时失败' } }
+            if (biliFailOnce) { biliFailOnce = false; return { status: 'failed', error: 'Bilibili 일시 실패' } }
             return { status: 'scheduled' }
           },
         },
@@ -394,7 +394,7 @@ test('PublishWeekPage resumes polling an in-flight Bilibili job after a poll err
       'react-i18next': { useTranslation() {} },
       'react-router-dom': { useParams: () => ({ id: 'p1' }), useNavigate: () => () => {} },
       '../services/api': { projectApi: {
-        getClips: async () => [{ id: 'c1', title: '高分切片1', final_score: 0.95 }],
+        getClips: async () => [{ id: 'c1', title: '고득점 클립1', final_score: 0.95 }],
       } },
       antd: antdStub,
     '../ui': ui,
@@ -407,9 +407,9 @@ test('PublishWeekPage resumes polling an in-flight Bilibili job after a poll err
       '../publish/connectorsApi': { connectorsApi: { getOverview: async () => { throw new Error('legacy stub') } } },
       '../publish/PlatformConnectors': { PlatformAuthDialog: () => null, PlatformConnectorsDialog: () => null },
       '../publish/bilibiliApi': {
-        DEFAULT_BILIBILI_PARTITIONS: [{ tid: 21, name: '生活 · 日常' }],
+        DEFAULT_BILIBILI_PARTITIONS: [{ tid: 21, name: '생활 · 일상' }],
         bilibiliApi: {
-          getConfig: async () => ({ configured: true, nickname: '周排期UP', partitions: [{ tid: 21, name: '生活 · 日常' }] }),
+          getConfig: async () => ({ configured: true, nickname: '주간예약UP', partitions: [{ tid: 21, name: '생활 · 일상' }] }),
           start: async () => { biliStarts.push(1); return { job_id: 'b-inflight-1' } },
           job: async (jobId) => {
             polledJobIds.push(jobId)

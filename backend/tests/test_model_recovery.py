@@ -243,8 +243,8 @@ COMPAT = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 INTL_API = "https://dashscope-intl.aliyuncs.com/api/v1"
 INTL_COMPAT = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
 GONE = {"code": "InvalidParameter", "message": "Model not exist."}
-OCR_OK = {"output": {"choices": [{"message": {"content": [{"text": "标题"}]}}]}}
-CHAT_OK = {"choices": [{"message": {"content": "标题"}}]}
+OCR_OK = {"output": {"choices": [{"message": {"content": [{"text": "제목"}]}}]}}
+CHAT_OK = {"choices": [{"message": {"content": "제목"}}]}
 CHAT_GONE = {"error": {"message": "Model not exist.", "type": "invalid_request_error", "code": "model_not_found"}}
 
 
@@ -293,7 +293,7 @@ def test_bailian_ocr_default_is_empty_when_the_list_times_out():
     def refuse(body):
         raise AssertionError("posted")
 
-    with pytest.raises(ImageError, match="跳过校对"):
+    with pytest.raises(ImageError, match="검수를 건너뜁니다"):
         read_image_text(
             provider="dashscope", api_key=SECRET, base_url="", model="",
             image=b"\xff\xd8\xff", session=_OcrSession(refuse), http=slow,
@@ -341,7 +341,7 @@ def test_saved_bailian_ocr_model_retries_once_from_the_account_list(caplog):
             image=b"\xff\xd8\xff", session=session,
             http=_models_http(["qwen-plus", "qwen-vl-plus", "qwen3-vl-plus", "qwen3.8-flash"], seen),
         )
-    assert text == "标题"
+    assert text == "제목"
     assert [body["model"] for _url, body in session.sent] == ["qwen-vl-plus", "qwen3.8-flash"]
     assert session.sent[0][1].get("parameters") is None
     assert session.sent[1][1].get("parameters") == {"enable_thinking": False}
@@ -359,7 +359,7 @@ def test_saved_bailian_ocr_model_retries_once_from_the_account_list(caplog):
     assert read_image_text(
         provider="dashscope", api_key=SECRET, base_url=NATIVE, model="qwen-vl-plus",
         image=b"\xff\xd8\xff", session=again, http=boom,
-    ) == "标题"
+    ) == "제목"
     assert [body["model"] for _url, body in again.sent] == ["qwen3.8-flash"]
     assert seen["urls"] == [COMPAT + "/models"]
 
@@ -379,7 +379,7 @@ def test_compatible_bailian_ocr_recovers_and_the_native_path_reuses_it():
         provider="openai", api_key=SECRET, base_url=COMPAT, model="qwen-vl-plus",
         image=b"\xff\xd8\xff", session=session,
         http=_models_http(["qwen-vl-plus", "qwen3.8-flash"], seen),
-    ) == "标题"
+    ) == "제목"
     assert [body["model"] for _url, body in session.sent] == ["qwen-vl-plus", "qwen3.8-flash"]
     assert all(url == COMPAT + "/chat/completions" for url, _body in session.sent)
     assert session.sent[1][1].get("enable_thinking") is False
@@ -396,7 +396,7 @@ def test_compatible_bailian_ocr_recovers_and_the_native_path_reuses_it():
     assert read_image_text(
         provider="dashscope", api_key=SECRET, base_url="", model="qwen-vl-plus",
         image=b"\xff\xd8\xff", session=follow, http=boom,
-    ) == "标题"
+    ) == "제목"
     assert [body["model"] for _url, body in follow.sent] == ["qwen3.8-flash"]
 
 
@@ -409,7 +409,7 @@ def test_empty_bailian_ocr_model_posts_the_listed_vision_model():
         provider="dashscope", api_key=SECRET, base_url=NATIVE, model="",
         image=b"\xff\xd8\xff", session=session,
         http=_models_http(["qwen-plus", "qwen3-vl-plus"], seen),
-    ) == "标题"
+    ) == "제목"
     assert [body["model"] for _url, body in session.sent] == ["qwen3-vl-plus"]
     assert seen["urls"] == [COMPAT + "/models"]
     assert "/api/v1/" not in seen["urls"][0]
@@ -438,7 +438,7 @@ def test_ocr_without_a_vision_model_skips_before_calling_bailian():
         raise AssertionError("posted")
 
     session = _OcrSession(refuse)
-    with pytest.raises(ImageError, match="跳过校对"):
+    with pytest.raises(ImageError, match="검수를 건너뜁니다"):
         read_image_text(
             provider="dashscope", api_key=SECRET, base_url="", model="",
             image=b"\xff\xd8\xff", session=session,
@@ -476,7 +476,7 @@ def test_advertised_retired_id_is_only_an_ordering_hint_and_recovers_once():
         provider="dashscope", api_key=SECRET, base_url="", model="",
         image=b"\xff\xd8\xff", session=session,
         http=_models_http(["qwen-vl-plus", "qwen3.8-flash", "qwen3-vl-plus"], seen),
-    ) == "标题"
+    ) == "제목"
     assert [body["model"] for _url, body in session.sent] == ["qwen-vl-plus", "qwen3.8-flash"]
     assert seen["urls"] == [COMPAT + "/models"]
 
@@ -507,7 +507,7 @@ def test_a_working_ocr_model_is_not_replaced(caplog):
         assert read_image_text(
             provider="dashscope", api_key=SECRET, base_url="", model="qwen-vl-plus",
             image=b"\xff\xd8\xff", session=session, http=http,
-        ) == "标题"
+        ) == "제목"
     assert [body["model"] for _url, body in session.sent] == ["qwen-vl-plus"]
     assert SECRET not in caplog.text
 
@@ -542,7 +542,7 @@ def test_verify_endpoint_keeps_a_saved_ocr_model_and_resolves_only_the_fallback(
         "backend.core.provider_model_fetch._default_http_get",
         _models_http(["qwen-plus"], {"urls": []}),
     )
-    with pytest.raises(cover.ImageError, match="跳过校对"):
+    with pytest.raises(cover.ImageError, match="검수를 건너뜁니다"):
         cover.verify_endpoint(cfg)
 
 
@@ -562,7 +562,7 @@ def test_text_only_model_length_is_not_reported_as_truncation(monkeypatch):
         intelligence.vision_call([{"type": "text", "text": "look"}], config=config)
     assert str(caught.value) == VISION_BLOCK_MESSAGE
     assert "output_truncated" not in str(caught.value)
-    assert "截断" not in str(caught.value)
+    assert "잘렸" not in str(caught.value)
 
 
 def test_fixed_vision_ignores_previous_smart_substitute_and_never_switches(monkeypatch):

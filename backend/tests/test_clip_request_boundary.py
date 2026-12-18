@@ -22,7 +22,7 @@ class ProviderFailure(RuntimeError):
 def one_pass(tmp_path, monkeypatch):
     from backend.pipeline import step3_scoring
     srt = tmp_path / 'input.srt'
-    srt.write_text('1\n00:00:00,000 --> 00:01:00,000\n一段完整的观点。\n', encoding='utf-8')
+    srt.write_text('1\n00:00:00,000 --> 00:01:00,000\n온전한 관점 하나입니다.\n', encoding='utf-8')
     monkeypatch.setattr(pipeline, 'emit_progress', lambda *a, **k: None)
     monkeypatch.setattr(step3_scoring, 'resolve_min_score_threshold', lambda: 0.5)
     monkeypatch.setattr(clip_finder, 'window_size', lambda: clip_finder.CLOUD_WINDOW)
@@ -66,9 +66,9 @@ def test_format_repair_is_still_available(one_pass, monkeypatch):
         calls.append(data)
         if len(calls) == 1:
             raise ModelResponseInvalid('not JSON')
-        return {'clips': [{'start': 0, 'end': 0, 'title': '完整观点', 'score': 0.9}]}
+        return {'clips': [{'start': 0, 'end': 0, 'title': '온전한 관점', 'score': 0.9}]}
     monkeypatch.setattr(intelligence, 'text_json', call)
-    assert one_pass()[0]['generated_title'] == '完整观点'
+    assert one_pass()[0]['generated_title'] == '온전한 관점'
     assert len(calls) == 2 and 'previous_error' in calls[1]
 
 
@@ -82,10 +82,10 @@ def test_transient_failure_has_bounded_retries_without_legacy(one_pass, monkeypa
         calls.append(data)
         if len(calls) == 1 or not recovers:
             raise error
-        return {'clips': [{'start': 0, 'end': 0, 'title': '完整观点', 'score': 0.9}]}
+        return {'clips': [{'start': 0, 'end': 0, 'title': '온전한 관점', 'score': 0.9}]}
     monkeypatch.setattr(intelligence, 'text_json', call)
     if recovers:
-        assert one_pass()[0]['generated_title'] == '完整观点'
+        assert one_pass()[0]['generated_title'] == '온전한 관점'
         assert len(calls) == 2 and calls[0] == calls[1]
     else:
         with pytest.raises(ProviderFailure) as caught:
@@ -104,9 +104,9 @@ def test_format_then_transport_failure_keeps_separate_budgets(one_pass, monkeypa
             return {'invalid': True}
         if len(calls) == 2:
             raise ProviderFailure(503, 'unavailable')
-        return {'clips': [{'start': 0, 'end': 0, 'title': '完整观点', 'score': 0.9}]}
+        return {'clips': [{'start': 0, 'end': 0, 'title': '온전한 관점', 'score': 0.9}]}
     monkeypatch.setattr(intelligence, 'text_json', call)
-    assert one_pass()[0]['generated_title'] == '完整观点'
+    assert one_pass()[0]['generated_title'] == '온전한 관점'
     assert len(calls) == 3
 
 

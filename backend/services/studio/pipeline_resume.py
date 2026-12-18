@@ -333,7 +333,7 @@ def decide_resume(
     # P2 #11: Studio clips_only one-pass only writes step4_titles.json. If that
     # artifact is present and the stamp matches, model work is done — do not ask
     # first_missing_step (which would report step1 missing and degrade resume to
-    # 「只从字幕继续」). Four-step fallback mid-run still falls through below.
+    # 「자막부터 계속」). Four-step fallback mid-run still falls through below.
     if clips_only:
         step4_path = metadata_dir / 'step4_titles.json'
         step4_ok = False
@@ -408,7 +408,7 @@ def clear_step_artifacts(metadata_dir: Path) -> None:
 
 
 def clear_pipeline_cache(metadata_dir: Path, *, raw_dir: Path | None = None) -> None:
-    """「从头重做」: drop step artifacts and stamp; only delete ASR-generated input.srt.
+    """「처음부터 다시 만들기」: drop step artifacts and stamp; only delete ASR-generated input.srt.
 
     P1 #6: user-attached / platform captions must survive a fresh restart. Read
     srt_origin before unlinking the stamp; unlink raw/input.srt only when it is
@@ -437,7 +437,7 @@ def clear_pipeline_cache(metadata_dir: Path, *, raw_dir: Path | None = None) -> 
 
 
 def resume_point_for_project(project_id: str) -> dict[str, Any] | None:
-    """Live workspace hint for FailureActions button copy. None → plain 「重试」."""
+    """Live workspace hint for FailureActions button copy. None → plain 「다시 시도」."""
     try:
         from backend.core.path_utils import get_project_directory
         from backend.services.publish_export import find_source_video
@@ -469,7 +469,7 @@ def resume_point_for_project(project_id: str) -> dict[str, Any] | None:
         except Exception:  # noqa: BLE001
             prompt_files = None
         # Studio always runs clips_only; pass True so step4-only one-pass can
-        # surface as done / step resume rather than 「只从字幕继续」 (P2 #11).
+        # surface as done / step resume rather than 「자막부터 계속」 (P2 #11).
         decision = decide_resume(
             video=Path(video),
             srt=srt if srt.is_file() else None,
@@ -489,5 +489,5 @@ def resume_point_for_project(project_id: str) -> dict[str, Any] | None:
         return {'point': 'subtitle', 'label': "자막 있음 · 분석부터 시작"}
     if point.startswith('step') and point[-1:].isdigit():
         n = point[-1]
-        return {'point': point, 'label': f'从第 {n} 步继续'}
+        return {'point': point, 'label': f'{n}단계부터 계속'}
     return {'point': point, 'label': '중단 지점부터 계속'}

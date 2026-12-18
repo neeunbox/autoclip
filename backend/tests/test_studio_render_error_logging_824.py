@@ -9,7 +9,7 @@ from backend.services.studio import jobs
 
 def test_sanitize_render_error_detail_strips_paths_and_keeps_ffmpeg_reason():
     win_err = RuntimeError(
-        r"渲染镜头失败：[in#0 @ 000001] C:\Users\alice\Videos\standup_1.5h.mp4: Cannot allocate memory\n"
+        r"장면 렌더링에 실패했습니다：[in#0 @ 000001] C:\Users\alice\Videos\standup_1.5h.mp4: Cannot allocate memory\n"
         r"Error reinitializing filters! Failed to inject frame into filter network: Out of memory"
     )
     summary = jobs._sanitize_render_error_detail(win_err)
@@ -36,7 +36,7 @@ def test_run_render_logs_sanitized_ffmpeg_detail_on_failure(monkeypatch, caplog)
     monkeypatch.setattr(jobs, "_sync_variant_status", lambda *a, **k: None)
 
     def boom(*_args, **_kwargs):
-        raise RuntimeError(r"渲染镜头失败：C:\Users\secret_user\clip.mp4: Cannot allocate memory")
+        raise RuntimeError(r"장면 렌더링에 실패했습니다：C:\Users\secret_user\clip.mp4: Cannot allocate memory")
 
     monkeypatch.setattr(jobs, "render_draft", boom)
 

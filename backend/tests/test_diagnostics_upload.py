@@ -71,21 +71,21 @@ def test_privacy_copy_exists_in_all_eight_locales():
 def test_manifest_drops_secrets_paths_names_and_transcript(data_dir):
     receipt = _receipt(summary={
         "provider": "deepseek", "model": "deepseek-chat", "duration_ms": 15,
-        "api_key": "sk-supersecretvalue", "title": "我的项目", "source_url": "https://example.com/a?token=1",
+        "api_key": "sk-supersecretvalue", "title": "내 프로젝트", "source_url": "https://example.com/a?token=1",
         "error": "/Users/me/Movies/talk.mp4",
     }, error="sk-supersecretvalue /Users/me")
     log = (
         "2026-11-16 00:00:00 INFO project_id=proj step=analyze error_code=timeout\n"
         "2026-11-16 00:00:01 ERROR sk-abcdefghijklmnopqrstuvwxyz leaked\n"
         "2026-11-16 00:00:02 INFO project_id=proj subtitle hello --> world\n"
-        "这不是日志，是转写正文\n"
+        "이것은 로그가 아니라 전사 본문입니다\n"
         "2026-11-16 00:00:03 INFO project_id=other step=analyze"
     )
     built = build_manifest(receipt, log_text=log, project_id="proj")
     blob = json.dumps(built, ensure_ascii=False)
     assert "sk-" not in blob
     assert "Users" not in blob
-    assert "我的项目" not in blob
+    assert "내 프로젝트" not in blob
     assert "token=" not in blob
     assert "-->" not in blob
     assert built["attempt"]["attempt_id"] == TOKEN
@@ -98,7 +98,7 @@ def test_manifest_drops_secrets_paths_names_and_transcript(data_dir):
 
 def test_placeholder_logs_are_gone_and_raw_lines_are_not_returned(data_dir, tmp_path):
     source = (ROOT / "backend/api/v1/projects.py").read_text(encoding="utf-8")
-    assert "开始处理项目" not in source
+    assert "프로젝트 처리 시작:" not in source
     log = tmp_path / "backend.log"
     log.write_text("2026-11-16 00:00:00 ERROR sk-abcdefghijklmnopqrstuvwxyz /Users/me/secret\n", encoding="utf-8")
     from backend.services.diagnostics.redact import sanitized_log_file

@@ -39,7 +39,7 @@ Docker 행은 실행하지 않았습니다(이번에 `--docker`를 넣지 않음
 
 | 수정 | 결과 |
 |---|---|
-| pip 중국 내 미러 대체 | **PASS**. 로그: `포장 구성 요소 pip를 pypi에서 받지 못함(pypi: 종료 코드 1), mirror로 전환`(원문 `包装组件 pip 从 pypi 失败（pypi: 退出码 1），改用 mirror`) → `설치 완료`(원문 `安装完成`). 멈추지 않았고, 사전에 PIP_INDEX_URL / pip.ini / AUTOCLIP_PIP_INDEX를 설정하지 않았습니다. |
+| pip 중국 내 미러 대체 | **PASS**. 로그: `포장 구성 요소 pip를 pypi에서 받지 못함(pypi: 종료 코드 1), mirror로 전환` → `설치 완료`. 멈추지 않았고, 사전에 PIP_INDEX_URL / pip.ini / AUTOCLIP_PIP_INDEX를 설정하지 않았습니다. |
 | ffmpeg 경로 찾기 | **PASS**. AUTOCLIP_FFMPEG_PATH/FFPROBE를 설정하지 않았고 `...\AutoClip Desktop\resources\ffmpeg\ffmpeg.exe`로 찾았습니다. |
 
 ### 조합·한 플랫폼(70s editorial, msedge)

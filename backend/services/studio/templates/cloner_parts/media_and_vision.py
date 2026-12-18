@@ -107,7 +107,7 @@ def extract_reference_frames(video_path: Path, out_dir: Path, *, count: int = 6)
                 frames.append(dest)
         except (cl.subprocess.TimeoutExpired, OSError) as exc:
             if isinstance(exc, OSError) and getattr(exc, 'errno', None) in {errno.ENOSPC, errno.EDQUOT, errno.EROFS}:
-                raise UserFacingError('磁盘空间不足，请清理硬盘空间后重试') from None
+                raise UserFacingError('디스크 공간이 부족합니다. 공간을 정리한 뒤 다시 시도하세요') from None
             cl.logger.warning('Reference frame extraction skipped at %.2fs (%s)', ts, type(exc).__name__)
     return frames
 
@@ -700,20 +700,20 @@ def refine_blueprint_with_instruction(
     hex_m = re.search(r'#[0-9a-fA-F]{6}', text)
     if hex_m:
         upd['accent_color'] = hex_m.group(0).upper()
-    elif any(k in low for k in ('蓝', 'blue')):
+    elif any(k in low for k in ('파란', '파랑', 'blue')):
         upd['accent_color'] = '#2D6BFF'
-    elif any(k in low for k in ('绿', '薄荷', 'green', 'mint')):
+    elif any(k in low for k in ('초록', '민트', 'green', 'mint')):
         upd['accent_color'] = '#34D399'
-    elif any(k in low for k in ('红', 'red', 'crimson')):
+    elif any(k in low for k in ('빨간', '빨강', 'red', 'crimson')):
         upd['accent_color'] = '#FF4D4F'
-    elif any(k in low for k in ('黄', 'yellow', 'gold')):
+    elif any(k in low for k in ('노란', '노랑', 'yellow', 'gold')):
         upd['accent_color'] = '#FFE548'
-    if any(k in low for k in ('大一', '放大', 'bigger', 'larger')):
+    if any(k in low for k in ('크게', '키워', 'bigger', 'larger')):
         upd['font_scale'] = 'L'
-    elif any(k in low for k in ('小一', '缩小', 'smaller')):
+    elif any(k in low for k in ('작게', '줄여', 'smaller')):
         upd['font_scale'] = 'S'
-    if any(k in low for k in ('景深', '穿背', 'depth', '3d')):
-        upd['depth_enabled'] = not any(k in low for k in ('关', '取消', '不要', 'disable', 'off'))
-    if any(k in low for k in ('颗粒', 'grain')):
-        upd['grain_enabled'] = not any(k in low for k in ('关', '取消', '不要', 'disable', 'off'))
+    if any(k in low for k in ('심도', '인물 뒤', 'depth', '3d')):
+        upd['depth_enabled'] = not any(k in low for k in ('꺼', '끄', '취소', '빼', 'disable', 'off'))
+    if any(k in low for k in ('입자', 'grain')):
+        upd['grain_enabled'] = not any(k in low for k in ('꺼', '끄', '취소', '빼', 'disable', 'off'))
     return _merge_blueprint_delta(current, upd) if upd else current

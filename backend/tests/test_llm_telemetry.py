@@ -1,4 +1,4 @@
-"""成功率埋点字段脱敏：只留域名与枚举，不含 key / 完整 URL / 用户内容。"""
+"""성공률 이벤트 필드 비식별화: 도메인과 열거값만 남기고 key / 전체 URL / 사용자 콘텐츠는 넣지 않습니다."""
 from __future__ import annotations
 
 import contextvars
@@ -14,7 +14,7 @@ from backend.core.upstream_errors import UpstreamErrorType
 pytestmark = pytest.mark.stdlib_only
 
 SECRET = "sk-live-secret-should-never-leak"
-PROMPT = "用户口播：把这段广告词发到抖音"
+PROMPT = "사용자 발화: 이 광고 문구를 더우인에 올려줘"
 
 
 def test_hostname_keeps_domain_and_collapses_local():
@@ -50,7 +50,7 @@ def test_sanitize_model_rejects_secrets_disguised_as_ids():
     assert telemetry.sanitize_model(SECRET) == "redacted"
     assert telemetry.sanitize_model("sk-proj-abc123def456") == "redacted"
     assert telemetry.sanitize_model("api.openai.com/v1/models") == "redacted"
-    assert telemetry.sanitize_model("用户口播把这段广告词发到抖音") == "redacted"
+    assert telemetry.sanitize_model("사용자발화이광고문구를더우인에올려줘") == "redacted"
     assert telemetry.sanitize_model(f"gpt-4o-mini {SECRET}") == "redacted"
     assert telemetry.sanitize_model("") is None
     assert telemetry.sanitize_model(None) is None
@@ -128,15 +128,15 @@ def test_llm_request_properties_drop_secrets_and_user_text():
         "prompt": PROMPT,
         "messages": [{"role": "user", "content": PROMPT}],
         "url": "https://88api.ai/v1/chat/completions",
-        "title": "我的旅行vlog",
-        "transcript": "大家好今天我们来聊",
+        "title": "나의 여행 vlog",
+        "transcript": "여러분 안녕하세요 오늘 이야기할",
     })
     dumped = str(out)
     assert SECRET not in dumped
     assert PROMPT not in dumped
     assert "88api.ai/v1" not in dumped
-    assert "旅行" not in dumped
-    assert "大家好" not in dumped
+    assert "여행" not in dumped
+    assert "여러분" not in dumped
     assert out == {
         "success_rate_schema_version": 1,
         "provider": "api88",
@@ -171,8 +171,8 @@ def test_run_properties_reject_success_status_and_unknown_enums():
         "degrade_count": -2,
         "prompt": PROMPT,
         "path": "/Users/private/movie.mp4",
-        "title": "我的旅行vlog",
-        "transcript": "大家好今天我们来聊",
+        "title": "나의 여행 vlog",
+        "transcript": "여러분 안녕하세요 오늘 이야기할",
     })
     assert out["success_rate_schema_version"] == 1
     assert "provider" not in out
@@ -187,8 +187,8 @@ def test_run_properties_reject_success_status_and_unknown_enums():
     assert "degrade_count" not in out
     assert PROMPT not in str(out)
     assert "movie.mp4" not in str(out)
-    assert "旅行" not in str(out)
-    assert "大家好" not in str(out)
+    assert "여행" not in str(out)
+    assert "여러분" not in str(out)
 
 
 def test_validation_and_asr_payloads():
@@ -358,7 +358,7 @@ def test_degrade_count_is_non_negative_and_drops_user_payloads():
         "degrade_count": 3,
         "api_key": SECRET,
         "base_url": "https://api.openai.com/v1/chat/completions",
-        "title": "我的旅行vlog",
+        "title": "나의 여행 vlog",
     })
     assert kept["degrade_count"] == 3
     assert "api_key" not in kept

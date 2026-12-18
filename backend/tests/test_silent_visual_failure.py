@@ -31,7 +31,7 @@ def _analyze_raises(monkeypatch, jobs, error):
 def test_silent_source_visual_failure_names_the_missing_sound(visual, monkeypatch):
     from backend.core.sentry_setup import studio_error_code
     jobs, video, plan, _ = visual
-    _analyze_raises(monkeypatch, jobs, ValueError('没有找到可用镜头'))
+    _analyze_raises(monkeypatch, jobs, ValueError('사용할 수 있는 장면을 찾지 못했습니다'))
     monkeypatch.setattr(media_precheck, 'has_audio', lambda v: False)
 
     with pytest.raises(PipelineFailure) as raised:
@@ -47,25 +47,25 @@ def test_silent_source_visual_failure_names_the_missing_sound(visual, monkeypatc
 @pytest.mark.parametrize('audio', [True, None])
 def test_sound_or_unknown_audio_keeps_the_original_error(visual, monkeypatch, audio):
     jobs, video, plan, _ = visual
-    _analyze_raises(monkeypatch, jobs, ValueError('没有找到可用镜头'))
+    _analyze_raises(monkeypatch, jobs, ValueError('사용할 수 있는 장면을 찾지 못했습니다'))
     monkeypatch.setattr(media_precheck, 'has_audio', lambda v: audio)
-    with pytest.raises(ValueError, match='没有找到可用镜头'):
+    with pytest.raises(ValueError, match='사용할 수 있는 장면을 찾지 못했습니다'):
         jobs._content_drafts('p', plan, video)
 
 
 def test_attached_srt_keeps_the_original_error(visual, monkeypatch):
     jobs, video, plan, _ = visual
     (video.parent / 'input.srt').write_text('1\n00:00:00,000 --> 00:00:01,000\nx\n', encoding='utf-8')
-    _analyze_raises(monkeypatch, jobs, ValueError('没有找到可用镜头'))
+    _analyze_raises(monkeypatch, jobs, ValueError('사용할 수 있는 장면을 찾지 못했습니다'))
     monkeypatch.setattr(media_precheck, 'has_audio', lambda v: False)
-    with pytest.raises(ValueError, match='没有找到可用镜头'):
+    with pytest.raises(ValueError, match='사용할 수 있는 장면을 찾지 못했습니다'):
         jobs._content_drafts('p', plan, video)
 
 
 def test_vision_model_errors_are_not_relabelled(visual, monkeypatch):
     from backend.services.studio.intelligence import VisionRequestError
     jobs, video, plan, _ = visual
-    _analyze_raises(monkeypatch, jobs, VisionRequestError('authentication', 'API Key 无效', http_status=401))
+    _analyze_raises(monkeypatch, jobs, VisionRequestError('authentication', 'API Key가 올바르지 않습니다', http_status=401))
     monkeypatch.setattr(media_precheck, 'has_audio', lambda v: False)
     with pytest.raises(VisionRequestError):
         jobs._content_drafts('p', plan, video)

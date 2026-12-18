@@ -49,7 +49,7 @@ def _full_live_catalog(**overrides: dict) -> dict:
         'gemini': _preset_row(display_name='Google Gemini', short_name='Gemini',
                               base_url='https://generativelanguage.googleapis.com/v1beta/openai',
                               default_model='gemini-3.5-flash-lite'),
-        'dashscope': _preset_row(display_name='阿里云百炼', short_name='DashScope',
+        'dashscope': _preset_row(display_name='알리바바 클라우드 바이롄', short_name='DashScope',
                                  base_url='https://dashscope.aliyuncs.com/compatible-mode/v1',
                                  default_model='qwen-plus'),
         'infistar': _preset_row(display_name='Infistar', short_name='Infistar', group='recommended',
@@ -104,7 +104,7 @@ class ProviderE2EContractTests(unittest.TestCase):
         self.assertLessEqual(matrix.SUCCESS_DURATION_SEC, 120)
         self.assertTrue(all(item['duration_sec'] >= SHORT_MIN_CLIP_SEC for item in succeed))
         labels = {item['label'] for item in succeed}
-        for name in ('中文口播', '中文访谈', '英文播客', '带字幕', '竖屏', '游戏', '体育', '纯音乐'):
+        for name in ('중국어 단독 발화', '중국어 인터뷰', '영어 팟캐스트', '자막 포함', '세로 화면', '게임', '스포츠', '연주 음악'):
             self.assertIn(name, labels)
         self.assertEqual({item['id']: item['block_code'] for item in blocked}, {
             'too_short': 'source_too_short',
@@ -423,7 +423,7 @@ class ProviderE2EContractTests(unittest.TestCase):
         self.assertIsNone(import_refusal_code(HttpError(500, body)))
         self.assertIsNone(import_refusal_code(HttpError(422, _json.dumps({'detail': {'code': 'whisper_not_installed'}}))))
         self.assertIsNone(import_refusal_code(HttpError(422, 'not json')))
-        self.assertIsNone(import_refusal_code(HttpError(422, _json.dumps({'detail': '视频文件为空'}))))
+        self.assertIsNone(import_refusal_code(HttpError(422, _json.dumps({'detail': '영상 파일이 비어 있습니다'}))))
 
     def test_refusal_counts_only_for_should_block_cases(self):
         import json as _json
@@ -500,7 +500,7 @@ class ProviderE2EContractTests(unittest.TestCase):
             def chat(url):
                 body = json.dumps({
                     'model': 'mock-gpt',
-                    'messages': [{'role': 'user', 'content': 'final_score 请评分'}],
+                    'messages': [{'role': 'user', 'content': 'final_score 채점해 주세요'}],
                 }).encode()
                 request = Request(url, data=body, headers={'Content-Type': 'application/json'}, method='POST')
                 return urlopen(request, timeout=5)
@@ -527,7 +527,7 @@ class ProviderE2EContractTests(unittest.TestCase):
 
             outline = json.loads(urlopen(Request(
                 root + '/v1/chat/completions',
-                data=json.dumps({'messages': [{'role': 'user', 'content': '提取大纲'}]}).encode(),
+                data=json.dumps({'messages': [{'role': 'user', 'content': '개요를 추출해 주세요'}]}).encode(),
                 headers={'Content-Type': 'application/json'},
                 method='POST',
             ), timeout=5).read().decode())
@@ -539,7 +539,7 @@ class ProviderE2EContractTests(unittest.TestCase):
 
     def test_srt_and_merge_report(self):
         from provider_e2e.fixtures import srt_text
-        text = srt_text(('第一句', '第二句'), 25)
+        text = srt_text(('첫 문장', '둘째 문장'), 25)
         self.assertIn('00:00:00,000', text)
         self.assertIn('00:00:25,000', text)
         merged = merge_reports([
@@ -709,7 +709,7 @@ class ProviderE2ECostControlTests(unittest.TestCase):
         self.assertNotIn('sk-should-not-leak', json.dumps(record))
         dirty = sanitize_case({
             **record,
-            'transcript': '用户口播原文',
+            'transcript': '사용자 발화 원문',
             'base_url_host': 'https://dashscope.aliyuncs.com/compatible-mode/v1',
         })
         self.assertNotIn('transcript', dirty)
@@ -915,7 +915,7 @@ class ProviderE2EFailClosedTests(unittest.TestCase):
         workspace = {
             'generation': {},
             'analysis': {
-                'error': 'OpenAI调用失败 Error code: 404 model does not exist api_key=sk-secretvalue99',
+                'error': 'OpenAI 호출 실패: Error code: 404 model does not exist api_key=sk-secretvalue99',
                 'http_status': 404,
             },
         }
@@ -926,7 +926,7 @@ class ProviderE2EFailClosedTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             log = Path(tmp) / 'backend.log'
             log.write_text(
-                'Gemini调用失败 Error code: 404 The model `gemini-2.0-flash` does not exist\n',
+                'Gemini 호출 실패: Error code: 404 The model `gemini-2.0-flash` does not exist\n',
                 encoding='utf-8',
             )
             logged = from_backend_log(log)

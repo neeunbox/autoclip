@@ -1,6 +1,6 @@
 # FAQ and troubleshooting
 
-[简体中文](FAQ.md) · [Installation](USER_INSTALLATION_GUIDE.en.md) · [README](../README.md)
+[한국어](FAQ.md) · [Installation](USER_INSTALLATION_GUIDE.en.md) · [README](../README.md)
 
 ## Cost, models, and data
 
@@ -20,7 +20,7 @@ Once you have local footage, a local language model, and any required speech mod
 
 Subtitle analysis is the default, so interviews, podcasts, lectures, spoken commentary, and livestream recordings with clear speech are a good fit. Gameplay can be cut from the picture: in Settings → Providers and models, switch to a vision-capable model. Sampled frames are sent to that model and billed by the provider. One sample game does not stand for every game. Review boundaries, crops, and copy yourself. There is no claim about ad performance. Music or other picture-led footage, without a vision-capable model, may not have enough subtitle information to identify highlights. There is no guaranteed clip count or quality.
 
-To see a result before you configure anything: when the home screen has no projects, click “See an example project” (“用示例项目看看效果”). The example ships inside the installer (`source.mp4` and `source.srt`) and needs no API key. It is not a separate sample download.
+To see a result before you configure anything: when the home screen has no projects, click “See an example project”. The example ships inside the installer (`source.mp4` and `source.srt`) and needs no API key. It is not a separate sample download.
 
 After that, use your own 3–5 minute clip with clear speech, preferably with an accurately timed `.srt`. Use a local file or Bilibili, and confirm that you have the right to use it.
 
@@ -30,7 +30,7 @@ Setup steps are in the [installation guide](USER_INSTALLATION_GUIDE.en.md#see-th
 
 ### Which file should I download?
 
-In [Releases](https://github.com/zhouxiaoka/autoclip/releases/latest), choose `aarch64.dmg` for Apple Silicon Mac or `x64-setup.exe` for Windows x64. There is no Intel Mac desktop build; use Docker or the CLI, the same as Linux. Check the actual release assets; `Source code` is not a desktop installer. For a first look, use “See an example project” (“用示例项目看看效果”) in the app. The example is inside the installer.
+In [Releases](https://github.com/zhouxiaoka/autoclip/releases/latest), choose `aarch64.dmg` for Apple Silicon Mac or `x64-setup.exe` for Windows x64. There is no Intel Mac desktop build; use Docker or the CLI, the same as Linux. Check the actual release assets; `Source code` is not a desktop installer. For a first look, use “See an example project” in the app. The example is inside the installer.
 
 Starting in v1.7.3, macOS (Apple Silicon) builds are Apple Developer ID signed & notarized — drag AutoClip Desktop into Applications and double-click to open directly. Windows x64 builds remain unsigned: if Windows SmartScreen appears, choose More info → Run anyway. Routine use does not require administrator privileges. Details are in the [installation guide](USER_INSTALLATION_GUIDE.en.md).
 
@@ -75,7 +75,7 @@ You can still use local Whisper. A video without subtitles has to download the l
 
 ### What if installing Whisper on Windows still says mlx-whisper only supports Apple Silicon?
 
-If installing local Whisper from Settings → Default models → “Speech to subtitles” still shows the red error “mlx-whisper only supports Apple Silicon (macOS)” (「mlx-whisper 仅支持 Apple Silicon (macOS)」) on Windows or any other non-Mac system, update to **v1.3.3** or later (includes [#145](https://github.com/zhouxiaoka/autoclip/pull/145)). On desktop, use Settings → Application → Check for updates, or download it from [Releases](https://github.com/zhouxiaoka/autoclip/releases). Older builds showed that message and blocked the install by mistake. After you update, install again. See [#141](https://github.com/zhouxiaoka/autoclip/issues/141).
+If installing local Whisper from Settings → Default models → “Speech to subtitles” still shows the red error “mlx-whisper only supports Apple Silicon (macOS)” on Windows or any other non-Mac system, update to **v1.3.3** or later (includes [#145](https://github.com/zhouxiaoka/autoclip/pull/145)). On desktop, use Settings → Application → Check for updates, or download it from [Releases](https://github.com/zhouxiaoka/autoclip/releases). Older builds showed that message and blocked the install by mistake. After you update, install again. See [#141](https://github.com/zhouxiaoka/autoclip/issues/141).
 
 ### Why were no clips generated?
 
@@ -95,7 +95,7 @@ autoclip doctor --provider ollama
 autoclip run talk.mp4 --provider ollama --srt talk.srt --min-score 0.5 --json
 ```
 
-Replace the filenames and provider with your actual setup. Without SRT, remove `--srt talk.srt` and prepare transcription first. Lowering the threshold changes selection; it does not guarantee clips. For a first check, use “See an example project” (“用示例项目看看效果”) on the home screen, or a clip you provide. If usage is still unclear, continue in the [first-clip Q&A](https://github.com/zhouxiaoka/autoclip/discussions/128). Reproducible bugs still belong in Issues.
+Replace the filenames and provider with your actual setup. Without SRT, remove `--srt talk.srt` and prepare transcription first. Lowering the threshold changes selection; it does not guarantee clips. For a first check, use “See an example project” on the home screen, or a clip you provide. If usage is still unclear, continue in the [first-clip Q&A](https://github.com/zhouxiaoka/autoclip/discussions/128). Reproducible bugs still belong in Issues.
 
 ### Why is processing slow or using too much memory?
 

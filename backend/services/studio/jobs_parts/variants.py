@@ -145,7 +145,7 @@ def _ensure_long_coverage(drafts, source_duration, min_sec):
                 continue
             pieces.append({
                 'start': start, 'end': end, 'score': score, 'index': index,
-                'title': scene.get('label') or draft.get('title') or '内容片段',
+                'title': scene.get('label') or draft.get('title') or '콘텐츠 클립',
                 'evidence': scene.get('evidence') or '',
             })
     pieces.sort(key=lambda item: (item['start'], item['end']))
@@ -763,7 +763,7 @@ def _retry_parent(data, parent_attempt_id):
 
 
 def _variant_attempt(data, retry, variant):
-    """「重试这条」 is a new aggregate generation attempt; a second one while it is open joins it (serial)."""
+    """「이 항목 다시 시도」 is a new aggregate generation attempt; a second one while it is open joins it (serial)."""
     _j = jobs_facade()
     open_now = attempts.current(data)
     if open_now and open_now['kind'] == 'generation' and open_now.get('trigger') == 'variant_retry':

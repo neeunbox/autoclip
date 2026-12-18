@@ -761,7 +761,7 @@ def test_vision_provider_mismatch_falls_back_in_auto_mode_and_surfaces_in_explic
             "id": "1",
             "start_time": "00:00:00,000",
             "end_time": "00:00:15,000",
-            "generated_title": "字幕兜底片段",
+            "generated_title": "자막 대비용 클립",
             "recommend_reason": "auto mode subtitle fallback",
             "final_score": 0.9,
         }],

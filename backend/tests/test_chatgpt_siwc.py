@@ -609,17 +609,17 @@ def test_responses_sse_handles_missing_content_type_and_utf8_without_charset(mon
 
     # 2. text/event-stream without charset -> must decode as UTF-8, not ISO-8859-1 mojibake.
     sse_zh = (
-        'data: {"type":"response.output_text.delta","delta":"精彩片段分析完成"}\n\n'
+        'data: {"type":"response.output_text.delta","delta":"하이라이트 구간 분석 완료"}\n\n'
         'data: {"type":"response.completed","response":{"id":"r2","model":"gpt-6.2-sol"}}\n\n'
     ).encode("utf-8")
     monkeypatch.setattr(ort.requests, "post", lambda *a, **kw: _make_resp("text/event-stream", sse_zh))
     res_zh = call_responses_stream(
         api_base="https://api.openai.com/v1",
         model="gpt-6.2-sol",
-        input_messages=[{"role": "user", "content": "你好"}],
+        input_messages=[{"role": "user", "content": "안녕하세요"}],
         token_provider=lambda _force: "tok-test",
     )
-    assert res_zh.content == "精彩片段分析完成"
+    assert res_zh.content == "하이라이트 구간 분석 완료"
 
     # 3. Variant event shapes: response.done + object delta + output_text.done fallback.
     sse_variant = (

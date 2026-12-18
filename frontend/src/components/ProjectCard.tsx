@@ -263,7 +263,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
   // 핵심: 프로젝트마다 자동 시도는 최대 한 번이며, 실패해도 toast를 띄우지 않는다.
   // 예전에는 여기서 isRetrying을 의존성에 넣고 handleRetry 안에서 isRetrying을 뒤집어서,
   // effect가 반복 실행되었고 → 아직 다운로드가 끝나지 않은 Bilibili 프로젝트에 POST /process 를 마구 보내(반환:
-  // 400 "Video file not found") → 화면 가득 「重试失败」가 떴다. 다운로드가 끝나면 백엔드가 자동으로
+  // 400 "Video file not found") → 화면 가득 「다시 시도하지 못했습니다」가 떴다. 다운로드가 끝나면 백엔드가 자동으로
   // 파이프라인을 시작하므로, 여기서는 한 번 「최선을 다하는」 시작만 하면 된다.
   useEffect(() => {
     if (
@@ -273,7 +273,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
     ) {
       autoStartedProjectIds.add(project.id)
       // Best-effort, one-shot per project. Uploads (file already present) start
-      // processing; B站 imports whose download isn't done yet return 400 here —
+      // processing; Bilibili imports whose download isn't done yet return 400 here —
       // that's fine, the backend auto-starts the pipeline when the download
       // completes. Silent + no onRetry so this never drives the parent's
       // toast/reload path.
@@ -309,7 +309,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
   const upstreamType = typeof upstream === 'string' ? upstream : null
   const rawFailure = project.error_message || failedProgress?.message
   const failureText = llmFailureText(rawFailure, project.error_code, upstreamType)
-  // Home card must never show only 「处理失败」/bare 「错误」: promote empty/bare copy via
+  // Home card must never show only 「처리 실패」/bare 「오류」: promote empty/bare copy via
   // the same step+reason helper the studio FailureActions use (#491/#500 tip soft).
   const billableRaw = project.processing_config?.billable_calls_before_failure
     ?? project.settings?.billable_calls_before_failure

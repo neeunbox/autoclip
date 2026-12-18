@@ -25,7 +25,7 @@ test('desktop publish copy uses the native clipboard without browser clipboard p
     '@tauri-apps/plugin-clipboard-manager': { writeText: async text => { writes.push(text) } },
     __globals: { navigator: {}, document: { createElement: () => { throw new Error('WebView cannot copy') } } },
   })
-  const caption = 'New short\n\n#剪辑'
+  const caption = 'New short\n\n#편집'
   assert.equal(await copyText(caption), true)
   assert.deepEqual(writes, [caption])
   const permissions = JSON.parse(read('../src-tauri/capabilities/default.json')).permissions

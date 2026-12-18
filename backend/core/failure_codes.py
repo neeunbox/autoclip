@@ -42,13 +42,13 @@ def _local_sentence_code(error):
     if isinstance(error, OSError) and (getattr(error, "errno", None) in {errno.ENOSPC, errno.EDQUOT, errno.EROFS} or getattr(error, "winerror", None) in {112, 39}):
         return "disk"
     if isinstance(error, subprocess.CalledProcessError): return "frame_extract_failed"
-    if type(error) is RuntimeError and str(error).startswith("渲染镜头失败"): return "frame_extract_failed"
+    if type(error) is RuntimeError and str(error).startswith("장면 렌더링에 실패했습니다"): return "frame_extract_failed"
     return None
-_BARE = frozenset({"错误", "失败", "Error", "error", "처리 실패", "处理失败：错误"})
+_BARE = frozenset({"Error", "error", "처리 실패", "오류", "실패"})
 
 
 def _shown(text, code):
-    """A failure card never shows only 「错误」. Empty or bare text uses the catalog sentence."""
+    """A failure card never shows only 「오류」. Empty or bare text uses the catalog sentence."""
     cleaned = (text or "").strip()
     if not cleaned or cleaned in _BARE:
         return sentence(code or "unknown")[:700]

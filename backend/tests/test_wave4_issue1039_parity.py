@@ -38,7 +38,7 @@ def test_cover_plan_allows_cross_language_and_no_transcript_titles_on_verified_f
     # Visual-first / no-transcript video still burns cover title
     no_srt = cb.plan(
         frame,
-        title="为什么绝大多数产品都在这里失败",
+        title="대부분의 제품이 여기서 실패하는 이유",
         strategy="youtube_shorts",
         size=(1080, 1920),
         origin={"asset_id": "raw/input"},

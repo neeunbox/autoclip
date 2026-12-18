@@ -19,7 +19,7 @@
 
 | `upstream_error_type` | 대표적인 원인 | 재시도 가능 |
 |---|---|---|
-| `invalid_key` | OpenAI / DeepSeek 401 `invalid_api_key`, new-api 401 "유효하지 않은 토큰"(「无效的令牌」), Gemini `API_KEY_INVALID` | 아니요 |
+| `invalid_key` | OpenAI / DeepSeek 401 `invalid_api_key`, new-api 401 "유효하지 않은 토큰"(원문 「无效的令牌」), Gemini `API_KEY_INVALID` | 아니요 |
 | `insufficient_quota` | DeepSeek 402, OpenAI `insufficient_quota`, new-api 403 `insufficient_user_quota` 또는 401+한도 키워드 | 아니요 |
 | `permission_denied` | new-api 403 그룹/모델 권한, Gemini `PERMISSION_DENIED` | 아니요 |
 | `model_not_found` | new-api 503 `model_not_found`, OpenAI 404 `model_not_found` | 아니요 |
@@ -31,7 +31,7 @@
 | `output_truncated` | `finish_reason=length` | 아니요 |
 | `unknown` | 그 밖(식별 안 된 400 포함) | 아니요 |
 
-new-api에서 토큰 한도 소진과 key 오타는 둘 다 401 "유효하지 않은 토큰"(「无效的令牌」)일 수 있습니다. 본문에 한도/잔액 키워드가 있을 때만 `insufficient_quota`로 표시하고, 아니면 `invalid_key`입니다. 업스트림 쪽의 모호함이라 분류로는 더 나눌 수 없습니다.
+new-api에서 토큰 한도 소진과 key 오타는 둘 다 401 "유효하지 않은 토큰"(원문 「无效的令牌」)일 수 있습니다. 본문에 한도/잔액 키워드가 있을 때만 `insufficient_quota`로 표시하고, 아니면 `invalid_key`입니다. 업스트림 쪽의 모호함이라 분류로는 더 나눌 수 없습니다.
 
 `classify_upstream_error(status_code, body, *, finish_reason, error_name)`는 `{error_type, retryable, hint_key}`만 반환합니다. `hint_key`는 중국어 catalog key이며, 8개 언어 locale에 이미 들어가 있습니다.
 

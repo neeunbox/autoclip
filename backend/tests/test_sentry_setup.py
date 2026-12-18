@@ -1,4 +1,4 @@
-"""崩溃报告开关与 DSN 缺省行为。"""
+"""충돌 보고 스위치와 DSN 기본 동작."""
 import json
 from pathlib import Path
 
@@ -43,7 +43,7 @@ def test_before_send_rechecks_opt_out_without_restart(monkeypatch, tmp_path):
 
 
 def test_before_send_splits_import_failures_without_keeping_the_message(monkeypatch, tmp_path):
-    """配置类失败用固定 fingerprint；正文仍被抹掉，未预期故障不覆盖默认归组。"""
+    """설정 관련 실패는 고정 fingerprint를 씁니다. 본문은 여전히 지워지며, 예상하지 못한 장애는 기본 그룹화를 덮지 않습니다."""
     monkeypatch.setenv("AUTOCLIP_APP_DIR", str(tmp_path))
     from backend.pipeline.import_errors import (
         ImportMissingCredential,
@@ -51,8 +51,8 @@ def test_before_send_splits_import_failures_without_keeping_the_message(monkeypa
         ImportSubtitleUnavailable,
     )
 
-    subtitle_message = "没有字幕可分析：/Users/private/talk.mp4 的口播内容"
-    key_message = "缺少 API Key sk-live-secret"
+    subtitle_message = "분석할 자막이 없습니다: /Users/private/talk.mp4 의 발화 내용"
+    key_message = "API Key가 없습니다 sk-live-secret"
     unexpected_message = "broker down /Users/private/input.mp4"
 
     subtitle = sentry_setup.before_send(
@@ -84,7 +84,7 @@ def test_before_send_splits_import_failures_without_keeping_the_message(monkeypa
     blob = json.dumps({"subtitle": subtitle, "key": missing_key, "unexpected": unexpected}, ensure_ascii=False)
     assert "private" not in blob
     assert "sk-live-secret" not in blob
-    assert "口播" not in blob
+    assert "발화" not in blob
     assert subtitle["exception"]["values"][0]["value"] == "[message omitted for privacy]"
 
 

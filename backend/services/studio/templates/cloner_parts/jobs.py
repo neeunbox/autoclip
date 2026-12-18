@@ -240,7 +240,7 @@ def start_clone_job(
         except OSError as exc:
             if getattr(exc, 'errno', None) in {errno.ENOSPC, errno.EDQUOT, errno.EROFS} or getattr(exc, 'winerror', None) in {112, 39}:
                 cl.logger.warning('Template clone job %s failed (disk full): %s', job_id, exc)
-                _fail(exc, message='磁盘空间不足，请清理硬盘空间后重试', explicit_clone_code='disk_full')
+                _fail(exc, message='디스크 공간이 부족합니다. 공간을 정리한 뒤 다시 시도하세요', explicit_clone_code='disk_full')
             else:
                 cl.logger.exception('Template clone job %s failed (oserror)', job_id)
                 _fail(exc)

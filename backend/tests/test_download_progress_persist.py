@@ -1,7 +1,7 @@
-"""片源下载进度必须能被下一次读取看见。
+"""원본 다운로드 진행률은 다음 조회에서 반드시 보여야 한다.
 
-原地 dict.update() 不会让 SQLAlchemy 更新 JSON 列，进度会停在创建时的 0%。
-项目卡又把没有下载字段的 pending 画成 5%，看起来像停在约 5%。
+dict.update()로 제자리 수정하면 SQLAlchemy가 JSON 열을 갱신하지 않아 진행률이 생성 시점의 0%에 멈춘다.
+게다가 프로젝트 카드는 다운로드 필드가 없는 pending을 5%로 그려서 약 5%에 멈춘 것처럼 보인다.
 """
 import os
 from pathlib import Path
@@ -13,7 +13,7 @@ from sqlalchemy.pool import StaticPool
 os.environ.setdefault("DATABASE_URL", "sqlite://")
 
 from backend.models.base import Base
-import backend.models  # noqa: F401  注册关联表
+import backend.models  # noqa: F401  연관 테이블 등록
 from backend.models.project import Project, ProjectStatus, ProjectType
 from backend.services.download_progress import save_processing_config
 
@@ -53,10 +53,10 @@ def test_in_place_json_update_is_not_persisted():
 
     db = Session()
     project = db.query(Project).filter(Project.id == project_id).one()
-    # 这是修复前 youtube/bilibili update_project_download_progress 的写法。
+    # 수정 전 youtube/bilibili update_project_download_progress의 작성 방식이다.
     project.processing_config.update({
         "download_progress": 30.0,
-        "download_message": "正在下载视频...",
+        "download_message": "영상 다운로드 중...",
     })
     db.commit()
     db.close()
@@ -75,7 +75,7 @@ def test_save_processing_config_persists_progress_and_keeps_existing_fields():
     project = db.query(Project).filter(Project.id == project_id).one()
     save_processing_config(project, {
         "download_progress": 30.0,
-        "download_message": "正在下载视频...",
+        "download_message": "영상 다운로드 중...",
     })
     db.commit()
     db.close()
@@ -83,7 +83,7 @@ def test_save_processing_config_persists_progress_and_keeps_existing_fields():
     db = Session()
     loaded = db.query(Project).filter(Project.id == project_id).one()
     assert loaded.processing_config["download_progress"] == 30.0
-    assert loaded.processing_config["download_message"] == "正在下载视频..."
+    assert loaded.processing_config["download_message"] == "영상 다운로드 중..."
     assert loaded.processing_config["download_status"] == "downloading"
     assert loaded.processing_config["youtube_info"]["title"] == "clip"
     db.close()

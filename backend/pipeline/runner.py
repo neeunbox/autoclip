@@ -152,7 +152,7 @@ def process_video_pipeline(
             )
             if task is None:
                 task = Task(
-                    name="视频处理流水线",
+                    name="영상 처리 파이프라인",
                     description=f"프로젝트 {project_id} 전체 영상 파이프라인 처리",
                     task_type=TaskType.VIDEO_PROCESSING,
                     project_id=project_id,
@@ -345,7 +345,7 @@ def submit_video_pipeline_task(
             }
             if row is None:
                 row = Task(
-                    name="视频处理流水线",
+                    name="영상 처리 파이프라인",
                     description=f"프로젝트 {project_id} 전체 영상 파이프라인 처리",
                     task_type=TaskType.VIDEO_PROCESSING,
                     project_id=project_id,
@@ -456,7 +456,7 @@ def submit_import_task(
             }
             if row is None:
                 row = Task(
-                    name="本地视频导入处理",
+                    name="로컬 영상 가져오기 처리",
                     description=f"프로젝트 {project_id} 가져오기 및 전처리",
                     task_type=TaskType.VIDEO_PROCESSING,
                     project_id=project_id,

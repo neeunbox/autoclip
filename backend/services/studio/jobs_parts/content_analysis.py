@@ -366,7 +366,7 @@ def _drafts_from_content_clips(
         try:
             scene = Scene(
                 id=uuid.uuid4().hex,
-                label=str(clip.get('generated_title') or clip.get('outline') or '内容片段')[:120],
+                label=str(clip.get('generated_title') or clip.get('outline') or '콘텐츠 클립')[:120],
                 start=start,
                 end=end,
                 evidence=str(clip.get('recommend_reason') or clip.get('recommendation_reason') or '')[:1000],
@@ -646,7 +646,7 @@ def _content_drafts(project_id, plan, video, platforms=()):
                 return fallback_drafts
         if isinstance(error, ValueError):
             # A silent source that the visual route could not cut (RC156 Win QA #19): explain the missing
-            # sound and point to an SRT instead of a bare 「没有找到可用镜头」. Model/network errors
+            # sound and point to an SRT instead of a bare 「사용 가능한 장면을 찾지 못했습니다」. Model/network errors
             # (VisionRequestError) keep their own message.
             from backend.pipeline import media_precheck
             silent = media_precheck.silent_visual_failure(video, srt_available=(Path(video).parent / 'input.srt').is_file())

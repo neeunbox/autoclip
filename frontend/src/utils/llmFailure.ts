@@ -19,7 +19,7 @@ export function ingestConnectionCopy(code?: string | null, upstream?: string | n
   return null
 }
 
-/** The one user-cause reason table studio 「去设置」 reads. Project cards pass upstream when they have it. */
+/** The one user-cause reason table studio 「설정 열기」 reads. Project cards pass upstream when they have it. */
 export const USER_CAUSE_REASONS: Record<string, string> = Object.fromEntries(
   [...new Set([...USER_CAUSE_ERROR_CODES, ...USER_CAUSE_UPSTREAM_TYPES])].map(code => [code, USER_MESSAGES[code]]),
 )
@@ -29,12 +29,12 @@ export function llmFailureText(error?: string | null, code?: string | null, upst
   if (ingest) return ingest
   if (code === STORE_LOCK_TIMEOUT) return STORE_LOCK_TIMEOUT_TEXT
   // 88API 403 quota used to be stored as llm_auth_invalid. The fine type, or a
-  // sentence that already says 充值, must not be rewritten into 「密钥无效」.
+  // sentence that already says 충전, must not be rewritten into 「API 키가 잘못됨」.
   if (upstream === 'insufficient_quota' || (error || '').trim() === USER_MESSAGES.insufficient_quota) {
     return USER_MESSAGES.insufficient_quota
   }
   if (code === LLM_AUTH_INVALID) return USER_CAUSE_REASONS[LLM_AUTH_INVALID]
-  // Coarse provider_error / unexpected still say 「无法识别」 or 「请重试」. The fine type already
+  // Coarse provider_error / unexpected still say 「인식할 수 없음」 or 「다시 시도」. The fine type already
   // has a sentence; use it when the stored text is that generic fallback (or empty).
   const generic = !error || error === USER_MESSAGES.provider_error || error === USER_MESSAGES.unexpected || error === USER_MESSAGES.unknown
   if (generic && upstream && upstream !== 'unknown' && USER_MESSAGES[upstream]) return USER_MESSAGES[upstream]
@@ -50,16 +50,11 @@ export function classifyLlmKeyFailure(error?: string | null, code?: string | nul
   if (code === 'timeline_empty' || code === LLM_AUTH_INVALID) return false
   const text = error || ''
   if (!text) return false
-  if (text.includes('时间线提取为空') || text.includes('时间线为空') || text.includes('타임라인 추출 결과가 비어') || text.includes('타임라인이 비어')) return false
-  if (text.includes('最低评分') || text.includes('최소 점수')) return false
+  if (text.includes('타임라인 추출 결과가 비어') || text.includes('타임라인이 비어')) return false
+  if (text.includes('최소 점수')) return false
   if (
-    text.includes('没有可用的 LLM')
-    || text.includes('缺少 API Key')
-    || text.includes('未配置LLM')
-    || text.includes('未配置 API Key')
-    || text.includes('需要自备 API Key')
-    || text.includes('自备密钥')
-    || text.includes('사용 가능한 LLM이 없습니다')
+    text.includes('사용 가능한 LLM이 없습니다')
+    || text.includes('LLM 제공업체가 설정되지 않았습니다')
     || text.includes('API Key가 없습니다')
     || text.includes('API Key가 설정되지 않았습니다')
     || text.includes('LLM이 설정되지 않았습니다')
@@ -68,6 +63,6 @@ export function classifyLlmKeyFailure(error?: string | null, code?: string | nul
   ) {
     return true
   }
-  const mentionsKey = /API Key|API key|密钥|키/.test(text)
-  return mentionsKey && (text.includes('连接测试失败') || text.includes('API连接测试失败') || text.includes('연결 테스트에 실패했습니다'))
+  const mentionsKey = /API Key|API key|키/.test(text)
+  return mentionsKey && (text.includes('연결 테스트에 실패했습니다'))
 }

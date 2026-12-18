@@ -494,13 +494,13 @@ def test_call_paused_is_not_swallowed_by_planning_and_formats_user_error(tmp_pat
     monkeypatch.setattr(planning, '_subtitle_blockers', lambda *a, **kw: (False, False))
     monkeypatch.setattr(planning, '_require_local_transcription', lambda *a, **kw: None)
     monkeypatch.setattr(intelligence, 'sample', lambda *a, **kw: [])
-    err = billing.CallPaused('OBS model call limit reached', code='rate_limited', user_message='已达到本场 OBS 自动出片的模型请求次数上限')
+    err = billing.CallPaused('OBS model call limit reached', code='rate_limited', user_message='이번 OBS 자동 영상 제작의 모델 요청 횟수 상한에 도달했습니다')
     monkeypatch.setattr(intelligence, 'vision_call', lambda *a, **kw: (_ for _ in ()).throw(err))
 
     with pytest.raises(billing.CallPaused):
         planning.recommend(video, ImportOptions(auto_start=True))
     assert studio_error_code(err) == 'rate_limited'
-    assert '上限' in user_visible_error(err)
+    assert '상한' in user_visible_error(err)
 
 
 def test_automation_update_keeps_active_obs_connection_and_snapshot_buffers_events(isolated, tmp_path, monkeypatch):

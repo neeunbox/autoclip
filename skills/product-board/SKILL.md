@@ -32,4 +32,4 @@ description: >-
 - Q&A와 재현 가능한 버그를 로드맵에 섞지 않습니다. 버그는 기존 버그 템플릿을 씁니다.
 - 보드 때문에 Quackback, Featurebase, Linear를 배포하지 않습니다. 도입 조건은 `docs/COMMUNITY_BOARD.md`에 있습니다.
 - 투표 수를 지어내지 않습니다. 반응 수가 없으면 없다고 말합니다.
-- 앱 내 피드백은 `scripts/ingest_app_feedback.py`가 Issue(장애) 또는 Discussions(아이디어 / 기타)에 씁니다. 이 글들은 수신함이며 피드백 번호가 붙어 있습니다. `from-app`을 Planned로 올리지 않습니다. 사용자를 페이슈(飞书) 표로 다시 안내하지 않습니다.
+- 앱 내 피드백은 `scripts/ingest_app_feedback.py`가 Issue(장애) 또는 Discussions(아이디어 / 기타)에 씁니다. 이 글들은 수신함이며 피드백 번호가 붙어 있습니다. `from-app`을 Planned로 올리지 않습니다. 사용자를 페이슈 표로 다시 안내하지 않습니다.

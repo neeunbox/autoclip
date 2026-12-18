@@ -53,7 +53,7 @@ def _clean_title(rows: list[dict[str, Any]], index: int) -> str:
             clause = re.split(r'[，,。！？?!;；]', cleaned)[0].strip()
             candidate = clause if len(clause) >= 4 else cleaned
             return candidate[:24]
-    return f'快速保底片段 {index}'
+    return f'빠른 기본 클립 {index}'
 
 
 def _probe_audio_rms_timeline(video_path: Path | str | None) -> list[tuple[float, float]]:
@@ -289,9 +289,9 @@ def slice_locally(
     top.sort(key=lambda item: item[1])
 
     reason = (
-        '本地语速密度、音频能量与语义断点保底切片（可自由微调起止时间并导出）'
+        '로컬 말 속도, 오디오 에너지, 의미 단락 기준 기본 클립(시작·끝 시간을 조정해 내보낼 수 있음)'
         if valid_energies
-        else '本地语速密度与语义断点保底切片（可自由微调起止时间并导出）'
+        else '로컬 말 속도와 의미 단락 기준 기본 클립(시작·끝 시간을 조정해 내보낼 수 있음)'
     )
     clips: list[dict[str, Any]] = []
     for n, (score, s, e) in enumerate(top, 1):

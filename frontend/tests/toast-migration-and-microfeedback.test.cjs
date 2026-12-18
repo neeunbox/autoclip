@@ -200,7 +200,7 @@ test('PublishKit copy button uses tactile in-button confirmation with zero toast
         ),
       },
       '../../ui/toast': { acToast: acToastMock },
-      '../../i18n': { default: { language: 'zh' }, t: (k) => (k === 'studio.workbench.transcript_copied' ? '已复制' : k) },
+      '../../i18n': { default: { language: 'zh' }, t: (k) => (k === 'studio.workbench.transcript_copied' ? '복사됨' : k) },
       '../../ui': dom.ui,
       '../../utils/externalLinks': { openExternalLink: async () => {} },
       './api': { studioApi: { variantCover: () => '', kitUrl: () => '/kit', video: () => '/v.mp4' } },
@@ -244,7 +244,7 @@ test('PublishKit copy button uses tactile in-button confirmation with zero toast
     assert.equal(toastCalls.length, 0, 'successful copy must not emit a toast')
     assert.equal(copyBtn.getAttribute('data-copied'), 'true')
     assert.ok(copyBtn.classList.contains('ac-btn--copied'))
-    assert.ok(copyBtn.textContent.includes('已复制'))
+    assert.ok(copyBtn.textContent.includes('복사됨'))
     const liveStatus = dom.container.querySelector('[role="status"][aria-live="polite"]')
     assert.ok(liveStatus, 'expected polite live status region for assistive technology')
     assert.equal(liveStatus.textContent, '게시 문구를 복사했습니다')

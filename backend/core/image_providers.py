@@ -71,7 +71,7 @@ SEEDREAM_MODEL_MARKERS = ("seedream", "doubao-seedream")
 SEEDREAM_HOST_MARKERS = ("volces.com", "bytepluses.com", "byteplus.com", "volcengine")
 MAX_IMAGE_BYTES = 40 * 1024 * 1024
 FAL_ROOT = "https://fal.run"
-_OCR_SKIP = "未选择可用于封面校对的多模态模型，跳过校对"
+_OCR_SKIP = "표지 검수에 쓸 멀티모달 모델을 선택하지 않아 검수를 건너뜁니다"
 
 _call_identity_var: contextvars.ContextVar[dict | None] = contextvars.ContextVar(
     "image_call_identity", default=None

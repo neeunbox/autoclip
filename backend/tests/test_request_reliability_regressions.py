@@ -34,7 +34,7 @@ def test_5xx_html_and_transport_exceptions_classify_as_retryable():
         httpx.ReadError("read failed"),
         httpx.ProxyError("proxy connect failed"),
         requests.exceptions.ChunkedEncodingError("Connection broken: IncompleteRead"),
-        ConnectionResetError("[WinError 10054] 远程主机强迫关闭了一个现有的连接。"),
+        ConnectionResetError("[WinError 10054] 현재 연결은 원격 호스트에 의해 강제로 끊겼습니다"),
     ]
     for err in transport_errors:
         wrapped = llm_telemetry.log_safe_exception(err)
@@ -130,7 +130,7 @@ def test_clip_finder_transient_retries_separate_from_format_and_partial_window_s
     concurrency.reset_limiter()
 
     entries = [
-        {"start_time": f"00:00:{i * 5:02d},000", "end_time": f"00:00:{i * 5 + 4:02d},000", "text": f"一句完整内容 {i}"}
+        {"start_time": f"00:00:{i * 5:02d},000", "end_time": f"00:00:{i * 5 + 4:02d},000", "text": f"온전한 내용 한 문장 {i}"}
         for i in range(10)
     ]
 
@@ -143,7 +143,7 @@ def test_clip_finder_transient_retries_separate_from_format_and_partial_window_s
             err = RuntimeError("rate limit")
             err.status_code = 429  # type: ignore[attr-defined]
             raise err
-        return {"clips": [{"start": 0, "end": 8, "title": "关键结论", "score": 0.9}]}
+        return {"clips": [{"start": 0, "end": 8, "title": "핵심 결론", "score": 0.9}]}
 
     clips = clip_finder.find_clips(entries, flaky_429, threshold=0.5, window=clip_finder.CLOUD_WINDOW)
     assert len(clips) == 1
@@ -154,7 +154,7 @@ def test_clip_finder_transient_retries_separate_from_format_and_partial_window_s
         {
             "start_time": f"00:{i // 12:02d}:{(i % 12) * 5:02d},000",
             "end_time": f"00:{i // 12:02d}:{(i % 12) * 5 + 4:02d},000",
-            "text": ("这是一段用于切分多窗口的完整中文口播内容。" * 6) + f"#{i}",
+            "text": ("여러 창으로 나누기 위한 온전한 구두 내용입니다." * 6) + f"#{i}",
         }
         for i in range(40)
     ]
@@ -167,13 +167,13 @@ def test_clip_finder_transient_retries_separate_from_format_and_partial_window_s
             err.status_code = 503  # type: ignore[attr-defined]
             raise err
         row_ids = [int(line.split("|", 1)[0]) for line in payload["rows"].splitlines()]
-        return {"clips": [{"start": row_ids[0], "end": min(row_ids[-1], row_ids[0] + 6), "title": "第二窗口观点", "score": 0.9}]}
+        return {"clips": [{"start": row_ids[0], "end": min(row_ids[-1], row_ids[0] + 6), "title": "두 번째 창의 관점", "score": 0.9}]}
 
     survived = clip_finder.find_clips(
         long_entries, partial_windows, threshold=0.5, metadata_dir=tmp_path, window=small_window
     )
     assert survived
-    assert any(c["generated_title"] == "第二窗口观点" for c in survived)
+    assert any(c["generated_title"] == "두 번째 창의 관점" for c in survived)
     concurrency.reset_limiter()
 
 

@@ -7,7 +7,7 @@ const KEY = 'autoclip.platforms.v1'
 export const FIRST_SUCCESS_KEY = 'autoclip.first_success_at.v1'
 /** One-shot stash: reuse source + preselect platforms when starting another project (T1 banner). */
 export const REUSE_IMPORT_KEY = 'autoclip.t1.reuse_import.v1'
-/** Dismissed the 「再做一个平台」 banner once. */
+/** Dismissed the 「다른 플랫폼도 만들기」 banner once. */
 export const MORE_PLATFORM_BANNER_KEY = 'autoclip.t1.more_platform_banner_seen.v1'
 
 export const PLATFORM_IDS = SELECTABLE_PLATFORM_IDS
@@ -81,7 +81,7 @@ export function markFirstSuccess(at: string = new Date().toISOString(), box: Sto
 
 /**
  * T1: no success history → one platform only (zh → douyin, else → tiktok).
- * After first success → zh keeps 小红书+抖音; other locales keep TikTok.
+ * After first success → zh keeps Xiaohongshu+Douyin; other locales keep TikTok.
  */
 export function platformsForLocale(locale: string, successHistory: boolean = hasSuccessHistory()): string[] {
   const zh = locale.toLowerCase().startsWith('zh')

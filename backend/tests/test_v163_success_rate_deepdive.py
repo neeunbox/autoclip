@@ -68,14 +68,14 @@ def test_game_highlights_verify_reaction_tolerates_dict_and_string_timestamps(mo
             "events": {
                 "action": "12.5s",
                 "reaction": "0:18",
-                "label": "绝杀反杀",
-                "evidence": "12.5s 躲避技能后 18s 击杀对手",
+                "label": "결정적 역습",
+                "evidence": "12.5s 스킬을 피한 뒤 18s에 상대 처치",
             }
         },
     )
     scene = game_highlights.verify_reaction(tmp_path / "game.mp4", at=18.0, duration=60.0, target=15.0)
     assert scene is not None
-    assert scene.label == "绝杀反杀"
+    assert scene.label == "결정적 역습"
     assert scene.start < scene.end
 
 

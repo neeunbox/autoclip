@@ -1488,7 +1488,7 @@ test('1.5.7 connection-test codes: 422 local validation, gemini-style results, t
   const r422 = (detail) => ({ response: { status: 422, data: { detail } } })
   assert.equal(c.codeFromRequestError(r422('API 키를 입력하세요')), 'empty_key')
   assert.equal(c.codeFromRequestError(r422('x'), { emptyKey: true }), 'empty_key')
-  assert.equal(c.codeFromRequestError(r422('请填写接口地址，不要填控制台网址')), 'bad_base_url')
+  assert.equal(c.codeFromRequestError(r422('API 주소를 입력하세요. 콘솔 주소는 넣지 마세요')), 'bad_base_url')
   assert.equal(c.codeFromRequestError(r422('field required')), 'invalid_request')
   assert.equal(c.codeFromRequestError({ code: 'ECONNABORTED' }), 'timeout')
   assert.equal(c.codeFromRequestError({ code: 'ERR_NETWORK' }, { desktop: false }), 'cors')

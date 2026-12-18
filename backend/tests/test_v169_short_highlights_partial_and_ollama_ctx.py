@@ -37,7 +37,7 @@ def test_python_fastapi_1s_short_highlights_only_settles_partial_without_sentry_
 
     store.change(pid, seed)
 
-    events = [{"id": "ev1", "label": "高光", "start": 10.0, "end": 18.0, "evidence": "kill"}]
+    events = [{"id": "ev1", "label": "하이라이트", "start": 10.0, "end": 18.0, "evidence": "kill"}]
     sentry_calls: list[BaseException] = []
     marked: list[tuple[str, str]] = []
 

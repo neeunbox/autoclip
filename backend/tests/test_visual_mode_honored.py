@@ -25,7 +25,7 @@ def _visual(monkeypatch, answer, allow_screening=True):
     return original, calls
 
 
-TALK = {'content_type': 'talk', 'goal': 'content', 'reason': '访谈', 'confidence': 0.8,
+TALK = {'content_type': 'talk', 'goal': 'content', 'reason': '인터뷰', 'confidence': 0.8,
         'aspect': 'original', 'duration': 30, 'suggested_goals': ['content']}
 
 

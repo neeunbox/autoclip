@@ -391,7 +391,7 @@ show_system_info() {
     echo ""
     echo -e "${YELLOW}💡 사용 안내:${NC}"
     echo -e "  1. http://localhost:$FRONTEND_PORT 에 접속해 프런트엔드 UI를 사용합니다"
-    echo -e "  2. 영상 파일을 업로드하거나 B 站 링크를 입력합니다"
+    echo -e "  2. 영상 파일을 업로드하거나 Bilibili 링크를 입력합니다"
     echo -e "  3. 시스템이 AI 처리 파이프라인을 자동으로 시작합니다"
     echo -e "  4. 처리 진행 상황과 결과를 실시간으로 확인합니다"
     echo ""

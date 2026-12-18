@@ -29,7 +29,7 @@ test('#481 recovery path stages only an http(s) link and names the import focus'
   assert.equal(local.cookieAssistFromLocation('?focus=other'), false)
   assert.equal(local.browserCookieRecovery('source_blocked', 'anything'), true)
   assert.equal(local.browserCookieRecovery('file_locked', local.COOKIE_ACCESS_HINT), true)
-  assert.equal(local.browserCookieRecovery('source_not_found', '找不到这个视频'), false)
+  assert.equal(local.browserCookieRecovery('source_not_found', '이 동영상을 찾을 수 없습니다. 링크를 확인하거나 다른 동영상을 사용하세요.'), false)
 })
 
 test('#481 locked-browser hint matches the backend sentence and all eight catalogs', () => {
@@ -238,7 +238,7 @@ test('#481 a normal import keeps the browser picker inside the closed preference
 test('#481 import review uses the same browser action for source_blocked', () => {
   const navigations = []
   const buttons = []
-  const hint = '这个视频当前无法访问'
+  const hint = '이 동영상에 지금은 접근할 수 없습니다'
   const mocks = {
     'react-i18next': { useTranslation() {} },
     '../../i18n': { t: value => value },

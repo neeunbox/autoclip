@@ -102,7 +102,7 @@ def test_adapter_result_and_run_content_round_trip_upstream(monkeypatch, tmp_pat
     monkeypatch.setattr(
         runner,
         'process_video_pipeline',
-        lambda **k: {'success': False, 'error': '云端转写失败', 'result': {'stage': 'SUBTITLE', 'error_code': 'authentication', 'http_status': 401, 'upstream_error_type': 'invalid_key'}},
+        lambda **k: {'success': False, 'error': '클라우드 전사 실패', 'result': {'stage': 'SUBTITLE', 'error_code': 'authentication', 'http_status': 401, 'upstream_error_type': 'invalid_key'}},
     )
     video = tmp_path / 'input.mp4'; video.write_bytes(b'0')
     with pytest.raises(PipelineFailure) as info:
@@ -164,7 +164,7 @@ def test_screening_failure_history_keeps_stage_status_upstream(monkeypatch, tmp_
 
 @pytest.mark.parametrize('goals', [['content'], ['content', 'highlight']])
 def test_manual_produce_selected_failure_keeps_stage_status_upstream(monkeypatch, tmp_path, goals):
-    """manual-mode _produce_selected persists the context so 「去设置」 can point at speech."""
+    """manual-mode _produce_selected persists the context so 「설정 열기」 can point at speech."""
     store = _real_store_jobs(monkeypatch, {'analysis': {'status': 'running', 'phase': 'production', 'run_id': 'run-p'}}, tmp_path)
     def fail(*a, **k):
         raise _asr_401()
@@ -180,7 +180,7 @@ def test_manual_produce_selected_failure_keeps_stage_status_upstream(monkeypatch
 @pytest.mark.parametrize('where', ['source', 'mark_project'])
 def test_r20_126_produce_selected_outer_exception_keeps_stage_status_upstream(monkeypatch, tmp_path, where):
     """an error outside the per-goal loop (source lookup / project marking) takes the outer branch;
-it must persist the same context, so manual-mode 「去设置」 still points at speech."""
+it must persist the same context, so manual-mode 「설정 열기」 still points at speech."""
     store = _real_store_jobs(monkeypatch, {'analysis': {'status': 'running', 'phase': 'production', 'run_id': 'run-o'}}, tmp_path)
     calls = []
     def boom(*a, **k):
@@ -202,7 +202,7 @@ it must persist the same context, so manual-mode 「去设置」 still points at
 def test_r20_126_outer_exception_without_upstream_keeps_production_stage(monkeypatch, tmp_path):
     store = _real_store_jobs(monkeypatch, {'analysis': {'status': 'running', 'phase': 'production', 'run_id': 'run-x'}}, tmp_path)
     def missing(pid):
-        raise FileNotFoundError('源视频不存在')
+        raise FileNotFoundError('원본 영상이 없습니다')
     monkeypatch.setattr(jobs, 'source', missing)
     jobs._produce_selected('p', {'selected_goals': ['content'], 'confirmed_preferences': {}, 'confirmed_analysis': 'subtitle'})
     a = _on_disk(store)['analysis']

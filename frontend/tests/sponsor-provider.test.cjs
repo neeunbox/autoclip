@@ -34,12 +34,12 @@ test('sponsor selection, offer, registration link and attribution follow the cho
       const preset = providers.PROVIDERS[provider]
       const nodes = flatten(Fields({ connection: { provider, api_key: '' }, placement, onChoose() {}, onEdit() {} }))
       const text = nodes.filter(n => typeof n === 'string').join(' ')
-      // Detail/fields keep one CTA「一键获取」; no commission / long sponsor prose.
+      // Detail/fields keep one CTA「한 번에 받기」; no commission / long sponsor prose.
       assert.equal(text.includes(preset.sponsor.description), false)
-      assert.equal(text.includes('推广分成'), false)
+      assert.equal(text.includes('수수료'), false)
       assert.equal(text.includes('가입하고 크레딧 받기'), false)
       assert.equal(text.includes('설정 안내'), false)
-      assert.ok(text.includes('settings.providers.one_click') || text.includes('一键获取'))
+      assert.ok(text.includes('settings.providers.one_click') || text.includes('한 번에 받기'))
       const buttons = nodes.filter(n => n?.type === 'button')
       assert.equal(buttons.length, 1)
       buttons[0].props.onClick()

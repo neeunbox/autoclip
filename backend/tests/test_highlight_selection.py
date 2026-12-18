@@ -7,8 +7,8 @@ from backend.services.studio.models import Preferences, Scene
 
 
 def candidate(i, kind='gameplay', score=60, **extra):
-    return dict(id=f'e{i}', start=i*10, end=i*10+5, label=f'事件{i}',
-                event_type=kind, watch_score=score, selection_reason='可见挑战与反馈', **extra)
+    return dict(id=f'e{i}', start=i*10, end=i*10+5, label=f'이벤트{i}',
+                event_type=kind, watch_score=score, selection_reason='화면에 보이는 도전과 반응', **extra)
 
 
 def test_filter_before_limit_and_rank_by_value_without_merging():
@@ -24,7 +24,7 @@ def test_filter_before_limit_and_rank_by_value_without_merging():
 
 
 def test_rewards_during_gameplay_are_not_removed_by_keyword():
-    raw=candidate(0);raw['label']='完成任务，获得奖励并使用道具'
+    raw=candidate(0);raw['label']='임무를 완료해 보상을 받고 아이템을 사용'
     found,_=vision.select_highlights([raw],20)
     assert found[0].label==raw['label']
 
@@ -122,5 +122,5 @@ def test_visual_prompt_covers_non_game_footage(monkeypatch):
     monkeypatch.setattr(vision, 'vision_call', capture)
     found, _ = vision.analyze(Path('unused'), Preferences(goal='highlight'))
     assert found and found[0].id == 'e0'
-    assert '뮤직비디오' in prompts[0] and '游戏视频剪辑师' not in prompts[0]
+    assert '뮤직비디오' in prompts[0] and '게임 영상 편집자' not in prompts[0]
     assert 'other' in prompts[0]

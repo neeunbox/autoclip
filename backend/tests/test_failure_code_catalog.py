@@ -18,10 +18,10 @@ PACKAGED = ROOT / "backend" / "core" / "event_catalog.json"
 LOCALES = ROOT / "frontend" / "src" / "i18n" / "locales"
 LANGS = ("zh", "zh-TW", "en", "ja", "ko", "es", "pt", "ru", "fr", "id", "tr", "vi", "de", "it", "pl", "th", "nl", "uk", "hi", "ar")
 RETIRED = (
-    "密钥无效或已过期，请到「设置 → 模型」检查密钥后重试。",
-    "API Key 无效或已过期，请检查后重试",
-    "账户잔액 또는 토큰 한도가 부족합니다. 충전하거나 토큰을 교체한 뒤 다시 시도하세요.",
-    "当前令牌没有该模型权限或分组不对，请到服务商控制台勾选模型或更换分组。",
+    "키가 잘못되었거나 만료되었습니다. 「설정 → 모델」에서 키를 확인한 뒤 다시 시도하세요.",
+    "API Key가 잘못되었거나 만료되었습니다. 확인한 뒤 다시 시도하세요",
+    "계정 잔액 또는 토큰 한도가 부족합니다. 충전하거나 토큰을 교체한 뒤 다시 시도하세요.",
+    "현재 토큰에 이 모델 권한이 없거나 그룹이 올바르지 않습니다. 제공업체 콘솔에서 모델을 선택하거나 그룹을 바꾸세요.",
 )
 HISTORICAL_SENTRY = {
     "validation", "missing_resource", "unexpected", "timeout", "connection", "authentication",
@@ -136,14 +136,14 @@ def test_provider_text_stays_out_of_the_user_message(caplog):
     assert visible == failure_codes.sentence("unexpected")
     assert "sk-secret" not in visible and "Incorrect API key" not in visible
     assert raw in caplog.text
-    authored = "视觉模型不可用，请配置后重新确认；原素材已保留"
+    authored = "비전 모델을 사용할 수 없습니다. 설정한 뒤 다시 확인하세요. 원본 소재는 보존됩니다"
     assert failure_codes.user_visible_error(ValueError(authored)) == failure_codes.sentence("validation")
-    assert "视觉模型不可用" not in failure_codes.user_visible_error(ValueError(authored))
+    assert "비전 모델을 사용할 수 없습니다" not in failure_codes.user_visible_error(ValueError(authored))
     kept = failure_codes.user_visible_error(failure_codes.UserFacingError(authored))
-    assert kept.startswith("视觉模型不可用")
-    chinese = failure_codes.user_visible_error(RuntimeError("服务商返回：账户余额不足，请到控制台充值后再试"))
-    assert chinese == failure_codes.sentence("unexpected")
-    assert "控制台" not in chinese and "余额" not in chinese
+    assert kept.startswith("비전 모델을 사용할 수 없습니다")
+    provider_copy = failure_codes.user_visible_error(RuntimeError("제공업체 응답: 계정 잔액이 부족합니다. 콘솔에서 충전한 뒤 다시 시도하세요"))
+    assert provider_copy == failure_codes.sentence("unexpected")
+    assert "콘솔" not in provider_copy and "잔액" not in provider_copy
     import errno, subprocess
     missing = failure_codes.user_visible_error(FileNotFoundError("/tmp/missing.mp4"))
     full = failure_codes.user_visible_error(OSError(errno.ENOSPC, "No space left on device"))
@@ -168,7 +168,7 @@ def test_provider_text_stays_out_of_the_user_message(caplog):
         error_code="provider_error",
     )
     assert failure_codes.user_visible_error(wrapped) == failure_codes.sentence("upstream_unavailable")
-    assert "无法识别" not in failure_codes.user_visible_error(wrapped)
+    assert "인식할 수 없는" not in failure_codes.user_visible_error(wrapped)
     unknown = _Safe("redacted")
     attributed(unknown, FailureAttribution._make("request", http_status=500, upstream_error_type="unknown"),
                http_status=500, error_code="provider_error")
@@ -180,7 +180,7 @@ def test_model_dumps_and_internal_value_errors_stay_out_of_the_ui():
     import json
     from backend.services.studio.planning import Recommendation
     try:
-        Recommendation.model_validate({"content_type": "nope", "goal": "highlight", "reason": "画面说明", "confidence": 0.5})
+        Recommendation.model_validate({"content_type": "nope", "goal": "highlight", "reason": "화면 설명", "confidence": 0.5})
     except Exception as caught:
         dump = caught
     else:
@@ -188,7 +188,7 @@ def test_model_dumps_and_internal_value_errors_stay_out_of_the_ui():
     visible = failure_codes.user_visible_error(dump)
     # 1.5.9 2B: pydantic.ValidationError → invalid_response (model shape), not user validation.
     assert visible == failure_codes.sentence("invalid_response")
-    assert "nope" not in visible and "画面说明" not in visible and str(dump) not in visible
+    assert "nope" not in visible and "화면 설명" not in visible and str(dump) not in visible
     try:
         json.loads("{")
     except json.JSONDecodeError as caught:
@@ -262,19 +262,19 @@ def test_success_rate_sql_counts_frame_extract_failed_and_reports_degrades():
 
 def test_empty_model_body_is_a_usable_sentence_and_bare_error_is_replaced():
     """api88 and other gateways can return a 200 with no choices. That is not bad user input,
-    and a failure card must not show only 「错误」."""
+    and a failure card must not show only 「오류」."""
     from backend.core import sentry_setup
     for text in ("empty completion", "invalid completion", "completion was not an object"):
         error = ValueError(text)
         assert sentry_setup.studio_error_code(error) == "invalid_response"
         visible = failure_codes.user_visible_error(error)
         assert visible == failure_codes.sentence("invalid_response")
-        assert visible != "错误"
+        assert visible != "오류"
     assert sentry_setup.studio_error_code(IndexError("choices")) == "invalid_response"
-    bare = failure_codes.user_visible_error(RuntimeError("错误"))
-    assert bare == failure_codes.sentence("unexpected") and bare != "错误"
-    authored = failure_codes.user_visible_error(failure_codes.UserFacingError("错误"))
-    assert authored == failure_codes.sentence("validation") and authored != "错误"
+    bare = failure_codes.user_visible_error(RuntimeError("오류"))
+    assert bare == failure_codes.sentence("unexpected") and bare != "오류"
+    authored = failure_codes.user_visible_error(failure_codes.UserFacingError("오류"))
+    assert authored == failure_codes.sentence("validation") and authored != "오류"
 
 
 def test_docs_list_new_codes():

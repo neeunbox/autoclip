@@ -2291,7 +2291,7 @@ def test_i424_lock_timeout_notice_in_all_8_locales():
         if lang == 'zh-TW':
             assert value != key and '进程' not in value, lang
         elif lang not in ('zh', 'ko'):
-            assert value != key and '进程' not in value and '原素材已保留' not in value, lang  # translated, not the Chinese
+            assert value != key and '프로세스' not in value and '원본 소재는 보존' not in value, lang  # translated, not the Korean
     ts = (ROOT / 'frontend/src/utils/llmFailure.ts').read_text(encoding='utf-8')
     assert key in ts and "STORE_LOCK_TIMEOUT = 'store_lock_timeout'" in ts
 
@@ -2510,7 +2510,7 @@ def test_i457_no_unreachable_code_after_the_return():
 @pytest.mark.usefixtures('isolated__r22_415')
 def test_i458_release_validation_comment_says_local_is_not_responsibility():
     sql = (ROOT / 'docs/analytics/release_validation.sql').read_text(encoding='utf-8')
-    assert 'local = 产品原因' not in sql
+    assert 'local = 제품 원인' not in sql
     assert 'local = 모델 외 원인이며 책임은 여전히 오류 코드로 판단' in sql
 
 
@@ -2605,7 +2605,7 @@ def test_i501_uncoded_wrapper_over_a_provider_503_stays_model_across_run_content
     """probe P2 ①: PipelineFailure('unexpected') from APIStatusError(503) was rebuilt as LOCAL."""
     from backend.services.studio import jobs
     mod, video = pipeline
-    _outline_raises(mod, monkeypatch, _wrapped(PipelineFailure('ANALYZE', '大纲失败', code='unexpected'), _status_error(503)))
+    _outline_raises(mod, monkeypatch, _wrapped(PipelineFailure('ANALYZE', '개요 실패', code='unexpected'), _status_error(503)))
     with pytest.raises(PipelineFailure) as raised:
         jobs.run_content('p', video)
     assert classify_failure(raised.value).kind is FailureKind.MODEL
@@ -2617,7 +2617,7 @@ def test_i501_provider_error_code_over_a_local_permission_error_stays_local(pipe
     """②: the adapter judged LOCAL on the live chain; the rebuilt error must not become MODEL."""
     from backend.services.studio import jobs
     mod, video = pipeline
-    _outline_raises(mod, monkeypatch, _wrapped(PipelineFailure('ANALYZE', '写缓存失败', code='provider_error'), PermissionError(13, 'fixture')))
+    _outline_raises(mod, monkeypatch, _wrapped(PipelineFailure('ANALYZE', '캐시 쓰기 실패', code='provider_error'), PermissionError(13, 'fixture')))
     with pytest.raises(PipelineFailure) as raised:
         jobs.run_content('p', video)
     assert classify_failure(raised.value).kind is FailureKind.LOCAL
@@ -2634,7 +2634,7 @@ def test_i501_the_failing_requests_record_crosses_the_bridge(pipeline, monkeypat
         try:
             _call(KIMI, 'https://kimi.fixture.example/v1', 'kimi-k2', status=503)
         except Exception as error:  # noqa: BLE001
-            raise PipelineFailure('ANALYZE', '大纲失败', code='') from error
+            raise PipelineFailure('ANALYZE', '개요 실패', code='') from error
     monkeypatch.setattr(mod, 'run_step1_outline', outline)
     with llm_emit.track_run():
         llm_emit.freeze_phase_identity({failure_identity.PHASE_KEY: GLM, **GLM})
@@ -2649,7 +2649,7 @@ def test_i501_restored_non_model_code_wrapping_a_503_is_model(pipeline, monkeypa
     """Restored (deleted it): a non-model code (llm_connection) over the SDK's 503 keeps model + 503."""
     from backend.services.studio import jobs
     mod, video = pipeline
-    failure = PipelineFailure('ANALYZE', '无法连接模型服务。', code='llm_connection')
+    failure = PipelineFailure('ANALYZE', '모델 서비스에 연결할 수 없습니다.', code='llm_connection')
     failure.__cause__ = ProviderError('boom', 503)
     _outline_raises(mod, monkeypatch, failure)
     with pytest.raises(PipelineFailure) as raised:
@@ -2971,7 +2971,7 @@ def test_i505_status_only_on_the_implicit_context_is_not_written():
 @pytest.mark.usefixtures('isolated__r22_415')
 def test_i506_monitoring_doc_says_source_blocked_keeps_no_site_status():
     text = (ROOT / 'docs/analytics/STUDIO_MONITORING.md').read_text(encoding='utf-8')
-    assert '`failure_stage=ingest` 和 `http_status`' not in text
+    assert '`failure_stage=ingest`와 `http_status`' not in text
     assert '사이트 상태 코드는 **기록하지 않습니다**' in text
 
 
@@ -3370,7 +3370,7 @@ def _denominators(analysis):
 
 @pytest.mark.parametrize('goals', [['content', 'highlight'], ['highlight', 'content']])
 def test_228_auth_plus_visual_timeout_is_a_product_failure_whatever_the_goal_order(monkeypatch, tmp_path, goals):
-    a = _produce__r23_419_attribution(monkeypatch, tmp_path, goals, intelligence.VisionRequestError('timeout', '视觉模型请求超时'))
+    a = _produce__r23_419_attribution(monkeypatch, tmp_path, goals, intelligence.VisionRequestError('timeout', '비전 모델 응답이 시간 초과되었습니다'))
     assert a['status'] == 'failed' and sorted(a['failed_goals']) == ['content', 'highlight']
     assert a['error_code'] == 'timeout' and a['failure_stage'] == 'vision', a
     assert a.get('upstream_error_type') != 'invalid_key'
@@ -3382,7 +3382,7 @@ def test_228_auth_plus_visual_timeout_is_a_product_failure_whatever_the_goal_ord
 def test_228_all_user_causes_leave_the_product_denominator_only(monkeypatch, tmp_path, goals):
     """auth (user_hard) + vision connection (user_x): every cause is a user cause for the product view;
     the full view still counts it because connection is not a hard user cause."""
-    a = _produce__r23_419_attribution(monkeypatch, tmp_path, goals, intelligence.VisionRequestError('connection', '视觉模型连接失败'))
+    a = _produce__r23_419_attribution(monkeypatch, tmp_path, goals, intelligence.VisionRequestError('connection', '비전 모델 연결에 실패했습니다'))
     assert a['error_code'] == 'connection' and a['secondary_error_codes'] == ['llm_auth_invalid'], a
     assert _denominators(a) == (1, 0)
 
@@ -3423,8 +3423,8 @@ def test_229_one_sql_adapter():
 @pytest.mark.parametrize('goals', [['content', 'highlight'], ['highlight', 'content']])
 def test_r24_page_gets_the_user_cause_stage_while_event_primary_stays_product(monkeypatch, tmp_path, goals):
     """PM rule: page and stats are separate. The record keeps the product primary (timeout/vision) for the
-event, and carries each secondary cause's stage so the page can send 「去设置」 to the right row."""
-    a = _produce__r23_419_attribution(monkeypatch, tmp_path, goals, intelligence.VisionRequestError('timeout', '视觉模型请求超时'))
+event, and carries each secondary cause's stage so the page can send 「설정 열기」 to the right row."""
+    a = _produce__r23_419_attribution(monkeypatch, tmp_path, goals, intelligence.VisionRequestError('timeout', '비전 모델 응답이 시간 초과되었습니다'))
     assert a['error_code'] == 'timeout' and a['failure_stage'] == 'vision'
     assert a['secondary_error_codes'] == ['llm_auth_invalid'] and a['secondary_upstream_error_types'] == ['invalid_key']
     assert a['secondary_failure_stages'] == ['subtitle'], a
@@ -3432,7 +3432,7 @@ event, and carries each secondary cause's stage so the page can send 「去设�
 
 def test_267_history_row_keeps_the_secondary_causes(monkeypatch, tmp_path):
     """the analysis_history allow-list kept error_code but dropped the secondary causes."""
-    _produce__r23_419_attribution(monkeypatch, tmp_path, ['content', 'highlight'], intelligence.VisionRequestError('timeout', '视觉模型请求超时'))
+    _produce__r23_419_attribution(monkeypatch, tmp_path, ['content', 'highlight'], intelligence.VisionRequestError('timeout', '비전 모델 응답이 시간 초과되었습니다'))
     from backend.services.studio import store as s
     data = _on_disk(s)
     [row] = [r for r in data['analysis_history'] if r['run_id'] == 'run-m']
@@ -3548,7 +3548,7 @@ def test_dong1_cloud_transcription_text_never_carries_upstream_text(cloud_adapte
         assert body not in json.dumps(result, ensure_ascii=False, default=str)
         texts.append(result['error'])
     assert texts[0] == texts[1] and 'HTTP 503' in texts[0]
-    safe = CloudTranscriptionError('云端转写请求失败（HTTP 503），请检查密钥、额度和模型权限。')
+    safe = CloudTranscriptionError('클라우드 전사 요청 실패(HTTP 503). 키, 사용 한도, 모델 권한을 확인해 주세요.')
     failure_attribution.attributed(safe, None, http_status=503)
     failure = cloud_transcription_failure(str(safe), safe)
     assert failure.code == 'provider_error'
@@ -3845,7 +3845,7 @@ def test_i623_run_content_freezes_the_adapter_status_through_attributed(monkeypa
     """LOCK (mut31 M623-2): run_content freezes through attributed(), so a 302 never lands."""
     from backend.services.studio import jobs
     from backend.pipeline import runner
-    result = {'success': False, 'error': '内容切片失败', 'result': {'http_status': 302, 'attribution': None}}
+    result = {'success': False, 'error': '콘텐츠 클립 제작 실패', 'result': {'http_status': 302, 'attribution': None}}
     monkeypatch.setattr(runner, 'process_video_pipeline', lambda **_k: result)
     video = tmp_path / 'input.mp4'
     video.write_bytes(b'')

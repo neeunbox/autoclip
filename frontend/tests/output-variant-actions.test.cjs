@@ -56,7 +56,7 @@ test('result page retries a failed output and has no append-platform entry',()=>
  assert.match(card,/이것만 다시 시도/)
 })
 
-test('completed variants publish their own file and only bilibili variants go straight to B站',()=>{
+test('completed variants publish their own file and only bilibili variants go straight to Bilibili',()=>{
  const helper=fs.readFileSync(path.join(__dirname,'../src/features/studio/outputVariantPublish.ts'),'utf8')
  const page=fs.readFileSync(path.join(__dirname,'../src/pages/PublishClipPage.tsx'),'utf8')
  const exec=fs.readFileSync(path.join(__dirname,'../src/features/publish/usePublishExecution.ts'),'utf8')

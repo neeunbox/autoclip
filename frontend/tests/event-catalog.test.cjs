@@ -60,7 +60,7 @@ test('unregistered events and missing required fields fail', () => {
 test('privacy rules reject keys, secrets and full URL paths', () => {
   const errors = catalogApi.validateEvent('llm_request_finished', {
     success_rate_schema_version: 1, provider: 'openai', kind: 'text', outcome: 'success', duration_ms: 1,
-    api_key: 'x', prompt: '用户口播', href: 'https://api.openai.com/v1/chat',
+    api_key: 'x', prompt: '사용자 발화', href: 'https://api.openai.com/v1/chat',
   }, catalog)
   assert.ok(errors.some(item => item.includes('forbidden property')))
   assert.ok(errors.some(item => item.includes('full URL')))
@@ -96,7 +96,7 @@ test('trackAsrReadiness payload matches the catalog', () => {
   })
   studioModule.exports.trackAsrReadiness({
     provider: 'whisper_local', code: 'whisper_not_installed', has_subtitle: false, blocked: true,
-    api_key: 'sk-secret', prompt: '用户口播',
+    api_key: 'sk-secret', prompt: '사용자 발화',
   })
   assert.equal(events[0].event, 'asr_readiness_checked')
   const errors = catalogApi.validateEvent(events[0].event, events[0].props, catalog)
@@ -115,7 +115,7 @@ test('feedback_submitted may include user text and contact', () => {
   assert.equal(catalog.events.feedback_submitted.kind, 'user_submitted')
   assert.deepEqual(catalog.events.feedback_submitted.allow, ['text', 'contact'])
   const errors = catalogApi.validateEvent('feedback_submitted', {
-    text: '进度停住了', contact: 'person@example.com',
+    text: '진행이 멈췄어요', contact: 'person@example.com',
   }, catalog)
   assert.equal(errors.join(';'), '')
 })
@@ -123,7 +123,7 @@ test('feedback_submitted may include user text and contact', () => {
 test('auto-collected events still reject user content', () => {
   const errors = catalogApi.validateEvent('llm_request_finished', {
     success_rate_schema_version: 1, provider: 'openai', kind: 'text', outcome: 'success', duration_ms: 1,
-    text: '用户口播', contact: 'person@example.com',
+    text: '사용자 발화', contact: 'person@example.com',
   }, catalog)
   assert.ok(errors.some(item => item.includes('user content')))
 })

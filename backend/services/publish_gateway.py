@@ -7,7 +7,7 @@
 - ZernioGateway     : 해외 통합 채널(기본 권장, getlate.dev, 무료 계정 2개에 TikTok 포함)
 - UploadPostGateway : 해외 통합 채널(기존 Upload-Post API Key / Profile과 호환)
 
-여기에 중국 내 4개 플랫폼(抖音 / 小红书 / 微信视频号 / 快手)의 「로컬 무위험 제어 직행」 기능을 더해,
+여기에 중국 내 4개 플랫폼(Douyin / Xiaohongshu / 위챗 채널 / 콰이쇼우)의 「로컬 무위험 제어 직행」 기능을 더해,
 프런트엔드 <PlatformConnectors />와 홈 PlatformPicker의 녹색 점에 필요한 플랫폼 상태 목록을 통일해 반환합니다.
 """
 from __future__ import annotations
@@ -88,7 +88,7 @@ class PublishGateway(Protocol):
 
 class BilibiliGateway:
     id = "bilibili"
-    label = "B站"
+    label = "Bilibili"
     kind: Literal["direct", "overseas_gateway"] = "direct"
     supported_platforms = ("bilibili",)
 

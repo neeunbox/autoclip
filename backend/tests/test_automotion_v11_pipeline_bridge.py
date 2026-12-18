@@ -83,18 +83,18 @@ def test_plan_v11_beats_emits_grounded_metric_beats_without_hook_placeholder():
     beats = plan_v11_beats_from_cues(
         cues,
         duration_sec=45.0,
-        title="AI 推理成本暴跌 10 倍的底层真相",
+        title="AI 추론 비용 10배 폭락의 진짜 이유",
     )
     assert len(beats) >= 2
     assert all(b.kind != "hook_opener" for b in beats)
-    assert all("黄金前 3 秒" not in b.kicker for b in beats)
+    assert all("골든타임 첫 3초" not in b.kicker for b in beats)
     assert beats[0].kind == "kpi_counter"
     assert (beats[0].end - beats[0].start) >= 3.0
 
-    kit = select_style_kit(title="AI 推理成本暴跌 10 倍")
+    kit = select_style_kit(title="AI 추론 비용 10배 폭락")
     assert kit.kit_id in GLOBAL_STYLE_KIT_REGISTRY.list_ids()
     scene = HtmlOverlayScene(
-        chapter_label="AI 推理成本暴跌 10 倍",
+        chapter_label="AI 추론 비용 10배 폭락",
         duration_sec=45.0,
         beats=beats,
         subtitles=tuple(cues),
@@ -103,10 +103,10 @@ def test_plan_v11_beats_emits_grounded_metric_beats_without_hook_placeholder():
         height=1280,
     )
     html = render_overlay_html(scene, kit, gsap_src="gsap.min.js")
-    assert "黄金前 3 秒" not in html
-    assert "原声口播数据同步驱动" not in html
+    assert "골든타임 첫 3초" not in html
+    assert "원본 음성 데이터 동기화 구동" not in html
     assert "LIVE TELEMETRY" not in html
-    assert "AI 推理成本暴跌" in html
+    assert "AI 추론 비용 10배 폭락" in html
 
 
 def test_v11_engine_fails_safe_without_playwright_and_preserves_clean_mp4(tmp_path: Path, monkeypatch):

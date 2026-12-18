@@ -21,7 +21,7 @@ class Immediate:
 @pytest.mark.parametrize('configured', [False, True])
 @pytest.mark.parametrize('subtitles', [False, True])
 def test_unapproved_screening_never_calls_vision(source, monkeypatch, mode, configured, subtitles):
-    # 用户明确关闭了视觉初筛（字幕模式本身就是关闭）
+    # 사용자가 화면 사전 선별을 명시적으로 껐다(자막 모드는 원래 꺼짐)
     monkeypatch.setattr(ap, 'load', lambda: ap.AnalysisPreferences(analysis_mode=mode, allow_visual_screening=False))
     monkeypatch.setattr(intelligence, 'ready', lambda: configured)
     monkeypatch.setattr(intelligence, 'vision_call', lambda *a, **k: pytest.fail('unapproved vision call'))
@@ -56,7 +56,7 @@ def test_subtitle_confirm_uses_only_old_pipeline_and_freezes_route(client, sourc
 
 
 def test_settings_api_strict_contract(client):
-    # 没保存过：默认智能选择，并随之允许导入时看几张画面（仍需多模态模型）
+    # 저장한 적 없음: 기본은 스마트 선택이며, 이에 따라 가져올 때 화면 몇 장을 보는 것도 허용한다(멀티모달 모델은 여전히 필요)
     default = client.get('/studio/analysis-preferences').json()
     assert default == {'analysis_mode': 'auto', 'allow_visual_screening': True}
     assert client.put('/studio/analysis-preferences', json={'analysis_mode':'subtitle','allow_visual_screening':True}).status_code == 422

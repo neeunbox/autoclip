@@ -22,7 +22,7 @@ const URL_TOKEN = /https?:\/\/[^\s"'<>`]+/gi
 const BARE_IMPORT_URL = /(?:^|[\s"'<>`])((?:(?:www|m|music)\.)?(?:youtube\.com|youtu\.be|bilibili\.com|b23\.tv)\/[^\s"'<>`]+)/gi
 const TRAILING_PUNCT = /[.,;:!?)\]】》」"'、，。！？]+$/
 
-/** Extract a single supported YouTube/Bilibili URL from plain links, bare domain links, or share text (e.g. Bilibili `【标题】 https://b23.tv/...`). */
+/** Extract a single supported YouTube/Bilibili URL from plain links, bare domain links, or share text (e.g. Bilibili `【제목】 https://b23.tv/...`). */
 export function extractImportUrl(text: string): string | null {
   const raw = (text || '').trim()
   if (!raw) return null

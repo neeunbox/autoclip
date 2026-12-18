@@ -96,7 +96,7 @@ class Scene(BaseModel):
     framing_adjusted: bool = False
     model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
     id: str = Field(pattern=r'^[a-zA-Z0-9_-]+$', min_length=1, max_length=100)
-    label: str = Field(default='片段', max_length=120)
+    label: str = Field(default='클립', max_length=120)
     role: Literal['main', 'hook'] | None = None
     start: float = Field(ge=0)
     end: float = Field(gt=0)

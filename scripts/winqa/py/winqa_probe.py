@@ -33,7 +33,7 @@ RES = Path(os.environ['WINQA_RESOURCES']) if os.environ.get('WINQA_RESOURCES') e
 DATA = Path(os.environ['APPDATA']) / 'AutoClip'
 W = {'Origin': 'http://tauri.localhost'}  # the desktop UI's own origin (writes from other origins get 403)
 SEED_KEY = 'sk-winqa-dummy-not-a-real-key-0000'
-# The settings API refuses to save without an analysis model ('请选择高光分析模型'), so the "no key yet"
+# The settings API refuses to save without an analysis model ('하이라이트 분석 모델을 선택해 주세요'), so the "no key yet"
 # state is: an OpenAI connection with an explicitly empty key (what a user has before pasting one).
 NO_KEY = {'version': 1, 'connections': [{'id': 'winqa-nokey', 'name': 'WinQA no key', 'provider': 'openai', 'api_key': ''}],
           'analysis': {'connection_id': 'winqa-nokey', 'model': 'gpt-4o-mini', 'capability': 'text'},
@@ -134,7 +134,7 @@ def seed(args):
     out['ai_models_put'] = r.status_code
     out['ai_models_get'] = body(get('/api/v1/settings/ai-models'))
     video, srt = media(args.media, 20, 'seed')
-    pid = studio_import(video, srt, 'WinQA 升级保留项目', auto_start=False)
+    pid = studio_import(video, srt, 'WinQA 업그레이드 보존 프로젝트', auto_start=False)
     out['seed_project_id'] = pid
     time.sleep(8)
     ws = body(get(f'/api/v1/studio/{pid}'))
@@ -264,9 +264,9 @@ class Fixture(BaseHTTPRequestHandler):
             return self.send_json({'error': {'message': 'winqa injected failure', 'type': 'server_error'}}, 500)
         text = content if isinstance(content, str) else json.dumps(content, ensure_ascii=False)
         data = None
-        if '\n\n输入内容：\n' in text:
+        if '\n\n입력 내용:\n' in text:
             try:
-                data = json.loads(text.rsplit('\n\n输入内容：\n', 1)[1])
+                data = json.loads(text.rsplit('\n\n입력 내용:\n', 1)[1])
             except ValueError:
                 data = None
         if isinstance(data, dict) and 'srt_text' in data:
@@ -279,7 +279,7 @@ class Fixture(BaseHTTPRequestHandler):
             out = [{'id': row.get('id'), 'outline': row['outline'], 'final_score': 0.9, 'recommend_reason': 'fixture'} for row in data]
         elif isinstance(data, list) and data and 'title' in data[0]:
             stage, out = 'title', {str(row['id']): 'WinQA sample' for row in data}
-        elif '视频切片列表' in text:
+        elif '영상 클립 목록' in text:
             stage, out = 'collections', []
         else:
             stage, out = 'other', 'OK'

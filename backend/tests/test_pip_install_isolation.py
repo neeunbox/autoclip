@@ -1,8 +1,8 @@
-"""pip 安装不能拖住或带倒后端（1.5.7 Windows 桌面冒烟 S1 排查）。
+"""pip 설치가 백엔드를 붙잡거나 함께 쓰러뜨리면 안 됩니다(1.5.7 Windows 데스크톱 스모크 S1 조사).
 
-- 事件循环在 pip 慢慢刷大量输出时仍然及时响应；
-- pip 不继承后端的 stdin；Windows 上无窗口、独立进程组，POSIX 上独立会话。
-在 Windows CI（windows-asyncio.yml）里也跑。
+- pip가 많은 출력을 천천히 내보내는 동안에도 이벤트 루프는 제때 응답합니다.
+- pip는 백엔드의 stdin을 물려받지 않습니다. Windows에서는 창 없이 별도 프로세스 그룹, POSIX에서는 별도 세션입니다.
+Windows CI(windows-asyncio.yml)에서도 실행합니다.
 """
 import asyncio
 import os

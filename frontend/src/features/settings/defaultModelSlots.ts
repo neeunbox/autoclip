@@ -22,7 +22,7 @@ export type SlotKind = 'smart' | 'fixed' | 'local' | 'follow' | 'off' | 'empty'
 export type VisionWarning = 'follow' | 'selected'
 
 export const PURPOSE_SLOTS = [
-  // kindKey는 카탈로그 필터 단어(언어 / 음성 인식 / 이미지 생성)와 맞춘다. 「视觉」는 라벨일 뿐이다.
+  // kindKey는 카탈로그 필터 단어(언어 / 음성 인식 / 이미지 생성)와 맞춘다. 「비전」는 라벨일 뿐이다.
   { id: 'analysis' as const, titleKey: '精彩片段分析', kindKey: '언어' },
   { id: 'vision' as const, titleKey: '화면 이해', kindKey: '언어 · 시각' },
   { id: 'transcription' as const, titleKey: '음성을 자막으로', kindKey: '음성 인식' },
@@ -185,7 +185,7 @@ function bindPurpose(settings: ModelSettings, purpose: PurposeId, connectionId: 
   }
   if (purpose === 'cover') {
     // E1: picking a fixed or smart cover model is an explicit provider choice → independent.
-    // Only the 「跟随分析」 entry (setCoverSeparate(false)) turns following on.
+    // Only the 「분석 모델 따르기」 entry (setCoverSeparate(false)) turns following on.
     // Selecting an image cover model switches cover design mode to editorial_edit so the chosen model actually runs.
     return {
       ...settings,
@@ -217,7 +217,7 @@ export function applyCoverOff(settings: ModelSettings): ModelSettings {
   return { ...settings, cover_enabled: false, prefer_local_cover: true }
 }
 
-/** 「改用云端转写」tries configured accounts in this order.
+/** 「클라우드 전사로 바꾸기」tries configured accounts in this order.
  * 88API and Infistar have no usable speech model, so they are not offered. */
 const CLOUD_TRANSCRIPTION_ORDER = ['dashscope', 'openai'] as const
 
@@ -307,7 +307,7 @@ export function cloudTranscriptionWaitExpired(startedAt: number, now: number): b
   return now - startedAt >= CLOUD_TRANSCRIPTION_WAIT_MS
 }
 
-/** The settings page only switches when the user opened 「改用云端转写」. */
+/** The settings page only switches when the user opened 「클라우드 전사로 바꾸기」. */
 export function applyRequestedCloudTranscription(
   requestedProvider: string,
   settings: ModelSettings,
@@ -318,7 +318,7 @@ export function applyRequestedCloudTranscription(
   return applyCloudTranscription(settings, lists, options)
 }
 
-/** Save patch after 「改用云端转写」 opened Bailian setup.
+/** Save patch after 「클라우드 전사로 바꾸기」 opened Bailian setup.
  * Empty until a configured account can transcribe, so a save outside this flow keeps local Whisper. */
 export function cloudTranscriptionSavePatch(
   pending: boolean,

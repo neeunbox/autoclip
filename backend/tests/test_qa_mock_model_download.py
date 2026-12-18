@@ -118,14 +118,14 @@ download 500 is reported exactly once, carrying only the error code and status (
         class Broken:
             async def download_model(self, model):
                 # what the real manager raises for an unknown model (curl method, model=no_such_model)
-                raise ValueError('不支持的模型: no_such_model at /Users/someone/models/base.pt')
+                raise ValueError('지원하지 않는 모델: no_such_model at /Users/someone/models/base.pt')
         monkeypatch.setattr(sr, 'get_model_manager', lambda: Broken())
         assert http.post('/api/v1/whisper-models/download', json={'model': 'no_such_model'}).status_code == 500
         sentry_sdk.flush()
         assert len(events) == 1, f'a real download 500 is reported exactly once, got {len(events)}'
         event = events[0]
         text = str(event)
-        assert 'no_such_model' not in text and '/Users/' not in text and 'base.pt' not in text and '不支持' not in text
+        assert 'no_such_model' not in text and '/Users/' not in text and 'base.pt' not in text and '지원하지 않는' not in text
         tags = event.get('tags', {})
         # the one capture path, capture_studio_exception(phase="model_download", http_status=500)
         assert tags.get('area') == 'studio' and tags.get('phase') == 'model_download', tags

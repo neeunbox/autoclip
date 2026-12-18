@@ -10,7 +10,7 @@ function loadClassifier() {
 
 const { classifyLlmKeyFailure } = loadClassifier()
 
-const LEGACY = '没有可用的 LLM 提供商（当前选择：阿里通义千问 · qwen-plus），缺少 API Key 或本地服务地址。 请到「设置 → 服务商与模型」检查提供商、API Key 与模型名，点「测试连接」确认后重试。'
+const LEGACY = '사용할 수 있는 LLM 제공업체가 없습니다(현재 선택: 알리바바 통의천문 · qwen-plus). API Key 또는 로컬 서비스 주소가 없습니다. 직접 마련한 API Key가 필요합니다(로컬 Ollama / LM Studio는 먼저 서비스를 시작하세요). 「설정 → 서비스 제공자 및 모델」에서 제공업체, 키, 모델 이름을 입력하고 「연결 테스트」 후 다시 시도하세요.'
 
 test('invalid credentials use distinct localized copy even with a stale missing-key message', () => {
   const { llmFailureText } = loadClassifier()
@@ -52,18 +52,18 @@ test('503 coarse provider_error shows the upstream_unavailable sentence', () => 
 test('classifies a missing key, a failed provider test, and the stable code', () => {
   assert.equal(classifyLlmKeyFailure('anything', 'llm_not_configured'), true)
   assert.equal(classifyLlmKeyFailure(LEGACY), true)
-  assert.equal(classifyLlmKeyFailure('未配置LLM提供商，请自备 API Key 并到「设置 → 服务商与模型」填写'), true)
-  assert.equal(classifyLlmKeyFailure('连接测试失败。请到「设置 → 服务商与模型」核对自备的密钥和模型名后再试。'), true)
-  assert.equal(classifyLlmKeyFailure('API连接测试失败。请检查API Key是否正确'), true)
+  assert.equal(classifyLlmKeyFailure('LLM 제공업체가 설정되지 않았습니다. API 키를 준비해 「설정 → 서비스 제공자 및 모델」에 입력하세요'), true)
+  assert.equal(classifyLlmKeyFailure('연결 테스트에 실패했습니다. 「설정 → 서비스 제공자 및 모델」에서 직접 마련한 키와 모델 이름을 확인한 뒤 다시 시도해 주세요.'), true)
+  assert.equal(classifyLlmKeyFailure('API 연결 테스트에 실패했습니다: API Key를 확인하세요'), true)
 })
 
 test('does not treat scoring, subtitle, or empty-timeline failures as a missing model key', () => {
-  assert.equal(classifyLlmKeyFailure('没有片段通过评分筛选。到「设置 → 服务商与模型 → 最低评分阈值」调低后重试。'), false)
-  assert.equal(classifyLlmKeyFailure('没有字幕可分析：视频不带字幕，且本地 Whisper 还没安装。到「设置 → 默认模型 → 语音转字幕」安装。'), false)
-  const timeline = '时间线提取为空：4 个话题在对齐并按时长筛选后没有留下可用片段。 短视频里的片段常被最短时长滤掉（短片约 10 秒起），或模型给出的时间戳对不上字幕。换一条更长、口播更完整的素材后再试。'
+  assert.equal(classifyLlmKeyFailure('점수 필터를 통과한 구간이 없습니다(후보 4개, 임계값 0.7). 「설정 → 서비스 제공자 및 모델 → 최소 점수」를 낮춘 뒤 다시 시도하거나 더 강한 모델로 바꾸세요.'), false)
+  assert.equal(classifyLlmKeyFailure('분석할 자막이 없습니다: 영상에 자막이 없고 로컬 Whisper가 아직 설치되지 않았습니다. 「설정 → 기본 모델 → 음성을 자막으로」에서 Whisper를 설치하고 모델을 하나 내려받거나, .srt 자막과 함께 다시 가져오세요.'), false)
+  const timeline = '타임라인 추출 결과가 비어 있습니다: 4개 주제가 정렬과 길이 필터를 거친 뒤 쓸 수 있는 구간이 남지 않았습니다. 짧은 영상의 구간은 최소 길이 필터에 자주 걸리거나(짧은 영상은 약 10초부터), 모델이 준 타임스탬프가 자막과 맞지 않습니다. 더 길고 말이 이어지는 소재로 바꿔 다시 시도하세요.'
   assert.equal(classifyLlmKeyFailure(timeline), false)
   assert.equal(classifyLlmKeyFailure(timeline, 'timeline_empty'), false)
-  assert.equal(classifyLlmKeyFailure('处理失败：' + timeline), false)
+  assert.equal(classifyLlmKeyFailure('처리 실패: ' + timeline), false)
   assert.equal(classifyLlmKeyFailure(''), false)
   assert.equal(classifyLlmKeyFailure(null, 'whisper_not_installed'), false)
   assert.equal(classifyLlmKeyFailure(null, 'timeline_empty'), false)

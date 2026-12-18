@@ -22,7 +22,7 @@ const KEY_ERRORS = new Set(['invalid_key', 'insufficient_quota', 'permission_den
 
 /**
  * Provider picker + credentials for one connection. Local presets need no key.
- * 「接口地址」is always editable when the preset has (or needs) a Base URL.
+ * 「API 엔드포인트」is always editable when the preset has (or needs) a Base URL.
  */
 export default function ProviderFields({ connection, catalogPreset, ariaPrefix = '', hideProvider, hideValidationError = false, sharedKey, placement, keyHint, onChoose, onEdit }: {
   connection?: Connection

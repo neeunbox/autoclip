@@ -73,7 +73,7 @@ def test_start_quick_output_forwards_gaming_highlight_window_and_max_clips(tmp_p
     res = mcp_server.start_quick_output(
         source=str(video),
         platforms=["youtube_shorts"],
-        instruction="找出所有团灭和尖叫的片段",
+        instruction="전멸과 비명이 나오는 장면을 모두 찾아 줘",
         template="street",
         goal="highlight",
         replay_source="obs",

@@ -13,7 +13,7 @@ def isolated(tmp_path, monkeypatch):
 
 
 def test_missing_preference_defaults_to_smart_selection(tmp_path, monkeypatch):
-    # 没保存过：智能选择；视觉初筛随方式开启，但仍要有能看图的模型才会真的调用
+    # 저장한 적 없음: 스마트 선택. 화면 사전 선별은 방식에 따라 켜지지만, 이미지를 볼 수 있는 모델이 있어야 실제로 호출한다
     value = prefs.load()
     assert value.analysis_mode == 'auto' and value.allow_visual_screening is True
     assert prefs.visual_screening_allowed(value, vision_configured=True)
@@ -95,7 +95,7 @@ def _use_text_model(monkeypatch, endpoint):
 
 
 def test_vision_defaults_to_text_model_without_saved_or_env(monkeypatch):
-    # 不受本机 .env 里的 SEEDANCE_BASE_URL 影响
+    # 이 컴퓨터 .env의 SEEDANCE_BASE_URL에 영향받지 않는다
     monkeypatch.setattr(vision_settings, '_environment', lambda: None)
     _use_text_model(monkeypatch, {'base_url': 'https://infistar.cc/v1', 'api_key': 'sk-text', 'model': 'gemini-3.8-flash'})
     value = vision_settings.effective()
@@ -135,13 +135,13 @@ def test_verified_only_for_the_tested_endpoint(monkeypatch):
     monkeypatch.setattr(intelligence, 'vision_call', lambda content, config: {'color': 'red'})
     vision_settings.test(vision_settings.VisionSettingsInput(mode='text_model'))
     assert vision_settings.public()['verified'] is True
-    # 换了文本模型：验证失效，不再宣称能看图
+    # 텍스트 모델로 변경: 검증이 무효가 되어 더는 이미지를 볼 수 있다고 하지 않는다
     _use_text_model(monkeypatch, {'base_url': 'https://infistar.cc/v1', 'api_key': 'sk-text', 'model': 'qwen-plus'})
     assert vision_settings.public()['verified'] is False
 
 
 def test_text_model_mode_without_endpoint_is_unconfigured(monkeypatch):
-    # 不受本机 .env 里的 SEEDANCE_BASE_URL 影响
+    # 이 컴퓨터 .env의 SEEDANCE_BASE_URL에 영향받지 않는다
     monkeypatch.setattr(vision_settings, '_environment', lambda: None)
     _use_text_model(monkeypatch, None)
     assert vision_settings.public()['configured'] is False

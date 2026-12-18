@@ -398,7 +398,7 @@ def export_clip(req: ExportRequest) -> Dict[str, Any]:
         duration = float(spec["max_sec"])
         warnings.append(f"길이 상한에 맞춰 {spec['max_sec']}s로 잘랐습니다({req.preset})")
 
-    title = str(clip.get("generated_title") or clip.get("title") or clip.get("outline") or f"切片{req.clip_id}")
+    title = str(clip.get("generated_title") or clip.get("title") or clip.get("outline") or f"클립{req.clip_id}")
     from backend.core.path_utils import get_project_directory
     out_dir = get_project_directory(req.project_id) / "output" / "exports"
     out_dir.mkdir(parents=True, exist_ok=True)

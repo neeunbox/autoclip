@@ -5,7 +5,7 @@ body:
       value: |
         > [!IMPORTANT]
         > **여기는 완성본 쇼케이스 공간이며, 온라인 편집 웹페이지가 아닙니다 / This is a Showcase gallery, NOT an online web clipper.**
-        > YouTube / B 站 링크를 붙여 넣고 시스템이 영상을 만들어 주기를 기다리지 마세요. AutoClip은 무료 오픈소스 데스크톱 소프트웨어이니, 먼저 클라이언트를 내려받아 로컬에서 실행해 주세요:
+        > YouTube / Bilibili 링크를 붙여 넣고 시스템이 영상을 만들어 주기를 기다리지 마세요. AutoClip은 무료 오픈소스 데스크톱 소프트웨어이니, 먼저 클라이언트를 내려받아 로컬에서 실행해 주세요:
         > Do not paste a video URL here expecting automatic clipping. Download the free desktop app first:
         > 👉 **[Download AutoClip Desktop (macOS / Windows)](https://github.com/zhouxiaoka/autoclip/releases/latest)**
 
@@ -15,7 +15,7 @@ body:
     id: source
     attributes:
       label: 원본 영상 링크
-      placeholder: "https://www.youtube.com/watch?v=… 또는 B 站 링크"
+      placeholder: "https://www.youtube.com/watch?v=… 또는 Bilibili 링크"
     validations:
       required: true
   - type: checkboxes
@@ -23,9 +23,9 @@ body:
     attributes:
       label: 완성본 게시 플랫폼
       options:
-        - label: 더우인(抖音)
-        - label: 샤오훙슈(小红书)
-        - label: Bilibili(B 站)
+        - label: 더우인
+        - label: 샤오훙슈
+        - label: Bilibili
         - label: TikTok
         - label: Instagram Reels
         - label: YouTube Shorts

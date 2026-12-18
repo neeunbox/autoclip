@@ -52,7 +52,7 @@ class VideoGenerator:
         for clip in clips_with_titles:
             clips_data.append({
                 'id': clip['id'],
-                'title': clip.get('generated_title', f"片段_{clip['id']}"),
+                'title': clip.get('generated_title', f"클립_{clip['id']}"),
                 'start_time': clip['start_time'],
                 'end_time': clip['end_time']
             })

@@ -1,4 +1,4 @@
-"""共用 pip 安装：源顺序、回退、进度解析。"""
+"""공용 pip 설치: 소스 순서, 대체, 진행률 해석."""
 import sys
 
 from backend.services import pip_install

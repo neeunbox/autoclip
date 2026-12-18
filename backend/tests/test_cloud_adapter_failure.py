@@ -148,13 +148,13 @@ def test_cloud_missing_output_does_not_probe_local_whisper(cloud_adapter, model,
 def test_auto_router_cloud_success_keeps_subtitle_and_provider_neutral_log(cloud_adapter, model, caplog):
     case = cloud_adapter
     case.configure(model, lambda request: httpx.Response(200, request=request, json={'output': {
-        'sentence': {'sentence_end': True, 'sentence_id': 0, 'begin_time': 0, 'end_time': 800, 'text': '授权素材字幕'}
+        'sentence': {'sentence_end': True, 'sentence_id': 0, 'begin_time': 0, 'end_time': 800, 'text': '허가된 소재 자막'}
     }}))
     metadata = case.tmp_path / 'metadata'
     metadata.mkdir()
     with caplog.at_level(logging.INFO, logger=pipeline.__name__):
         output = asyncio.run(case.adapter._generate_subtitle_automatically(str(case.video), metadata))
-    assert '授权素材字幕' in output.read_text(encoding='utf-8')
+    assert '허가된 소재 자막' in output.read_text(encoding='utf-8')
     assert len(case.requests) == 1
     assert 'Whisper' not in caplog.text
 

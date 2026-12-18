@@ -1,4 +1,4 @@
-"""OpenAI 兼容接口（自定义 base_url）与 provider 持久化 / 热重载的回归测试"""
+"""OpenAI 호환 인터페이스(사용자 지정 base_url)와 provider 저장 / 핫 리로드 회귀 테스트"""
 import asyncio
 import json
 import os
@@ -55,7 +55,7 @@ def test_openai_provider_uses_custom_base_url_and_placeholder_key(fake_openai):
     assert provider.is_custom_endpoint is True
     created = dict(fake_openai.created[-1])
     created.pop("timeout"), created.pop("max_retries")
-    # 本地地址会额外带一个不走系统代理的 httpx.Client（见 is_local_url）
+    # 로컬 주소에는 시스템 프록시를 쓰지 않는 httpx.Client가 추가로 붙는다(is_local_url 참고)
     http_client = created.pop("http_client")
     assert http_client.trust_env is False
     assert created == {
@@ -96,7 +96,7 @@ def manager_env(monkeypatch, tmp_path, fake_openai):
                  "API_DASHSCOPE_API_KEY", "DASHSCOPE_API_KEY"):
         monkeypatch.delenv(name, raising=False)
 
-    # 不让配置同步服务碰真实用户目录
+    # 설정 동기화 서비스가 실제 사용자 폴더를 건드리지 않게 한다
     from backend.core import llm_manager as manager_module
     monkeypatch.setattr(manager_module.config_sync_service, "is_sync_needed", lambda: False)
     return tmp_path / "settings.json"
@@ -136,13 +136,13 @@ def test_manager_allows_keyless_custom_endpoint(manager_env):
 def test_manager_reloads_when_settings_file_changes(manager_env):
     from backend.core.llm_manager import LLMManager
 
-    _write_client_settings(manager_env)  # 没有 key -> 未配置
+    _write_client_settings(manager_env)  # key 없음 -> 미설정
     manager = LLMManager(settings_file=manager_env)
     assert manager.get_current_provider_info()["available"] is False
 
     _write_client_settings(manager_env, api_provider="openai", api_base_url="http://localhost:11434/v1",
                            api_model="qwen2.5:7b")
-    # 同一秒内写两次 mtime 可能相同，强制改一下
+    # 같은 초에 두 번 쓰면 mtime이 같을 수 있어 강제로 바꾼다
     os.utime(manager_env, (manager_env.stat().st_atime, manager_env.stat().st_mtime + 5))
 
     info = manager.get_current_provider_info()
@@ -159,7 +159,7 @@ def test_manager_env_fallbacks_for_docker(manager_env, monkeypatch):
     monkeypatch.setenv("API_OPENAI_API_KEY", "zhipu-key-1234567890")
     monkeypatch.setenv("API_MODEL_NAME", "glm-4-flash")
 
-    manager = LLMManager(settings_file=manager_env)  # 文件不存在
+    manager = LLMManager(settings_file=manager_env)  # 파일이 없음
 
     info = manager.get_current_provider_info()
     assert info == {
@@ -167,13 +167,13 @@ def test_manager_env_fallbacks_for_docker(manager_env, monkeypatch):
         "backend_provider": "openai",
         "model": "glm-4-flash",
         "available": True,
-        "display_name": "OpenAI / 兼容接口",
+        "display_name": "OpenAI / 호환 API",
         "base_url": "https://open.bigmodel.cn/api/paas/v4",
     }
 
 
 class _ChatCapableClient(_FakeOpenAIClient):
-    """带 chat.completions.create 的假客户端，记录请求模型名"""
+    """chat.completions.create가 있는 가짜 클라이언트로, 요청한 모델 이름을 기록한다"""
     last_model = None
 
     def __init__(self, **kwargs):

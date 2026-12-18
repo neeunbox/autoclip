@@ -97,7 +97,7 @@ class LLMManager:
         return _provider_ops.get_provider_kwargs(self, provider_type)
 
     def get_processing_setting(self, name: str, default: Any = None) -> Any:
-        """설정 페이지의 「切片参数」(min_score_threshold / chunk_size / max_clips_per_collection). settings.json과 함께 핫 리로드된다"""
+        """설정 페이지의 「클립 매개변수」(min_score_threshold / chunk_size / max_clips_per_collection). settings.json과 함께 핫 리로드된다"""
         self._reload_if_settings_changed()
         value = self.settings.get(name)
         return default if value is None else value
@@ -192,7 +192,7 @@ class LLMManager:
     def parse_json_response(self, response: str) -> Any:
         """JSON 응답을 파싱한다(기존 LLMClient와의 호환성 유지)"""
         if not self.current_provider:
-            raise ValueError("未配置LLM提供商")
+            raise ValueError("LLM 제공업체가 설정되지 않았습니다")
         from ..utils.llm_client import LLMClient
 
         return LLMClient().parse_json_response(response)

@@ -131,7 +131,7 @@ def test_speech_error_roundtrips_as_structured_subtitle_failure(
     monkeypatch.setattr(
         mod,
         "_generate_import_subtitle",
-        lambda task, project_id, video_path: (None, "没有可用的语音识别"),
+        lambda task, project_id, video_path: (None, "사용 가능한 음성 인식이 없습니다"),
     )
 
     raised, meta = _run_import("proj-speech", str(video), None)
@@ -158,17 +158,17 @@ def test_pipeline_submit_error_is_kept_on_the_project(
     monkeypatch.setattr(
         mod,
         "submit_video_pipeline_task",
-        lambda **kwargs: {"success": False, "error": "队列已满"},
+        lambda **kwargs: {"success": False, "error": "대기열이 가득 찼습니다"},
     )
 
     raised, meta = _run_import("proj-2", str(video), str(srt))
 
     assert type(raised) is ImportProcessingError
     assert not isinstance(raised, (ImportSubtitleUnavailable, ImportMissingCredential))
-    assert str(raised) == "队列已满"
+    assert str(raised) == "대기열이 가득 찼습니다"
     assert meta["status"] == "FAILURE"
     assert project_service.project.status == "failed"
-    assert project_service.project.project_metadata["last_error"] == "队列已满"
+    assert project_service.project.project_metadata["last_error"] == "대기열이 가득 찼습니다"
 
 
 def test_unexpected_import_error_does_not_store_bare_failure_meta(
@@ -334,7 +334,7 @@ def test_speech_api_key_is_missing_credential_without_changing_guidance(
         "_generate_import_subtitle",
         lambda task, project_id, video_path: (
             None,
-            "阿里云语音识别不可用，请配置API Key",
+            "알리바바 클라우드 음성 인식을 사용할 수 없습니다. API Key를 설정하세요",
         ),
     )
 
@@ -343,7 +343,7 @@ def test_speech_api_key_is_missing_credential_without_changing_guidance(
 
     assert type(raised) is ImportMissingCredential
     assert type(meta["result"]) is ImportMissingCredential
-    assert "请配置API Key" in str(raised)
+    assert "API Key를 설정하세요" in str(raised)
     assert "설정 → 기본 모델 → 음성을 자막으로" in str(raised)
     assert (
         project_service.project.project_metadata["last_error_code"] == "subtitle_setup"
@@ -353,7 +353,7 @@ def test_speech_api_key_is_missing_credential_without_changing_guidance(
 
 
 def test_llm_not_configured_keeps_message_and_code(project_service, caplog):
-    message = "没有可用的 LLM 提供商（当前选择：通义千问 · qwen），缺少 API Key 或本地服务地址。"
+    message = "LLM 제공업체가 설정되지 않았습니다(현재 선택: 통의천문 · qwen). API Key 또는 로컬 서비스 주소가 없습니다."
     with caplog.at_level("ERROR"):
         with pytest.raises(ImportMissingCredential) as caught:
             mod._fail_import(
@@ -384,28 +384,28 @@ def test_llm_not_configured_keeps_message_and_code(project_service, caplog):
 )
 def test_subtitle_codes_classify_as_subtitle(code):
     exc_cls = classify_import_failure(
-        "没有字幕可分析。到「设置 → 默认模型 → 语音转字幕」重试。", code
+        "분석할 자막이 없습니다. 「설정 → 기본 모델 → 음성을 자막으로」에서 다시 시도하세요.", code
     )
     assert exc_cls is ImportSubtitleUnavailable
     assert exc_cls.kind == "missing-subtitle"
 
 
 def test_whisper_state_stays_subtitle_even_if_text_mentions_a_key():
-    exc_cls = classify_import_failure("请配置API Key", "whisper_not_installed")
+    exc_cls = classify_import_failure("API Key를 설정하세요", "whisper_not_installed")
     assert exc_cls is ImportSubtitleUnavailable
 
 
 def test_timeline_empty_stays_unexpected_import_failure():
-    message = "时间线提取为空：2 个话题在对齐并按时长筛选后没有留下可用片段。"
+    message = "타임라인 추출 결과가 비어 있습니다: 2개 주제가 정렬과 길이 필터를 거친 뒤 쓸 수 있는 구간이 남지 않았습니다."
     assert classify_import_failure(message, "timeline_empty") is ImportProcessingError
 
 
 def test_unexpected_and_key_messages_do_not_share_a_type():
-    assert classify_import_failure("队列已满") is ImportProcessingError
+    assert classify_import_failure("대기열이 가득 찼습니다") is ImportProcessingError
     assert classify_import_failure("broker down") is ImportProcessingError
     assert classify_import_failure("401 Unauthorized") is ImportProcessingError
     key = classify_import_failure(
-        "OpenAI API不可用，请设置OPENAI_API_KEY环境变量", "subtitle_setup"
+        "OpenAI API를 사용할 수 없습니다. OPENAI_API_KEY 환경 변수를 설정하세요", "subtitle_setup"
     )
     assert key is ImportMissingCredential
     assert key.kind == "missing-key"
@@ -524,7 +524,7 @@ def test_import_handoff_treats_skipped_duplicate_as_idempotent(
         lambda **kwargs: {
             "success": False,
             "skipped": True,
-            "error": "项目已有流水线在运行或排队中",
+            "error": "프로젝트 파이프라인이 이미 실행 중이거나 대기 중임",
             "reason_code": "pipeline_already_active",
         },
     )
@@ -540,11 +540,11 @@ def test_import_handoff_treats_skipped_duplicate_as_idempotent(
     "submit_result,expected_reason",
     [
         (
-            {"success": False, "busy": True, "error": "服务正在关闭，请稍后重试", "reason_code": "queue_shutting_down"},
+            {"success": False, "busy": True, "error": "서비스가 종료 중이니 잠시 후 다시 시도하세요", "reason_code": "queue_shutting_down"},
             "import_queue_shutting_down",
         ),
         (
-            {"success": False, "busy": True, "error": "队列已满，请稍后重试", "reason_code": "queue_full"},
+            {"success": False, "busy": True, "error": "대기열이 가득 찼으니 잠시 후 다시 시도하세요", "reason_code": "queue_full"},
             "import_queue_full",
         ),
         (

@@ -47,7 +47,7 @@ def test_comparison_controls_model_adoption_after_ocr(monkeypatch, change, expec
         orientation="preserved",
         background="preserved",
         body_boundary="preserved",
-        evidence="两图主体和背景特征可见。",
+        evidence="두 이미지의 주체와 배경 특징이 보입니다.",
     )
     calls = []
     mock_title_layout(monkeypatch)
@@ -123,7 +123,7 @@ def test_repair_sends_only_source_and_reads_rejected_layout_then_rechecks(monkey
         checked.append((source, artwork, layout_reference))
         if artwork == first:
             return dict(status="failed", changed=["hands"], uncertain=[],
-                        observations=dict(reference_hands=0, cover_hands=2, evidence="底边新增两只手"))
+                        observations=dict(reference_hands=0, cover_hands=2, evidence="아래쪽에 손 두 개가 새로 생김"))
         return dict(status="passed" if repaired == "preserved" else "failed",
                     changed=[] if repaired == "preserved" else ["title_layout"],
                     candidate_sha256="checked")
@@ -148,7 +148,7 @@ def test_repair_layout_must_be_visible_to_the_verifier(monkeypatch, layout, stat
         assert len([item for item in content if item["type"] == "image_url"]) == 3
         return dict(dict.fromkeys(cover_fidelity.ASPECTS, "preserved"),
                     reference_hands=0, cover_hands=0, reference_facing="left", cover_facing="left",
-                    title_layout=layout, photo_quality="preserved", evidence="核对原帧的照片及首版标题")
+                    title_layout=layout, photo_quality="preserved", evidence="원본 프레임의 사진과 첫 버전 제목을 대조함")
     monkeypatch.setattr(intelligence, "source_frame_analysis_allowed", lambda: True)
     monkeypatch.setattr(intelligence, "vision_call", vision)
     assert cover_fidelity.compare(frame, artwork, first)["status"] == status

@@ -1,7 +1,7 @@
 /**
- * 「去设置」 from a failed project remembers the project; once the model settings are saved
+ * 「설정 열기」 from a failed project remembers the project; once the model settings are saved
  * successfully (and pass validation) the app returns to that project, where the failed step shows
- * 「继续制作」 (the same retry API: new attempt_id + retry_of).
+ * 「제작 계속」 (the same retry API: new attempt_id + retry_of).
  */
 export const SETTINGS_SAVED_EVENT = 'autoclip:model-settings-saved'
 const RETURN_PARAM = 'return_project'

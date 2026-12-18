@@ -106,7 +106,7 @@ test('Golden Journey 1: empty setup -> recommended DeepSeek/DashScope first -> s
 test('Golden Journey 2: Bilibili share text URL extraction + source_blocked errorCode + HashRouter browser-cookies focus', () => {
   const paste = loadTs('pasteStart.ts', {}, path.join(SRC_ROOT, 'features/studio'))
   const errMod = loadTs('errorText.ts', {}, path.join(SRC_ROOT, 'features/studio'))
-  const extracted = paste.extractImportUrl('【深度访谈】https://b23.tv/abc123 快来围观')
+  const extracted = paste.extractImportUrl('【심층 인터뷰】https://b23.tv/abc123 보러 오세요')
   assert.equal(extracted, 'https://b23.tv/abc123')
   assert.equal(errMod.errorCode({ response: { data: { detail: { error_code: 'source_blocked' } } } }), 'source_blocked')
 
@@ -153,12 +153,12 @@ test('Golden Journey 4: StudioResults renders actionable recovery buttons across
     ...base,
     analysis: { status: 'failed', error_code: 'model_not_found', provider: 'dashscope' },
   }, {}, 2)
-  assert.ok(missingModel.buttons.some(label => /换模型|切换|模型|모델/.test(label)), `expected switch_model action, got ${missingModel.buttons}`)
+  assert.ok(missingModel.buttons.some(label => /전환|모델/.test(label)), `expected switch_model action, got ${missingModel.buttons}`)
   const badEndpoint = renderStudioWith({
     ...base,
     analysis: { status: 'failed', error_code: 'bad_endpoint', provider: 'compatible' },
   }, {}, 1)
-  assert.ok(badEndpoint.buttons.some(label => /去设置|设置/.test(label)), `expected settings action, got ${badEndpoint.buttons}`)
+  assert.ok(badEndpoint.buttons.some(label => /去设置|설정/.test(label)), `expected settings action, got ${badEndpoint.buttons}`)
 
   // Case 3: generation.status === 'failed' with preserved completed variant still shows failure summary & recovery
   const genFail = renderStudioWith({
@@ -168,7 +168,7 @@ test('Golden Journey 4: StudioResults renders actionable recovery buttons across
     generation: { status: 'failed', error_code: 'render_failed', completed_variant_count: 1 },
   })
   assert.ok(genFail.html.includes('ac-failure-summary'), 'generation failure summary must render even with preserved outputs')
-  assert.ok(genFail.buttons.some(label => /查看|重试|继续|보기|재시도|계속/.test(label)), `expected view/retry recovery button, got ${genFail.buttons}`)
+  assert.ok(genFail.buttons.some(label => /보기|재시도|계속/.test(label)), `expected view/retry recovery button, got ${genFail.buttons}`)
 })
 
 test('Stage 2 UI contracts: ProviderDetail subtraction, DefaultModels dedupe, masked key, and StudioDownloadLink reveal', () => {

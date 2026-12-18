@@ -20,7 +20,7 @@ test('ExportCover maps frame_sending_disabled to opt-out notice instead of image
     './nativeDownload': { isDesktopDownload: () => false, saveLocalFile: async () => {} },
   })
   assert.equal(mod.coverWarningMessage('frame_sending_disabled'), '참고 프레임 전송이 꺼져 있어 로컬 레이아웃 커버를 사용 중입니다.')
-  assert.ok(!mod.coverWarningMessage('frame_sending_disabled').includes('生图失败'))
+  assert.ok(!mod.coverWarningMessage('frame_sending_disabled').includes('이미지 생성에 실패'))
   assert.equal(mod.coverWarningMessage('needs_source_validation'), '현재는 프레임 커버입니다')
   assert.equal(mod.coverWarningMessage('text_mismatch'), '생성 이미지의 제목 확인에 통과하지 못해 로컬 레이아웃으로 바꿨습니다.')
   assert.equal(mod.coverWarningMessage('image_service_unavailable'), '이미지 생성에 실패해 로컬 레이아웃이나 영상 프레임으로 바꿨습니다.')

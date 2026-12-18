@@ -83,7 +83,7 @@
 
 ## 쿼리
 
-`docs/analytics/release_validation.sql` 끝의 "1.5.7 성공률 이벤트 수집(1.5.7 成功率埋点)"을 봅니다. 실패 이벤트에 `error_code`나 `failure_stage`가 없으면 수집 결함으로 보며, 실패 원인으로 보지 않습니다.
+`docs/analytics/release_validation.sql` 끝의 "1.5.7 성공률 이벤트 수집"을 봅니다. 실패 이벤트에 `error_code`나 `failure_stage`가 없으면 수집 결함으로 보며, 실패 원인으로 보지 않습니다.
 
 요청 단계 진단은 [`request_stage_diagnosis.sql`](request_stage_diagnosis.sql)을 씁니다. 버전, 환경, 시간 창을 고정하고 `clip_finder` / `boundaries` / `packaging` / `post_copy` / `burned_captions` / `cover_frame` / `cover_check`의 횟수와 소요 시간을 각각 확인합니다. 이 쿼리는 요청 단위로 세므로 영상 생성 성공률의 분모로 쓸 수 없습니다. 현재 요청 이벤트에는 attempt ID가 없어 같은 기기의 시간 창으로 정확한 귀속을 증명할 수 없습니다. 기존 기록의 `other` / `render`는 알 수 없음으로 두고, 거꾸로 추정하거나 채우지 않습니다.
 

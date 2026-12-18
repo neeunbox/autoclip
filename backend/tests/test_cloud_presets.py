@@ -1,4 +1,4 @@
-"""云端兼容预设：DeepSeek / Kimi / GLM / Grok 还原成 openai + 官方地址。"""
+"""클라우드 호환 프리셋: DeepSeek / Kimi / GLM / Grok을 openai + 공식 주소로 복원한다."""
 import sys
 import types
 
@@ -96,7 +96,7 @@ def test_infistar_sponsor_preset_uses_gateway_and_own_key(fake_openai, tmp_path)
     provider, url, preset = resolve_cloud_preset("infistar")
     assert provider == "openai"
     assert url == "https://infistar.cc/v1"
-    # 多模型网关不预设型号，也不再带赞助注册链接。
+    # 다중 모델 게이트웨이는 모델을 미리 정하지 않고, 후원 가입 링크도 더는 넣지 않는다.
     assert preset.default_model == ""
     assert "aff=" not in (preset.docs_url or "")
 
@@ -126,7 +126,7 @@ def test_api88_sponsor_preset_uses_gateway_and_own_key(fake_openai, tmp_path):
     provider, url, preset = resolve_cloud_preset("api88")
     assert provider == "openai"
     assert url == "https://api.88api.ai/v1"
-    # 多模型网关不预设型号，也不再带赞助注册链接。
+    # 다중 모델 게이트웨이는 모델을 미리 정하지 않고, 후원 가입 링크도 더는 넣지 않는다.
     assert preset.default_model == ""
     assert preset.docs_url == ""
 

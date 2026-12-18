@@ -8,7 +8,6 @@ import { weakLocalTimelineFailure } from '../../utils/timelineFailure'
 
 /** Sentence written for JobDurationExceeded. Old rows keep error_code timeout; only this exact sentence counts. */
 export const JOB_BUDGET_REASON = '이번 제작이 시간 제한을 넘어 중지되었습니다. 다시 시도하세요. 서비스가 계속 느리면 더 빠른 모델로 바꿔 보세요.'
-const LEGACY_JOB_BUDGET_REASON = '这次制作已超过时间上限，已停止。请重试；服务商一直很慢时可以换一个更快的模型。'
 export const JOB_BUDGET_CODE = 'job_budget'
 export const FAILURE_STATUS = '제작이 완료되지 않았습니다'
 export const NO_RESULT_OUTCOME = '이번에는 쓸 수 있는 결과가 없습니다'
@@ -16,7 +15,7 @@ export const KEPT_RESULT_OUTCOME = '완성 영상 {{count}}개를 남겨 두었�
 export const TECHNICAL_COUNT = '이번에는 모델 요청 {{requests}}회를 기록했고, 그중 {{successes}}회가 성공했습니다. 요금이 아닙니다.'
 
 const PLACEHOLDER_CODES = new Set(['validation', 'multiple', 'unknown', ''])
-const EMPTY_VARIANT = '没有自动生成的成片，可选择备选片段继续生成'
+const EMPTY_VARIANT = '자동으로 만든 완성 영상이 없습니다. 후보 클립을 골라 계속 만들 수 있습니다'
 const SOURCE_CODES = new Set(['source_unreadable', 'source_too_short', 'source_no_audio', 'source_not_found', 'source_unsupported', 'file_locked'])
 
 export type PrimaryKind = 'retry' | 'retry_production' | 'view_results' | 'settings' | 'install_transcription' | 'change_video' | 'browser' | 'switch_model' | 'quota_check'
@@ -73,7 +72,7 @@ export function isKnownBudgetFailure(code?: string | null, error?: string | null
   if (code === JOB_BUDGET_CODE) return true
   const text = (error || '').trim()
   if (!text) return false
-  return [JOB_BUDGET_REASON, LEGACY_JOB_BUDGET_REASON].some(reason => text === reason || (text.endsWith(`：${reason}`) && text.length <= reason.length + 16))
+  return text === JOB_BUDGET_REASON || (text.endsWith(`：${JOB_BUDGET_REASON}`) && text.length <= JOB_BUDGET_REASON.length + 16)
 }
 
 function specific(record?: CauseRecord | null): boolean {
@@ -155,7 +154,7 @@ const CARD_BRIEFS = {
 
 const AUTH_CODES = new Set(['authentication', 'invalid_key', 'llm_auth_invalid', 'permission_denied'])
 // Only interpolate the two numbers emitted by timeline_failure_from_report.
-const MINIMUM_DURATION = /时间线提取为空：([0-9]+) 个有效候选在字幕边界校正后均未达到最短时长（([0-9]+(?:\.[0-9]+)?) 秒）|타임라인 추출 결과가 비어 있습니다: 유효한 후보 ([0-9]+)개가 자막 경계 보정 후 모두 최소 길이\(([0-9]+(?:\.[0-9]+)?)초\)에 미치지 못했습니다\./
+const MINIMUM_DURATION = /타임라인 추출 결과가 비어 있습니다: 유효한 후보 ([0-9]+)개가 자막 경계 보정 후 모두 최소 길이\(([0-9]+(?:\.[0-9]+)?)초\)에 미치지 못했습니다\./
 const MODEL_FILE_MISSING = '음성 인식 모델 파일이 없거나 불완전합니다. 다시 다운로드하세요.'
 
 /** Card sentence. A long vendor message never becomes the card text, even when it has no line break. */
@@ -176,7 +175,7 @@ export function briefReason(input: PresentInput): string {
   if (code === 'service_restarted' || upstream === 'service_restarted') return CARD_BRIEFS.service_restarted
   if (code === 'rate_limited' || upstream === 'rate_limited') return CARD_BRIEFS.rate_limited
   if (code === 'whisper_model_missing' || code === 'whisper_model_failed'
-      || (!code && (input.error === 'Whisper 模型文件缺失或不完整。' || !!input.error?.startsWith('Whisper 모델 파일이 없거나 불완전합니다')))) return MODEL_FILE_MISSING
+      || (!code && (!!input.error?.startsWith('Whisper 모델 파일이 없거나 불완전합니다')))) return MODEL_FILE_MISSING
   if (upstream && upstream !== 'unknown' && USER_MESSAGES[upstream]) return USER_MESSAGES[upstream]
   if (code === 'unexpected') return CARD_BRIEFS.interrupted
   if (code && code !== 'unknown' && USER_MESSAGES[code]) return USER_MESSAGES[code]
@@ -195,7 +194,7 @@ function reasonFor(input: PresentInput): string {
     upstream_error_type: input.upstream_error_type,
     failure_stage: input.failure_stage,
   }).trim()
-  if (!text || text === '错误' || text === '失败' || text === '오류' || text === '실패' || text === '처리 실패' || text === 'failure' || text === ADD_PROVIDER_HINT) {
+  if (!text || text === '오류' || text === '실패' || text === '처리 실패' || text === 'failure' || text === ADD_PROVIDER_HINT) {
     return readableFailure('', input.error_code, input.upstream_error_type)
   }
   const catalog = input.error_code ? USER_MESSAGES[input.error_code] : ''

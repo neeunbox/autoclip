@@ -102,7 +102,7 @@ def test_temporal_observations_render_and_survive_edits(tmp_path, monkeypatch):
     const ctx={document:{getElementById:()=>({}),createElement:()=>({getContext:()=>({measureText:s=>({width:20*s.length})})})}};
     ctx.window=ctx;
     for(const f of ['ac-template-sdk.js','template.js'])vm.runInNewContext(fs.readFileSync(f,'utf8'),ctx);
-    ctx.setData({title_lines:['第一行','第二行'],kicker:'访谈',audience_language:'en',
+    ctx.setData({title_lines:['첫째 줄','둘째 줄'],kicker:'인터뷰',audience_language:'en',
       moments:[{t0:0,t1:1,emoji:'🍎',binding:{chunks:['one','two','three'],starts:[0,.3,.6],focus:1,focus_end:2}}]});
     console.log(JSON.stringify([0,.1,.23,.7].map(t=>ctx.renderFrame(t))));
     """
@@ -111,7 +111,7 @@ def test_temporal_observations_render_and_survive_edits(tmp_path, monkeypatch):
     )
     assert "rotate(-4)" in start and "rotate(-4)" not in mid
     assert "1.140)" in pulse and "🍎" not in pulse and "🍎" in mid
-    assert mid.count('data-slot="title"') == 2 and "访谈" in mid
+    assert mid.count('data-slot="title"') == 2 and "인터뷰" in mid
     assert doc.caption.fill.accent_cycle[0] in start
     assert doc.caption.fill.accent_cycle[1] in end
     from backend.services.studio.templates.cloner_parts.rhythm import accent_cycle

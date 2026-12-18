@@ -42,7 +42,7 @@ def _load_trial_sample(*, language: str = 'zh') -> str:
     path = _PROMPTS_DIR / name
     if not path.is_file():
         # Fallback: tiny inline stub so tests without fixtures still exercise the path.
-        return "1\n00:00:00,000 --> 00:00:03,000\n试跑样例字幕。\n"
+        return "1\n00:00:00,000 --> 00:00:03,000\n시험 실행용 예시 자막입니다.\n"
     return path.read_text(encoding='utf-8')
 
 

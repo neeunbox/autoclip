@@ -11,7 +11,7 @@ const { runInSandbox } = require('./vm-sandbox.cjs')
 const { setup, renderResults } = require('./helpers/studio-harness.cjs')
 
 ;(() => {
-// #419 rewrite acceptance (design-retro.md "Attempt 回执模型"), frontend half: the observer only projects backend
+// #419 rewrite acceptance (design-retro.md "Attempt 접수증 모델"), frontend half: the observer only projects backend
 // AttemptReceipts. It never creates an attempt, never orders by time, dedupes by the receipt's attempt_id, and
 // retries go through the one backend retry command. Backend half: backend/tests/test_studio_attempts.py; the
 // real chain store -> observer -> SQL: backend/tests/test_studio_attempts.py.
@@ -90,7 +90,7 @@ test('#228/#268: secondary causes come from the receipt, positional and allow-li
   assert.equal(h.finished('studio_production_finished').length, 0)
 })
 
-test('「重试这条」 is the backend retry command; the watch follows the returned receipt', async () => {
+test('「이것만 다시 시도」 is the backend retry command; the watch follows the returned receipt', async () => {
   const opened = receipt(B, 2, 'open', { retry_of: A, trigger: 'variant_retry' })
   const bodies = []
   const h = setup({ post: (url, body) => { bodies.push({ url, body }); return { attempt: opened, variant: { id: 'v1', status: 'queued', render_attempt_id: 'ra1' } } } })
@@ -103,7 +103,7 @@ test('「重试这条」 is the backend retry command; the watch follows the ret
   assert.equal(h.events.filter(x => x.event === 'studio_generation_finished').length, 0)
 })
 
-test('failed-page 「重试」 is the backend retry command (automatic: generation receipt; manual: bound at confirm)', async () => {
+test('failed-page 「다시 시도」 is the backend retry command (automatic: generation receipt; manual: bound at confirm)', async () => {
   for (const [kind, watches] of [['generation', 1], ['production', 0]]) {
     const bodies = []
     const h = setup({ post: (url, body) => { bodies.push({ url, body }); return { analysis_run_id: 'run-new', attempt: { ...receipt(B, 2, 'open', { retry_of: A }), kind, run_id: kind === 'generation' ? 'run-new' : null } } } })
@@ -123,7 +123,7 @@ test('list retry watches the resumed production receipt without recording a seco
   assert.deepEqual(Array.from(h.tracker.list(), w => [w.kind, w.attemptId, w.runId]), [['studio-production', B, 'run-confirmed']])
 })
 
-test('#264: auth + timeout - the statistics keep timeout; with 0 usable connections the page leads with 「建议再加一个服务商」+「去设置」', () => {
+test('#264: auth + timeout - the statistics keep timeout; with 0 usable connections the page leads with 「다른 서비스 제공업체를 추가하세요」+「설정 열기」', () => {
   const fa = loadTs(path.resolve(__dirname, '../src/features/studio/failureAction.ts'))
   const settled = { ...receipt(A, 1, 'failed'), run_id: 'run-x', error_code: 'timeout',
     causes: [{ stage: 'analyze', code: 'timeout', upstream: '' }, { stage: 'subtitle', code: 'authentication', upstream: 'invalid_key' }] }
@@ -221,12 +221,12 @@ test('#346: the terminal carries the receipt sequence as attempt_sequence, regis
 })()
 
 ;(() => {
-// partial page 「重试这条」 -> real StudioResults onRetry -> real studioApi -> real tracker.
+// partial page 「이것만 다시 시도」 -> real StudioResults onRetry -> real studioApi -> real tracker.
 
 test('R19 #107 studio_screen_finished on failure carries upstream type + status, never the error text', () => {
   const { tracker, events } = setup()
   tracker.watch('studio-screen', 'p1')
-  tracker.observeStudio(tracker.list()[0], { material_origin: 'user', analysis: { status: 'failed', phase: 'screening', error: '云端转写失败：HTTP 401 sk-secret https://asr.example', error_code: 'authentication', failure_stage: 'subtitle', http_status: 401, upstream_error_type: 'invalid_key' } })
+  tracker.observeStudio(tracker.list()[0], { material_origin: 'user', analysis: { status: 'failed', phase: 'screening', error: '클라우드 전사 실패: HTTP 401 sk-secret https://asr.example', error_code: 'authentication', failure_stage: 'subtitle', http_status: 401, upstream_error_type: 'invalid_key' } })
   const p = events.find(e => e.event === 'studio_screen_finished').props
   assert.equal(p.upstream_error_type, 'invalid_key'); assert.equal(p.http_status, 401); assert.equal(p.failure_stage, 'subtitle')
   assert.ok(!JSON.stringify(p).includes('sk-secret') && !JSON.stringify(p).includes('asr.example') && !('error' in p))
@@ -461,7 +461,7 @@ test('R31 addition 2 (DOM): a settled receipt of another run is not shown for th
     const text = page.container.textContent
     assert.ok(text.includes('제작이 완료되지 않았습니다'))
     assert.ok(!text.includes('API 키가 잘못되었거나 만료되었습니다'), 'the receipt of another run must not supply the cause')
-    // Analysis primary is rate_limited (SWITCHABLE). With 0 connections that is 「去设置」+ add-provider, not the other run's vision auth.
+    // Analysis primary is rate_limited (SWITCHABLE). With 0 connections that is 「설정 열기」+ add-provider, not the other run's vision auth.
     assert.ok(!text.includes('다른 서비스 제공업체를 추가하세요'), 'a mismatched receipt does not become an add-provider hint')
     assert.ok(text.includes('다시 시도'), 'the analysis rate limit keeps a retry, without the other run')
   } finally { await page.close() }

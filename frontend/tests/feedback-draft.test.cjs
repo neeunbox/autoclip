@@ -12,7 +12,7 @@ function loadDraft() {
 const draftInput = {
   feedbackId: '11111111-1111-4111-8111-111111111111',
   category: 'bug',
-  text: '进度停住了 sk-test-abc1234567890',
+  text: '진행이 멈췄어요 sk-test-abc1234567890',
   contact: 'person@example.com',
   source: 'failure',
   stage: 'ANALYZE',
@@ -37,7 +37,7 @@ test('capture keeps the email and github links do not', () => {
   assert.equal(props.llm_base_url, undefined)
   assert.ok(!props.text.includes('sk-test-abc1234567890'))
   const url = githubFallbackUrl(draft)
-  assert.ok(url.startsWith('https://github.com/zhouxiaoka/autoclip/issues/new?'))
+  assert.ok(url.startsWith('https://github.com/neeunbox/autoclip-ko/issues/new?'))
   assert.ok(!url.includes('person@example.com'))
   assert.ok(!url.includes('sk-test-abc1234567890'))
   assert.ok(url.includes('bug_report.yml'))
@@ -46,8 +46,8 @@ test('capture keeps the email and github links do not', () => {
 
 test('ideas and other notes open discussions', () => {
   const { buildFeedbackDraft, githubFallbackUrl } = loadDraft()
-  const idea = githubFallbackUrl(buildFeedbackDraft({ ...draftInput, category: 'idea', text: '希望记住导出比例' }))
-  const other = githubFallbackUrl(buildFeedbackDraft({ ...draftInput, category: 'other', text: '安装包在哪里下载' }))
+  const idea = githubFallbackUrl(buildFeedbackDraft({ ...draftInput, category: 'idea', text: '내보내기 비율을 기억해 주세요' }))
+  const other = githubFallbackUrl(buildFeedbackDraft({ ...draftInput, category: 'other', text: '설치 파일은 어디서 받나요' }))
   assert.ok(idea.includes('/discussions/new?'))
   assert.ok(idea.includes('category=ideas'))
   assert.ok(other.includes('category=q-a'))
@@ -63,8 +63,8 @@ test('stable failure code and transcription role survive capture and fallback se
   assert.equal(props.transcription_model, 'tiny')
   assert.equal(props.llm_model, 'qwen2.5')
   const body = new URL(githubFallbackUrl(draft)).searchParams.get('what')
-  assert.ok(body.includes('错误码：subtitle_setup'))
-  assert.ok(body.includes('转写模型：whisper_local / tiny'))
+  assert.ok(body.includes('오류 코드: subtitle_setup'))
+  assert.ok(body.includes('전사 모델: whisper_local / tiny'))
   assert.ok(!body.includes('person@example.com'))
 })
 
@@ -73,7 +73,7 @@ test('feedback dialog discloses that text and contact go to developers', () => {
   assert.ok(src.includes('내용과 연락처는 개발자에게 전송되며, 답장과 GitHub Issue 작성에 사용됩니다.'))
   const { buildFeedbackDraft, captureProperties } = loadDraft()
   const props = captureProperties(buildFeedbackDraft(draftInput))
-  assert.equal(props.text.includes('进度停住了'), true)
+  assert.equal(props.text.includes('진행이 멈췄어요'), true)
   assert.equal(props.contact, 'person@example.com')
 })
 

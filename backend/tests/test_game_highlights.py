@@ -456,13 +456,13 @@ def test_scout_milestone_must_show_the_named_rollover(monkeypatch, tmp_path):
         nonlocal chapter
         if phase == "game_chapter":
             chapter += 1
-            evidence = ("目标29 rollover，LEVEL从29回到00" if chapter == 1 else
-                        "目标列表含29 rollover；LEVEL为A8，首次变为29，完成本段首次触达29级")
+            evidence = ("목표 29 rollover, LEVEL이 29에서 00으로 돌아감" if chapter == 1 else
+                        "목표 목록에 29 rollover 포함; LEVEL은 A8이었다가 처음 29로 바뀌어 이 구간에서 처음 29레벨에 도달")
             return {"events": [{"before": 13, "after": 14, "evidence": evidence}]}
         ids = [p["text"].split("후보 번호 ")[1].split(",")[0] for p in parts
                if p["type"] == "text" and p["text"].startswith("후보 번호 ")]
         return {"reviews": [{"id": ident, "outcome": "milestone", "standalone": "independent",
-                             "frame": 5, "subject": "等级升到29" if ident.startswith("chapter-2") else "等级从29回到00",
+                             "frame": 5, "subject": "레벨이 29로 오름" if ident.startswith("chapter-2") else "레벨이 29에서 00으로 돌아감",
                              "proof": "A8 → 29 → F0" if ident.startswith("chapter-2") else "29 → 00"}
                             for ident in ids]}
 
@@ -505,8 +505,8 @@ def test_independent_score_cap_can_share_the_rollover_hud(tmp_path, monkeypatch)
 
 
 def test_rollover_locator_accepts_a_single_fenced_payload_after_transcription():
-    raw = ('目标列表（右侧 GOALS）逐行：\n- "2 million"\n- "Clear 29-3"\n- "29 rollover"\n'
-           '阶段转换用 LEVEL 字段。\n\n```json\n{"goals":[{"goal":"29 rollover",'
+    raw = ('목표 목록(오른쪽 GOALS) 줄별:\n- "2 million"\n- "Clear 29-3"\n- "29 rollover"\n'
+           '단계 전환은 LEVEL 필드를 사용.\n\n```json\n{"goals":[{"goal":"29 rollover",'
            '"target":29,"mode":"rollover","box":[470,655,600,775]}]}\n```')
     assert intelligence.decode_json(raw)["goals"][0]["target"] == 29
     unfenced = raw.replace("```json\n", "").removesuffix("\n```")
@@ -520,8 +520,8 @@ def test_rollover_locator_accepts_a_single_fenced_payload_after_transcription():
 def test_missing_goal_location_cannot_approve_a_named_rollover_target(tmp_path):
     from backend.services.studio.models import Scene
 
-    scene = Scene(id="redisplay", start=1, end=46, label="等级显示由A8变为29")
-    audit = {"outcome": "milestone", "nomination": "对应目标'Clear 29-3'与'29 rollover'的起始节点"}
+    scene = Scene(id="redisplay", start=1, end=46, label="레벨 표시가 A8에서 29로 바뀜")
+    audit = {"outcome": "milestone", "nomination": "목표 'Clear 29-3'과 '29 rollover'의 시작 지점에 해당"}
     assert not games._confirm_rollover(tmp_path / "video", scene, audit, [], {}, None)
     assert audit["disposition"] == "unconfirmed_goal"
 
@@ -529,10 +529,10 @@ def test_missing_goal_location_cannot_approve_a_named_rollover_target(tmp_path):
 def test_review_can_identify_reset_on_another_goals_candidate(tmp_path):
     from backend.services.studio.models import Scene
 
-    scene = Scene(id="alternate", start=1, end=46, label="等级从29回绕到00")
+    scene = Scene(id="alternate", start=1, end=46, label="레벨이 29에서 00으로 되감김")
     goal = {"goal": "29 rollover", "mode": "rollover", "target": 29}
-    audit = {"outcome": "milestone", "nomination": "画面目标 Clear 29-3；状态读数 28 → 29",
-             "proof": "帧6为29，帧7显示00，确认回绕。objective:29 rollover"}
+    audit = {"outcome": "milestone", "nomination": "화면 목표 Clear 29-3; 상태 수치 28 → 29",
+             "proof": "프레임 6은 29, 프레임 7은 00으로 되감김 확인. objective:29 rollover"}
     assert games._confirm_rollover(tmp_path / "video", scene, audit, [goal],
                                    {"29 rollover": [(5, 28), (15, 29), (25, 0)]}, "Clear 29-3")
     assert audit.get("rollover_times") == [15, 25]
@@ -675,10 +675,10 @@ def test_chapters_coverage_includes_sample_interval_and_podium_accepts_rank_one(
         intelligence,
         "vision_call_at",
         lambda *a: {"reviews": [{"id": "p1", "outcome": "placement", "impact": "podium", "final_rank": 1,
-                                 "before_frame": 2, "after_frame": 6, "frame": 6, "proof": "1st place", "subject": "拿下第一名"}]},
+                                 "before_frame": 2, "after_frame": 6, "frame": 6, "proof": "1st place", "subject": "1위 차지"}]},
     )
     ranked = games.review_outcomes(tmp_path / "video", [Scene(id="p1", start=0, end=30)], "source", commentary_selection={})
-    assert [s.id for s in ranked] == ["p1"] and ranked[0].label == "拿下第一名"
+    assert [s.id for s in ranked] == ["p1"] and ranked[0].label == "1위 차지"
 
 
 def test_degraded_or_overlong_commentary_plan_never_enables_frame_review(tmp_path, monkeypatch):

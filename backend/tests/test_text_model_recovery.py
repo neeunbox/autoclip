@@ -90,7 +90,7 @@ def _install(manager, reply, listed):
             raise _BadKey()
         if reply == "always-missing" or model == DEAD:
             raise _Missing()
-        return _completion("三片")
+        return _completion("클립 세 개")
 
     manager.current_provider.client.chat.completions.create = create
 
@@ -127,8 +127,8 @@ def test_saved_dead_analysis_model_retries_once_through_call_with_retry(tmp_path
     events = _capture(monkeypatch)
 
     with caplog.at_level(logging.INFO):
-        assert manager.call_with_retry("提取大纲", {"rows": "1"}) == "三片"
-        assert manager.call_with_retry("提取大纲", {"rows": "2"}) == "三片"
+        assert manager.call_with_retry("개요 추출", {"rows": "1"}) == "클립 세 개"
+        assert manager.call_with_retry("개요 추출", {"rows": "2"}) == "클립 세 개"
 
     assert [item["model"] for item in sent] == [DEAD, ALT, ALT]
     assert all(item.get("stream") is True for item in sent)
@@ -172,7 +172,7 @@ def test_api_model_name_uses_the_same_analysis_substitute(tmp_path, monkeypatch,
     monkeypatch.setattr("backend.core.provider_model_fetch.list_account_models", fake_list)
 
     with caplog.at_level(logging.INFO):
-        assert manager.call_with_retry("提取大纲") == "三片"
+        assert manager.call_with_retry("개요 추출") == "클립 세 개"
 
     # other-chat is earlier on the live list. Analysis candidates still win.
     assert [item["model"] for item in sent] == [DEAD, ALT]
@@ -189,7 +189,7 @@ def test_a_second_missing_analysis_model_is_not_remembered(tmp_path, monkeypatch
     monkeypatch.setattr("backend.core.provider_model_fetch.list_account_models", fake_list)
 
     with pytest.raises(Exception):
-        manager.call_with_retry("提取大纲")
+        manager.call_with_retry("개요 추출")
 
     assert [item["model"] for item in sent] == [DEAD, ALT]
     assert listed["n"] == 1
@@ -205,7 +205,7 @@ def test_other_text_errors_do_not_fetch_a_substitute(tmp_path, monkeypatch, capl
 
     with caplog.at_level(logging.INFO):
         with pytest.raises(Exception) as caught:
-            manager.call_with_retry("提取大纲")
+            manager.call_with_retry("개요 추출")
 
     assert [item["model"] for item in sent] == [DEAD]
     assert listed["n"] == 0

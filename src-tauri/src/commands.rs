@@ -333,7 +333,7 @@ async fn save_response(mut response: reqwest::Response, dir: &Path, filename: &s
 
 /// Client for the bundled backend on 127.0.0.1 only (#388). reqwest honours the system proxy
 /// (Windows registry / HTTP_PROXY) and 0.11 ignores its local bypass, so with Clash or a company
-/// proxy on, "下载成片" went to the proxy and failed. Local downloads never need one.
+/// proxy on, "완성 영상 다운로드" went to the proxy and failed. Local downloads never need one.
 fn local_client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         .no_proxy()
@@ -537,12 +537,12 @@ mod download_tests {
     #[tokio::test]
     async fn selected_destination_saves_each_media_kind_and_concurrent_names() {
         let root = std::env::temp_dir().join(format!("autoclip-custom-export-{}", std::process::id()));
-        let custom = root.join("成片 folder");
+        let custom = root.join("완성본 folder");
         std::fs::create_dir_all(&custom).unwrap();
         let config = root.join(crate::export_directory::FILE_NAME);
         crate::export_directory::save(&config, Some(&custom)).unwrap();
         let dir = crate::export_directory::destination(&config, || panic!("custom preference must not use Downloads")).unwrap();
-        for name in ["视频.mp4", "cover.png", "kit.zip"] {
+        for name in ["영상.mp4", "cover.png", "kit.zip"] {
             let saved = save_response(response_from_fixture(32 * 8192).await, &dir, name).await.unwrap();
             assert_eq!(Path::new(&saved.path).parent().unwrap(), custom);
             assert_eq!(std::fs::read(&saved.path).unwrap().len(), 32 * 8192);

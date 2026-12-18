@@ -223,9 +223,9 @@ def run_prepared_step2(obj, monkeypatch):
 @pytest.mark.parametrize('error,code', [
     (TimeoutError('private-url secret-key'), 'timeout'),
     (ConnectionError('private-url secret-key'), 'connection'),
-    (RuntimeError('API调用失败 - Status: 429, Message: secret-key'), 'rate_limited'),
-    (RuntimeError('API调用失败 - Status: 401, Message: secret-key'), 'llm_auth_invalid'),
-    (RuntimeError('API调用失败 - Status: 503, Message: secret-key'), 'provider_error'),
+    (RuntimeError('API 호출 실패 - Status: 429, Message: secret-key'), 'rate_limited'),
+    (RuntimeError('API 호출 실패 - Status: 401, Message: secret-key'), 'llm_auth_invalid'),
+    (RuntimeError('API 호출 실패 - Status: 503, Message: secret-key'), 'provider_error'),
 ])
 def test_step2_call_failure_is_not_reported_as_short_content(tmp_path, monkeypatch, error, code):
     from backend.pipeline.failures import PipelineFailure
@@ -285,7 +285,7 @@ def test_step2_duration_failure_reports_actual_profile(tmp_path, monkeypatch, to
         run_prepared_step2(obj, monkeypatch)
     assert exc.value.code == 'timeline_empty'
     assert f'{min_sec}초' in exc.value.message
-    assert '模型' not in exc.value.hint
+    assert '모델' not in exc.value.hint
     assert obj.extraction_report['parsed'] == 1 and obj.extraction_report['output'] == 0
 
 

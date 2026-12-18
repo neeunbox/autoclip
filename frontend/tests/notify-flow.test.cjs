@@ -136,13 +136,13 @@ test('a granted notice is shown once, records a click, and a disabled flag does 
 test('notice and override events keep enums and drop titles', () => {
   const props = workflow.safeStudioProperties({
     kind: 'first_clip', permission: 'granted', field: 'layout', stage: 'editor',
-    title: '私人标题', path: '/Users/secret/video.mp4', url: 'https://example.com/a',
+    title: '비공개 제목', path: '/Users/secret/video.mp4', url: 'https://example.com/a',
   })
   assert.equal(props.kind, 'first_clip')
   assert.equal(props.permission, 'granted')
   assert.equal(props.field, 'layout')
   assert.equal(props.stage, 'editor')
-  assert.equal(JSON.stringify(props).includes('私人'), false)
+  assert.equal(JSON.stringify(props).includes('비공개'), false)
   assert.equal(JSON.stringify(props).includes('secret'), false)
   assert.equal(workflow.safeStudioProperties({ kind: 'digest', permission: 'prompt', field: 'caption' }).kind, undefined)
   assert.equal(workflow.safeStudioProperties({ field: 'not_exported', stage: 'results_chip' }).field, 'not_exported')
@@ -151,12 +151,12 @@ test('notice and override events keep enums and drop titles', () => {
 
 test('saving a draft reports the automatic choices that actually changed', () => {
   const before = {
-    title: '原标题', layout: 'crop',
+    title: '원래 제목', layout: 'crop',
     scenes: [{ id: 'a', start: 1, end: 4 }, { id: 'b', start: 5, end: 9 }],
   }
   const fields = value => JSON.parse(JSON.stringify(overrides.savedDraftOverrides(value.before, value.after)))
   assert.deepEqual(fields({ before, after: before }), [])
-  assert.deepEqual(fields({ before, after: { ...before, title: '新标题' } }), ['title'])
+  assert.deepEqual(fields({ before, after: { ...before, title: '새 제목' } }), ['title'])
   assert.deepEqual(fields({ before, after: { ...before, layout: 'fit' } }), ['layout'])
   assert.deepEqual(fields({ before, after: {
     ...before, scenes: [{ id: 'a', start: 1, end: 6 }, { id: 'b', start: 5, end: 9 }],

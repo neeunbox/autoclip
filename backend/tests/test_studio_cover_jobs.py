@@ -237,5 +237,5 @@ def test_manual_export_has_editable_copy_and_its_own_matching_kit(client, root):
     assert client.get('/studio/p1').json()['jobs'][0]['post'] == post
     with zipfile.ZipFile(io.BytesIO(client.get(base + '/kit').content)) as archive:
         assert archive.read('Edited.mp4') == video.read_bytes()
-        assert archive.read('Edited 封面.jpg') == path.read_bytes()
-        assert '#interview' in archive.read('Edited 发布文案.txt').decode()
+        assert archive.read('Edited 표지.jpg') == path.read_bytes()
+        assert '#interview' in archive.read('Edited 게시 문구.txt').decode()

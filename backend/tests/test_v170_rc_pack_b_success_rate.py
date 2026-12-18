@@ -10,7 +10,7 @@ Covers:
 4. Local SenseVoice ASR pauses clip_job_budget during speech_recognizer execution.
 5. Opt-in reasoning_content JSON recovery (only inside recover_json_from_reasoning / text_json):
    - Recovers complete outer JSON object even when followed by row citations like [3] / [15];
-   - Rejects truncated outer objects (never descends to inner []), rejected drafts ("不对/重新选"),
+   - Rejects truncated outer objects (never descends to inner []), rejected drafts ("틀림/다시 선택"),
      prompt examples, and bare lists;
    - Transport layer outside opt-in scope never mutates plain-text content.
 6. Upstream error classification & failover:
@@ -229,12 +229,12 @@ def test_clip_finder_adapts_and_touches_job_budget(monkeypatch):
     monkeypatch.setattr("backend.pipeline.concurrency.workers", lambda *a, **k: 1)
 
     entries = [
-        {"start_time": f"00:00:{i * 5:02d},000", "end_time": f"00:00:{i * 5 + 4:02d},000", "text": f"观点第{i}句"}
+        {"start_time": f"00:00:{i * 5:02d},000", "end_time": f"00:00:{i * 5 + 4:02d},000", "text": f"{i}번째 관점 문장"}
         for i in range(10)
     ]
 
     def _model(_prompt, _data):
-        return {"clips": [{"start": 0, "end": 8, "title": "核心亮点", "reason": "完整表达", "score": 0.9}]}
+        return {"clips": [{"start": 0, "end": 8, "title": "핵심 하이라이트", "reason": "온전한 표현", "score": 0.9}]}
 
     clips = clip_finder.find_clips(entries, _model, threshold=0.7)
     assert len(clips) >= 1
@@ -243,11 +243,11 @@ def test_clip_finder_adapts_and_touches_job_budget(monkeypatch):
 
 
 def test_reasoning_json_recovery_is_opt_in_and_strict_on_edge_cases():
-    answer = '{"clips": [{"start": 3, "end": 15, "title": "观点", "reason": "亮点", "score": 0.9}]}'
+    answer = '{"clips": [{"start": 3, "end": 15, "title": "관점", "reason": "하이라이트", "score": 0.9}]}'
 
     # 1. Outside recover_json_from_reasoning (plain-text tasks), transport layer never mutates content.
     plain = llm_stream.from_chat_json(
-        {"choices": [{"finish_reason": "length", "message": {"content": "", "reasoning_content": '候选 ["标题A", "标题B"]'}}]}
+        {"choices": [{"finish_reason": "length", "message": {"content": "", "reasoning_content": '후보 ["제목A", "제목B"]'}}]}
     )
     assert plain.content == ""
 
@@ -258,7 +258,7 @@ def test_reasoning_json_recovery_is_opt_in_and_strict_on_edge_cases():
             {
                 "choices": [{
                     "finish_reason": "length",
-                    "message": {"content": "", "reasoning_content": f"分析完成，最终输出：\n```json\n{answer}\n```"},
+                    "message": {"content": "", "reasoning_content": f"분석 완료, 최종 출력:\n```json\n{answer}\n```"},
                 }]
             }
         )
@@ -266,7 +266,7 @@ def test_reasoning_json_recovery_is_opt_in_and_strict_on_edge_cases():
 
         # SSE stream also recovers clean trailing outer object.
         sse_lines = [
-            "data: " + json.dumps({"choices": [{"index": 0, "delta": {"reasoning_content": "分析完结论如下："}}]}, ensure_ascii=False),
+            "data: " + json.dumps({"choices": [{"index": 0, "delta": {"reasoning_content": "분석을 마쳤고 결론은 다음과 같습니다:"}}]}, ensure_ascii=False),
             "data: " + json.dumps({"choices": [{"index": 0, "delta": {"reasoning_content": answer}}]}, ensure_ascii=False),
             "data: " + json.dumps({"choices": [{"index": 0, "delta": {}, "finish_reason": "length"}]}),
             "data: [DONE]",
@@ -275,10 +275,10 @@ def test_reasoning_json_recovery_is_opt_in_and_strict_on_edge_cases():
 
         # Any substantive trailing prose (regardless of wording) declines recovery instead of guessing.
         for trailing_prose in (
-            f"初稿：{answer} 这个选择不太好",
+            f"초안: {answer} 이 선택은 별로 좋지 않음",
             f"Draft: {answer} that is wrong, reconsider",
-            f"最终答案：{answer}。依据是第 [3] 行到第 [15] 行。",
-            '输出格式示例是 {"clips": [{"start": 1, "end": 2}]}，下面我开始分析第 [12] 行',
+            f"최종 답: {answer}. 근거는 [3]행부터 [15]행까지입니다.",
+            '출력 형식 예시는 {"clips": [{"start": 1, "end": 2}]}이고, 이제 [12]행부터 분석하겠습니다',
         ):
             declined = llm_stream.from_chat_json(
                 {
@@ -306,7 +306,7 @@ def test_reasoning_json_recovery_is_opt_in_and_strict_on_edge_cases():
             {
                 "choices": [{
                     "finish_reason": "length",
-                    "message": {"content": "", "reasoning_content": '候选 ["标题A", "标题B"]'},
+                    "message": {"content": "", "reasoning_content": '후보 ["제목A", "제목B"]'},
                 }]
             }
         )
@@ -445,8 +445,8 @@ def test_manual_budget_rescue_drafts_are_editable_and_exportable(monkeypatch, tm
     video = raw / "input.mp4"
     video.write_bytes(b"v" * 512)
     (raw / "input.srt").write_text(
-        "1\n00:00:01,000 --> 00:00:22,000\n第一段完整口播内容。\n\n"
-        "2\n00:00:24,000 --> 00:00:46,000\n第二段关键总结。\n",
+        "1\n00:00:01,000 --> 00:00:22,000\n첫 번째 온전한 구두 내용입니다.\n\n"
+        "2\n00:00:24,000 --> 00:00:46,000\n두 번째 핵심 요약입니다.\n",
         encoding="utf-8",
     )
     store.write(
@@ -473,7 +473,7 @@ def test_manual_budget_rescue_drafts_are_editable_and_exportable(monkeypatch, tm
     )
     row = store.read(pid)["drafts"][0]
     assert row["revision"] == 1
-    edited = Draft.model_validate(row).model_copy(update={"title": "用户修改后的标题"})
+    edited = Draft.model_validate(row).model_copy(update={"title": "사용자가 고친 제목"})
     store.save_draft(pid, edited)
     assert store.read(pid)["drafts"][0]["revision"] == 2
 
@@ -504,17 +504,17 @@ def test_behavioral_error_codes_stage_lock_and_siwc_planning(monkeypatch, tmp_pa
 
     # 3. Render scene failure maps to frame_extract_failed AND never leaks raw paths to UI.
     raw_err = RuntimeError(
-        r"渲染镜头失败：[in#0 @ 0x1] C:\Users\张三\AppData\Roaming\AutoClip\raw\input.mp4: Permission denied"
+        r"장면 렌더링에 실패했습니다：[in#0 @ 0x1] C:\Users\홍길동\AppData\Roaming\AutoClip\raw\input.mp4: Permission denied"
     )
     assert sentry_setup.studio_error_code(raw_err) == "frame_extract_failed"
     shown = user_visible_error(raw_err)
-    assert "张三" not in shown and "AppData" not in shown
+    assert "홍길동" not in shown and "AppData" not in shown
 
     # 4. Adapter empty-scoring legacy branch returns error_code='timeline_empty'.
     video = tmp_path / "in.mp4"
     video.write_bytes(b"00")
     srt = tmp_path / "in.srt"
-    srt.write_text("1\n00:00:01,000 --> 00:00:10,000\n测试字幕。\n", encoding="utf-8")
+    srt.write_text("1\n00:00:01,000 --> 00:00:10,000\n테스트 자막입니다.\n", encoding="utf-8")
     fake_mgr = SimpleNamespace(
         current_provider=object(),
         has_available_provider=lambda: True,

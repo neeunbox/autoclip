@@ -52,7 +52,7 @@ test('virtualTimeline hook helpers split headlines, prepend lead-in with inherit
       template: 'interview_zh',
       audience_language: 'zh',
       source_language: 'zh',
-      title_lines: ['旧标题'],
+      title_lines: ['이전 제목'],
       title_accent_line: 0,
       cues: [],
       speakers: [],
@@ -72,9 +72,9 @@ test('virtualTimeline hook helpers split headlines, prepend lead-in with inherit
   // Highlight lead-in prepends at index 0, inherits crop_x from donor s2, and preserves all main scenes
   const withLead = vt.applyHighlightLeadIn(
     pkgDraft,
-    { scene_id: 's2', start: 24.0, end: 26.6, quote: '90% 的切片都死在前三秒' },
+    { scene_id: 's2', start: 24.0, end: 26.6, quote: '클립의 90%는 첫 3초에 끝난다' },
     'hook-1',
-    '高光前置',
+    '선공개',
   )
   assert.equal(withLead.length, 3)
   assert.equal(withLead[0].role, 'hook')
@@ -86,9 +86,9 @@ test('virtualTimeline hook helpers split headlines, prepend lead-in with inherit
   // Replacing lead-in does not duplicate hook scenes
   const replaced = vt.applyHighlightLeadIn(
     { ...pkgDraft, scenes: withLead },
-    { scene_id: 's2', start: 28.0, end: 30.5, quote: '十分钟出五条' },
+    { scene_id: 's2', start: 28.0, end: 30.5, quote: '10분에 다섯 편' },
     'hook-2',
-    '高光前置',
+    '선공개',
   )
   assert.equal(replaced.length, 3)
   assert.equal(replaced[0].id, 'hook-2')

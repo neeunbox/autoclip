@@ -65,7 +65,6 @@ function renderCard(status, error, progressMessage, extra = {}, navigate = () =>
 }
 
 const WEAK = '현재 로컬 모델이 쓸 수 있는 타임라인을 반환하지 못했습니다.'
-const LEGACY = '时间线模型回复没有有效时间区间（82 个话题，14 个字幕块）。 这个模型经常无法返回可用的时间线，自动重试已经用完。请改用云端模型，或更大、能返回结构化时间区间的模型。这一步尚未进入评分或最短时长筛选。'
 
 test('pending plan opens Studio results for managed projects and import review for older projects', () => {
   for (const [settings, expected] of [
@@ -87,14 +86,14 @@ test('#428 home card with a replacement stays on the card and offers switch-and-
   const buttons = {}
   const switched = []
   const html = renderCard('failed', WEAK, null, {
-    project: { error_code: 'invalid_response', name: '马大帅访谈' },
+    project: { error_code: 'invalid_response', name: '마 사장 인터뷰' },
     onButton: (label, onClick) => { buttons[label] = onClick },
   }, to => visited.push(to), { replacement: { displayName: 'DeepSeek' }, onSwitchAndRetry: id => switched.push(id) })
   assert.match(html, /실패/)
   assert.match(html, /현재 모델이 타임라인을 만들지 못했습니다\./)
   assert.match(html, /.+?\(으\)로 바꿔 다시 시도/)
   assert.match(html, /<strong>DeepSeek<\/strong>/)
-  assert.doesNotMatch(html, /82|话题|字幕块|自动重试|经常无法/)
+  assert.doesNotMatch(html, /82|주제|자막 블록|자동 재시도|자주/)
   assert.equal(html.includes('href="/project/'), false)
   assert.equal(buttons['전환 후 다시 시도'], undefined)
   buttons['去配置模型']()
@@ -125,23 +124,23 @@ test('a second click before the first retry settles does not send another attemp
 test('#428 home card without a replacement offers configure, and does not open the project', () => {
   const visited = []
   const buttons = {}
-  const html = renderCard('failed', LEGACY, null, {
+  const html = renderCard('failed', WEAK, null, {
     project: { error_code: 'invalid_response' },
     onButton: (label, onClick) => { buttons[label] = onClick },
   }, to => visited.push(to))
   assert.match(html, /현재 모델이 타임라인을 만들지 못했습니다\./)
-  assert.doesNotMatch(html, /82|话题|字幕块/)
+  assert.doesNotMatch(html, /82|주제|자막 블록/)
   assert.equal(buttons['전환 후 다시 시도'], undefined)
   buttons['去配置模型']()
   assert.deepEqual(visited, ['/settings?section=analysis'])
   assert.equal(buttons['재시도'], undefined)
 })
 
-test('B2 home card: whisper gate codes lead with 安装转写 and keep retry secondary', () => {
+test('B2 home card: whisper gate codes lead with 전사 설치 and keep retry secondary', () => {
   for (const code of ['whisper_not_installed', 'whisper_install_failed', 'whisper_model_missing', 'whisper_model_failed']) {
     const visited = []
     const buttons = {}
-    renderCard('failed', '本地转写还没装好', null, {
+    renderCard('failed', '로컬 받아쓰기가 아직 설치되지 않았습니다', null, {
       project: { error_code: code },
       onButton: (label, onClick, variant) => { buttons[label] = { onClick, variant } },
     }, to => visited.push(to))
@@ -162,7 +161,7 @@ test('B2 home card: whisper gate codes lead with 安装转写 and keep retry sec
 
 test('a generic invalid timeline does not add model settings on the project card', () => {
   const buttons = {}
-  const error = '时间线模型回复没有有效时间区间（1 个话题，1 个字幕块）。 请换用能稳定返回结构化时间线的模型后重试；本地模型需支持当前字幕长度。这一步尚未进入评分或最短时长筛选。'
+  const error = '타임라인 모델 응답에 유효한 시간 구간이 없습니다(주제 1개, 자막 블록 1개).  구조화된 타임라인을 안정적으로 반환하는 모델로 바꾼 뒤 다시 시도하세요. 로컬 모델은 현재 자막 길이를 지원해야 합니다. 이 단계는 아직 점수 매기기나 최소 길이 필터에 들어가지 않았습니다.'
   renderCard('failed', error, null, {
     project: { error_code: 'invalid_response' },
     onButton: (label, onClick) => { buttons[label] = onClick },
@@ -181,7 +180,7 @@ test('a quota failure is not rewritten into an invalid-key prompt', () => {
 })
 
 test('failed project shows the persisted reason even after progress state is lost', () => {
-  const html = renderCard('error', 'Whisper 模型文件缺失或不完整。')
+  const html = renderCard('error', 'Whisper 모델 파일이 없거나 불완전합니다.')
   assert.match(html, /role="alert"/)
   assert.match(html, /음성 인식 모델 파일이 없거나 불완전합니다\. 다시 다운로드하세요\./)
 })
@@ -217,7 +216,7 @@ test('restart-interrupted automatic project shows its reason and regenerates fro
 test('failed screening retries on the card without reopening import review', async () => {
   const visited = []
   const buttons = {}
-  renderCard('failed', '导入失败', null, {
+  renderCard('failed', '가져오기 실패', null, {
     project: { settings: { smart_import: { auto_start: false } } },
     onButton: (label, onClick) => { buttons[label] = onClick },
   }, (to) => visited.push(to))
@@ -226,11 +225,11 @@ test('failed screening retries on the card without reopening import review', asy
 })
 
 
-test('X2 home card: whisper gates lead with install_asr CTA 安装转写', () => {
+test('X2 home card: whisper gates lead with install_asr CTA 전사 설치', () => {
   for (const code of ['whisper_not_installed', 'whisper_install_failed', 'whisper_model_missing', 'whisper_model_failed']) {
     const visited = []
     const buttons = {}
-    renderCard('failed', '本地转写还没装好', null, {
+    renderCard('failed', '로컬 받아쓰기가 아직 설치되지 않았습니다', null, {
       project: { error_code: code },
       onButton: (label, onClick, variant) => { buttons[label] = { onClick, variant } },
     }, to => visited.push(to))
@@ -241,14 +240,14 @@ test('X2 home card: whisper gates lead with install_asr CTA 安装转写', () =>
   }
 })
 
-test('X2 home card: switchable upstream + ≥2 connections offers 换模型重试', () => {
+test('X2 home card: switchable upstream + ≥2 connections offers 다른 모델로 다시 시도', () => {
   const switched = []
   const buttons = {}
   const options = [
     { connectionId: 'c1', model: 'm1', displayName: 'A', providerId: 'api88', success_rate: 0.9 },
     { connectionId: 'c2', model: 'm2', displayName: 'B', providerId: 'infistar', success_rate: 0.8 },
   ]
-  renderCard('failed', '请求过多', null, {
+  renderCard('failed', '요청이 너무 많습니다', null, {
     project: { error_code: 'rate_limited', upstream_error_type: 'rate_limited' },
     onButton: (label, onClick, variant) => { buttons[label] = { onClick, variant } },
   }, () => {}, {
@@ -265,7 +264,7 @@ test('X2 home card: switchable upstream + ≥2 connections offers 换模型重�
 
 test('X2 home card: one connection timeout retries and does not demand another provider', () => {
   const buttons = {}
-  const html = renderCard('failed', '上游超时', null, {
+  const html = renderCard('failed', '상위 서비스 시간 초과', null, {
     project: { error_code: 'timeout', upstream_error_type: 'timeout' },
     onButton: (label, onClick, variant) => { buttons[label] = { onClick, variant } },
   }, () => {}, { connectionCount: 1 })
@@ -277,7 +276,7 @@ test('X2 home card: one connection timeout retries and does not demand another p
 
 test('X2/X3 home card: insufficient_quota leads with balance check, not a recharge button wall', () => {
   const buttons = {}
-  const html = renderCard('failed', '余额不足', null, {
+  const html = renderCard('failed', '잔액이 부족합니다', null, {
     project: { error_code: 'provider_error', upstream_error_type: 'insufficient_quota' },
     onButton: (label, onClick, variant) => { buttons[label] = { onClick, variant } },
   }, () => {}, { analysisProvider: 'api88' })
@@ -289,11 +288,11 @@ test('X2/X3 home card: insufficient_quota leads with balance check, not a rechar
 
 test('failed card with empty/bare message still shows step-level human copy (#491 tip soft)', () => {
   const messages = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../backend/core/failure_messages.json'), 'utf8'))
-  for (const [error, code] of [[null, 'service_restarted'], ['', 'timeout'], ['错误', 'provider_error'], ['실패', null]]) {
+  for (const [error, code] of [[null, 'service_restarted'], ['', 'timeout'], ['오류', 'provider_error'], ['실패', null]]) {
     const html = renderCard('failed', error, null, { project: { error_code: code } })
     assert.match(html, /role="alert"/, String(error))
     assert.doesNotMatch(html, /<p class="ac-failure-reason"><\/p>/, String(error))
-    assert.doesNotMatch(html, /<p class="ac-failure-reason">错误<\/p>/, String(error))
+    assert.doesNotMatch(html, /<p class="ac-failure-reason">오류<\/p>/, String(error))
     if (code === 'service_restarted') assert.ok(html.includes('앱이 다시 시작되어 이번 제작이 중단되었습니다.'))
     assert.equal(html.includes(messages.service_restarted || '___'), false)
   }
@@ -313,7 +312,7 @@ test('failed card shows one short reason and keeps the long catalog text off the
 
 
 test('failed card keeps one primary action and does not show a billable-call charge line', () => {
-  const html = renderCard('failed', '错误', null, {
+  const html = renderCard('failed', '오류', null, {
     project: {
       error_code: 'provider_error',
       processing_config: { billable_calls_before_failure: 3, failure_stage: 'analyze' },
@@ -327,7 +326,7 @@ test('failed card keeps one primary action and does not show a billable-call cha
 })
 
 test('duration failure on an older managed card explains the limit and retries in the list', async () => {
-  const error = '精彩高光：时间线提取为空：4 个有效候选在字幕边界校正后均未达到最短时长（20 秒）。 相邻片段合并和补足后仍不够长。'
+  const error = '하이라이트: 타임라인 추출 결과가 비어 있습니다: 유효한 후보 4개가 자막 경계 보정 후 모두 최소 길이(20초)에 미치지 못했습니다. 인접한 구간을 합치고 보충해도 길이가 부족합니다.'
   const visited = [], calls = [], buttons = {}
   const html = renderCard('failed', error, null, {
     project: { error_code: 'timeline_empty', settings: { smart_import: { auto_start: false } } },

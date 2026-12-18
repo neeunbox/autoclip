@@ -70,7 +70,7 @@ test('language changes update lookups without changing interpolated user content
   const instance=createInstance()
   await instance.init({resources:Object.fromEntries(langs.map(l=>[l,{translation:catalogs[l]}])),lng:'en',fallbackLng:'en',keySeparator:false,nsSeparator:false,interpolation:{escapeValue:false}})
   assert.equal(instance.t('내 프로젝트'), 'My projects')
-  const userTitle='<img src=x> 原始标题 & título'
+  const userTitle='<img src=x> 원본 제목 & título'
   for (const lang of langs) {
     await instance.changeLanguage(lang)
     assert.equal(instance.t('내 프로젝트'), catalogs[lang]['내 프로젝트'])
@@ -96,7 +96,7 @@ test('every static translation call has a catalog entry', () => {
 test('Studio result states translate on language changes while retaining titles and version numbers', async () => {
   const instance=createInstance()
   await instance.init({resources:Object.fromEntries(langs.map(l=>[l,{translation:catalogs[l]}])),lng:'en',fallbackLng:'en',keySeparator:false,nsSeparator:false,interpolation:{escapeValue:false}})
-  const sourceTitle='贴壁过弯 <V2> & café'
+  const sourceTitle='벽에 붙어 코너 돌기 <V2> & café'
   const states=['초안 · 내보내기 전','排队中','내보내는 중','내보내기 완료 · 다운로드 가능','내보내기 실패','수정됨 · 다시 내보내기 필요','내보내기 기록','이 버전 게시']
   for(const lang of langs) {
     await instance.changeLanguage(lang)
@@ -184,24 +184,24 @@ test('reverted caption-correction copy stays out while diagnostics copy stays in
     '진단 설정을 저장하지 못했습니다. 다시 시도하세요.',
   ]
   const removed = [
-    '字幕翻译尚未完成，请检查后再发布',
-    '字幕翻译已完成，使用简化包装',
-    '片尾完整性需要复核，请预览最后一段',
-    '只重试字幕翻译',
-    '补译后请保存并重新导出，已有成片保留。',
-    '逐句校对',
-    '译文覆盖完整不代表意思正确。修改后请保存并重新导出。',
-    '选择字幕句子',
-    '原句',
-    '修改此句字幕',
-    '字幕不能为空',
-    '人工修改将随草稿保存，补译其他句子时保留。',
-    '试听原句',
-    '重译此句',
-    '草稿已修改，未应用迟到的翻译结果，请重试',
-    '原字幕或选段已变化，请核对人工修改后再重试',
-    '字幕句子不存在',
-    '此句重译未完成，原有字幕已保留，请稍后重试',
+    '자막 번역이 아직 끝나지 않았습니다. 확인한 뒤 게시하세요',
+    '자막 번역을 마쳤고 간단한 꾸밈을 사용했습니다',
+    '끝부분이 온전한지 확인이 필요합니다. 마지막 구간을 미리 보세요',
+    '자막 번역만 다시 시도',
+    '번역을 보충한 뒤 저장하고 다시 내보내세요. 기존 완성 영상은 유지됩니다.',
+    '문장별 교정',
+    '번역이 모두 채워져도 뜻이 맞는다는 보장은 없습니다. 수정한 뒤 저장하고 다시 내보내세요.',
+    '자막 문장 선택',
+    '원문 문장',
+    '이 문장 자막 수정',
+    '자막은 비워 둘 수 없습니다',
+    '직접 수정한 내용은 초안과 함께 저장되며 다른 문장을 보충 번역해도 유지됩니다.',
+    '원문 문장 듣기',
+    '이 문장 다시 번역',
+    '초안이 수정되어 늦게 온 번역 결과를 적용하지 않았습니다. 다시 시도하세요',
+    '원본 자막이나 선택 구간이 바뀌었습니다. 직접 수정한 내용을 확인한 뒤 다시 시도하세요',
+    '자막 문장이 없습니다',
+    '이 문장을 다시 번역하지 못했습니다. 기존 자막은 유지되었습니다. 잠시 후 다시 시도하세요',
   ]
   for (const lang of langs) {
     for (const key of kept) assert.ok(Object.hasOwn(catalogs[lang], key) && catalogs[lang][key].trim(), `${lang}: ${key}`)

@@ -88,7 +88,7 @@ def test_clone_job_captures_unexpected_exception_to_sentry_and_exposes_codes(tmp
         raise RuntimeError('unexpected internal crash')
 
     monkeypatch.setattr(cloner, 'infer_blueprint', _boom)
-    job = cloner.start_clone_job(prompt_hint='霓虹字幕', render_preview=False, sync_run=True)
+    job = cloner.start_clone_job(prompt_hint='네온 자막', render_preview=False, sync_run=True)
 
     assert job['status'] == 'failed'
     assert job['step'] == 'analyze'
@@ -109,10 +109,10 @@ def test_clone_job_records_preview_missing_runtime_and_reports_to_sentry(tmp_pat
     captured = _install_fake_sentry(monkeypatch)
 
     monkeypatch.setattr(cloner, 'render_clone_preview', lambda *_a, **_kw: (_ for _ in ()).throw(
-        UserFacingError('缺少 Chromium', code='preview_missing_runtime')
+        UserFacingError('Chromium이 없습니다', code='preview_missing_runtime')
     ))
     job = cloner.start_clone_job(
-        prompt_hint='极简白字',
+        prompt_hint='간결한 흰 글씨',
         vision_caller=lambda _c: _minimal_blueprint_payload(),
         render_preview=True,
         sync_run=True,
@@ -131,9 +131,9 @@ def test_clone_job_vision_unsupported_skips_sentry_spam(tmp_path, monkeypatch):
     captured = _install_fake_sentry(monkeypatch)
 
     monkeypatch.setattr(cloner, 'infer_blueprint', lambda **_kw: (_ for _ in ()).throw(
-        UserFacingError('当前模型不支持视觉', code='vision_unsupported')
+        UserFacingError('현재 모델은 비전을 지원하지 않습니다', code='vision_unsupported')
     ))
-    job = cloner.start_clone_job(prompt_hint='测试', render_preview=False, sync_run=True)
+    job = cloner.start_clone_job(prompt_hint='테스트', render_preview=False, sync_run=True)
 
     assert job['status'] == 'failed'
     assert job['error_code'] == 'validation'
@@ -148,7 +148,7 @@ def test_prompt_only_infer_blueprint_uses_text_json_without_vision_call(monkeypa
 
     def _fake_text_json(prompt, data):
         called['text'] += 1
-        assert '霓虹街头风' in data
+        assert '네온 스트리트 스타일' in data
         return _minimal_blueprint_payload()
 
     def _forbid_vision(_content):
@@ -158,7 +158,7 @@ def test_prompt_only_infer_blueprint_uses_text_json_without_vision_call(monkeypa
     monkeypatch.setattr(intel, 'text_json', _fake_text_json)
     monkeypatch.setattr(intel, 'vision_call', _forbid_vision)
 
-    bp = cloner.infer_blueprint(frames=[], prompt_hint='霓虹街头风')
+    bp = cloner.infer_blueprint(frames=[], prompt_hint='네온 스트리트 스타일')
     assert called == {'text': 1, 'vision': 0}
     assert bp.name_en == 'Cyber Neon'
 
@@ -291,7 +291,7 @@ def test_clone_job_secondary_en_preview_failure_falls_back_to_zh_preview(tmp_pat
 
     monkeypatch.setattr(cloner, 'render_clone_preview', _partial_preview)
     job = cloner.start_clone_job(
-        prompt_hint='极简白字',
+        prompt_hint='간결한 흰 글씨',
         vision_caller=lambda _c: _minimal_blueprint_payload(),
         render_preview=True,
         sync_run=True,

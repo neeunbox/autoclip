@@ -571,13 +571,13 @@ def os_getpid() -> int:
 
 def test_sentry_before_send_filters_disk_guard_and_proactor_accept_teardown(isolated_data_dir):
     # PYTHON-FASTAPI-AJ: expected <2GB desktop_env_guard disk OSError
-    disk_guard_err = OSError(errno.ENOSPC, "磁盘可用空间不足")
+    disk_guard_err = OSError(errno.ENOSPC, "디스크 여유 공간이 부족")
     disk_guard_event = {
         "exception": {
             "values": [
                 {
                     "type": "OSError",
-                    "value": "磁盘可用空间不足",
+                    "value": "디스크 여유 공간이 부족",
                     "stacktrace": {
                         "frames": [
                             {

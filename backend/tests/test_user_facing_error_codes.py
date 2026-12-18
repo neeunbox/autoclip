@@ -15,17 +15,17 @@ def test_user_facing_error_preserves_explicit_catalog_code_and_message():
     assert user_visible_error(err) == sentence('no_complete_version')
 
     # Without an explicit code, legacy UserFacingError keeps 'validation' compatibility.
-    plain = UserFacingError('自定义提示')
+    plain = UserFacingError('사용자 지정 안내')
     assert studio_error_code(plain) == 'validation'
-    assert user_visible_error(plain) == '自定义提示'
+    assert user_visible_error(plain) == '사용자 지정 안내'
 
     # An unknown/non-catalog code falls back safely to 'validation'.
-    unknown = UserFacingError('自定义提示', code='not_a_real_catalog_code')
+    unknown = UserFacingError('사용자 지정 안내', code='not_a_real_catalog_code')
     assert studio_error_code(unknown) == 'validation'
 
 
 def test_preflight_enforce_preserves_asr_failure_code():
-    asr_err = PipelineFailure(stage='SUBTITLE', code='whisper_not_installed', message='未安装 Whisper')
+    asr_err = PipelineFailure(stage='SUBTITLE', code='whisper_not_installed', message='Whisper가 설치되지 않았습니다')
     result = preflight.PreflightResult(
         inputs=preflight.ResolvedInputs(video=None),
         probe=preflight.NOT_PROBED,

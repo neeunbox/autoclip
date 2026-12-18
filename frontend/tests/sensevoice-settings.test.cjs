@@ -92,7 +92,7 @@ test('SenseVoice detail reuses LocalModelPrepare instead of a new wizard', () =>
   assert.equal(/LocalModelPrepare/.test(page), false)
   assert.match(detail, /SenseVoiceConfig/)
   assert.match(source, /LocalModelPrepare/)
-  assert.equal(/向导|wizard|clipboard/i.test(source), false)
+  assert.equal(/마법사|wizard|clipboard/i.test(source), false)
 
   const Detail = loadTs('ProviderDetail.tsx', {
     react: { ...React, useRef: current => ({ current }) },

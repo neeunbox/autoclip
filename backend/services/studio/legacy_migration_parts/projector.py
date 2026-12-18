@@ -183,11 +183,11 @@ def ensure_legacy_migrated(
             job_id = hashlib.md5(f"legacy-col-job:{project_id}:{col_id}".encode("utf-8")).hexdigest()
             expected_job_for_key[record_key] = job_id
             created_at = col["created_at"] or stamp
-            title = (col["name"] or "历史合集")[:200]
+            title = (col["name"] or "이전 모음")[:200]
             scenes = [
                 Scene(
                     id="sc-" + hashlib.sha1(f"{col_id}:{idx}:{cm['id']}".encode("utf-8")).hexdigest()[:12],
-                    label=(cm["title"] or cm["raw_title"] or f"片段 {idx + 1}")[:120],
+                    label=(cm["title"] or cm["raw_title"] or f"클립 {idx + 1}")[:120],
                     start=cm["start"],
                     end=cm["end"],
                     evidence=cm["description"][:1000],
@@ -271,7 +271,7 @@ def ensure_legacy_migrated(
             job_id = hashlib.md5(f"legacy-clip-job:{project_id}:{clip_id}".encode("utf-8")).hexdigest()
             expected_job_for_key[record_key] = job_id
             created_at = clip["created_at"] or stamp
-            title = (clip["title"] or clip["raw_title"] or "历史切片")[:200]
+            title = (clip["title"] or clip["raw_title"] or "이전 클립")[:200]
             scene = Scene(
                 id="sc-" + hashlib.sha1(f"{project_id}:scene:{clip_id}".encode("utf-8")).hexdigest()[:12],
                 label=title[:120],

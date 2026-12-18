@@ -96,13 +96,13 @@ class DataSyncService:
                         project_dir / "info.json",
                     ]
                 ) or {
-                    "project_name": f"项目_{project_id[:8]}",
+                    "project_name": f"프로젝트_{project_id[:8]}",
                     "created_at": datetime.now().isoformat(),
                     "status": "pending",
                 }
                 project = Project(
                     id=project_id,
-                    name=meta.get("project_name", f"项目_{project_id[:8]}"),
+                    name=meta.get("project_name", f"프로젝트_{project_id[:8]}"),
                     description=meta.get("description", ""),
                     project_type=ProjectType.KNOWLEDGE,
                     status=ProjectStatus.PENDING,

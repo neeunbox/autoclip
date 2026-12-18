@@ -27,7 +27,7 @@ from backend.models.base import Base
 from backend.models.project import Project, ProjectStatus
 
 TOTAL = 2125.0  # the 35:25 source from the acceptance run
-SRT = "1\n00:00:00,000 --> 00:00:05,000\n第一句\n\n2\n00:00:05,000 --> 00:00:10,000\n第二句\n"
+SRT = "1\n00:00:00,000 --> 00:00:05,000\n첫 번째 문장\n\n2\n00:00:05,000 --> 00:00:10,000\n두 번째 문장\n"
 
 
 @pytest.fixture
@@ -76,7 +76,7 @@ def app_path(tmp_path, monkeypatch):
 
     from backend.services.studio import preflight as _pf; monkeypatch.setattr(_pf, 'probe_material', lambda v: _pf.MaterialProbe(_pf.ProbeState.READABLE, v, 60.0, True))
     monkeypatch.setattr(adapter.SimplePipelineAdapter, '_prompt_files', lambda self, project_dir: {})
-    info = {'provider': 'dashscope', 'model': 'qwen-plus', 'available': True, 'display_name': '通义千问'}
+    info = {'provider': 'dashscope', 'model': 'qwen-plus', 'available': True, 'display_name': '통이첸원'}
     monkeypatch.setattr(llm_manager, 'get_llm_manager', lambda: SimpleNamespace(get_current_provider_info=lambda: info))
     clips = [{'id': '1', 'start_time': '00:00:00,000', 'end_time': '00:00:30,000', 'generated_title': 't', 'final_score': 0.9}]
     monkeypatch.setattr(adapter.SimplePipelineAdapter, '_find_clips_in_one_pass', lambda *a: clips)

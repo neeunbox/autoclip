@@ -284,7 +284,7 @@ def test_feedback_submitted_may_include_user_text_and_contact():
     assert row["kind"] == "user_submitted"
     assert set(row["allow"]) == {"text", "contact"}
     assert event_catalog.validate_event("feedback_submitted", {
-        "text": "进度停住了",
+        "text": "진행률이 멈췄어요",
         "contact": "person@example.com",
     }) == []
 
@@ -296,7 +296,7 @@ def test_auto_events_reject_user_content():
         "kind": "text",
         "outcome": "success",
         "duration_ms": 12,
-        "text": "用户口播",
+        "text": "사용자 음성 대사",
         "contact": "person@example.com",
     })
     assert any("user content" in item for item in leaked)

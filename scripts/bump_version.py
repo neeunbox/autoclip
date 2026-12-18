@@ -175,7 +175,7 @@ def roll_changelog(new: str, today: str) -> None:
 
     text = text.replace(
         "## [未发布]",
-        f"## [未发布]\n\n_（本周尚无改动）_\n\n## [{new}] - {today}",
+        f"## [未发布]\n\n_(이번 주에는 아직 변경 없음)_\n\n## [{new}] - {today}",
         1,
     )
 

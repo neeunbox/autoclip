@@ -52,33 +52,33 @@ OUTPUT_HEIGHT = 1920
 DOCKER_IMAGE = "mcr.microsoft.com/playwright/python:v1.55.0-noble"
 
 # 프레임 캡처 횟수, 인코딩 횟수. 인코딩 횟수가 1보다 크면 두 플랫폼 완성본을 각각 한 번씩 인코딩한다는 뜻이며, 재사용은 프레임 캡처만 줄여 준다.
-COMBINED_ROW = ("组合·单条：变化帧 + 2 页并行 + 单遍", "parallel_changed_720", "one_pass", 1, 1)
+COMBINED_ROW = ("조합·단일: 바뀐 프레임 + 2페이지 병렬 + 1회 인코딩", "parallel_changed_720", "one_pass", 1, 1)
 
 ROW_SPECS = (
-    ("基线·单条：720p 全帧、单页、两遍 x264", "serial_all_720", "two_pass", 1, 1),
-    ("优化1·双平台不复用（对照）", "serial_all_720", "two_pass", 2, 2),
-    ("优化1·双平台叠加层复用", "serial_all_720", "two_pass", 1, 2),
-    ("优化2·只抓变化帧（单条，两遍编码）", "changed_720", "two_pass", 1, 1),
-    ("优化3·1080p 全帧单页（对照，两遍编码）", "serial_all_1080", "two_pass", 1, 1),
-    ("优化3·720p 全帧 + 2 页并行（单条，两遍编码）", "parallel_all_720", "two_pass", 1, 1),
-    ("优化4·单遍 h264_args（单条，全帧抓取）", "serial_all_720", "one_pass", 1, 1),
+    ("기준·단일: 720p 전체 프레임, 1페이지, x264 2회 인코딩", "serial_all_720", "two_pass", 1, 1),
+    ("최적화1·두 플랫폼 재사용 안 함(비교용)", "serial_all_720", "two_pass", 2, 2),
+    ("최적화1·두 플랫폼 오버레이 재사용", "serial_all_720", "two_pass", 1, 2),
+    ("최적화2·바뀐 프레임만 캡처(단일, 2회 인코딩)", "changed_720", "two_pass", 1, 1),
+    ("최적화3·1080p 전체 프레임 1페이지(비교용, 2회 인코딩)", "serial_all_1080", "two_pass", 1, 1),
+    ("최적화3·720p 전체 프레임 + 2페이지 병렬(단일, 2회 인코딩)", "parallel_all_720", "two_pass", 1, 1),
+    ("최적화4·1회 인코딩 h264_args(단일, 전체 프레임 캡처)", "serial_all_720", "one_pass", 1, 1),
     COMBINED_ROW,
-    ("组合·双平台：复用 + 变化帧并行 + 单遍", "parallel_changed_720", "one_pass", 1, 2),
+    ("조합·두 플랫폼: 재사용 + 바뀐 프레임 병렬 + 1회 인코딩", "parallel_changed_720", "one_pass", 1, 2),
 )
 
 UNMEASURED_PLATFORMS = (
     {
         "platform": "macOS",
-        "status": "未测",
+        "status": "미측정",
         "owner": "cursor-agent-worker-114e0e00e2",
         "machine": "Charlie MacBook Pro",
         "note": "먼저 uname -m을 실행해 arm64 또는 x86_64인지 확인한 뒤, 그 기기에서 이 스크립트를 실행하세요.",
     },
     {
         "platform": "Windows",
-        "status": "未测",
+        "status": "미측정",
         "owner": "AutoClip PM",
-        "machine": "腾讯云 Windows 验收机",
+        "machine": "텐센트 클라우드 Windows 검수 PC",
         "note": "스크립트를 그대로 다시 실행할 수 있습니다. 이번 작업은 Windows에서 실행하지 않았습니다.",
     },
 )
@@ -329,7 +329,7 @@ def platform_notes(docker_status: str) -> list[dict]:
     if docker_status != "measured":
         notes.append({
             "platform": "Docker",
-            "status": "未测",
+            "status": "미측정",
             "note": docker_status,
         })
     return notes
@@ -654,7 +654,7 @@ def _docker_available() -> str:
 def run_docker(args, host_report: Path) -> dict:
     binary = _docker_available()
     if not binary:
-        return {"status": "未测", "reason": "로컬에 사용 가능한 Docker 데몬이 없음"}
+        return {"status": "미측정", "reason": "로컬에 사용 가능한 Docker 데몬이 없음"}
     output = host_report.resolve().with_name(host_report.stem + "-docker.json")
     tag = args.docker_image.rsplit(":", 1)[-1]
     version = tag.split("-", 1)[0].lstrip("v")
@@ -689,7 +689,7 @@ def run_docker(args, host_report: Path) -> dict:
     print("docker " + args.docker_image, flush=True)
     proc = subprocess.run(command, text=True, timeout=7200, check=False)
     if proc.returncode != 0 or not output.exists():
-        return {"status": "未测", "reason": f"docker 종료 코드 {proc.returncode}", "image": args.docker_image}
+        return {"status": "미측정", "reason": f"docker 종료 코드 {proc.returncode}", "image": args.docker_image}
     payload = json.loads(output.read_text(encoding="utf-8"))
     return {"status": "measured", "image": args.docker_image, "report": str(output), "rows": payload.get("rows", [])}
 
@@ -746,7 +746,7 @@ def main(argv: list[str] | None = None) -> int:
         if docker["status"] == "measured":
             payload["docker_markdown"] = markdown_table(docker["rows"])
     else:
-        payload["docker"] = {"status": "未测", "reason": "이번에는 --docker를 지정하지 않음"}
+        payload["docker"] = {"status": "미측정", "reason": "이번에는 --docker를 지정하지 않음"}
         payload["unmeasured_platforms"] = list(platform_notes(payload["docker"]["reason"]))
     _write(args.out, payload)
     print(payload.get("markdown", ""), flush=True)

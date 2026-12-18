@@ -90,7 +90,7 @@ FROM per_person p
 LEFT JOIN repeat_7d r ON r.person_id = p.person_id;
 
 -- ============================================================================
--- Panel 2: 첫 출력 성공 -> 다운로드 저장 & 7일 내 재편집(제공자별로 나눠 DeepSeek / 바이롄(百炼) 우선 전략 검증)
+-- Panel 2: 첫 출력 성공 -> 다운로드 저장 & 7일 내 재편집(제공자별로 나눠 DeepSeek / 바이롄 우선 전략 검증)
 -- ============================================================================
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text

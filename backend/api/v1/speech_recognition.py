@@ -166,7 +166,7 @@ async def download_whisper_model(request: DownloadModelRequest):
     try:
         state = await get_model_manager().download_model(request.model)
     except RuntimeError as e:
-        if "请先安装 Whisper 运行时" in str(e) or "먼저 Whisper 런타임을 설치해 주세요" in str(e):
+        if "먼저 Whisper 런타임을 설치해 주세요" in str(e):
             raise HTTPException(status_code=409, detail={"code": "whisper_not_installed", "message": str(e)})
         logger.error("Whisper 모델 다운로드 실패: %s", e)
         sentry_setup.capture_studio_exception(e, phase="model_download", http_status=500)

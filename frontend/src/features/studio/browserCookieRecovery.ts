@@ -4,14 +4,12 @@ export const BROWSER_COOKIE_FOCUS = 'browser-cookies'
 export const BROWSER_COOKIE_IMPORT_PATH = `/?focus=${BROWSER_COOKIE_FOCUS}`
 /** Keep in sync with download_recovery.COOKIE_ACCESS_HINT and the eight locale catalogs. */
 export const COOKIE_ACCESS_HINT = '브라우저 로그인 정보를 읽을 수 없습니다. 해당 브라우저를 완전히 종료한 뒤 다시 시도하거나, 로그인된 다른 브라우저로 바꾸세요. 공개 동영상은 브라우저를 선택하지 않고 받을 수도 있습니다. 원본 미디어는 보존되었습니다.'
-/** Old Chinese sentence kept so errors already stored in projects still match. */
-const LEGACY_COOKIE_ACCESS_HINT = '无法读取浏览器登录信息。请完全退出该浏览器后再重试，或换一个已登录的浏览器。公开视频也可以不选浏览器。原素材已保留。'
 
 const RECOVERY_URL_KEY = 'autoclip.browserCookieRecoveryUrl'
 const HTTP_URL = /^https?:\/\/\S+$/i
 
 export function browserCookieRecovery(code?: string | null, error?: string | null): boolean {
-  return code === 'source_blocked' || (!!error && (error === COOKIE_ACCESS_HINT || error === LEGACY_COOKIE_ACCESS_HINT))
+  return code === 'source_blocked' || error === COOKIE_ACCESS_HINT
 }
 
 function remember(url: string) {

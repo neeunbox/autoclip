@@ -1,7 +1,7 @@
 ---
 name: template-cloner
 description: >-
-  인기 클립 참고 영상(.mp4/.mov), 샤오훙수(小红书)/더우인(抖音) 캡처 몇 장, 또는 스타일 요구 설명을
+  인기 클립 참고 영상(.mp4/.mov), 샤오훙수/더우인 캡처 몇 장, 또는 스타일 요구 설명을
   거꾸로 분해해 AutoClip TemplateSpec v2 규약에 맞는 동적 완성 영상 템플릿 패키지로 복제하고,
   보안·규약 검증, 이 PC의 AutoClip에 한 번에 바로 설치, 또는 GitHub Releases catalog.json으로 패키징·배포까지 마칩니다.
   사용자가「이 영상 스타일 복제해 줘」「이 클립 템플릿 뜯어 봐」「샤오훙수/인터뷰 스타일 비슷한 완성 영상 템플릿 만들어 줘」라고 할 때 씁니다.
@@ -44,14 +44,14 @@ python scripts/template_cloner.py extract-ref /path/to/shot1.png /path/to/shot2.
 5. **키워드 강조와 색 체계(`style.css` + `template.js`)**: 주 자막 색, 강조어 하이라이트 색(`seg.hl` / `seg.key`), 외곽선/그림자/캡슐 바탕색, 영어 자막 계층.
 6. **보조 포장 요소(`overlay.slots` & `fields.optional`)**: 위쪽 `kicker` 태그, 화자 명함(`speakers`), 숫자 팝업 카드(`numbers`), 용어 설명 카드(`gloss`). 완성 영상에는 기본적으로 표지 큰 제목을 새기지 않습니다(`paint_fill`이 `title_lines`를 비움).
 7. **플랫폼 안전 영역과 얼굴 피하기 철칙(`overlay.safe_area`)**: 샤오훙수(`xiaohongshu`), 더우인(`douyin`), TikTok(`tiktok`) 등에서 말 자막이 반드시 **얼굴 피하기 안전 영역**(`y: 1220..1520` 또는 머리 위 `y: 160..320`) 안에 들어가게 합니다. 선명한 얼굴 위에 큰 글자를 바로 덮는 것은 **엄격히 금지**합니다. FFmpeg 타임라인 흐림(`base.grade: "gblur=sigma=14:enable='lt(t,1.35)'"`)이나 전체 화면 단색 리듬 삽입 카드와 함께 쓸 때만 잠깐 가운데에 거대한 제목을 둘 수 있습니다.
-8. **3층 로컬 ONNX 인물 심도(`1.6.3+` 선택,「큰 글자가 인물 뒤로 지나감」(「大字穿人像背后」))**:
+8. **3층 로컬 ONNX 인물 심도(`1.6.3+` 선택,「큰 글자가 인물 뒤로 지나감」)**:
    - `template.yaml`에 `base.subject_layer: true`, `overlay.back_entry: back.html`, `meta.min_app_version: "1.6.3"`을 선언합니다.
    - `back.html` + `back.js`는 인물 머리·어깨 **뒤**에 렌더링합니다(머리선 심도 띠 `y=505..535`에 두어 위쪽 75%~80%는 선명하게 읽히고 아래쪽은 머리카락에 자연스럽게 가려지게 하길 권함). 또한 반드시 **말하는 문장마다 동적으로 등장 → 머무름 → 사라짐**이 되어야 하며, 고정된 글자로 계속 두지 않습니다.
    - `index.html` + `template.js`는 인물 **앞쪽** 안전 영역의 자막과 태그를 렌더링합니다.
 9. **포장 엔진 v2: 브랜드 변수 & `ACMotion` 기본 동작 효과 라이브러리(`1.6.4+` 권장)**:
    - `template.yaml` 최상위에 `variables:`를 선언하면(`kind: color | number | boolean | select` 지원, 예: `accent_color`, `font_scale` (`S/M/L`), `depth_enabled`), 사용자가 템플릿을 고른 뒤 한 줄 도구 막대에서 색 바꾸기/글자 크기 조정/심도 켜고 끄기를 실시간으로 할 수 있고, 렌더링 전에 엔진이 `fill.vars`를 자동으로 넣습니다.
    - 공용 SDK `./ac-template-sdk.js`에는 `window.ACMotion` 기본 동작 효과 모음(`springPop` / `blurIn` / `clipWipe` / `kineticSlam` / `staggerIndex` / `chunkCaption` / `safeBands` / `renderVignette` / `renderGrain` / `getVar`)과, GSAP 템플릿용 `ACMotion.bindTimeline(tl)` 결정적 일시 정지 타임라인 연결(`motion_runtime: gsap`)이 들어 있습니다.
-   - `.zip` 템플릿 패키지 표준 주고받기를 지원합니다. 사용자는 AutoClip 데스크톱 템플릿 막대에서「템플릿 패키지 가져오기」(「导入模板包」)를 눌러 `.zip`을 가져오거나, 설치된 템플릿에서「내보내기」(「导出」)를 눌러 다른 사람과 나눌 수 있습니다.
+   - `.zip` 템플릿 패키지 표준 주고받기를 지원합니다. 사용자는 AutoClip 데스크톱 템플릿 막대에서「템플릿 패키지 가져오기」를 눌러 `.zip`을 가져오거나, 설치된 템플릿에서「내보내기」를 눌러 다른 사람과 나눌 수 있습니다.
 
 ### 3단계: 뼈대를 만들고 템플릿 작성
 

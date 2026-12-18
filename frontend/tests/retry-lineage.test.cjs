@@ -52,12 +52,12 @@ test('1.5.7 retry_of only from the Retry button and only when the previous attem
   assert.equal(h.watchOf('studio-generation').properties.retry_of, undefined)
 })
 
-test('1.5.7 failed-state action per code: user-cause codes get 「去设置」, whisper gates open install, everything else keeps Retry', () => {
+test('1.5.7 failed-state action per code: user-cause codes get 「설정 열기」, whisper gates open install, everything else keeps Retry', () => {
   const fs = require('node:fs')
   const fa = loadTs(path.resolve(__dirname, '../src/features/studio/failureAction.ts'))
   const settings = { authentication: 'API 키가 잘못되었거나 만료되었습니다. 설정에서 업데이트한 뒤 다시 시도하세요.', llm_auth_invalid: 'API 키가 잘못되었거나 만료되었습니다. 설정에서 업데이트한 뒤 다시 시도하세요.', invalid_key: 'API 키가 잘못되었거나 만료되었습니다. 설정에서 업데이트한 뒤 다시 시도하세요.', insufficient_quota: '잔액 또는 토큰 한도가 부족합니다. 충전하거나 토큰을 교체한 뒤 다시 시도하세요.', llm_not_configured: '사용 가능한 모델이 아직 설정되지 않았습니다. 먼저 설정에서 추가하세요.' }
   for (const [code, reason] of Object.entries(settings)) {
-    // 1.5.9 3B: insufficient_quota locks bare retry → settings CTA labelled 核对余额并测试连接
+    // 1.5.9 3B: insufficient_quota locks bare retry → settings CTA labelled 잔액 확인 및 연결 테스트
     if (code === 'insufficient_quota') {
       assert.deepEqual(
         { ...fa.failureAction(code) },

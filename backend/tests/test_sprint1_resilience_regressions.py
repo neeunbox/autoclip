@@ -21,7 +21,7 @@ def test_clip_finder_splits_window_on_413_context_length_and_skips_content_filte
         {
             "start_time": f"00:{i // 12:02d}:{(i % 12) * 5:02d},000",
             "end_time": f"00:{i // 12:02d}:{(i % 12) * 5 + 4:02d},000",
-            "text": f"这是一段完整口播内容第 {i} 句。",
+            "text": f"온전한 구두 내용의 {i}번째 문장입니다.",
         }
         for i in range(20)
     ]
@@ -38,7 +38,7 @@ def test_clip_finder_splits_window_on_413_context_length_and_skips_content_filte
             raise err
         first_id = int(lines[0].split("|", 1)[0])
         last_id = int(lines[-1].split("|", 1)[0])
-        return {"clips": [{"start": first_id, "end": min(last_id, first_id + 5), "title": f"片段{first_id}", "score": 0.9}]}
+        return {"clips": [{"start": first_id, "end": min(last_id, first_id + 5), "title": f"클립{first_id}", "score": 0.9}]}
 
     clips = clip_finder.find_clips(entries, call_413, threshold=0.5, window=clip_finder.CLOUD_WINDOW)
     assert len(clips) >= 2
@@ -51,7 +51,7 @@ def test_clip_finder_splits_window_on_413_context_length_and_skips_content_filte
         {
             "start_time": f"00:{i // 12:02d}:{(i % 12) * 5:02d},000",
             "end_time": f"00:{i // 12:02d}:{(i % 12) * 5 + 4:02d},000",
-            "text": ("这是一段用于切分多窗口的完整中文口播内容。" * 5) + f"#{i}",
+            "text": ("여러 창으로 나누기 위한 온전한 구두 내용입니다." * 5) + f"#{i}",
         }
         for i in range(24)
     ]
@@ -65,11 +65,11 @@ def test_clip_finder_splits_window_on_413_context_length_and_skips_content_filte
             err.body = {"error": {"code": "data_inspection_failed", "message": "Input data may contain inappropriate content."}}  # type: ignore[attr-defined]
             raise err
         last_id = int(lines[-1].split("|", 1)[0])
-        return {"clips": [{"start": first_id, "end": min(last_id, first_id + 5), "title": "安全窗口观点", "score": 0.9}]}
+        return {"clips": [{"start": first_id, "end": min(last_id, first_id + 5), "title": "안전한 창의 관점", "score": 0.9}]}
 
     survived = clip_finder.find_clips(long_entries, call_moderated, threshold=0.5, window=small_window)
     assert survived
-    assert any(c["generated_title"] == "安全窗口观点" for c in survived)
+    assert any(c["generated_title"] == "안전한 창의 관점" for c in survived)
     concurrency.reset_limiter()
 
 
@@ -98,7 +98,7 @@ def test_output_truncation_splits_window_and_html_200_classifies_bad_endpoint(mo
         {
             "start_time": f"00:{i // 12:02d}:{(i % 12) * 5:02d},000",
             "end_time": f"00:{i // 12:02d}:{(i % 12) * 5 + 4:02d},000",
-            "text": f"台词 {i}",
+            "text": f"대사 {i}",
         }
         for i in range(16)
     ]
@@ -113,7 +113,7 @@ def test_output_truncation_splits_window_and_html_200_classifies_bad_endpoint(mo
         llm_usage.set_last_finish_reason("stop")
         first_id = int(lines[0].split("|", 1)[0])
         last_id = int(lines[-1].split("|", 1)[0])
-        return {"clips": [{"start": first_id, "end": min(last_id, first_id + 4), "title": f"截断拆分{first_id}", "score": 0.9}]}
+        return {"clips": [{"start": first_id, "end": min(last_id, first_id + 4), "title": f"잘림 분할{first_id}", "score": 0.9}]}
 
     clips = clip_finder.find_clips(entries, truncated_call, threshold=0.5, window=clip_finder.CLOUD_WINDOW)
     assert len(clips) >= 2
@@ -156,20 +156,20 @@ def test_step2_timeline_relaxes_min_clip_sec_instead_of_returning_zero_clips(tmp
 
     # Long video (20 min) where standard min_clip_sec is 60s, but LLM returned a 30s clip.
     srt_entries = [
-        {"index": 1, "start_time": "00:00:00,000", "end_time": "00:00:30,000", "text": "第一段精彩内容。"},
-        {"index": 2, "start_time": "00:05:00,000", "end_time": "00:05:30,000", "text": "第二段精彩内容。"},
-        {"index": 3, "start_time": "00:20:00,000", "end_time": "00:20:10,000", "text": "结尾。"},
+        {"index": 1, "start_time": "00:00:00,000", "end_time": "00:00:30,000", "text": "첫 번째 멋진 내용입니다."},
+        {"index": 2, "start_time": "00:05:00,000", "end_time": "00:05:30,000", "text": "두 번째 멋진 내용입니다."},
+        {"index": 3, "start_time": "00:20:00,000", "end_time": "00:20:10,000", "text": "마무리입니다."},
     ]
     outlines = [
-        {"title": "主题一", "chunk_index": 0, "subtopics": ["要点1"]},
-        {"title": "主题二", "chunk_index": 0, "subtopics": ["要点2"]},
+        {"title": "주제 1", "chunk_index": 0, "subtopics": ["요점1"]},
+        {"title": "주제 2", "chunk_index": 0, "subtopics": ["요점2"]},
     ]
 
     class _FakeLLM:
         def call_with_retry(self, *a, **k):
             return (
-                '[{"outline": "主题一", "start_time": "00:00:00,000", "end_time": "00:00:30,000"},'
-                ' {"outline": "主题二", "start_time": "00:05:00,000", "end_time": "00:05:30,000"}]'
+                '[{"outline": "주제 1", "start_time": "00:00:00,000", "end_time": "00:00:30,000"},'
+                ' {"outline": "주제 2", "start_time": "00:05:00,000", "end_time": "00:05:30,000"}]'
             )
 
         def parse_json_response(self, raw):
@@ -195,9 +195,9 @@ def test_visual_route_drops_single_oob_candidate_and_keeps_scan_when_refine_time
     from backend.services.studio.models import Preferences
 
     raw = [
-        {"id": "e1", "label": "好镜头1", "start": 1.0, "end": 10.0, "event_type": "gameplay", "watch_score": 90},
-        {"id": "e2", "label": "好镜头2", "start": 12.0, "end": 22.0, "event_type": "gameplay", "watch_score": 80},
-        {"id": "e3", "label": "越界镜头", "start": 25.0, "end": 99.0, "event_type": "gameplay", "watch_score": 70},
+        {"id": "e1", "label": "좋은 장면1", "start": 1.0, "end": 10.0, "event_type": "gameplay", "watch_score": 90},
+        {"id": "e2", "label": "좋은 장면2", "start": 12.0, "end": 22.0, "event_type": "gameplay", "watch_score": 80},
+        {"id": "e3", "label": "범위를 벗어난 장면", "start": 25.0, "end": 99.0, "event_type": "gameplay", "watch_score": 70},
     ]
     scenes, _audit = intelligence.select_highlights(raw, duration=30.0)
     assert [s.id for s in scenes] == ["e1", "e2"]

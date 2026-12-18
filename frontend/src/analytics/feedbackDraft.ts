@@ -66,9 +66,9 @@ export function scrubText(value: string | undefined, max = 2000): string {
 export function buildFeedbackDraft(input: FeedbackDraftInput): FeedbackDraft {
   const text = scrubText(input.text, 2000)
   const category = input.category
-  const prefix = category === 'idea' ? '[想法] ' : '[反馈] '
+  const prefix = category === 'idea' ? '[아이디어] ' : '[의견] '
   const line = text.split('\n')[0].replace(/\s+/g, ' ').trim()
-  const title = (prefix + (line || '应用内反馈')).slice(0, 120)
+  const title = (prefix + (line || '앱 내 의견')).slice(0, 120)
   const contact = scrubText(input.contact, 200)
   return {
     feedbackId: input.feedbackId,
@@ -119,29 +119,29 @@ export function captureProperties(draft: FeedbackDraft): Record<string, string |
 }
 
 function platformLabel(os: string): string {
-  if (os === 'macos') return 'macOS 桌面版 (Apple Silicon)'
-  if (os === 'windows') return 'Windows 桌面版 (x64)'
+  if (os === 'macos') return 'macOS 데스크톱 (Apple Silicon)'
+  if (os === 'windows') return 'Windows 데스크톱 (x64)'
   if (os === 'linux') return 'Docker'
-  return '源码运行 / From source'
+  return '소스 실행 / From source'
 }
 
 function publicLines(draft: FeedbackDraft): string {
   const lines = [
     draft.text,
     '',
-    `反馈编号：${draft.feedbackId}`,
+    `의견 번호: ${draft.feedbackId}`,
     `<!-- feedback-id:${draft.feedbackId} -->`,
     '',
-    `版本：${draft.version || '알 수 없음'}`,
-    `系统：${draft.os || '알 수 없음'} / ${draft.arch || '알 수 없음'}`,
-    `来源：${draft.source || '알 수 없음'}`,
+    `버전: ${draft.version || '알 수 없음'}`,
+    `시스템: ${draft.os || '알 수 없음'} / ${draft.arch || '알 수 없음'}`,
+    `출처: ${draft.source || '알 수 없음'}`,
   ]
-  if (draft.stage) lines.push(`阶段：${draft.stage}`)
-  if (draft.errorCode) lines.push(`错误码：${draft.errorCode}`)
-  if (draft.unexpectedType) lines.push(`异常类型：${draft.unexpectedType}`)
-  if (draft.transcriptionProvider) lines.push(`转写模型：${draft.transcriptionProvider}${draft.transcriptionModel ? ` / ${draft.transcriptionModel}` : ''}`)
-  if (draft.llmProvider) lines.push(`模型：${draft.llmProvider}${draft.llmModel ? ` / ${draft.llmModel}` : ''}`)
-  if (draft.errorMessage) lines.push('', '错误', draft.errorMessage)
+  if (draft.stage) lines.push(`단계: ${draft.stage}`)
+  if (draft.errorCode) lines.push(`오류 코드: ${draft.errorCode}`)
+  if (draft.unexpectedType) lines.push(`예외 유형: ${draft.unexpectedType}`)
+  if (draft.transcriptionProvider) lines.push(`전사 모델: ${draft.transcriptionProvider}${draft.transcriptionModel ? ` / ${draft.transcriptionModel}` : ''}`)
+  if (draft.llmProvider) lines.push(`모델: ${draft.llmProvider}${draft.llmModel ? ` / ${draft.llmModel}` : ''}`)
+  if (draft.errorMessage) lines.push('', '오류', draft.errorMessage)
   return lines.join('\n').slice(0, 1500)
 }
 
@@ -154,15 +154,15 @@ export function githubFallbackUrl(draft: FeedbackDraft): string {
       version: draft.version || 'unknown',
       model: draft.llmProvider ? `${draft.llmProvider}${draft.llmModel ? ` / ${draft.llmModel}` : ''}` : '알 수 없음',
       platform: platformLabel(draft.os),
-      source: '不相关 / N/A',
+      source: '해당 없음 / N/A',
       what: publicLines(draft),
     })
-    return `https://github.com/zhouxiaoka/autoclip/issues/new?${params}`
+    return `https://github.com/neeunbox/autoclip-ko/issues/new?${params}`
   }
   const params = new URLSearchParams({
     category: draft.category === 'idea' ? 'ideas' : 'q-a',
     title: draft.title,
     body: publicLines(draft),
   })
-  return `https://github.com/zhouxiaoka/autoclip/discussions/new?${params}`
+  return `https://github.com/neeunbox/autoclip-ko/discussions/new?${params}`
 }

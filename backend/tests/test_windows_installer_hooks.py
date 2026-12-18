@@ -198,7 +198,7 @@ def test_privacy_docs_match_the_uninstaller():
         assert CHECKBOX[lang] in doc
         assert '`%APPDATA%\\AutoClip`' in doc
         assert '`/DELETEAPPDATA`' in doc
-    assert '卸载软件或删除项目即清除' not in zh
+    assert '소프트웨어를 제거하거나 프로젝트를 지우면' not in zh
     assert 'uninstalling the Software or deleting a project removes it' not in en
 
 

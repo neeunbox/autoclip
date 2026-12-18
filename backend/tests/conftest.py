@@ -1,6 +1,6 @@
 """
-pytest配置文件
-提供共享的fixtures和测试工具
+pytest 설정 파일
+공용 fixture와 테스트 도구를 제공한다
 """
 
 import pytest
@@ -12,13 +12,13 @@ from unittest.mock import Mock, MagicMock
 import sys
 import os
 
-# 添加项目根目录到Python路径
+# 프로젝트 루트를 Python 경로에 추가
 project_root = Path(__file__).parent.parent.parent
 sys.path.append(str(project_root))
 
-# 测试库放临时目录。默认的 sqlite:///./data/autoclip.db 相对 cwd，
-# test_repositories 的 reset_database() 会 drop_all 掉开发者本机的库。
-# 必须在任何 backend.core.database 导入之前设置。
+# 테스트 DB는 임시 폴더에 둔다. 기본값 sqlite:///./data/autoclip.db는 cwd 기준이라
+# test_repositories의 reset_database()가 개발자 PC의 DB를 drop_all 해 버린다.
+# backend.core.database를 가져오기 전에 반드시 설정해야 한다.
 _TEST_DB_DIR = tempfile.mkdtemp(prefix="autoclip-tests-")
 os.environ.setdefault("DATABASE_URL", f"sqlite:///{Path(_TEST_DB_DIR) / 'autoclip.db'}")
 # Prevent background studio tests from spawning daemon uploads to the production diagnostics Worker.
@@ -209,25 +209,25 @@ def _placeholder_media_is_readable(monkeypatch, request):
 
 @pytest.fixture(scope="session")
 def test_data_dir(tmp_path_factory):
-    """创建测试数据目录"""
+    """테스트 데이터 폴더 생성"""
     return tmp_path_factory.mktemp("test_data")
 
 
 @pytest.fixture
 def sample_srt_file(test_data_dir):
-    """创建示例SRT文件"""
+    """예시 SRT 파일 생성"""
     srt_file = test_data_dir / "sample.srt"
     srt_content = """1
 00:00:01,000 --> 00:00:05,000
-这是第一段字幕内容
+첫 번째 자막 내용입니다
 
 2
 00:00:05,000 --> 00:00:10,000
-这是第二段字幕内容
+두 번째 자막 내용입니다
 
 3
 00:00:10,000 --> 00:00:15,000
-这是第三段字幕内容
+세 번째 자막 내용입니다
 """
     srt_file.write_text(srt_content, encoding='utf-8')
     return srt_file
@@ -235,7 +235,7 @@ def sample_srt_file(test_data_dir):
 
 @pytest.fixture
 def mock_db_session():
-    """创建模拟数据库会话"""
+    """모의 DB 세션 생성"""
     session = Mock()
     session.commit = Mock()
     session.rollback = Mock()
@@ -245,7 +245,7 @@ def mock_db_session():
 
 @pytest.fixture
 def mock_task_repository():
-    """创建模拟任务仓库"""
+    """모의 작업 저장소 생성"""
     mock_repo = Mock()
     mock_task = Mock()
     mock_task.id = "test_task_001"
@@ -260,7 +260,7 @@ def mock_task_repository():
 
 @pytest.fixture
 def temp_project_dir(tmp_path):
-    """创建临时项目目录"""
+    """임시 프로젝트 폴더 생성"""
     project_dir = tmp_path / "test_project"
     project_dir.mkdir()
     return project_dir
@@ -268,15 +268,15 @@ def temp_project_dir(tmp_path):
 
 @pytest.fixture
 def mock_srt_file(tmp_path):
-    """创建模拟SRT文件"""
+    """모의 SRT 파일 생성"""
     srt_file = tmp_path / "test.srt"
     srt_content = """1
 00:00:01,000 --> 00:00:05,000
-这是第一段字幕
+첫 번째 자막입니다
 
 2
 00:00:05,000 --> 00:00:10,000
-这是第二段字幕
+두 번째 자막입니다
 """
     srt_file.write_text(srt_content, encoding='utf-8')
     return srt_file
@@ -284,15 +284,15 @@ def mock_srt_file(tmp_path):
 
 @pytest.fixture
 def invalid_srt_file(tmp_path):
-    """创建无效的SRT文件"""
+    """잘못된 SRT 파일 생성"""
     srt_file = tmp_path / "invalid.srt"
-    srt_file.write_text("这不是有效的SRT格式")
+    srt_file.write_text("올바른 SRT 형식이 아닙니다")
     return srt_file
 
 
 @pytest.fixture
 def mock_config():
-    """创建模拟配置"""
+    """모의 설정 생성"""
     return {
         "processing_params": {
             "max_clips": 50,
@@ -313,7 +313,7 @@ def mock_config():
 
 @pytest.fixture
 def mock_pipeline_result():
-    """创建模拟流水线结果"""
+    """모의 파이프라인 결과 생성"""
     return {
         "success": True,
         "output_files": {
@@ -331,7 +331,7 @@ def mock_pipeline_result():
 
 @pytest.fixture
 def mock_orchestrator_status():
-    """创建模拟编排器状态"""
+    """모의 오케스트레이터 상태 생성"""
     return {
         "project_id": "test_project",
         "task_id": "test_task",
@@ -348,7 +348,7 @@ def mock_orchestrator_status():
 
 
 class TestDataManager:
-    """测试数据管理器"""
+    """테스트 데이터 관리자"""
     
     def __init__(self, base_dir: Path):
         self.base_dir = base_dir
@@ -356,15 +356,15 @@ class TestDataManager:
         self.created_dirs = []
     
     def create_srt_file(self, name: str, content: Optional[str] = None) -> Path:
-        """创建SRT文件"""
+        """SRT 파일 생성"""
         if content is None:
             content = f"""1
 00:00:01,000 --> 00:00:05,000
-{name} 第一段字幕
+{name} 첫 번째 자막
 
 2
 00:00:05,000 --> 00:00:10,000
-{name} 第二段字幕
+{name} 두 번째 자막
 """
         
         srt_file = self.base_dir / f"{name}.srt"
@@ -373,11 +373,11 @@ class TestDataManager:
         return srt_file
     
     def create_project_structure(self, project_id: str) -> Path:
-        """创建项目目录结构"""
+        """프로젝트 폴더 구조 생성"""
         project_dir = self.base_dir / project_id
         project_dir.mkdir(exist_ok=True)
         
-        # 创建子目录
+        # 하위 폴더 생성
         subdirs = ["srt", "output", "logs", "temp"]
         for subdir in subdirs:
             (project_dir / subdir).mkdir(exist_ok=True)
@@ -387,7 +387,7 @@ class TestDataManager:
         return project_dir
     
     def create_config_file(self, project_dir: Path, config: dict) -> Path:
-        """创建配置文件"""
+        """설정 파일 생성"""
         config_file = project_dir / "config.yaml"
         import yaml
         with open(config_file, 'w', encoding='utf-8') as f:
@@ -397,7 +397,7 @@ class TestDataManager:
         return config_file
     
     def cleanup(self):
-        """清理创建的测试数据"""
+        """생성한 테스트 데이터 정리"""
         for file_path in self.created_files:
             if file_path.exists():
                 file_path.unlink()
@@ -409,32 +409,32 @@ class TestDataManager:
 
 @pytest.fixture
 def test_data_manager(tmp_path):
-    """创建测试数据管理器"""
+    """테스트 데이터 관리자 생성"""
     manager = TestDataManager(tmp_path)
     yield manager
     manager.cleanup()
 
 
 def assert_file_exists(file_path: Path, description: str = ""):
-    """断言文件存在"""
-    assert file_path.exists(), f"文件不存在: {file_path} {description}"
+    """파일이 존재하는지 단언"""
+    assert file_path.exists(), f"파일이 없음: {file_path} {description}"
 
 
 def assert_file_content(file_path: Path, expected_content: str, description: str = ""):
-    """断言文件内容"""
+    """파일 내용 단언"""
     assert_file_exists(file_path, description)
     actual_content = file_path.read_text(encoding='utf-8')
     assert actual_content.strip() == expected_content.strip(), \
-        f"文件内容不匹配: {file_path} {description}"
+        f"파일 내용이 일치하지 않음: {file_path} {description}"
 
 
 def assert_dict_contains(dict_obj: dict, expected_keys: list, description: str = ""):
-    """断言字典包含指定键"""
+    """딕셔너리에 지정한 키가 있는지 단언"""
     for key in expected_keys:
-        assert key in dict_obj, f"字典缺少键: {key} {description}"
+        assert key in dict_obj, f"딕셔너리에 키가 없음: {key} {description}"
 
 
 def assert_error_contains(error: Exception, expected_message: str, description: str = ""):
-    """断言错误信息包含指定内容"""
+    """오류 메시지에 지정한 내용이 있는지 단언"""
     assert expected_message in str(error), \
-        f"错误信息不包含预期内容: {expected_message} {description}"
+        f"오류 메시지에 예상한 내용이 없음: {expected_message} {description}"

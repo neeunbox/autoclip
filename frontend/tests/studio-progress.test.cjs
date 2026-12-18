@@ -58,7 +58,7 @@ test('a reported percent never moves backward and a finished run hides the bar',
 
 test('the 20-minute model cap applies only to analysis stages', () => {
   const download = progress.studioRunProgress({
-    analysis: { status: 'running', phase: 'screening', percent: 40, message: '正在下载' },
+    analysis: { status: 'running', phase: 'screening', percent: 40, message: '동영상 다운로드 중' },
   }, NOW)
   assert.equal(download.modelBudget, false)
   const whisper = progress.studioRunProgress({
@@ -106,7 +106,7 @@ test('merge leaves the capped download percent and keeps elapsed time', () => {
 
 test('download percent is the screening bar; rendering keeps the export band under 100', () => {
   const download = progress.studioRunProgress({
-    analysis: { status: 'running', phase: 'screening', percent: 40, message: '正在下载' },
+    analysis: { status: 'running', phase: 'screening', percent: 40, message: '동영상 다운로드 중' },
   }, NOW)
   assert.equal(download.label, '다운로드 중')
   assert.equal(download.percent, 40)
@@ -128,13 +128,13 @@ test('failure copy names the step and adds billing guidance only after a billabl
   assert.equal(failure.failureStep(undefined, 'screening', 'llm_not_configured'), null)
   assert.equal(failure.failureStep('analyze', 'production', 'invalid_response'), '분석')
   assert.equal(failure.failureStep(undefined, 'rendering', 'timeout'), null)
-  const billed = failure.presentedFailure({ error: '错误', error_code: 'invalid_response', failure_stage: 'analyze', billable_calls_before_failure: 1 })
+  const billed = failure.presentedFailure({ error: '오류', error_code: 'invalid_response', failure_stage: 'analyze', billable_calls_before_failure: 1 })
   assert.equal(billed.step, '분석')
-  assert.notEqual(billed.reason, '错误')
+  assert.notEqual(billed.reason, '오류')
   assert.equal(billed.reason, '모델이 돌려준 내용을 사용할 수 없습니다. 잠시 후 다시 시도하세요.')
   assert.match(billed.billing, /이번 작업에서 요청 1회를 사용했습니다/)
-  assert.equal(billed.billing.includes('元'), false)
-  const quiet = failure.presentedFailure({ error: '错误', error_code: 'invalid_response', failure_stage: 'analyze', billable_calls_before_failure: 0 })
+  assert.equal(billed.billing.includes('원'), false)
+  const quiet = failure.presentedFailure({ error: '오류', error_code: 'invalid_response', failure_stage: 'analyze', billable_calls_before_failure: 0 })
   assert.equal(quiet.billing, null)
 })
 

@@ -203,7 +203,7 @@ def plan(
             dict(
                 code="serif_unavailable",
                 severity="warning",
-                message="이 컴퓨터에 宋体가 설치되어 있지 않아 번들 글꼴을 사용합니다",
+                message="이 컴퓨터에 송체가 설치되어 있지 않아 번들 글꼴을 사용합니다",
             )
         )
     safe = 0.07

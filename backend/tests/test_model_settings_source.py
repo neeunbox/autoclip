@@ -7,7 +7,7 @@ from backend.services import model_settings_source as source
 
 
 def test_filled_legacy_model_is_user_and_empty_official_url_is_preset():
-    connection = ai.Connection(id='one', name='百炼', provider='dashscope')
+    connection = ai.Connection(id='one', name='바이롄', provider='dashscope')
     assignment = ai.Assignment(connection_id='one', model='qwen-plus')
     assert connection.base_url_source == 'preset'
     assert assignment.model_source == 'user'
@@ -72,7 +72,7 @@ def test_save_freezes_preset_url_and_later_catalog_updates_do_not_rewrite(tmp_pa
     monkeypatch.setenv('AUTOCLIP_DATA_DIR', str(tmp_path))
     monkeypatch.setattr(ai, 'migrate_legacy', lambda: ai.ModelSettings())
     settings = ai.ModelSettings(
-        connections=[ai.Connection(id='one', name='百炼', provider='dashscope', api_key='sk-live-secret')],
+        connections=[ai.Connection(id='one', name='바이롄', provider='dashscope', api_key='sk-live-secret')],
         analysis=ai.Assignment(connection_id='one', model='qwen-plus', model_source='user'),
     )
     ai.save(settings)
@@ -144,7 +144,7 @@ def test_migration_never_switches_binding_to_another_provider(tmp_path, monkeypa
         'connections': [
             {'id': 'openai-1', 'name': 'OpenAI', 'provider': 'openai', 'api_key': 'sk-openai-keep',
              'base_url': 'https://api.openai.com/v1'},
-            {'id': 'dashscope-1', 'name': '百炼', 'provider': 'dashscope', 'api_key': 'sk-dashscope-keep'},
+            {'id': 'dashscope-1', 'name': '바이롄', 'provider': 'dashscope', 'api_key': 'sk-dashscope-keep'},
         ],
         'analysis': {'connection_id': 'gone', 'model': 'gpt-4o-mini', 'capability': 'auto'},
         'cover_enabled': False,

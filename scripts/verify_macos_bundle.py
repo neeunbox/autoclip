@@ -117,7 +117,7 @@ try:
  assert port,'bundled backend failed to start'
  with urlopen(f'http://127.0.0.1:{port}/health',timeout=5) as r:assert r.status==200
  logs=backend_log.read_text()
- if 'Sentry 已启用' not in logs:
+ if 'Sentry 활성화됨' not in logs:
   relevant = [line for line in logs.splitlines() if 'Sentry' in line or 'sentry' in line]
   raise AssertionError('Bundled backend did not enable Sentry\n' + '\n'.join(relevant[-30:]))
  assert 'Sentry 초기화 실패' not in logs, 'Bundled backend Sentry initialization failed'

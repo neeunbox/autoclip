@@ -13,10 +13,10 @@ body:
     attributes:
       label: 플랫폼 / Platform
       options:
-        - macOS 桌面版 (Apple Silicon)
-        - Windows 桌面版 (x64)
+        - macOS 데스크톱 (Apple Silicon)
+        - Windows 데스크톱 (x64)
         - Docker
-        - 源码运行 / From source
+        - 소스 실행 / From source
     validations:
       required: true
 
@@ -43,10 +43,10 @@ body:
     attributes:
       label: 영상 출처 / Video source
       options:
-        - B站链接 / Bilibili
+        - Bilibili 링크 / Bilibili
         - YouTube
-        - 本地文件 / Local file
-        - 不相关 / N/A
+        - 로컬 파일 / Local file
+        - 해당 없음 / N/A
     validations:
       required: true
 
@@ -57,8 +57,8 @@ body:
       description: 어떤 조작을 했는지, 무엇을 기대했는지, 실제로 무엇이 보였는지 / Steps, expected, actual
       placeholder: |
         1. 링크 붙여넣기 https://…
-        2. 「开始」 클릭
-        3. 진행률이 「分析中 63%」에서 멈춤 / 오류 xxx
+        2. 「시작」 클릭
+        3. 진행률이 「분석 중 63%」에서 멈춤 / 오류 xxx
     validations:
       required: true
 

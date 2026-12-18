@@ -6,7 +6,7 @@ scrubbed of the key and of the app's masked form (first/last 3 chars).
   python winqa_real.py model --key-stdin [--base-url URL --model ID]   # save + connection test + #266 + readiness
   python winqa_real.py whisper                                          # readiness gate, install Whisper via app route, model download
   python winqa_real.py local  --seconds 150                             # local video (no SRT) -> Whisper -> clips -> exports
-  python winqa_real.py link   --url https://www.bilibili.com/video/BV...  # B站 link import -> progress -> clips
+  python winqa_real.py link   --url https://www.bilibili.com/video/BV...  # Bilibili link import -> progress -> clips
   python winqa_real.py final                                            # project list: nothing stuck in processing
 """
 import argparse, json, os, re, subprocess, sys, time
@@ -239,7 +239,7 @@ def watch(pid, timeout, t0):
         except requests.RequestException: time.sleep(5); continue
         if not isinstance(ws, dict): time.sleep(5); continue
         an, g = ws.get('analysis') or {}, ws.get('generation') or {}
-        # Studio shows `analysis.percent` after the message (「正在生成字幕 · N%」); the project bar
+        # Studio shows `analysis.percent` after the message (「자막 생성 중 · N%」); the project bar
         # (home card) reads the simple-progress snapshot. Record both (RC156 #22: `progress` never existed).
         try: bar = (body(get('/api/v1/simple-progress/snapshot', params={'project_ids': pid}, timeout=30)) or [{}])[0].get('percent')
         except (requests.RequestException, IndexError, AttributeError, TypeError): bar = None
@@ -321,8 +321,8 @@ def run_import(a, tag, files=None, data=None):
     out['progress_samples'] = samples
     collect(pid, ws, tag, out)
     out['spend'] = spend(t0w)
-    out['transcription_log'] = [scrub_text(l)[-220:] for l in log_since(t0w, r'(?i)(faster-whisper|whisper|转写|字幕生成)')][-8:]
-    out['error_log'] = [scrub_text(l)[-300:] for l in log_since(t0w, r'(?i)(ERROR|Traceback|失败)')][-10:]
+    out['transcription_log'] = [scrub_text(l)[-220:] for l in log_since(t0w, r'(?i)(faster-whisper|whisper|전사|자막 생성)')][-8:]
+    out['error_log'] = [scrub_text(l)[-300:] for l in log_since(t0w, r'(?i)(ERROR|Traceback|실패)')][-10:]
     return out, pid
 
 

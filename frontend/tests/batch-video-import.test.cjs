@@ -133,12 +133,12 @@ test('one production instruction applies to every queued video', async () => {
     const input = view.host.querySelector('textarea[aria-label="제작 요청"]')
     assert.ok(input)
     await act(async () => {
-      Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set.call(input, '保留完整观点')
+      Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set.call(input, '완결된 관점을 남겨 주세요')
       input.dispatchEvent(new window.Event('input', { bubbles: true }))
     })
     await flush(); await consent(view); await click(button(view.host, 'batchImport.start'))
     assert.equal(view.calls.length, 2)
-    assert.ok(view.calls.every(body => body.get('instruction') === '保留完整观点'))
+    assert.ok(view.calls.every(body => body.get('instruction') === '완결된 관점을 남겨 주세요'))
   } finally { await view.close() }
 })
 

@@ -12,20 +12,20 @@ from backend.services.ai_model_settings import Connection, ModelSettings, Transc
 
 def test_zero_length_cue_is_skipped_without_failing_the_chunk():
     assert asr.normalize_segments([
-        {'start': 0.0, 'end': 1.2, 'text': '你好'},
-        {'start': 101.44, 'end': 101.44, 'text': '是我'},
-        {'start': 2.0, 'end': 3.0, 'text': '再见'},
+        {'start': 0.0, 'end': 1.2, 'text': '안녕하세요'},
+        {'start': 101.44, 'end': 101.44, 'text': '저예요'},
+        {'start': 2.0, 'end': 3.0, 'text': '안녕히 계세요'},
     ]) == [
-        {'start': 0.0, 'end': 1.2, 'text': '你好'},
-        {'start': 2.0, 'end': 3.0, 'text': '再见'},
+        {'start': 0.0, 'end': 1.2, 'text': '안녕하세요'},
+        {'start': 2.0, 'end': 3.0, 'text': '안녕히 계세요'},
     ]
     with pytest.raises(asr.CloudTranscriptionError):
-        asr.normalize_segments([{'start': 2.0, 'end': 1.0, 'text': '倒序'}])
+        asr.normalize_segments([{'start': 2.0, 'end': 1.0, 'text': '역순'}])
 
 
 def test_timing_units_offsets_and_reject_fabricated_boundaries():
-    assert asr.normalize_segments([{'begin_time': 500, 'end_time': 1700, 'text': '你好'}], 180, True) == [
-        {'start': 180.5, 'end': 181.7, 'text': '你好'}]
+    assert asr.normalize_segments([{'begin_time': 500, 'end_time': 1700, 'text': '안녕하세요'}], 180, True) == [
+        {'start': 180.5, 'end': 181.7, 'text': '안녕하세요'}]
     for segment in [{'text': 'hi'}, {'text': 'hi', 'start': -1, 'end': 1}, {'text': 'hi', 'start': 1, 'end': float('nan')}]:
         with pytest.raises(asr.CloudTranscriptionError):
             asr.normalize_segments([segment])
@@ -54,14 +54,14 @@ def test_dashscope_keeps_all_final_sentences_and_ignores_partial(tmp_path):
         assert body['input']['messages'][0]['content'][0]['input_audio']['data'].startswith('data:audio/wav;base64,')
         assert body['parameters']['language_hints'] == ['zh']
         events = [dict(sentence_id=1, sentence_end=False, text='partial'),
-                  dict(sentence_id=1, sentence_end=True, begin_time=0, end_time=700, text='一'),
-                  dict(sentence_id=2, sentence_end=True, begin_time=900, end_time=1800, text='二')]
+                  dict(sentence_id=1, sentence_end=True, begin_time=0, end_time=700, text='하나'),
+                  dict(sentence_id=2, sentence_end=True, begin_time=900, end_time=1800, text='둘')]
         return httpx.Response(200, headers={'Content-Type': 'text/event-stream'},
             text='\n\n'.join('data: ' + json.dumps({'output': {'sentence': s}}) for s in events))
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         items, milliseconds = asr.request_chunk(client, Connection(id='a', name='a', provider='dashscope'),
             'qwen-audio-3.0-asr-flash', audio, 'zh')
-    assert [s['text'] for s in items] == ['一', '二']
+    assert [s['text'] for s in items] == ['하나', '둘']
     assert milliseconds
 
 
@@ -80,7 +80,7 @@ def test_long_audio_merges_offsets_and_failure_does_not_publish_partial(monkeypa
     chunks = []
     def response(*args):
         chunks.append(args[3].read_bytes())
-        return [{'start': .1, 'end': .8, 'text': '字幕'}], False
+        return [{'start': .1, 'end': .8, 'text': '자막'}], False
     monkeypatch.setattr(asr, 'request_chunk', response)
     output = tmp_path / 'out.srt'
     asr.transcribe(tmp_path / 'video.mp4', output, selection)
@@ -90,7 +90,7 @@ def test_long_audio_merges_offsets_and_failure_does_not_publish_partial(monkeypa
     def fail(*args):
         chunks.append(1)
         if len(chunks) == 2: raise asr.CloudTranscriptionError('failure')
-        return [{'start': .1, 'end': .8, 'text': '字幕'}], False
+        return [{'start': .1, 'end': .8, 'text': '자막'}], False
     monkeypatch.setattr(asr, 'request_chunk', fail)
     with pytest.raises(asr.CloudTranscriptionError):
         asr.transcribe(tmp_path / 'video.mp4', output, selection)

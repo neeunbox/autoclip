@@ -58,7 +58,7 @@ def test_fresh_forces_none_and_clear_removes_artifacts(tmp_path, monkeypatch):
 
 
 def test_clear_keeps_attached_srt_on_fresh(tmp_path, monkeypatch):
-    """P1 #6: user-attached / platform SRT must survive 「从头重做」."""
+    """P1 #6: user-attached / platform SRT must survive 「처음부터 다시 만들기」."""
     video = _video(tmp_path)
     srt = _srt(video)
     meta = _meta(tmp_path)
@@ -451,7 +451,7 @@ def test_clips_only_false_with_only_step4_is_not_done(tmp_path, monkeypatch):
 def test_prompt_hash_cache_hit_skips_reread(tmp_path, monkeypatch):
     """P2 #12: second prompt_hash with same path+mtime must not re-read files."""
     outline = tmp_path / 'outline.txt'
-    title = tmp_path / '标题.txt'
+    title = tmp_path / '제목.txt'
     outline.write_text('outline-v1', encoding='utf-8')
     title.write_text('title-v1', encoding='utf-8')
     files = {'outline': outline, 'title': title}

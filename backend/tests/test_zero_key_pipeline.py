@@ -15,13 +15,13 @@ from backend.services import zero_key_pipeline
 def test_parse_srt_cues(tmp_path):
     srt = tmp_path / "sample.srt"
     srt.write_text(
-        "1\n00:00:01,500 --> 00:00:04,250\n第一句字幕\n\n"
+        "1\n00:00:01,500 --> 00:00:04,250\n첫 번째 자막\n\n"
         "2\n00:00:05,000 --> 00:00:09,000\nSecond line\ncontinued\n",
         encoding="utf-8",
     )
     cues = zero_key_pipeline.parse_srt_cues(srt)
     assert cues == [
-        {"index": 1, "start": 1.5, "end": 4.25, "text": "第一句字幕"},
+        {"index": 1, "start": 1.5, "end": 4.25, "text": "첫 번째 자막"},
         {"index": 2, "start": 5.0, "end": 9.0, "text": "Second line continued"},
     ]
 

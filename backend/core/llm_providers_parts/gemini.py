@@ -304,7 +304,7 @@ class GeminiProvider(LLMProvider):
     def test_connection(self) -> bool:
         """Gemini 연결을 테스트한다"""
         try:
-            response = self.call("测试", max_tokens=10)
+            response = self.call("테스트", max_tokens=10)
             if response and str(response.content or "").strip():
                 return True
             return False

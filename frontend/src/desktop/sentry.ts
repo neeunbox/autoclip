@@ -256,7 +256,7 @@ export function classifyNativeDownloadError(error: unknown): NativeDownloadError
   if (!text) return 'unknown'
   if (text.includes('desktop runtime required')) return 'desktop_required'
   if (text.includes('backend not ready')) return 'backend_not_ready'
-  if (text.includes('后端服务未运行') || text.includes('백엔드 서비스가 실행 중이 아닙니다') || text.includes('backend not running')) return 'backend_not_running'
+  if (text.includes('백엔드 서비스가 실행 중이 아닙니다') || text.includes('backend not running')) return 'backend_not_running'
   if (text.includes('export_directory_unavailable') || text.includes('export directory')) return 'export_dir_unavailable'
   if (text.includes('download failed: 404')) return 'http_404'
   if (/download failed:\s*5\d\d/.test(text)) return 'http_5xx'

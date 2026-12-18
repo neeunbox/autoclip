@@ -1,9 +1,9 @@
 /**
- * Packaged first-run chooser: APIMart (default) or a measured default under 「其他」.
+ * Packaged first-run chooser: APIMart (default) or a measured default under 「기타」.
  * 88API and Infistar are not in that packaged list. An accepted signed view may
  * still name either id, because the register host is already trusted.
  * Deeplink write is out of scope; one-click only opens a currently eligible register URL.
- * 「其他」 connects DeepSeek, or on zh the higher tier of DeepSeek and DashScope.
+ * 「기타」 connects DeepSeek, or on zh the higher tier of DeepSeek and DashScope.
  */
 import { firstRunOtherDefault, pickHigherQuality } from './providerQuality'
 import { isTrustedSponsorId } from './sponsorPromoState'

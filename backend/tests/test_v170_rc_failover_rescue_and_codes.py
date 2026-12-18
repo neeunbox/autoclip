@@ -141,13 +141,13 @@ def test_cross_provider_backup_runs_response_validator_and_rejects_garbage(monke
     # 1. Valid JSON from backup populates text_json parsed_box without KeyError.
     class _ValidJsonBackup:
         def call(self, prompt, input_data=None, **kwargs):
-            return SimpleNamespace(content='{"clips": [{"start": 0, "end": 12, "title": "亮点一"}]}')
+            return SimpleNamespace(content='{"clips": [{"start": 0, "end": 12, "title": "하이라이트 1"}]}')
 
     monkeypatch.setattr(provider_failover, "create_provider_for_backup", lambda _cand: _ValidJsonBackup())
     mgr = _make_manager(_QuotaPrimary())
     monkeypatch.setattr("backend.utils.llm_client.get_llm_manager", lambda: mgr)
     parsed = intelligence.text_json("pick clips", {"rows": "demo"})
-    assert parsed == {"clips": [{"start": 0, "end": 12, "title": "亮点一"}]}
+    assert parsed == {"clips": [{"start": 0, "end": 12, "title": "하이라이트 1"}]}
 
     # 2. Non-JSON refusal text from backup must fail validation and not be returned as success.
     seen: list[str] = []
@@ -187,8 +187,8 @@ def test_run_content_reconstructs_job_duration_exceeded_and_auto_generate_rescue
     video = root / "raw" / "input.mp4"
     video.write_bytes(b"x" * 512)
     (root / "raw" / "input.srt").write_text(
-        "1\n00:00:01,000 --> 00:00:18,000\n核心观点一，这是最关键的转折。\n\n"
-        "2\n00:00:20,000 --> 00:00:42,000\n核心观点二，总结为什么会成功。\n",
+        "1\n00:00:01,000 --> 00:00:18,000\n핵심 관점 1, 가장 중요한 전환점입니다.\n\n"
+        "2\n00:00:20,000 --> 00:00:42,000\n핵심 관점 2, 성공한 이유를 정리합니다.\n",
         encoding="utf-8",
     )
 
@@ -197,7 +197,7 @@ def test_run_content_reconstructs_job_duration_exceeded_and_auto_generate_rescue
         "success": False,
         "project_id": pid,
         "task_id": "t1",
-        "error": "本次制作超过了时间上限",
+        "error": "이번 제작이 시간 제한을 넘어 중지되었습니다",
         "result": {"status": "failed", "stage": "ANALYZE", "error_code": "job_budget"},
     }
     monkeypatch.setattr("backend.pipeline.runner.process_video_pipeline", lambda **_kw: outcome)
@@ -260,8 +260,8 @@ def test_production_checkpoint_calls_real_local_fallback_slicer(monkeypatch, tmp
     video = raw / "input.mp4"
     video.write_bytes(b"v" * 512)
     (raw / "input.srt").write_text(
-        "1\n00:00:00,000 --> 00:00:15,000\n其实最核心的秘密在这里。\n\n"
-        "2\n00:00:16,000 --> 00:00:35,000\n为什么一定要先做这一步？\n",
+        "1\n00:00:00,000 --> 00:00:15,000\n사실 가장 중요한 비밀은 여기에 있습니다.\n\n"
+        "2\n00:00:16,000 --> 00:00:35,000\n왜 반드시 이 단계부터 해야 할까요?\n",
         encoding="utf-8",
     )
 
@@ -293,8 +293,8 @@ def test_produce_selected_rescues_drafts_on_job_budget(monkeypatch, tmp_path):
     video = raw / "input.mp4"
     video.write_bytes(b"v" * 512)
     (raw / "input.srt").write_text(
-        "1\n00:00:01,000 --> 00:00:22,000\n第一段完整口播内容。\n\n"
-        "2\n00:00:24,000 --> 00:00:46,000\n第二段关键总结。\n",
+        "1\n00:00:01,000 --> 00:00:22,000\n첫 번째 온전한 구두 내용입니다.\n\n"
+        "2\n00:00:24,000 --> 00:00:46,000\n두 번째 핵심 요약입니다.\n",
         encoding="utf-8",
     )
     store.write(

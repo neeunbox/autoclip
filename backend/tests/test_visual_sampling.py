@@ -19,7 +19,7 @@ def full_length_synthetic_source(monkeypatch):
 
 
 def make_video(tmp_path, fps=8, *, audio_duration=None):
-    video = tmp_path / '低帧率 游戏.mp4'
+    video = tmp_path / '저프레임률 게임.mp4'
     command = [get_ffmpeg_path(), '-v', 'error', '-threads', '1', '-f', 'lavfi', '-i',
                f'testsrc2=size=160x90:rate={fps}:duration=2']
     if audio_duration:
@@ -88,7 +88,7 @@ def test_tail_recovery_is_bounded_and_never_sends_a_partial_or_stale_set(tmp_pat
 
 @pytest.mark.parametrize('error', [
     subprocess.CalledProcessError(1, ['ffmpeg', 'private-input']),
-    intelligence.VisionRequestError('provider_error', '视觉模型请求失败', http_status=500),
+    intelligence.VisionRequestError('provider_error', '비전 모델 요청이 실패했습니다', http_status=500),
     intelligence.VisionRequestError('timeout', "비전 모델 요청이 시간 초과"),
 ])
 def test_explicit_visual_screening_failure_stops_before_speech_production(client, source, monkeypatch, error):
@@ -130,7 +130,7 @@ def test_explicit_visual_screening_failure_stops_before_speech_production(client
 
 
 @pytest.mark.parametrize('error', [
-    intelligence.VisionRequestError('provider_error', '视觉模型请求失败', http_status=400),
+    intelligence.VisionRequestError('provider_error', '비전 모델 요청이 실패했습니다', http_status=400),
     intelligence.VisionRequestError('timeout', "비전 모델 요청이 시간 초과"),
     subprocess.CalledProcessError(1, ['ffmpeg', 'private-input']),
 ])

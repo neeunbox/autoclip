@@ -24,7 +24,7 @@ test('extractImportUrl normalizes bare YouTube/Bilibili links and isVideoFile su
     'https://youtu.be/dQw4w9WgXcQ',
   )
   assert.equal(
-    paste.extractImportUrl('看这个视频 b23.tv/Ab12345！'),
+    paste.extractImportUrl('이 영상 보세요 b23.tv/Ab12345！'),
     'https://b23.tv/Ab12345',
   )
   assert.equal(paste.extractImportUrl('example.com/not-supported'), null)

@@ -129,7 +129,7 @@ def test_adapter_never_masks_auth_or_quota_errors_with_local_slicer(monkeypatch,
     monkeypatch.setattr(
         mod,
         'run_step1_outline',
-        lambda *a, **k: (_ for _ in ()).throw(PipelineFailure('OUTLINE', '余额不足', code='insufficient_quota')),
+        lambda *a, **k: (_ for _ in ()).throw(PipelineFailure('OUTLINE', '잔액 부족', code='insufficient_quota')),
     )
 
     adapter = mod.SimplePipelineAdapter(project_id='p-quota', task_id='t2')
@@ -147,7 +147,7 @@ def test_content_drafts_degrades_visual_failure_to_subtitle_route_and_propagates
     monkeypatch.setattr(jobs.store, 'read', lambda _pid: {})
     monkeypatch.setattr(jobs.intelligence, 'ready', lambda: True)
     monkeypatch.setattr(jobs.intelligence, '_probe', lambda _v: {'duration': 180.0, 'audio': True})
-    monkeypatch.setattr(jobs, 'analyze', lambda *a, **k: (_ for _ in ()).throw(ModelResponseInvalid('视觉模型返回的候选格式无效')))
+    monkeypatch.setattr(jobs, 'analyze', lambda *a, **k: (_ for _ in ()).throw(ModelResponseInvalid('비전 모델이 반환한 후보 형식이 올바르지 않습니다')))
     monkeypatch.setattr(
         jobs,
         'run_content',
@@ -155,8 +155,8 @@ def test_content_drafts_degrades_visual_failure_to_subtitle_route_and_propagates
             'id': '1',
             'start_time': '00:00:05,000',
             'end_time': '00:01:15,000',
-            'generated_title': '快速保底切片',
-            'recommend_reason': '本地保底',
+            'generated_title': '빠른 기본 클립',
+            'recommend_reason': '로컬 대비책',
             'final_score': 0.78,
             'score_source': 'local_fallback',
             'fallback_origin': 'local_quick_cut',
@@ -185,5 +185,5 @@ def test_visual_to_subtitle_fallback_blocks_auth_errors_and_silent_videos(monkey
 
     # Even with SRT, HTTP 401 auth error must NEVER degrade silently.
     (tmp_path / 'input.srt').write_text('1\n00:00:01,000 --> 00:00:03,000\nHi\n\n', encoding='utf-8')
-    auth_err = jobs.VisionRequestError('invalid_key', '密钥无效', http_status=401)
+    auth_err = jobs.VisionRequestError('invalid_key', '키가 올바르지 않음', http_status=401)
     assert jobs._can_fallback_visual_to_subtitle(auth_err, video, {}) is False

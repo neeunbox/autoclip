@@ -51,8 +51,8 @@ def test_filter_redacts_common_key_shapes(raw, secret):
 @pytest.mark.stdlib_only
 def test_filter_keeps_safe_text():
     from backend.core.log_redaction import RedactingFilter
-    out = _emit(RedactingFilter(), "封面生图 provider=%s model=%s", "gemini", "gemini-2.5-flash-image")
-    assert out == "封面生图 provider=gemini model=gemini-2.5-flash-image"
+    out = _emit(RedactingFilter(), "표지 이미지 생성 provider=%s model=%s", "gemini", "gemini-2.5-flash-image")
+    assert out == "표지 이미지 생성 provider=gemini model=gemini-2.5-flash-image"
 
 
 @pytest.mark.stdlib_only
@@ -83,8 +83,8 @@ logging.basicConfig(level=logging.INFO, stream=sys.stderr, force=True)
 for n in ("httpx", "httpcore", "openai"):
     logging.getLogger(n).setLevel(logging.NOTSET)
 {setup}
-logging.getLogger("backend.core.model_catalog").info("拉取失败 url=%s", {url!r})
-logging.getLogger("backend.core.image_providers").warning("封面生图 model=%s", "sk-abcdefghijklmnop1234")
+logging.getLogger("backend.core.model_catalog").info("가져오기 실패 url=%s", {url!r})
+logging.getLogger("backend.core.image_providers").warning("표지 이미지 생성 model=%s", "sk-abcdefghijklmnop1234")
 logging.getLogger("httpx").info("HTTP Request: GET %s", {url!r})
 print(json.dumps({{n: logging.getLogger(n).level for n in ("httpx", "httpcore", "openai")}}))
 """

@@ -51,18 +51,18 @@ test('an old timeout row is budget only when the stored sentence is the budget s
 
 test('screening is not labeled as download, and a missing stage is not guessed', () => {
   const screening = same(
-    { error: '筛选时崩溃', error_code: 'unexpected', failure_stage: 'screening', preservedCount: 0 },
-    { error: '筛选时崩溃', error_code: 'unexpected', failure_stage: 'screening', preservedCount: 0 },
+    { error: '선별 중 비정상 종료', error_code: 'unexpected', failure_stage: 'screening', preservedCount: 0 },
+    { error: '선별 중 비정상 종료', error_code: 'unexpected', failure_stage: 'screening', preservedCount: 0 },
   )
   assert.equal(screening.step, '선별')
-  const missing = presentFailure({ error: '筛选时崩溃', error_code: 'unexpected', preservedCount: 0 })
+  const missing = presentFailure({ error: '선별 중 비정상 종료', error_code: 'unexpected', preservedCount: 0 })
   assert.equal(missing.step, null)
 })
 
 test('kept results lead with viewing them, and a download connection does not open model settings', () => {
   const kept = same(
-    { error: '后来的制作失败了', error_code: 'provider_error', failure_stage: 'render', preservedCount: 2 },
-    { error: '后来的制作失败了', error_code: 'provider_error', failure_stage: 'render', preservedCount: 2 },
+    { error: '이후 제작이 실패했습니다', error_code: 'provider_error', failure_stage: 'render', preservedCount: 2 },
+    { error: '이후 제작이 실패했습니다', error_code: 'provider_error', failure_stage: 'render', preservedCount: 2 },
   )
   assert.equal(kept.primary.id, 'view_results')
   assert.equal(kept.outcome, '완성 영상 {{count}}개를 남겨 두었습니다')
@@ -104,14 +104,14 @@ test('the card sentence stays short when the stored error is a long vendor messa
 test('a receipt for this run wins over a placeholder generation', () => {
   const resolved = resolveFailureCause({
     analysis: { error_code: 'job_budget', failure_stage: 'analyze', phase: 'production', llm_calls: 9 },
-    generation: { error_code: 'validation', error: '没有自动生成的成片，可选择备选片段继续生成' },
+    generation: { error_code: 'validation', error: '자동으로 만든 완성 영상이 없습니다. 후보 클립을 골라 계속 만들 수 있습니다' },
     receipt: { error_code: 'job_budget', failure_stage: 'analyze' },
   })
   assert.equal(resolved.error_code, 'job_budget')
   assert.equal(resolved.failure_stage, 'analyze')
   const mismatched = resolveFailureCause({
     analysis: { error_code: 'rate_limited', failure_stage: 'production', error: '요청이 너무 많습니다. 잠시 후 다시 시도하세요.' },
-    generation: { error_code: 'validation', error: '没有自动生成的成片，可选择备选片段继续生成' },
+    generation: { error_code: 'validation', error: '자동으로 만든 완성 영상이 없습니다. 후보 클립을 골라 계속 만들 수 있습니다' },
     receipt: null,
   })
   assert.equal(mismatched.error_code, 'rate_limited')

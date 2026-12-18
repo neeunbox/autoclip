@@ -23,7 +23,7 @@ from .async_task_manager import (
 logger = logging.getLogger(__name__)
 router = APIRouter()
 download_tasks: dict = {}
-_WHISPER_FALLBACK_ERR = "本地 Whisper 生成字幕失败。请到「设置 → 默认模型 → 语音转字幕」确认模型已下载，并检查视频有可播放的音轨。"
+_WHISPER_FALLBACK_ERR = "로컬 Whisper가 자막을 만들지 못했습니다. 「설정 → 기본 모델 → 음성을 자막으로」에서 모델이 다운로드되었는지 확인하고, 영상에 재생 가능한 오디오 트랙이 있는지 확인하세요."
 
 
 @router.post("/parse")
@@ -63,7 +63,7 @@ async def create_bilibili_download_task(request: BilibiliDownloadRequest):
         )
         return await create_download_project(
             request,
-            source_label="B站",
+            source_label="Bilibili",
             info_key="bilibili_info",
             info_payload={
                 "url": request.url,
@@ -137,9 +137,9 @@ async def process_download_task(
 
                 hint = "base"
                 title_low = (video_info.title or "").lower()
-                if any(k in title_low for k in ("教程", "教学", "知识", "科普")):
+                if any(k in title_low for k in ("강좌", "강의", "지식", "과학")):
                     hint = "small"
-                elif any(k in title_low for k in ("演讲", "讲座", "分享")):
+                elif any(k in title_low for k in ("연설", "강연", "공유")):
                     hint = "medium"
                 subtitle_path = str(
                     generate_subtitle_for_video(
@@ -160,7 +160,7 @@ async def process_download_task(
             project_id=project_id,
             task_id=task_id,
             tasks_store=download_tasks,
-            source_label="B站",
+            source_label="Bilibili",
             title_label=video_info.title,
             info_key="bilibili_info",
             info_payload={

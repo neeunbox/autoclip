@@ -64,7 +64,7 @@ def test_screening_model_quota_timeout_and_invalid_response_never_degrade_to_unk
     for err, expected_code in (
         (QuotaExhausted(quota_precheck="exhausted"), "provider_error"),
         (VisionRequestError("timeout", "비전 모델 응답이 시간 초과"), "timeout"),
-        (ModelResponseInvalid("推荐结果结构不合规，请重试"), "invalid_response"),
+        (ModelResponseInvalid("추천 결과의 구조가 올바르지 않습니다. 다시 시도해 주세요"), "invalid_response"),
     ):
         assert studio_error_code(err) == expected_code
         assert user_visible_error(err) != unknown_copy

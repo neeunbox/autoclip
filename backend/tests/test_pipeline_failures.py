@@ -1,6 +1,6 @@
 """
-「失败要像失败」回归：LLM 不可用 / 字幕缺失 / 大纲为空 / 评分为空 / 切片没产出时，
-流水线必须返回 failed 并带上阶段与用户提示，而不是一路 succeeded 到 `Completed · 0 切片`（#100 #11 #24）。
+「실패는 실패답게」 회귀 테스트: LLM 사용 불가 / 자막 없음 / 빈 개요 / 빈 점수 / 클립이 나오지 않았을 때
+파이프라인은 `Completed · 0 클립`까지 succeeded로 흘러가지 말고, 단계와 사용자 안내를 담아 failed를 반환해야 한다(#100 #11 #24).
 """
 
 import asyncio
@@ -13,23 +13,23 @@ from backend.pipeline.failures import PipelineFailure
 
 SRT = """1
 00:00:01,000 --> 00:00:05,000
-第一段内容，讨论产品定位
+첫 번째 내용, 제품 포지셔닝을 이야기합니다
 
 2
 00:00:05,000 --> 00:00:12,000
-第二段内容，讨论用户画像
+두 번째 내용, 사용자 페르소나를 이야기합니다
 """
 
 
 @pytest.fixture
 def prompt_files(tmp_path):
     p = tmp_path / "outline.txt"
-    p.write_text("提取大纲", encoding="utf-8")
+    p.write_text("개요 추출", encoding="utf-8")
     return {"outline": p}
 
 
 def _extractor(tmp_path, prompt_files, monkeypatch, responses):
-    """responses: 每个文本块对应的返回值；异常实例表示该块调用失败"""
+    """responses: 텍스트 블록별 반환값. 예외 인스턴스는 그 블록의 호출 실패를 뜻한다"""
     from backend.pipeline import step1_outline as step1
 
     calls = iter(responses)
@@ -62,14 +62,14 @@ def test_step1_all_chunks_failing_surfaces_llm_error(tmp_path, prompt_files, mon
     srt = tmp_path / "a.srt"
     srt.write_text(SRT, encoding="utf-8")
     extractor = _extractor(tmp_path, prompt_files, monkeypatch,
-                           [ValueError("未配置LLM提供商，请在设置页面配置API密钥")])
+                           [ValueError("LLM 제공업체가 설정되지 않았습니다. 설정 페이지에서 API 키를 입력하세요")])
 
     with pytest.raises(PipelineFailure) as exc:
         extractor.extract_outline(srt)
 
     assert exc.value.stage == "ANALYZE"
     assert "1/1" in exc.value.message
-    assert "未配置LLM提供商" not in exc.value.message  # provider/raw text is logged, never shown (RC156 c5)
+    assert "LLM 제공업체가 설정되지 않았습니다" not in exc.value.message  # provider/raw text is logged, never shown (RC156 c5)
     assert exc.value.code == "llm_not_configured"
     assert "직접 마련한" in exc.value.hint
     assert "설정 → 서비스 제공자 및 모델" in exc.value.hint
@@ -107,7 +107,7 @@ def test_auth_failure_survives_outline_and_generation_result(adapter, tmp_path, 
 def test_step1_unparseable_response_is_a_failure_not_empty_list(tmp_path, prompt_files, monkeypatch):
     srt = tmp_path / "a.srt"
     srt.write_text(SRT, encoding="utf-8")
-    extractor = _extractor(tmp_path, prompt_files, monkeypatch, ["抱歉，我无法完成这个任务。"] * 3)
+    extractor = _extractor(tmp_path, prompt_files, monkeypatch, ["죄송합니다. 이 작업을 완료할 수 없습니다."] * 3)
 
     with pytest.raises(PipelineFailure) as exc:
         extractor.extract_outline(srt)
@@ -154,23 +154,23 @@ def test_outline_provider_failure_retains_recoverable_code(tmp_path, prompt_file
 
 
 def test_step1_partial_chunk_failure_still_returns_outline(tmp_path, prompt_files, monkeypatch):
-    """长视频某一块超时不该毁掉整条；只有全部失败才报错"""
+    """긴 영상에서 블록 하나가 시간 초과돼도 전체를 망치면 안 된다. 모두 실패했을 때만 오류를 낸다"""
     from backend.pipeline import step1_outline as step1
 
     srt = tmp_path / "a.srt"
     srt.write_text(SRT, encoding="utf-8")
     extractor = _extractor(tmp_path, prompt_files, monkeypatch,
-                           [TimeoutError("read timeout"), "1. **产品定位**\n- 面向创作者"])
-    # 强制切成两块
+                           [TimeoutError("read timeout"), "1. **제품 포지셔닝**\n- 크리에이터 대상"])
+    # 강제로 두 블록으로 나눈다
     monkeypatch.setattr(extractor.text_processor, "chunk_srt_data",
                         lambda data, interval_minutes: [
-                            {"chunk_index": 0, "text": "块0", "srt_entries": data[:1]},
-                            {"chunk_index": 1, "text": "块1", "srt_entries": data[1:]},
+                            {"chunk_index": 0, "text": "블록0", "srt_entries": data[:1]},
+                            {"chunk_index": 1, "text": "블록1", "srt_entries": data[1:]},
                         ])
 
     outlines = extractor.extract_outline(srt)
 
-    assert [o["title"] for o in outlines] == ["产品定位"]
+    assert [o["title"] for o in outlines] == ["제품 포지셔닝"]
     assert step1  # keep import used
 
 
@@ -217,7 +217,7 @@ def test_adapter_fails_fast_when_llm_not_configured(adapter, monkeypatch, tmp_pa
     assert "직접 마련한 API Key" in result["error"]
     assert "콘솔" in result["error"]
     assert result["message"] == result["error"]
-    # 进度事件带着失败阶段，前端失败态 / 反馈对话框能拿到
+    # 진행 이벤트에 실패 단계가 실려 프런트엔드 실패 상태 / 의견 보내기 창에서 쓸 수 있다
     assert adapter._events[-1][0] == "ANALYZE"
     assert adapter._events[-1][1].startswith("처리 실패: ")
 
@@ -246,7 +246,7 @@ def test_adapter_fails_when_no_subtitle_and_auto_transcribe_yields_nothing(adapt
     assert "아직 설치되지 않았" in result["error"]
     assert "설정 → 기본 모델 → 음성을 자막으로" in result["error"]
     assert ".srt" in result["error"]
-    # 以前会写一个空大纲然后「成功」；现在不该再产出 step1_outline.json
+    # 예전에는 빈 개요를 쓰고 「성공」했다. 이제는 step1_outline.json을 만들면 안 된다
     assert not (tmp_path / "projects" / "proj-1" / "metadata" / "step1_outline.json").exists()
 
 
@@ -276,7 +276,7 @@ def test_adapter_distinguishes_install_failure_from_empty_transcript(adapter, mo
 
 
 def test_adapter_surfaces_whisper_error_on_the_subtitle_stage(adapter, monkeypatch, tmp_path):
-    """转写失败要把可读原因带回失败态，而不是只留「没有字幕」。"""
+    """전사에 실패하면 「자막 없음」만 남기지 말고 읽을 수 있는 원인을 실패 상태에 담아야 한다."""
     from backend.utils.speech_recognizer import SpeechRecognitionError
 
     _fake_manager(monkeypatch, available=True)
@@ -327,10 +327,10 @@ def test_adapter_records_local_whisper_wall_clock_as_timeout(adapter, monkeypatc
 
 
 def test_adapter_empty_timeline_does_not_send_user_to_model_settings(adapter, monkeypatch, tmp_path):
-    """连接已成功时，时间线为空不要再提示去改模型 / API Key（#182）。"""
+    """연결에 이미 성공했다면 타임라인이 비어도 모델 / API Key를 바꾸라고 안내하지 않는다(#182)."""
     from backend.services import simple_pipeline_adapter as mod
 
-    _fake_manager(monkeypatch, available=True, display_name="阿里通义千问", model="qwen-plus")
+    _fake_manager(monkeypatch, available=True, display_name="알리바바 통의천문", model="qwen-plus")
     srt = tmp_path / "in.srt"
     srt.write_text(SRT, encoding="utf-8")
     monkeypatch.setattr(mod, "run_step1_outline", lambda *a, **k: [{"title": f"t{i}"} for i in range(4)])
@@ -354,7 +354,7 @@ def test_adapter_empty_timeline_does_not_send_user_to_model_settings(adapter, mo
 
 
 def test_empty_timeline_hint_survives_last_error_metadata():
-    """CLI 只把正文写进 last_error 时，错误码和提示仍能回到详情页。"""
+    """CLI가 본문만 last_error에 써도 오류 코드와 안내가 상세 페이지로 돌아온다."""
     from backend.pipeline.failures import empty_timeline_failure
     from backend.services.project_service import ProjectService
 
@@ -447,7 +447,7 @@ def test_fast_output_uses_the_one_pass_clip_finder_when_it_works(adapter, monkey
     srt.write_text(SRT, encoding="utf-8")
     for step in ("run_step1_outline", "run_step2_timeline", "run_step3_scoring", "run_step4_title"):
         monkeypatch.setattr(mod, step, lambda *a, **k: pytest.fail("the one pass replaces the four legacy steps"))
-    clips = [{"id": "1", "generated_title": "一次挑片", "start_time": "00:00:01,000", "end_time": "00:01:40,000"}]
+    clips = [{"id": "1", "generated_title": "한 번에 고른 클립", "start_time": "00:00:01,000", "end_time": "00:01:40,000"}]
     monkeypatch.setattr(mod.SimplePipelineAdapter, "_find_clips_in_one_pass", lambda *a: clips)
 
     result = asyncio.run(adapter.process_project_sync(str(tmp_path / "in.mp4"), str(srt), clips_only=True))
@@ -483,7 +483,7 @@ def test_adapter_happy_path_still_succeeds(adapter, monkeypatch, tmp_path):
 
 
 def test_adapter_replay_mode_skips_llm_preflight(adapter, monkeypatch, tmp_path):
-    """backend/eval 用 AUTOCLIP_LLM_CACHE_DIR 回放，不需要真实提供商"""
+    """backend/eval은 AUTOCLIP_LLM_CACHE_DIR로 재생하므로 실제 제공업체가 필요 없다"""
     from backend.services import simple_pipeline_adapter as mod
 
     monkeypatch.setenv("AUTOCLIP_LLM_CACHE_DIR", str(tmp_path / "cache"))
@@ -496,7 +496,7 @@ def test_adapter_replay_mode_skips_llm_preflight(adapter, monkeypatch, tmp_path)
 
     result = asyncio.run(adapter.process_project_sync(str(tmp_path / "in.mp4"), str(srt)))
 
-    # 走过了 preflight，死在评分为空——说明 preflight 确实被跳过
+    # preflight를 지나 빈 점수에서 멈췄다면 preflight를 정말 건너뛴 것이다
     assert result["stage"] == "ANALYZE" and "후보" in result["error"]
 
 
@@ -511,7 +511,7 @@ def test_project_response_exposes_latest_task_error(monkeypatch):
         def order_by(self, *a, **k): return self
         def first(self): return self.rows[0] if self.rows else None
 
-    task = SimpleNamespace(error_message="没有片段通过评分筛选（3 个候选，阈值 0.7）。到「设置 → 服务商与模型 → 最低评分阈值」调低后重试。")
+    task = SimpleNamespace(error_message="점수 기준을 통과한 클립이 없습니다(후보 3개, 임계값 0.7). 「설정 → 서비스 제공자 및 모델 → 최소 점수 임계값」을 낮춘 뒤 다시 시도하세요.")
     svc = ProjectService.__new__(ProjectService)
     svc.db = SimpleNamespace(query=lambda model: Q([task]))
     project = SimpleNamespace(id="p1", status="failed", project_metadata={})
@@ -521,7 +521,7 @@ def test_project_response_exposes_latest_task_error(monkeypatch):
     assert svc.latest_error_message(SimpleNamespace(id="p1", status="completed", project_metadata={})) is None
 
     keyed = SimpleNamespace(
-        error_message="没有可用的 LLM 提供商，缺少 API Key。",
+        error_message="사용할 수 있는 LLM 제공업체가 없습니다. API Key가 없습니다.",
         result_data={"error_code": "llm_not_configured"},
     )
     svc.db = SimpleNamespace(query=lambda model: Q([keyed]))
@@ -568,13 +568,13 @@ def test_project_response_exposes_subtitle_error_code():
     cli_project = SimpleNamespace(
         id="p1",
         status="failed",
-        project_metadata={"last_error": "没有字幕", "last_error_code": "transcription_empty"},
+        project_metadata={"last_error": "자막이 없습니다", "last_error_code": "transcription_empty"},
     )
     assert svc.latest_error_code(cli_project) == "transcription_empty"
 
 
 def test_processing_task_reads_error_field_from_adapter_result():
-    """pipeline/runner.py 必须读取 adapter 返回的 error 字段，避免只看到默认「处理失败」"""
+    """pipeline/runner.py는 adapter가 반환한 error 필드를 읽어, 기본 문구 「처리 실패」만 보이지 않게 해야 한다"""
     src = (Path(__file__).resolve().parents[1] / "pipeline" / "runner.py").read_text(encoding="utf-8")
     assert 'result.get("error") or result.get("message")' in src
 
@@ -636,7 +636,7 @@ def test_timeline_call_failure_report_carries_http_status():
     (type('RateLimitError', (Exception,), {'status_code': 429})('Error code: 429 - rate limit'), 'rate_limited'),
 ])
 def test_offline_failure_shows_one_fixed_translatable_sentence(tmp_path, prompt_files, monkeypatch, caplog, error, code):
-    """RC156 Win QA c5: 「无法连接模型服务…」 used to end with the provider's English 「Connection error.」."""
+    """RC156 Win QA c5: 「모델 서비스에 연결할 수 없습니다…」 used to end with the provider's English 「Connection error.」."""
     from backend.pipeline.failures import MODEL_CALL_MESSAGES
     srt = tmp_path / 'input.srt'
     srt.write_text(SRT, encoding='utf-8')

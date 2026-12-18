@@ -115,7 +115,7 @@ test('classifyNativeDownloadError maps Tauri strings to non-PII error codes and 
    document: { documentElement: { lang: 'en' } },
    localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) },
  })
- assert.equal(exportsObj.classifyNativeDownloadError('后端服务未运行'), 'backend_not_running')
+ assert.equal(exportsObj.classifyNativeDownloadError('백엔드 서비스가 실행 중이 아닙니다'), 'backend_not_running')
  assert.equal(exportsObj.classifyNativeDownloadError('export_directory_unavailable'), 'export_dir_unavailable')
  assert.equal(exportsObj.classifyNativeDownloadError('download failed: 404 Not Found'), 'http_404')
  assert.equal(exportsObj.classifyNativeDownloadError('download failed: 500 Internal Server Error'), 'http_5xx')

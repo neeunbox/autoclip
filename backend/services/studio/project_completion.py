@@ -101,7 +101,7 @@ def sync_project_completion(project_id, db=None):
 
 
 _PLACEHOLDER_CODES = {'validation', 'multiple', 'unknown'}
-_EMPTY_VARIANT = '没有自动生成的成片，可选择备选片段继续生成'
+_EMPTY_VARIANT = '자동으로 만든 완성 영상이 없습니다. 후보 클립을 골라 계속 만들 수 있습니다'
 
 
 def _specific(record):

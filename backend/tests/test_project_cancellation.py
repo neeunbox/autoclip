@@ -67,7 +67,7 @@ def test_cancel_raises_at_checkpoints_and_is_not_a_crash():
     cancel.cancel('gone')
     with pytest.raises(cancel.ProjectDeleted) as caught:
         cancel.checkpoint('gone')
-    assert caught.value.project_id == 'gone' and '删除' in str(caught.value)
+    assert caught.value.project_id == 'gone' and '삭제' in str(caught.value)
     from backend.core import sentry_setup
     assert sentry_setup.capture_studio_exception(caught.value, 'render') is None
 
@@ -258,7 +258,7 @@ def test_delete_restore_when_blocked_by_running_task(tmp_path):
     sessions = sessionmaker(bind=engine)
     with sessions() as db:
         db.add(Project(id='p-busy', name='Busy', status=ProjectStatus.PROCESSING, video_path=str(folder / 'raw' / 'input.mp4')))
-        db.add(Task(id='t1', project_id='p-busy', name='导入处理', task_type=TaskType.VIDEO_PROCESSING, status=TaskStatus.RUNNING))
+        db.add(Task(id='t1', project_id='p-busy', name='가져오기 처리', task_type=TaskType.VIDEO_PROCESSING, status=TaskStatus.RUNNING))
         db.commit()
         assert ProjectService(db).delete_project_with_files('p-busy') is False
         assert not cancel.is_cancelled('p-busy')  # cancelled briefly then restored

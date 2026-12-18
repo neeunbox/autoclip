@@ -24,9 +24,9 @@ body:
     attributes:
       label: Primary Target Platform / 주요 게시 플랫폼
       options:
-        - Xiaohongshu / 小红书
-        - Douyin / 抖音
-        - Bilibili / B 站
+        - Xiaohongshu
+        - Douyin
+        - Bilibili
         - YouTube Shorts
         - TikTok / Instagram Reels
         - Multi-platform / 다중 플랫폼 공용

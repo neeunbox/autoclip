@@ -198,7 +198,7 @@ def test_studio_streaming_routes_close_db_before_media_io(monkeypatch, tmp_path)
 
 def test_subtitle_analyze_rescues_timeline_empty():
     policy = AnalysisRecoveryPolicy()
-    err = ContentPipelineFailure("ANALYZE", "模型未识别出有效片段", code="timeline_empty")
+    err = ContentPipelineFailure("ANALYZE", "모델이 유효한 구간을 찾지 못했습니다", code="timeline_empty")
     assert policy.can_rescue_subtitle_analyze(err) is True
 
 

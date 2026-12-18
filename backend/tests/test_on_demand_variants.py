@@ -263,7 +263,7 @@ def test_backup_only_dispatch_settles_instead_of_waiting_forever(monkeypatch):
     assert state['generation']['status'] == 'failed'
     assert state['analysis']['status'] == 'failed'
     assert state['generation']['completed_variant_count'] == 0
-    assert '备选' in state['generation']['error']
+    assert '후보' in state['generation']['error']
 
 
 def test_dispatch_missing_draft_is_terminal_without_render_callback(monkeypatch):

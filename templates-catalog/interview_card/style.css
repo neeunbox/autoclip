@@ -1,4 +1,4 @@
-/* 인터뷰 카드(访谈卡片) 1080x1920. Opaque navy outside the 16:9 video band (y 656..1264). No animation. */
+/* 인터뷰 카드 1080x1920. Opaque navy outside the 16:9 video band (y 656..1264). No animation. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
   width: 1080px;

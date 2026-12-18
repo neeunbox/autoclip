@@ -396,7 +396,7 @@ def test_validation_backfills_recommended_order(isolated, monkeypatch):
 
     _patch_httpx(monkeypatch, handler)
     result = validate_connection(
-        ai.Connection(id="c", name="百炼", provider="dashscope", api_key=SECRET),
+        ai.Connection(id="c", name="바이롄", provider="dashscope", api_key=SECRET),
         "qwen3.8-flash",
     )
     assert result.ok is True

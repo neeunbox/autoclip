@@ -14,7 +14,7 @@ from pathlib import Path
 failures are classified as vision unavailable (S5)."""
 
 TALK = {
-    'content_type': 'talk', 'goal': 'content', 'reason': '访谈', 'confidence': 0.8,
+    'content_type': 'talk', 'goal': 'content', 'reason': '인터뷰', 'confidence': 0.8,
     'aspect': 'original', 'duration': 30, 'suggested_goals': ['content'],
 }
 
@@ -80,7 +80,7 @@ def test_r4_auto_parse_failure_still_uses_invalid_tip(source, monkeypatch):
     configure(monkeypatch, 'unavailable', mode='auto')
 
     def bad(*_a, **_k):
-        raise intelligence.VisionRequestError('invalid_response', '视觉模型返回了无法解析的响应')
+        raise intelligence.VisionRequestError('invalid_response', '비전 모델이 해석할 수 없는 응답을 반환했습니다')
 
     monkeypatch.setattr(intelligence, 'vision_call', bad)
     monkeypatch.setattr(intelligence, 'sample', lambda *_a, **_k: [])

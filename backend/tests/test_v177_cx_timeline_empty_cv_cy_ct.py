@@ -34,9 +34,9 @@ def test_cx_boundaries_adaptive_voice_band_degrades_on_broken_numpy(monkeypatch,
 
 def test_timeline_empty_user_facing_error_is_rescuable_but_auth_is_not():
     """production/timeline_empty: UserFacingError(code='timeline_empty') must trigger local_quick_cut rescue."""
-    err_empty = UserFacingError("没有提取到可用内容片段", code="timeline_empty")
-    err_auth = UserFacingError("API Key 无效", code="auth")
-    err_quota = UserFacingError("余额不足", code="quota")
+    err_empty = UserFacingError("사용 가능한 콘텐츠 구간을 추출하지 못했습니다", code="timeline_empty")
+    err_auth = UserFacingError("API Key가 올바르지 않습니다", code="auth")
+    err_quota = UserFacingError("잔액이 부족합니다", code="quota")
     assert DEFAULT_RECOVERY_POLICY.can_rescue_subtitle_analyze(err_empty) is True
     assert DEFAULT_RECOVERY_POLICY.can_rescue_subtitle_analyze(err_auth) is False
     assert DEFAULT_RECOVERY_POLICY.can_rescue_subtitle_analyze(err_quota) is False
@@ -57,11 +57,11 @@ def test_timeline_empty_content_analysis_salvages_local_quick_cut(monkeypatch, t
         "preferences": prefs.model_dump(),
         "source_duration": 60.0,
     }
-    salvaged_draft = {"id": "quick-1", "title": "快速切片", "fallback_origin": "local_quick_cut", "scenes": []}
+    salvaged_draft = {"id": "quick-1", "title": "빠른 클립", "fallback_origin": "local_quick_cut", "scenes": []}
 
     monkeypatch.setattr(jobs.store, "read", lambda _pid: {})
     monkeypatch.setattr(jobs, "run_content", lambda *_a, **_kw: (_ for _ in ()).throw(
-        UserFacingError("没有提取到可用内容片段", code="timeline_empty")
+        UserFacingError("사용 가능한 콘텐츠 구간을 추출하지 못했습니다", code="timeline_empty")
     ))
     monkeypatch.setattr(jobs.intelligence, "_probe", lambda _v: {"duration": 60.0})
     monkeypatch.setattr(

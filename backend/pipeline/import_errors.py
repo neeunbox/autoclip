@@ -49,8 +49,8 @@ _WHISPER_STATE_CODES = frozenset(
 _SUBTITLE_FAILURE_CODES = _WHISPER_STATE_CODES | {"subtitle_setup"}
 
 _MISSING_KEY_NEEDLES = (
-    "没有可用的 llm",
     "사용 가능한 llm이 없습니다",
+    "llm 제공업체가 설정되지 않았습니다",
     "api key가 없습니다",
     "api key가 설정되지 않았습니다",
     "llm이 설정되지 않았습니다",
@@ -58,28 +58,15 @@ _MISSING_KEY_NEEDLES = (
     "api 연결 테스트에 실패했습니다",
     "연결 테스트에 실패했습니다",
     "직접 마련한 api key",
-    "缺少 api key",
-    "缺少api key",
-    "未配置llm",
-    "未配置 api",
-    "api key为空",
-    "api key 为空",
     "invalid api key",
     "incorrect api key",
     "missing api key",
     "no api key",
-    "api连接测试失败",
-    "连接测试失败",
     "openai_api_key",
     "azure_speech_key",
     "google_speech_api_key",
     "google_application_credentials",
     "custom_api_key",
-    "请配置api key",
-    "请配置 api key",
-    "配置api密钥",
-    "配置 api 密钥",
-    "api密钥",
     "api key",
     "api_key",
 )
@@ -389,7 +376,7 @@ def process_import_task(
                 .filter(
                     Task.project_id == project_id,
                     Task.status == TaskStatus.RUNNING,
-                    Task.name.like("%导入%"),
+                    Task.name.like("%가져오기%"),
                 )
                 .first()
             )

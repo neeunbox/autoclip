@@ -66,7 +66,7 @@ def test_openai_provider_strips_thinking_param_and_retries_once_on_relay_400(mon
         api_key='sk-test',
         model_name='qwen3.8-flash',
         base_url='https://api.apimart.ai/v1',
-    ).call('挑片')
+    ).call('클립 고르기')
     assert resp.content == 'ok'
     assert len(calls) == 2
     assert (calls[0].get('extra_body') or {}).get('enable_thinking') is False

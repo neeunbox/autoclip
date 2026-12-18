@@ -250,5 +250,5 @@ export const isFailed = (stageOrMessage: string, message?: string): boolean => {
   const normalizedStage = String(stageOrMessage || '').trim().toUpperCase()
   if (normalizedStage === 'FAILED' || normalizedStage === 'ERROR') return true
   const text = message !== undefined ? String(message || '') : String(stageOrMessage || '')
-  return text.includes('失败') || text.includes('错误') || text.includes('실패') || text.includes('오류') || /\bfailed\b/i.test(text)
+  return text.includes('실패') || text.includes('오류') || /\bfailed\b/i.test(text)
 }

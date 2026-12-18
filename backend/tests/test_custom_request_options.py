@@ -50,7 +50,7 @@ def test_custom_options_reach_chat_endpoint_and_are_isolated():
     {'X-Workspace': 'value\r\nInjected: bad'}, {'X-Workspace': 'value\x00'},
     {'Bad Name': 'value'}, {'X-Workspace': 'value', 'x-workspace': 'other'},
     {'Host': 'elsewhere.example'}, {'Content-Length': '1'}, {'Transfer-Encoding': 'chunked'},
-    {'X-Workspace': '非 ASCII'}, {'X-Workspace': 12}, {'X-Workspace': 'x' * 4097},
+    {'X-Workspace': 'ASCII 아님'}, {'X-Workspace': 12}, {'X-Workspace': 'x' * 4097},
 ])
 def test_unsafe_headers_are_rejected_without_printing_values(headers):
     from pydantic import ValidationError

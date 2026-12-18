@@ -550,7 +550,7 @@ def align_scores(clips: Sequence[Dict[str, Any]], llm_results: Any,
                  default_score: float = 0.5, score_source: str = "llm") -> Tuple[List[Dict[str, Any]], Dict[str, int]]:
     """
     LLM의 점수 결과를 clips에 합칩니다. 먼저 id, 그다음 전체 outline으로 맞추고, 식별 필드가 없고 개수가 같을 때만 순서대로 맞춥니다.
-    맞지 않는 것은 default_score + 「未评分（自动兜底）」를 줍니다. (clips, {matched, fallback})를 반환합니다.
+    맞지 않는 것은 default_score + 「점수 없음(자동 기본값)」를 줍니다. (clips, {matched, fallback})를 반환합니다.
     """
     stats = {"matched": 0, "fallback": 0}
     results = llm_results if isinstance(llm_results, list) else []
@@ -580,7 +580,7 @@ def align_scores(clips: Sequence[Dict[str, Any]], llm_results: Any,
         score = _to_score(r.get("final_score")) if r else None
         if score is None:
             c["final_score"] = default_score
-            c["recommend_reason"] = (r or {}).get("recommend_reason") or "未评分（自动兜底）"
+            c["recommend_reason"] = (r or {}).get("recommend_reason") or "점수 없음(자동 기본값)"
             c["score_source"] = "fallback"
             stats["fallback"] += 1
         else:

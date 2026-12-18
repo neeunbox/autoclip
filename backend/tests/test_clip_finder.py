@@ -25,13 +25,13 @@ def test_clips_come_back_in_the_legacy_titled_shape(tmp_path):
 
     def call(prompt, data):
         sent.append((prompt, data))
-        return {'clips': [{'start': 10, 'end': 40, 'title': '好的投资人像飞行教练', 'reason': '比喻精准，一句话讲透投资人的价值', 'score': 0.9},
-                          {'start': 60, 'end': 95, 'title': '第二段', 'reason': '理由', 'score': 0.8},
-                          {'start': 5, 'end': 3, 'title': '倒序无效', 'score': 0.9},
-                          {'start': 100, 'end': 101, 'title': '太短', 'score': 0.9}]}
+        return {'clips': [{'start': 10, 'end': 40, 'title': '좋은 투자자는 비행 교관과 같다', 'reason': '비유가 정확하고 투자자의 가치를 한마디로 꿰뚫음', 'score': 0.9},
+                          {'start': 60, 'end': 95, 'title': '두 번째 구간', 'reason': '이유', 'score': 0.8},
+                          {'start': 5, 'end': 3, 'title': '순서가 뒤집혀 무효', 'score': 0.9},
+                          {'start': 100, 'end': 101, 'title': '너무 짧음', 'score': 0.9}]}
 
     clips = clip_finder.find_clips(_entries(12), call, threshold=0.7, metadata_dir=tmp_path)
-    assert [c['generated_title'] for c in clips] == ['好的投资人像飞行教练', '第二段']
+    assert [c['generated_title'] for c in clips] == ['좋은 투자자는 비행 교관과 같다', '두 번째 구간']
     first = clips[0]
     assert first['start_time'] == '00:00:50,000' and first['final_score'] == 0.9 and first['recommend_reason']
     assert len(sent) == 1 and sent[0][1]['rows'].startswith('0|0:00|sentence 0.')  # compact rows, no SRT timestamps
@@ -51,10 +51,10 @@ def test_a_long_platform_minimum_is_written_into_the_selection_prompt():
 
     def call(prompt, data):
         sent.append(prompt)
-        return {'clips': [{'start': 0, 'end': 40, 'title': '够长的一段', 'reason': '完整讲完一个观点', 'score': 0.9}]}
+        return {'clips': [{'start': 0, 'end': 40, 'title': '충분히 긴 구간', 'reason': '한 가지 관점을 끝까지 설명함', 'score': 0.9}]}
 
-    clip_finder.find_clips(_entries(12), call, threshold=0.5, platform_min_sec=180, platform_min_label='YouTube 横屏')
-    assert 'YouTube 横屏' in sent[0] and '180초 이상' in sent[0]
+    clip_finder.find_clips(_entries(12), call, threshold=0.5, platform_min_sec=180, platform_min_label='YouTube 가로형')
+    assert 'YouTube 가로형' in sent[0] and '180초 이상' in sent[0]
     sent.clear()
     clip_finder.find_clips(_entries(12), call, threshold=0.5)
     assert '플랫폼 길이' not in sent[0]

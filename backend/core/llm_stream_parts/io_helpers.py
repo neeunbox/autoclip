@@ -27,7 +27,7 @@ def _note(state: dict[str, Any], *, chars: int, thinking: bool) -> None:
     kind = "content" if chars > 0 else "thinking" if thinking else ""
     if not kind:
         return
-    message = "模型思考中" if chars <= 0 else f"模型持续返回中（已接收 {chars} 字）"
+    message = "모델이 생각하는 중" if chars <= 0 else f"모델 응답 수신 중({chars}자 받음)"
     now = time.monotonic()
     if (
         kind == state.get("kind")

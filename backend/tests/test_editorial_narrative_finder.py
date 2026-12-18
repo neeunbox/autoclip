@@ -146,10 +146,10 @@ def test_prompt_includes_platform_rule_when_requested() -> None:
         count_lo=3,
         count_hi=8,
         platform_min_sec=180.0,
-        platform_min_label="YouTube 横屏",
+        platform_min_label="YouTube 가로형",
     )
     without_rule = build_discovery_prompt("interview_qa", env, count_lo=3, count_hi=8)
-    assert "YouTube 横屏" in with_rule and "180" in with_rule
+    assert "YouTube 가로형" in with_rule and "180" in with_rule
     assert "플랫폼 추가 요건" not in without_rule
 
 
@@ -211,10 +211,10 @@ def test_align_candidate_expands_for_payoff_within_same_turn_only() -> None:
         start_quote="Do you expect the power law to remain",
         end_quote="thinking way too small about agents",
         arc_type="qa_exchange",
-        thesis="AI应用瓶颈是人类想象力",
+        thesis="AI 활용의 병목은 인간의 상상력",
         payoff_quote="not being that creative in the scale of our ambition",
         standalone_score=0.9,
-        title="AI应用瓶颈是什么？",
+        title="AI 활용의 병목은 무엇일까?",
     )
     aligned = align_candidate(doc, cand)
     assert aligned.aligned_start_row == 0
@@ -229,10 +229,10 @@ def test_align_candidate_expands_for_payoff_within_same_turn_only() -> None:
         start_quote="Do you expect the power law to remain",
         end_quote="scale of our ambition",
         arc_type="qa_exchange",
-        thesis="AI应用瓶颈",
+        thesis="AI 활용의 병목",
         payoff_quote="question is about regulation",
         standalone_score=0.85,
-        title="AI应用瓶颈",
+        title="AI 활용의 병목",
     )
     aligned_cross = align_candidate(doc, cand_cross_turn)
     assert aligned_cross.aligned_end_row == 3
@@ -397,7 +397,7 @@ def test_preserves_complete_4_minute_story_intact() -> None:
         (
             i * 10.0,
             (i + 1) * 10.0 - 0.2,
-            f"这是完整深度故事的第{i}段核心讲述内容",
+            f"완결된 심층 이야기의 {i}번째 핵심 서술 내용입니다",
             0,
             "S1",
             "substantive_speech_turn",
@@ -413,13 +413,13 @@ def test_preserves_complete_4_minute_story_intact() -> None:
                 {
                     "start": 0,
                     "end": 23,
-                    "start_quote": "这是完整深度故事的第0段",
-                    "end_quote": "第23段核心讲述内容",
+                    "start_quote": "완결된 심층 이야기의 0번째",
+                    "end_quote": "23번째 핵심 서술 내용입니다",
                     "arc_type": "story_anecdote",
-                    "thesis": "一个需要4分钟才能讲透的完整创业复盘故事",
-                    "payoff_quote": "第23段核心讲述内容",
-                    "title": "四年创业踩坑全复盘",
-                    "reason": "起承转合极其完整，绝不能半路截断",
+                    "thesis": "4분은 들여야 제대로 전할 수 있는 완결된 창업 회고",
+                    "payoff_quote": "23번째 핵심 서술 내용입니다",
+                    "title": "창업 4년 시행착오 총정리",
+                    "reason": "기승전결이 완벽해 중간에 자르면 안 됨",
                     "standalone_score": 0.94,
                     "has_substantive_answer": True,
                 }
@@ -478,10 +478,10 @@ def test_multi_window_deduplication_and_partial_failure_resilience() -> None:
                         "start_quote": "Turn 0 sentence 0",
                         "end_quote": "Turn 0 sentence 2",
                         "arc_type": "standalone_thesis",
-                        "thesis": "可靠性工程第一原则",
+                        "thesis": "신뢰성 엔지니어링의 제1원칙",
                         "payoff_quote": "Turn 0 sentence 2",
-                        "title": "系统可靠性第一原则",
-                        "reason": "观点清晰",
+                        "title": "시스템 신뢰성의 제1원칙",
+                        "reason": "관점이 명확함",
                         "standalone_score": 0.85,
                         "has_substantive_answer": True,
                     },
@@ -491,10 +491,10 @@ def test_multi_window_deduplication_and_partial_failure_resilience() -> None:
                         "start_quote": "Turn 2 sentence 6",
                         "end_quote": "Turn 2 sentence 8",
                         "arc_type": "standalone_thesis",
-                        "thesis": "重叠区间核心洞察",
+                        "thesis": "겹치는 구간의 핵심 통찰",
                         "payoff_quote": "Turn 2 sentence 8",
-                        "title": "重叠高光（低分副本）",
-                        "reason": "窗口1命中",
+                        "title": "겹친 하이라이트(낮은 점수 사본)",
+                        "reason": "윈도 1에서 발견",
                         "standalone_score": 0.78,
                         "has_substantive_answer": True,
                     },
@@ -509,10 +509,10 @@ def test_multi_window_deduplication_and_partial_failure_resilience() -> None:
                     "start_quote": "Turn 2 sentence 6",
                     "end_quote": "Turn 2 sentence 8",
                     "arc_type": "standalone_thesis",
-                    "thesis": "重叠区间核心洞察",
+                    "thesis": "겹치는 구간의 핵심 통찰",
                     "payoff_quote": "Turn 2 sentence 8",
-                    "title": "重叠高光（高分胜出）",
-                    "reason": "窗口2高分命中",
+                    "title": "겹친 하이라이트(높은 점수 채택)",
+                    "reason": "윈도 2에서 높은 점수로 발견",
                     "standalone_score": 0.91,
                     "has_substantive_answer": True,
                 },
@@ -522,10 +522,10 @@ def test_multi_window_deduplication_and_partial_failure_resilience() -> None:
                     "start_quote": "Turn 4 sentence 12",
                     "end_quote": "Turn 4 sentence 14",
                     "arc_type": "standalone_thesis",
-                    "thesis": "结尾核心结论",
+                    "thesis": "마지막 핵심 결론",
                     "payoff_quote": "Turn 4 sentence 14",
-                    "title": "系统设计的终极权衡",
-                    "reason": "收束有力",
+                    "title": "시스템 설계의 궁극적 절충",
+                    "reason": "마무리가 강렬함",
                     "standalone_score": 0.88,
                     "has_substantive_answer": True,
                 },
@@ -538,7 +538,7 @@ def test_multi_window_deduplication_and_partial_failure_resilience() -> None:
     assert [c.aligned_start_row for c in candidates] == [0, 6, 12]
     # Overlapping 6..8 kept the 0.91 version
     assert candidates[1].candidate.standalone_score == 0.91
-    assert candidates[1].candidate.title == "重叠高光（高分胜出）"
+    assert candidates[1].candidate.title == "겹친 하이라이트(높은 점수 채택)"
 
 
 def test_discover_survives_single_window_parse_failure_when_other_succeeds() -> None:
@@ -561,10 +561,10 @@ def test_discover_survives_single_window_parse_failure_when_other_succeeds() -> 
                     "start_quote": f"line {first_line_id}",
                     "end_quote": f"line {min(first_line_id + 2, len(doc.rows) - 1)}",
                     "arc_type": "standalone_thesis",
-                    "thesis": "有效窗口观点",
+                    "thesis": "유효한 윈도의 관점",
                     "payoff_quote": f"line {min(first_line_id + 2, len(doc.rows) - 1)}",
-                    "title": "有效窗口核心观点",
-                    "reason": "窗口二成功返回",
+                    "title": "유효한 윈도의 핵심 관점",
+                    "reason": "윈도 2가 정상 응답함",
                     "standalone_score": 0.86,
                     "has_substantive_answer": True,
                 }

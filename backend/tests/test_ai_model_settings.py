@@ -317,7 +317,7 @@ def test_no_unselected_ocr_model_is_called():
     config = example()
     config.analysis.capability = 'text'
     ai.save(config)
-    with pytest.raises(cover.ImageError, match='跳过校对'):
+    with pytest.raises(cover.ImageError, match='검수를 건너뜁니다'):
         cover.verify_endpoint(cover.load_config())
 
 
@@ -565,7 +565,7 @@ def test_dashscope_sync_asr_missing_from_models_stays_selectable(monkeypatch):
 
     monkeypatch.setattr(registry.model_catalog, '_http_get_json', fetch)
     monkeypatch.setattr(registry, '_ensure_metadata', metadata)
-    connection = ai.Connection(id='ds-asr', name='百炼', provider='dashscope', api_key='sk-test')
+    connection = ai.Connection(id='ds-asr', name='바이롄', provider='dashscope', api_key='sk-test')
     result = asyncio.run(registry.discover(connection, refresh=True))
     by_id = {item['id']: item for item in result['models']}
     for name in ('qwen-audio-3.1-asr-flash', 'qwen-audio-3.0-asr-flash', 'fun-asr-flash-2026-06-15'):
@@ -775,7 +775,7 @@ def test_api88_saved_legacy_base_url_is_not_rewritten():
 def test_a_dedicated_bailian_endpoint_serves_text_models_on_its_compatible_path():
     host = 'https://llm-x.cn-beijing.maas.aliyuncs.com'
     for pasted in (host, host + '/api/v1', host + '/api/v1/', host + '/compatible-mode/v1'):
-        connection = ai.Connection(id='b', name='百炼', provider='dashscope', base_url=pasted)
+        connection = ai.Connection(id='b', name='바이롄', provider='dashscope', base_url=pasted)
         assert ai.chat_endpoint(connection, 'qwen-plus')['base_url'] == host + '/compatible-mode/v1'
     assert ai.chat_endpoint(ai.Connection(id='d', name='d', provider='dashscope'), 'm')['base_url'] == 'https://dashscope.aliyuncs.com/compatible-mode/v1'
     relay = ai.Connection(id='r', name='relay', provider='dashscope', base_url='https://proxy.example.com/v1')
@@ -838,9 +838,9 @@ def test_custom_base_url_rejects_console_host_and_embedded_credentials():
         ai.Connection(id='c', name='x', provider='compatible', base_url='https://user:pass@gw.example/v1')
     with pytest.raises(ValidationError):
         ai.Connection(id='c', name='x', provider='compatible', base_url='https://user@gw.example/v1')
-    with pytest.raises(ValidationError, match='控制台或官网'):
+    with pytest.raises(ValidationError, match='콘솔 또는 홈페이지'):
         ai.Connection(id='c', name='x', provider='compatible', base_url='https://platform.openai.com/v1')
-    with pytest.raises(ValidationError, match='控制台或官网'):
+    with pytest.raises(ValidationError, match='콘솔 또는 홈페이지'):
         ai.Connection(id='c', name='x', provider='compatible', base_url='https://bailian.console.aliyun.com')
     ok = ai.Connection(id='c', name='x', provider='compatible', base_url='https://gw.example/v1', api_key='k')
     assert ok.base_url == 'https://gw.example/v1'

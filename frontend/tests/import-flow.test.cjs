@@ -39,7 +39,7 @@ test('platforms stay on the current default until remembering is turned on', () 
   assert.deepEqual(plain(memory.resolvePlatforms(true, 'zh-CN', null, false).platforms), ['douyin'])
   assert.equal(memory.resolvePlatforms(true, 'zh-CN', null, false).source, 'locale')
   assert.deepEqual(plain(memory.resolvePlatforms(true, 'en', null, false).platforms), ['tiktok'])
-  // After first success, zh widens to 小红书 + 抖音
+  // After first success, zh widens to 샤오홍슈 + 더우인
   assert.deepEqual(plain(memory.resolvePlatforms(true, 'zh-CN', null, true).platforms), ['xiaohongshu', 'douyin'])
   memory.writeRememberedPlatforms(['bilibili', 'not-a-platform', 'bilibili'])
   assert.deepEqual(plain(memory.readRememberedPlatforms()), ['bilibili'])

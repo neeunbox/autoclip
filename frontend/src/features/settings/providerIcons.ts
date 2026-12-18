@@ -93,7 +93,7 @@ export const PROVIDER_ICONS: Readonly<Partial<Record<string, ProviderIcon>>> = {
   'ant-ling': color(antgroup),
   groq: mono(groq),
   xiaomi: mono(xiaomimimo),
-  // Volcengine / 豆包 family often shares seed; keep volcengine for clarity if id appears
+  // Volcengine / Doubao family often shares seed; keep volcengine for clarity if id appears
   volcengine: color(volcengine),
   'volcengine-ark': color(volcengine),
   // OhMyGame id aliases

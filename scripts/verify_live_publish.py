@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""로컬 키로 실제 비공개 시험 게시를 한 번 수행한다: Upload-Post + B 站.
+"""로컬 키로 실제 비공개 시험 게시를 한 번 수행한다: Upload-Post + Bilibili.
 
 필요한 환경 변수(저장소에는 기록되지 않음):
 
@@ -134,8 +134,8 @@ def verify_bilibili(video: Path) -> dict:
     uploaded = bili.upload_video(
         info["cookie"],
         video,
-        title=f"AutoClip 私密试发 {time.strftime('%Y%m%d-%H%M%S')}",
-        description="仅自己可见。来自 scripts/verify_live_publish.py。",
+        title=f"AutoClip 비공개 시험 게시 {time.strftime('%Y%m%d-%H%M%S')}",
+        description="나만 볼 수 있습니다. scripts/verify_live_publish.py에서 올렸습니다.",
         private=True,
         dtime=None,
     )

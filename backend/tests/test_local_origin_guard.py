@@ -1,4 +1,4 @@
-"""本地后端来源守卫：其他网页不能读 Key、不能发写请求，自家前端和 CLI 不受影响。"""
+"""로컬 백엔드 출처 보호: 다른 웹페이지는 Key를 읽거나 쓰기 요청을 보낼 수 없으며, 자체 프런트엔드와 CLI는 영향을 받지 않습니다."""
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.testclient import TestClient
@@ -45,7 +45,7 @@ def test_app_origins_and_non_browser_clients_allowed():
     c = make_client(True)
     for origin in ("tauri://localhost", "http://tauri.localhost", "http://localhost:3000"):
         assert c.post("/import", headers={"Origin": origin}).status_code == 200
-    # CLI / curl / Tauri reqwest 不带 Origin
+    # CLI / curl / Tauri reqwest는 Origin을 보내지 않음
     assert c.post("/import").status_code == 200
 
 
@@ -62,10 +62,10 @@ def test_desktop_rejects_dns_rebinding_host():
 
 
 def test_web_mode_same_origin_and_extra_origins(monkeypatch):
-    # Docker 从局域网 IP 直接访问 :8000 → 同源放行
+    # Docker에서 LAN IP로 :8000에 직접 접속 → 같은 출처이므로 허용
     c = make_client(False, base_url="http://192.168.1.20:8000")
     assert c.post("/import", headers={"Origin": "http://192.168.1.20:8000"}).status_code == 200
-    # 前端在 :3000、后端在 :8000 的局域网部署 → 需要显式加入
+    # 프런트엔드는 :3000, 백엔드는 :8000인 LAN 배포 → 명시적으로 추가해야 함
     assert c.post("/import", headers={"Origin": "http://192.168.1.20:3000"}).status_code == 403
     monkeypatch.setenv("AUTOCLIP_ALLOWED_ORIGINS", "http://192.168.1.20:3000")
     c = make_client(False, base_url="http://192.168.1.20:8000")

@@ -1,7 +1,7 @@
-"""ProjectResponse 必填字段回归测试
+"""ProjectResponse 필수 필드 회귀 테스트
 
-create_project / update_project 构造响应时不传 video_path / thumbnail，
-schema 里 Optional 字段必须带 default，否则 Pydantic 校验失败导致接口 500。
+create_project / update_project는 응답을 만들 때 video_path / thumbnail을 넘기지 않으므로,
+schema의 Optional 필드에는 default가 있어야 한다. 없으면 Pydantic 검증이 실패해 API가 500을 낸다.
 """
 import sys
 from datetime import datetime
@@ -13,7 +13,7 @@ from backend.schemas.project import ProjectResponse
 
 
 def _minimal_kwargs():
-    """与 backend/api/v1/projects.py 中 create_project 传入的字段保持一致"""
+    """backend/api/v1/projects.py의 create_project가 넘기는 필드와 일치시킨다"""
     return {
         "id": "test-project-id",
         "name": "test project",

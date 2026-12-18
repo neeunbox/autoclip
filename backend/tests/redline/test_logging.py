@@ -29,7 +29,7 @@ def test_failed_requests_do_not_log_private_data(operation, monkeypatch, tmp_pat
 
     # All values are synthetic. Assert with category labels, never echo a leaked value.
     key = "sk-redline-synthetic-credential"
-    user_text = "RL_PRIVATE_SUBTITLE_AND_PROMPT_口播"
+    user_text = "RL_PRIVATE_SUBTITLE_AND_PROMPT_내레이션"
     endpoint = "https://redline.example.invalid/fixture-private-route"
     paths = ("/fixture-private-folder/source.srt", r"C:\fixture-private-folder\source.srt")
     body = " ".join((key, user_text, endpoint, *paths))

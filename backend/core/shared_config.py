@@ -26,50 +26,50 @@ class VideoCategory(str, Enum):
 # 영상 분류 설정
 VIDEO_CATEGORIES_CONFIG = {
     VideoCategory.DEFAULT: {
-        "name": "默认",
-        "description": "通用视频内容，适用于大部分场景",
+        "name": "기본값",
+        "description": "일반 영상 콘텐츠, 대부분의 상황에 적합",
         "icon": "🎬",
         "color": "#4facfe"
     },
     VideoCategory.KNOWLEDGE: {
-        "name": "知识科普",
-        "description": "教育、科普、技术分享等知识性内容",
+        "name": "교육·과학",
+        "description": "교육, 과학, 기술 공유 등 지식 콘텐츠",
         "icon": "📚",
         "color": "#52c41a"
     },
     VideoCategory.BUSINESS: {
-        "name": "商业财经",
-        "description": "商业分析、财经资讯、投资理财等",
+        "name": "경제·금융",
+        "description": "사업 분석, 경제 소식, 투자 등",
         "icon": "💼",
         "color": "#faad14"
     },
     VideoCategory.OPINION: {
-        "name": "观点评论",
-        "description": "观点表达、评论分析、思辨讨论等",
+        "name": "의견·논평",
+        "description": "의견, 논평, 토론 등",
         "icon": "💭",
         "color": "#722ed1"
     },
     VideoCategory.EXPERIENCE: {
-        "name": "经验分享",
-        "description": "生活经验、技能分享、实用技巧等",
+        "name": "경험 공유",
+        "description": "생활 경험, 기술 공유, 실용 팁 등",
         "icon": "🌟",
         "color": "#13c2c2"
     },
     VideoCategory.SPEECH: {
-        "name": "演讲脱口秀",
-        "description": "演讲、脱口秀、访谈等口语表达内容",
+        "name": "강연·토크쇼",
+        "description": "강연, 토크쇼, 인터뷰 등 말하기 콘텐츠",
         "icon": "🎤",
         "color": "#eb2f96"
     },
     VideoCategory.CONTENT_REVIEW: {
-        "name": "内容解说",
-        "description": "影视解说、游戏解说、作品分析等",
+        "name": "해설",
+        "description": "영화·게임 해설, 작품 분석 등",
         "icon": "🎭",
         "color": "#f5222d"
     },
     VideoCategory.ENTERTAINMENT: {
-        "name": "娱乐内容",
-        "description": "娱乐节目、综艺、表演等轻松内容",
+        "name": "엔터테인먼트",
+        "description": "예능, 공연 등 가벼운 콘텐츠",
         "icon": "🎪",
         "color": "#fa8c16"
     }
@@ -149,7 +149,7 @@ class Settings(BaseModel):
     speech_recognition_language: str = "auto"
     speech_recognition_model: str = "base"
     speech_recognition_timeout: int = 1000
-    # B站(Bilibili) 업로드 설정 (bilitool 관련 기능 제거됨)
+    # Bilibili 업로드 설정 (bilitool 관련 기능 제거됨)
     # bilibili_auto_upload: bool = False
     # bilibili_default_tid: int = 21  # 기본 파티션: 일상
     # bilibili_max_concurrent_uploads: int = 3
@@ -188,7 +188,7 @@ class ProcessingConfig:
 
 # @dataclass
 # class BilibiliConfig:
-#     """B站(Bilibili) 업로드 설정 (bilitool 관련 기능 제거됨)"""
+#     """Bilibili 업로드 설정 (bilitool 관련 기능 제거됨)"""
 #     auto_upload: bool = False
 #     default_tid: int = 21  # 기본 파티션: 일상
 #     max_concurrent_uploads: int = 3
@@ -279,7 +279,7 @@ class ConfigManager:
         return PathConfig()
     
     # def get_bilibili_config(self) -> BilibiliConfig:
-    #     """B站(Bilibili) 업로드 설정을 가져온다 (bilitool 관련 기능 제거됨)"""
+    #     """Bilibili 업로드 설정을 가져온다 (bilitool 관련 기능 제거됨)"""
     #     return BilibiliConfig(
     #         auto_upload=self.settings.bilibili_auto_upload,
     #         default_tid=self.settings.bilibili_default_tid,

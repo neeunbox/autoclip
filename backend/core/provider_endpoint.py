@@ -148,7 +148,7 @@ def locked_chat_url(provider: Optional[str], base_url: Optional[str] = None) -> 
     A stored URL whose host is in the catalog ``accepted_hosts`` (or the
     official host) is kept — 88API's previous host still works. OpenAI with a
     foreign stored URL stays as-is (legacy rows the UI already shows as
-    自定义兼容). DashScope with a dedicated Aliyun host keeps the existing
+    사용자 지정 호환). DashScope with a dedicated Aliyun host keeps the existing
     compatible-mode rewrite.
     """
     official = locked_preset_url(provider)

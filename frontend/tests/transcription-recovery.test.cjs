@@ -1580,12 +1580,12 @@ for (const [code, label] of [['whisper_not_installed', '자막 소스 선택'], 
 }
 
 test('R20 #167: an ordinary 422 shows the error line, not the gate dialog', async () => {
-  const view = await render({ readiness: async () => READY, importImpl: async () => { throw axios422('视频文件为空，请重新选择') } })
+  const view = await render({ readiness: async () => READY, importImpl: async () => { throw axios422('영상 파일이 비어 있습니다. 다시 선택해 주세요') } })
   await typeUrl(view.host, 'https://youtube.com/watch?v=one')
   await act(async () => { startButton(view.host).click() })
   await act(async () => {}); await act(async () => {}); await act(async () => {})
   assert.equal(view.host.querySelector('[role=alertdialog]'), null)
-  assert.equal(view.host.querySelector('[role=alert]').textContent, '视频文件为空，请重新选择')
+  assert.equal(view.host.querySelector('[role=alert]').textContent, '영상 파일이 비어 있습니다. 다시 선택해 주세요')
   act(() => view.root.unmount())
 })
 
@@ -1629,9 +1629,9 @@ test('R21 #166: drop and global paste during the re-probe cannot swap the source
   act(() => view.root.unmount())
 })
 
-test('R21 #177: 移除 is locked while waiting, and a failed import releases the lock', async () => {
+test('R21 #177: 제거 is locked while waiting, and a failed import releases the lock', async () => {
   const probe = hangingProbe()
-  const view = await render({ readiness: probe.readiness, importImpl: async () => { throw axios422('视频文件为空，请重新选择') }, dropZone: true })
+  const view = await render({ readiness: probe.readiness, importImpl: async () => { throw axios422('영상 파일이 비어 있습니다. 다시 선택해 주세요') }, dropZone: true })
   await dropFile(view.host, 'first.mp4')
   assert.equal(removeButton(view.host).disabled, false)
   await act(async () => { startButton(view.host).click() })
@@ -1640,7 +1640,7 @@ test('R21 #177: 移除 is locked while waiting, and a failed import releases the
   for (let i = 0; i < 3; i++) await act(async () => { probe.pending.shift()(new Error('down')) })
   await act(async () => {})
   assert.equal(view.calls.length, 1)
-  assert.equal(view.host.querySelector('[role=alert]').textContent, '视频文件为空，请重新选择')
+  assert.equal(view.host.querySelector('[role=alert]').textContent, '영상 파일이 비어 있습니다. 다시 선택해 주세요')
   assert.equal(removeButton(view.host).disabled, false, 'lock released after the failure')
   assert.equal(view.host.querySelector('textarea').disabled, false)
   assert.equal(startButton(view.host).disabled, false)
@@ -1652,7 +1652,7 @@ test('R21 #177: 移除 is locked while waiting, and a failed import releases the
 
 test('R22 #209: real paste-to-start: an idle paste swaps the source, a paste during submit is refused by the lock', async () => {
   const probe = hangingProbe()
-  const view = await render({ readiness: probe.readiness, importImpl: async () => { throw axios422('视频文件为空，请重新选择') }, dropZone: true, autostart: true })
+  const view = await render({ readiness: probe.readiness, importImpl: async () => { throw axios422('영상 파일이 비어 있습니다. 다시 선택해 주세요') }, dropZone: true, autostart: true })
   await dropFile(view.host, 'first.mp4')
   await act(async () => { [...view.host.querySelectorAll('button')].find(b => b.textContent === '실행 취소')?.click() })
   await act(async () => { startButton(view.host).click() })
@@ -1775,7 +1775,7 @@ test('R24 #232: a stalled download times out into retry (model download again) o
   act(() => view.root.unmount())
 })
 
-test('#349: from model_missing (no READY first): 一键安装 -> download -> done -> the import really goes out once, no second install prompt', async () => {
+test('#349: from model_missing (no READY first): 지금 설치 -> download -> done -> the import really goes out once, no second install prompt', async () => {
   const clock = fakeClock()
   let report = check('whisper_model_missing', { model: 'small' })
   const downloads = []
@@ -1817,7 +1817,7 @@ test('#353: the readiness list install button runs through the one recovery cont
   act(() => view.root.unmount())
 })
 
-test('#370: 下载转写模型 from the list without 生成成片 does not send an import when the download finishes', async () => {
+test('#370: 받아쓰기 모델 다운로드 from the list without 영상 생성 does not send an import when the download finishes', async () => {
   const clock = fakeClock()
   let report = check('whisper_model_missing', { model: 'small', repair: 'install_whisper' })
   const imports = []
@@ -1838,7 +1838,7 @@ test('#370: 下载转写模型 from the list without 生成成片 does not send 
   act(() => view.root.unmount())
 })
 
-test('#371: link_import_without_whisper background install runs through the controller and does not stay on 正在安装本地转写', async () => {
+test('#371: link_import_without_whisper background install runs through the controller and does not stay on 로컬 받아쓰기를 설치하는 중', async () => {
   const clock = fakeClock()
   let report = check('whisper_not_installed', { repair: 'install_whisper' })
   const installs = []
@@ -1920,7 +1920,7 @@ async function mount(confirmPlan, poll = {}) {
     '../../publish/connectorsApi': { connectorsApi: { getOverview: async () => { throw new Error('offline') } }, onConnectorsChanged: () => () => {} },
     'react-router-dom': { useNavigate: () => to => navs.push(to) },
     '../../ui': { Btn, Dialog: () => null, Row: ({ children }) => h('div', null, children), Segmented: () => null, fmtDuration: String },
-    './types': { defaultImportOptions: {}, goalLabels: { content: '콘텐츠 클립', highlight: '高光', promo: '推广' }, languages: [] },
+    './types': { defaultImportOptions: {}, goalLabels: { content: '콘텐츠 클립', highlight: '하이라이트', promo: '홍보' }, languages: [] },
     './ImportPreferences': { default: () => null },
     './api': { studioApi: { capabilities: async () => ({ visual_analysis: false, visual_model: '' }), confirmPlan, readiness: poll.readiness || (async () => null), readinessProbe: signal => (poll.readiness || (async () => null))(signal) }, ...realErrorText },
     '../../services/api': { speechApi: { installRuntime: async () => { installs.push('runtime'); return {} }, downloadModel: async m => { installs.push(m); return {} }, getRuntimeStatus: poll.runtime || (async () => ({ status: 'installing', progress: 0 })), getModels: poll.models || (async () => []) } },
@@ -1939,13 +1939,13 @@ async function mount(confirmPlan, poll = {}) {
 }
 const dialog = host => host.querySelector('[role=alertdialog]')
 
-test('R24 #281: 一键安装 on the confirm page carries a clean setup through runtime -> model download, then confirms again by itself', async () => {
+test('R24 #281: 지금 설치 on the confirm page carries a clean setup through runtime -> model download, then confirms again by itself', async () => {
   swallowed.length = 0
   const tc = (code, extra = {}) => ({ analysis_mode: 'subtitle', ready: false, checks: { transcription: { ok: false, code, repair: 'none', ...extra } } })
   const reports = [tc('whisper_installing'), tc('whisper_model_missing', { model: 'base' }), tc('whisper_model_downloading', { model: 'base' }), { analysis_mode: 'subtitle', ready: true, checks: { transcription: { ok: true, code: 'whisper_installed', repair: 'none' } } }]
   let polls = 0
   let confirms = 0
-  const view = await mount(async () => { confirms++; if (confirms === 1) throw axios422({ code: 'whisper_not_installed', message: '需要先安装本地转写：……' }) },
+  const view = await mount(async () => { confirms++; if (confirms === 1) throw axios422({ code: 'whisper_not_installed', message: '먼저 로컬 받아쓰기를 설치해야 합니다: ……' }) },
     { readiness: async () => reports[Math.min(polls++, reports.length - 1)], runtime: async () => ({ status: 'installing', progress: 40 }), models: async () => [{ name: 'base', status: 'downloading', downloadProgress: 60 }] })
   await view.confirm()
   assert.equal(dialog(view.host).getAttribute('aria-label'), '먼저 로컬 받아쓰기를 설치해야 합니다')
@@ -1968,7 +1968,7 @@ test('R24 #281: 一键安装 on the confirm page carries a clean setup through r
 for (const code of ['whisper_installing', 'whisper_model_downloading']) {
   test(`R23 #232: confirm refused with ${code} shows the wait prompt, never the install prompt`, async () => {
     swallowed.length = 0
-    const view = await mount(async () => { throw axios422({ code, message: '等待……' }) })
+    const view = await mount(async () => { throw axios422({ code, message: '기다리는 중……' }) })
     await view.confirm()
     assert.equal(dialog(view.host).getAttribute('aria-label'), '설치 완료를 기다리는 중')
     assert.equal(view.button('지금 설치'), undefined)
@@ -1979,10 +1979,10 @@ for (const code of ['whisper_installing', 'whisper_model_downloading']) {
 
 test('R23 #211: an uncoded failure keeps the plain error text and opens no prompt', async () => {
   swallowed.length = 0
-  const view = await mount(async () => { throw axios422('视觉模型不可用，请配置后重新确认；原素材已保留') })
+  const view = await mount(async () => { throw axios422('비전 모델을 사용할 수 없습니다. 설정한 뒤 다시 확인해 주세요. 원본 소스는 보존되었습니다') })
   await view.confirm()
   assert.equal(dialog(view.host), null)
-  assert.match(view.host.querySelector('.studio-error').textContent, /视觉模型不可用/)
+  assert.match(view.host.querySelector('.studio-error').textContent, /비전 모델을 사용할 수 없습니다/)
   assert.deepEqual(swallowed, [])
   view.unmount()
 })

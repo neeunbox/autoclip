@@ -158,12 +158,12 @@ class TitleGenerator:
                         # 로그에는 제목 길이만 남깁니다.
                         outline = clip.get('outline', {})
                         if isinstance(outline, dict):
-                            title = outline.get('title', '未知标题')
+                            title = outline.get('title', '제목 없음')
                         else:
                             title = str(outline)
                         logger.info("  > 제목 생성 outline_length=%s title_length=%s", len(title), len(generated_title))
                     else:
-                        clip['generated_title'] = clip.get('outline', f"片段_{clip_id}")  # outline을 fallback으로 사용
+                        clip['generated_title'] = clip.get('outline', f"클립_{clip_id}")  # outline을 fallback으로 사용
                         logger.warning("  > 제목을 찾거나 파싱하지 못해 원본 outline을 사용합니다")
                 
                 return chunk_clips

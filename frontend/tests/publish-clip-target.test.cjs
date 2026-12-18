@@ -10,7 +10,7 @@ const other = { id: 'other', project_id: 'project', title: 'Other clip' }
 const emptyCover = { ok: false, platform: 'bilibili', url: null }
 const existingCover = { ok: true, platform: 'bilibili', url: 'data:image/png;base64,' }
 const failure = (status, detail) => ({ response: { status, data: { detail } } })
-const missing = failure(404, '项目 project 没有切片 target')
+const missing = failure(404, '프로젝트 project에 클립 target가 없습니다')
 const button = label => [...host.querySelectorAll('button')].find(node => node.textContent === label)
 let browser, ui, root, host, router
 

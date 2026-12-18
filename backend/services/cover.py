@@ -33,8 +33,8 @@ logger = logging.getLogger(__name__)
 
 CONFIG_FILENAME = "cover.json"
 PLATFORMS = {
-    "bilibili": {"width": 1146, "height": 717, "model_w": 1280, "model_h": 720, "label": "B站横屏"},
-    "douyin": {"width": 1080, "height": 1920, "model_w": 720, "model_h": 1280, "label": "竖屏"},
+    "bilibili": {"width": 1146, "height": 717, "model_w": 1280, "model_h": 720, "label": "Bilibili 가로형"},
+    "douyin": {"width": 1080, "height": 1920, "model_w": 720, "model_h": 1280, "label": "세로형"},
 }
 CONTENT_TYPES = ("knowledge", "interview", "game", "vlog", "general")
 _jobs: dict[str, dict[str, Any]] = {}
@@ -102,7 +102,7 @@ def config_path() -> Path:
 def _text_model_key(provider: str, base_url: str) -> str:
     """이미지 생성 제공업체와 텍스트 모델이 같은 업체이면 그쪽 key를 재사용하므로 사용자가 다시 입력할 필요가 없습니다.
 
-    通义万相 ↔ 通义千问(dashscope), Seedream ↔ Seed(火山方舟),
+    통의만상 ↔ 통의천문(dashscope), Seedream ↔ Seed,
     OpenAI 호환 ↔ OpenAI 공식 / Infistar(API 주소로 판단).
     """
     try:
@@ -130,7 +130,7 @@ def _text_model_key(provider: str, base_url: str) -> str:
 def text_model_image_service() -> dict[str, str] | None:
     """「AI 분석 → 모델」의 현재 서비스 제공업체에 해당하는 이미지 생성 API: provider / base_url / api_key / 서비스 제공업체 이름.
 
-    通义千问 → 通义万相, Seed(火山方舟) → Seedream, OpenAI / Infistar → OpenAI 호환 images.
+    통의천문 → 통의만상, Seed → Seedream, OpenAI / Infistar → OpenAI 호환 images.
     DeepSeek, Kimi, GLM, Grok, 로컬 모델은 이미지 생성이 없으므로 None을 반환합니다(표지는 영상 프레임 캡처 사용).
     """
     try:
@@ -173,10 +173,10 @@ def verify_endpoint(cfg: "CoverConfig") -> dict[str, str]:
     if vision.get("base_url") and vision.get("model"):
         return {"provider": vision.get("provider", "openai"), "api_key": vision.get("api_key", ""), "base_url": vision["base_url"], "model": vision["model"]}
     if cfg.source == 'connections':
-        raise ImageError('未选择可用于封面校对的多模态模型，跳过校对')
+        raise ImageError('표지 검수에 쓸 멀티모달 모델을 선택하지 않아 검수를 건너뜁니다')
     chosen = default_ocr_model(cfg.provider, cfg.model, cfg.base_url, api_key=cfg.api_key)
     if not chosen:
-        raise ImageError('未选择可用于封面校对的多模态模型，跳过校对')
+        raise ImageError('표지 검수에 쓸 멀티모달 모델을 선택하지 않아 검수를 건너뜁니다')
     return {"provider": cfg.provider, "api_key": cfg.api_key, "base_url": cfg.base_url, "model": chosen}
 
 
@@ -338,7 +338,7 @@ def normalize_platform(platform: str | None) -> str:
 def split_title(title: str, *, max_lines: int = 2, max_chars: int = 18) -> list[str]:
     text = re.sub(r"\s+", " ", (title or "").strip())
     if not text:
-        return ["切片"]
+        return ["클립"]
     for sep in (" / ", "/", "｜", "|", "：", ":", "——", "—", "，", ","):
         if sep in text:
             parts = [p.strip() for p in text.split(sep) if p.strip()]
@@ -395,7 +395,7 @@ def extract_frame_jpeg(video_path: Path, at_sec: float = 0.5, *, max_width: int 
             proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="ignore", timeout=30)
         if proc.returncode != 0 or not out.exists() or out.stat().st_size <= 0:
             detail = (proc.stderr or proc.stdout or "").strip().splitlines()
-            raise CoverError("截帧失败" + (f"：{detail[-1]}" if detail else ""))
+            raise CoverError("프레임 캡처에 실패했습니다" + (f": {detail[-1]}" if detail else ""))
         return out.read_bytes()
 
 

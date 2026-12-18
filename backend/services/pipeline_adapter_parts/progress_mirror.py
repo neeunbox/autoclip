@@ -32,7 +32,7 @@ class TranscriptionProgress:
 
     - Project progress bar (home card, project page): SUBTITLE follows the audio across most of
       its band (10% → 24% of the whole bar) instead of sitting on fixed checkpoints.
-    - Studio (managed import): analysis shows 「正在生成字幕 · N%」 with N = processed / total audio.
+    - Studio (managed import): analysis shows 「자막 생성 중 · N%」 with N = processed / total audio.
     Writes are throttled to whole-percent steps at most every `interval` seconds.
     """
 

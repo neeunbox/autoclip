@@ -156,7 +156,7 @@ def _visible_goal_changes(tracks, frame_count):
             )
             if crossed:
                 changes.append({"before": index, "after": index + 1, "objective": label,
-                                "evidence": f"画面目标 {label[:100]}；状态读数 {old} → {new}，请核对转换。"})
+                                "evidence": f"화면 목표 {label[:100]}; 상태 값 {old} → {new}, 전환을 확인하세요."})
                 break
     return changes
 

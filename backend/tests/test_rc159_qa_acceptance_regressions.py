@@ -88,10 +88,10 @@ def test_cover_planner_avoids_quick_screening_cap_and_records_vision_failure(mon
 
     def failing_vision(content, config):
         seen_configs.append(dict(config))
-        raise intelligence.VisionRequestError("output_truncated", "视觉模型输出被截断", http_status=200)
+        raise intelligence.VisionRequestError("output_truncated", "비전 모델 출력이 잘렸습니다", http_status=200)
 
     monkeypatch.setattr(intelligence, "vision_call", failing_vision)
-    ctx = cover_planner.context("测试标题", "douyin", (1080, 1920), cb.Options(mode="editorial_edit"), locked=True)
+    ctx = cover_planner.context("테스트 제목", "douyin", (1080, 1920), cb.Options(mode="editorial_edit"), locked=True)
     token = llm_emit.set_degrade_count(0)
     try:
         with caplog.at_level(logging.WARNING):
@@ -193,7 +193,7 @@ def test_design_cover_placeholder_does_not_stamp_false_frame_sending_disabled(tm
     monkeypatch.setattr(framing, "detect_cuts", lambda *args: [])
     monkeypatch.setattr(cd, "_candidates", lambda *args, **kw: [(frame, 0.5, 8.0, True, 2.0)])
     monkeypatch.setattr(intelligence, "source_frame_analysis_allowed", lambda: False)
-    monkeypatch.setattr(publish_kit, "_scene_rows", lambda *a: [{"text": "测试标题", "start": 1.0, "end": 4.0}])
+    monkeypatch.setattr(publish_kit, "_scene_rows", lambda *a: [{"text": "테스트 제목", "start": 1.0, "end": 4.0}])
     monkeypatch.setattr("backend.services.publish_export._probe", lambda *a: {"width": 1280, "height": 720})
     monkeypatch.setattr(publish_kit, "_title_ok", lambda *a: True)
 
@@ -214,10 +214,10 @@ def test_design_cover_placeholder_does_not_stamp_false_frame_sending_disabled(tm
     )
 
     store.directory("p1").mkdir(parents=True)
-    store.write("p1", {"jobs": [{"job_id": "r1", "title": "测试标题"}]})
-    draft = {"scenes": [{"start": 0.0, "end": 6.0}], "title": "测试标题"}
+    store.write("p1", {"jobs": [{"job_id": "r1", "title": "테스트 제목"}]})
+    draft = {"scenes": [{"start": 0.0, "end": 6.0}], "title": "테스트 제목"}
 
-    publish_kit.design_cover("p1", None, draft, "r1", "douyin", "测试标题", "v1")
+    publish_kit.design_cover("p1", None, draft, "r1", "douyin", "테스트 제목", "v1")
     placeholder_meta = json.loads(publish_kit.cd_meta_path("p1", "r1", "douyin", "v1").read_text(encoding="utf-8"))
     assert placeholder_meta["result"] == "local_design"
     assert placeholder_meta["fallback_reason"] is None, "sync placeholder must not falsely report frame_sending_disabled"
@@ -257,12 +257,12 @@ def test_cloud_asr_logs_and_records_actual_provider_model_and_route(tmp_path, mo
         ct,
         "request_chunk",
         lambda client, connection, model, chunk, language: (
-            [{"begin_time": 0, "end_time": 1000, "text": "测试转写句子", "sentence_end": True}],
+            [{"begin_time": 0, "end_time": 1000, "text": "테스트 전사 문장", "sentence_end": True}],
             True,
         ),
     )
 
-    conn = ai.Connection(id="ds", name="阿里云百炼", provider="dashscope", api_key="sk-super-secret")
+    conn = ai.Connection(id="ds", name="알리바바 클라우드 바이롄", provider="dashscope", api_key="sk-super-secret")
     settings = ai.ModelSettings(
         connections=[conn],
         transcription=ai.Transcription(provider="cloud", connection_id="ds", model="qwen-audio-3.1-asr-flash"),

@@ -10,7 +10,7 @@ from backend.services import publish_export
 
 @pytest.mark.parametrize('duration', [0.4, 2])
 def test_plain_h264_is_not_a_cover_and_thumbnail_is_real_jpeg(tmp_path, duration):
-    video = tmp_path / '素材.mp4'
+    video = tmp_path / '소재.mp4'
     subprocess.run([get_ffmpeg_path(), '-v', 'error', '-f', 'lavfi', '-i',
                     f'color=c=red:s=160x90:d={duration}', '-c:v', 'libx264',
                     '-pix_fmt', 'yuv420p', '-y', str(video)], check=True, capture_output=True)

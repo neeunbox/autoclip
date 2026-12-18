@@ -37,7 +37,7 @@ download_tasks: dict = {}
 DEFAULT_SUBTITLE_LANGS = ["zh-Hans", "zh", "en"]
 DOWNLOAD_PROGRESS_START = 30.0
 DOWNLOAD_PROGRESS_END = 60.0
-_WHISPER_FALLBACK_ERR = "本地 Whisper 生成字幕失败。请到「设置 → 默认模型 → 语音转字幕」确认模型已下载，并检查视频有可播放的音轨。"
+_WHISPER_FALLBACK_ERR = "로컬 Whisper가 자막을 만들지 못했습니다. 「설정 → 기본 모델 → 음성을 자막으로」에서 모델이 다운로드되었는지 확인하고, 영상에 재생 가능한 오디오 트랙이 있는지 확인하세요."
 
 
 def get_subtitle_langs() -> list:

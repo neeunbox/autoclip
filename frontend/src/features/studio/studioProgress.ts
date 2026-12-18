@@ -189,7 +189,7 @@ export function studioRunProgress(input: StudioProgressInput, nowMs: number): St
 
   if (phase === 'screening') {
     // Postprocess does not advance yt-dlp's download percent. Do not keep painting that cap.
-    if ((analysis.message === '正在合并音视频' || analysis.message === '오디오와 영상 합치는 중')) {
+    if (analysis.message === '오디오와 영상 합치는 중') {
       return withEta({
         label: '오디오와 영상 합치는 중',
         percent: 0,
@@ -213,7 +213,7 @@ export function studioRunProgress(input: StudioProgressInput, nowMs: number): St
     }, input, nowMs, 'INGEST', phase)
   }
 
-  const transcribing = (analysis.message === '正在生成字幕' || analysis.message === '자막 생성 중')
+  const transcribing = analysis.message === '자막 생성 중'
   const stage = analysis.progress_stage || (transcribing ? 'SUBTITLE' : 'ANALYZE')
   const band = stageBand(stage)
   let reported: number | null = typeof analysis.progress_percent === 'number' ? analysis.progress_percent : null

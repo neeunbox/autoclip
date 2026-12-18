@@ -1,6 +1,6 @@
 # AutoClip 명령줄, MCP와 로컬 모델
 
-**简体中文** · [English](MCP.en.md) · [日本語](MCP.ja.md) · [한국어](MCP.ko.md) · [Español](MCP.es.md) · [Deutsch](MCP.de.md)
+**한국어(CLI·MCP)** · [English](MCP.en.md) · [日本語](MCP.ja.md) · [한국어](MCP.ko.md) · [Español](MCP.es.md) · [Deutsch](MCP.de.md)
 
 개발자를 위한 세 가지 사용법이며, 모두 데스크톱 앱과 같은 파이프라인, 같은 데이터 폴더를 그대로 씁니다.
 
@@ -42,12 +42,12 @@ MCP는 `start_quick_output`(ID를 바로 반환)과 `get_quick_output_status`(�
 최종 상태는 `completed` / `partial` / `failed`입니다. MCP 핸드셰이크 버전과 `get_version`은 모두 현재 설치된 패키지 버전과 같습니다.
 제작이 끝날 때까지 MCP 서비스를 켜 두세요. 제작 프로세스가 먼저 종료되면 조회 결과가 `interrupted`로 나오며, 이미 완성된 영상은 여전히 가져올 수 있습니다.
 
-세로 레이아웃 인자는 `auto` / `interview` / `podcast`입니다. 기본값은 더우인(抖音)·샤오훙수(小红书)가 인터뷰형, TikTok·Reels·Shorts가 팟캐스트형입니다.
+세로 레이아웃 인자는 `auto` / `interview` / `podcast`입니다. 기본값은 더우인·샤오훙수가 인터뷰형, TikTok·Reels·Shorts가 팟캐스트형입니다.
 직접 고르면 세로 레이아웃만 바뀌고, 중국어 플랫폼은 여전히 중국어, 영어 플랫폼은 여전히 영어이며, 가로는 16:9를 유지합니다. 중국어 전체 화면 자막은 두 줄씩 나눠 보여 줍니다.
 원본 전체 보존과 인물 프레이밍의 대체 규칙은 그대로 적용됩니다. 쓸 수 있는 인물 궤적이 없거나 원본 자막을 잘라낼 수 없으면 전체 화면을 유지합니다.
 
 지원 플랫폼 ID: `douyin`, `xiaohongshu`, `bilibili`, `tiktok`, `instagram_reels`, `youtube_shorts`, `youtube_long`.
-`reels`, `shorts`는 별칭입니다. `youtube_long`은 지금 최소 180초짜리 완전한 구간만 만들므로, 짧은 소재는 Shorts나 빌리빌리(B站)를 먼저 고르세요.
+`reels`, `shorts`는 별칭입니다. `youtube_long`은 지금 최소 180초짜리 완전한 구간만 만들므로, 짧은 소재는 Shorts나 빌리빌리를 먼저 고르세요.
 
 모델, AI 표지, 자동 엔딩은 데스크톱 설정을 함께 씁니다. 제작할 때는 진입점 하나만 실행하세요. 새 CLI / MCP demo는 별도 데이터 폴더를 권장하며,
 `autoclip --data-dir /path/to/demo-data produce ...` 또는 MCP 환경 변수 `AUTOCLIP_DATA_DIR`로 지정합니다.
@@ -94,7 +94,7 @@ autoclip --version
 패키지를 설치하지 않아도 쓸 수 있습니다: `python -m backend.cli ...`(저장소 루트에서).
 
 ffmpeg가 PATH에 있어야 합니다(`brew install ffmpeg`). 자막이 없는 영상은 로컬 Whisper가 필요합니다: `pip install faster-whisper`,
-또는 데스크톱 앱의 설정 → 기본 모델 → 음성 자막 변환(「设置 → 默认模型 → 语音转字幕」)에서 한 번에 설치(둘이 모델 폴더를 함께 씀).
+또는 데스크톱 앱의 설정 → 기본 모델 → 음성 자막 변환에서 한 번에 설치(둘이 모델 폴더를 함께 씀).
 
 먼저 점검:
 
@@ -310,7 +310,7 @@ smithery mcp publish ./dist/autoclip-mcp.mcpb -n io.github.zhouxiaoka/autoclip-m
 | `ollama` | `http://localhost:11434/v1` | `qwen2.5:7b` | `ollama pull qwen2.5:7b`. 중국어 자막 분석 결과가 안정적 |
 | `lmstudio` | `http://localhost:1234/v1` | (서버가 내놓는 목록 기준) | LM Studio에서 모델을 불러오고 Local Server 시작 |
 
-**설정 페이지**: 모델 제공자 드롭다운에 Ollama(로컬)(「Ollama（本地）」), LM Studio(로컬)(「LM Studio（本地）」)이 추가되었습니다. 고르면 서비스 주소(포트 / 랜 기기로 변경 가능)가 보이고,
+**설정 페이지**: 모델 제공자 드롭다운에 Ollama(로컬), LM Studio(로컬)이 추가되었습니다. 고르면 서비스 주소(포트 / 랜 기기로 변경 가능)가 보이고,
 `/v1/models`를 자동으로 가져와 고를 수 있는 모델을 보여 주며, API Key는 숨깁니다. 클라우드 provider로 다시 바꾸면 모델 이름이 그 provider의 기본값으로 자동 복원됩니다.
 
 **백엔드**: `settings.json`의 `llm_provider`에 `ollama` / `lmstudio`를 저장하고, `LLMManager._apply_local_preset`이 불러올 때

@@ -24,7 +24,7 @@ def test_json_salvage_recovers_fenced_trailing_comma_unescaped_newlines_and_trun
     {
       "start": 0,
       "end": 3,
-      "title": "第一段完整观点\n带换行",
+      "title": "첫 번째 완결된 관점\n줄바꿈 포함",
       "score": 0.91,
     },
   ],
@@ -34,20 +34,20 @@ Hope this helps!"""
     parsed = json_salvage.salvage_json_payload(dirty)
     assert isinstance(parsed, dict)
     assert len(parsed["clips"]) == 1
-    assert "第一段完整观点" in parsed["clips"][0]["title"]
+    assert "첫 번째 완결된 관점" in parsed["clips"][0]["title"]
 
     # 2. Truncated mid-array after 2 complete objects (typical Gemini/Ollama max_tokens cutoff)
     truncated = (
         '{"clips": ['
-        '{"start": 0, "end": 2, "title": "第一个完整片段", "score": 0.9}, '
-        '{"start": 3, "end": 5, "title": "第二个完整片段", "score": 0.85}, '
-        '{"start": 6, "end": 9, "title": "第三个被截断'
+        '{"start": 0, "end": 2, "title": "첫 번째 완전한 구간", "score": 0.9}, '
+        '{"start": 3, "end": 5, "title": "두 번째 완전한 구간", "score": 0.85}, '
+        '{"start": 6, "end": 9, "title": "세 번째는 잘림'
     )
     salvaged = json_salvage.salvage_json_payload(truncated)
     assert isinstance(salvaged, dict)
     assert len(salvaged["clips"]) == 2
-    assert salvaged["clips"][0]["title"] == "第一个完整片段"
-    assert salvaged["clips"][1]["title"] == "第二个完整片段"
+    assert salvaged["clips"][0]["title"] == "첫 번째 완전한 구간"
+    assert salvaged["clips"][1]["title"] == "두 번째 완전한 구간"
 
     # 3. Pure garbage still fails loudly
     with pytest.raises(ValueError):
@@ -56,24 +56,24 @@ Hope this helps!"""
 
 def test_editorial_v2_and_clip_finder_parse_salvage_truncated_json_strings() -> None:
     subtitles = [
-        {"index": 1, "start_time": "00:00:00,000", "end_time": "00:00:12,000", "text": "为什么很多产品在第一周就流失了大量用户？"},
-        {"index": 2, "start_time": "00:00:12,200", "end_time": "00:00:26,000", "text": "因为它们在用户看到价值之前就设置了很重的安装门槛。"},
-        {"index": 3, "start_time": "00:00:26,400", "end_time": "00:00:42,000", "text": "当我们把安装步骤延后到真正需要时，首单转化直接翻倍。"},
+        {"index": 1, "start_time": "00:00:00,000", "end_time": "00:00:12,000", "text": "왜 많은 제품이 첫 주에 사용자를 대거 잃을까요?"},
+        {"index": 2, "start_time": "00:00:12,200", "end_time": "00:00:26,000", "text": "사용자가 가치를 보기도 전에 무거운 설치 장벽을 세웠기 때문입니다."},
+        {"index": 3, "start_time": "00:00:26,400", "end_time": "00:00:42,000", "text": "설치 단계를 정말 필요한 때로 미루자 첫 구매 전환이 곧바로 두 배가 됐습니다."},
     ]
     doc = build_discourse_document(subtitles, video_path=None)
     truncated = (
         '```json\n{"clips": ['
-        '{"start": 0, "end": 2, "title": "消除首分钟门槛", "thesis": "先给价值再装组件", "standalone_score": 0.92}, '
-        '{"start": 1, "title": "截断'
+        '{"start": 0, "end": 2, "title": "첫 1분의 장벽 없애기", "thesis": "가치를 먼저 주고 구성 요소는 나중에 설치", "standalone_score": 0.92}, '
+        '{"start": 1, "title": "잘림'
     )
     cands = _parse_window_candidates(truncated, 0, 2, doc, window_index=0)
     assert len(cands) == 1
-    assert cands[0].title == "消除首分钟门槛"
+    assert cands[0].title == "첫 1분의 장벽 없애기"
 
     rows = [{"start": r.start, "end": r.end, "text": r.text} for r in doc.rows]
     v1_clips = clip_finder._parse(truncated, 0, 2, rows, profile_for(doc.total_sec))
     assert len(v1_clips) == 1
-    assert v1_clips[0]["title"] == "消除首分钟门槛"
+    assert v1_clips[0]["title"] == "첫 1분의 장벽 없애기"
 
 
 def test_memory_guard_clamps_whisper_threads_under_low_ram(monkeypatch) -> None:
@@ -155,8 +155,8 @@ def test_content_drafts_rescues_empty_drafts_with_local_quick_cut_when_srt_exist
     video = tmp_path / "talk.mp4"
     video.write_bytes(b"fake-video")
     (tmp_path / "input.srt").write_text(
-        "1\n00:00:00,000 --> 00:00:15,000\n第一句完整讲解内容。\n\n"
-        "2\n00:00:15,200 --> 00:00:32,000\n第二句完整讲解内容，给出核心结论。\n",
+        "1\n00:00:00,000 --> 00:00:15,000\n첫 번째 완전한 설명입니다.\n\n"
+        "2\n00:00:15,200 --> 00:00:32,000\n두 번째 완전한 설명으로 핵심 결론을 제시합니다.\n",
         encoding="utf-8",
     )
 

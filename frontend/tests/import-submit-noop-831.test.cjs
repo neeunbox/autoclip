@@ -9,7 +9,7 @@ test('#831: importUrlKind & extractImportUrl reject unsupported platforms while 
   assert.equal(paste.importUrlKind('https://www.douyin.com/video/12345'), null)
   assert.equal(paste.importUrlKind('https://www.xiaohongshu.com/explore/abc'), null)
   assert.equal(paste.extractImportUrl('https://www.douyin.com/video/12345'), null)
-  assert.equal(paste.extractImportUrl('【标题】 https://b23.tv/abc123'), 'https://b23.tv/abc123')
+  assert.equal(paste.extractImportUrl('【제목】 https://b23.tv/abc123'), 'https://b23.tv/abc123')
   assert.equal(paste.importUrlKind('https://youtu.be/dQw4w9WgXcQ'), 'youtube')
 })
 

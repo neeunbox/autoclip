@@ -176,7 +176,7 @@ class Connection(CustomRequestOptions):
             if parsed.scheme not in ('http', 'https') or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
                 raise ValueError('키나 쿼리 파라미터가 없는 HTTP(S) API 주소를 입력해 주세요')
             if is_console_host(parsed.hostname):
-                raise ValueError('这是控制台或官网地址，不是模型接口')
+                raise ValueError('콘솔 또는 홈페이지 주소이며 모델 API 엔드포인트가 아닙니다')
         return value
 
     @model_validator(mode='after')
@@ -926,13 +926,13 @@ def migrate_legacy() -> ModelSettings:
     vision = None
     if v.get('mode') == 'custom' and v.get('base_url') and v.get('model'):
         try:
-            connection = Connection(id='legacy-vision', name='视觉服务', base_url=v['base_url'], api_key=v.get('api_key', ''))
+            connection = Connection(id='legacy-vision', name='비전 서비스', base_url=v['base_url'], api_key=v.get('api_key', ''))
             vision, warning = _legacy_assignment(connection, v.get('model') or '', 'vision', 'multimodal')
             connections.append(connection)
             if warning:
                 migration_warnings.append(warning)
         except ValidationError:
-            salvaged = try_connection(id='legacy-vision', name='视觉服务', base_url='', api_key=v.get('api_key', ''))
+            salvaged = try_connection(id='legacy-vision', name='비전 서비스', base_url='', api_key=v.get('api_key', ''))
             if salvaged:
                 vision, _warning = _legacy_assignment(salvaged, '', 'vision', 'multimodal')
                 connections.append(salvaged)
@@ -957,7 +957,7 @@ def migrate_legacy() -> ModelSettings:
                         'gemini': 'gemini', 'grok': 'grok', 'glm': 'glm'}.get(cfg.provider, 'openai')
                 try:
                     connection = Connection(
-                        id='legacy-cover', name='封面服务', provider=kind,
+                        id='legacy-cover', name='표지 서비스', provider=kind,
                         api_key=cfg.api_key,
                         image_api='auto' if kind in {'gemini', 'grok', 'glm'} else cfg.provider,
                         base_url=cfg.base_url if kind != 'dashscope' else '',
@@ -969,7 +969,7 @@ def migrate_legacy() -> ModelSettings:
                         migration_warnings.append(warning)
                 except ValidationError:
                     salvaged = try_connection(
-                        id='legacy-cover', name='封面服务', provider=kind,
+                        id='legacy-cover', name='표지 서비스', provider=kind,
                         api_key=cfg.api_key,
                         image_api='auto' if kind in {'gemini', 'grok', 'glm'} else cfg.provider,
                         base_url='',

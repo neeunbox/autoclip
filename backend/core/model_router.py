@@ -31,19 +31,19 @@ _CLOUD_ASR_DEFAULTS: dict[str, tuple[str, ...]] = {
 }
 
 _PROVIDER_DISPLAY_NAMES: dict[str, str] = {
-    "dashscope": "阿里云百炼",
+    "dashscope": "알리바바 클라우드 바이롄",
     "deepseek": "DeepSeek",
     "openai": "OpenAI",
     "gemini": "Google Gemini",
     "openrouter": "OpenRouter",
-    "siliconflow": "硅基流动",
+    "siliconflow": "SiliconFlow",
     "moonshot": "Moonshot",
-    "zhipu": "智谱清言",
-    "volcengine": "火山方舟",
+    "zhipu": "Zhipu",
+    "volcengine": "화산방주",
     "ollama": "Ollama",
     "lmstudio": "LM Studio",
     "chatgpt_subscription": "ChatGPT",
-    "compatible": "自定义服务商",
+    "compatible": "사용자 지정 제공업체",
 }
 
 _NON_FALLBACK_CODES = frozenset({

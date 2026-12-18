@@ -78,8 +78,8 @@ def test_clip_finder_halves_deeply_on_groq_413_without_rate_limit_retry(monkeypa
                 {
                     "start_row": first_idx,
                     "end_row": last_idx,
-                    "title": f"片段 {first_idx}",
-                    "reason": "完整片段",
+                    "title": f"클립 {first_idx}",
+                    "reason": "온전한 클립",
                     "score": 0.9,
                 }
             ]
@@ -104,7 +104,7 @@ def test_editorial_v2_narrative_finder_halves_deeply_on_groq_413(monkeypatch):
         {
             "start_time": clip_finder.to_srt_time(float(i * 5)),
             "end_time": clip_finder.to_srt_time(float(i * 5 + 4.5)),
-            "text": f"第{i}句完整观点内容用于测试长窗口切分与缩窗逻辑，阐述核心论据与结论。",
+            "text": f"{i}번째 문장은 긴 창을 나누고 줄이는 로직을 시험하는 온전한 관점입니다.",
         }
         for i in range(64)
     ]
@@ -129,8 +129,8 @@ def test_editorial_v2_narrative_finder_halves_deeply_on_groq_413(monkeypatch):
                     "end_row": last_idx,
                     "opening_quote": rows[first_idx].text[:10],
                     "closing_quote": rows[last_idx].text[-10:],
-                    "title": f"观点 {first_idx}",
-                    "premise": "核心论点完整阐述",
+                    "title": f"관점 {first_idx}",
+                    "premise": "핵심 논점을 온전히 설명함",
                     "arc_type": "argument",
                     "editorial_score": 8.5,
                 }

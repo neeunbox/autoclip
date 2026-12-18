@@ -517,10 +517,10 @@ async def get_current_provider():
     """현재 제공자 정보 가져오기"""
     try:
         # LLM 매니저의 실제 상태를 기준으로 한다(설정 페이지에서 저장한 settings.json을 읽기 때문),
-        # dashscope를 고정으로 반환하지 않는다. 그러면 설정 페이지를 열 때마다 "되돌아가" 통의천문(通义千问)이 선택되어 버린다.
+        # dashscope를 고정으로 반환하지 않는다. 그러면 설정 페이지를 열 때마다 "되돌아가" 통의천문이 선택되어 버린다.
         from backend.core.llm_manager import get_llm_manager
         info = get_llm_manager().get_current_provider_info()
-        display_name = info.get("display_name") or info.get("provider") or "阿里通义千问"
+        display_name = info.get("display_name") or info.get("provider") or "알리바바 통의천문"
         provider_info = {
             "provider": info.get("provider") or "dashscope",
             "model": info.get("model") or "qwen-plus",

@@ -136,7 +136,7 @@ async def upload_import_queue_source(
                 507,
                 {
                     "code": "queue_disk_low",
-                    "message": "磁盘空间不足，无法安全保存这份队列素材",
+                    "message": "디스크 공간이 부족하여 대기열 소재를 안전하게 저장할 수 없습니다",
                 },
             )
         available_for_upload = max(0, disk.free - disk_reserve)
@@ -151,7 +151,7 @@ async def upload_import_queue_source(
                             507,
                             {
                                 "code": "queue_disk_low",
-                                "message": "磁盘空间不足，无法安全保存这份队列素材",
+                                "message": "디스크 공간이 부족하여 대기열 소재를 안전하게 저장할 수 없습니다",
                             },
                         )
                     size += len(chunk)
@@ -168,7 +168,7 @@ async def upload_import_queue_source(
                     507,
                     {
                         "code": "queue_disk_low",
-                        "message": "磁盘空间不足，无法安全保存这份队列素材",
+                        "message": "디스크 공간이 부족하여 대기열 소재를 안전하게 저장할 수 없습니다",
                     },
                 )
             queued = _queue_call(

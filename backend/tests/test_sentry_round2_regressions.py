@@ -191,13 +191,13 @@ def test_publisher_expected_errors_log_warning_not_exception(monkeypatch, caplog
     monkeypatch.setattr(
         bilibili_publisher,
         "publish_clip",
-        lambda _req: (_ for _ in ()).throw(bilibili_publisher.BilibiliError("登录已过期", 401)),
+        lambda _req: (_ for _ in ()).throw(bilibili_publisher.BilibiliError("Bilibili 로그인 상태가 만료되었습니다", 401)),
     )
     req_b = MagicMock(project_id="p1", clip_id="c1")
     with caplog.at_level(logging.WARNING, logger=bilibili_publisher.logger.name):
         bilibili_publisher._run_job("jb1", req_b)
     assert recorded_b["status"] == "failed"
-    assert "登录已过期" in recorded_b["error"]
+    assert "Bilibili 로그인 상태가 만료되었습니다" in recorded_b["error"]
     assert not any(r.levelno >= logging.ERROR for r in caplog.records)
 
 

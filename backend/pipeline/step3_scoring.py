@@ -22,7 +22,7 @@ MIN_SCORE_OVERRIDE: Optional[float] = None
 
 
 def resolve_min_score_threshold() -> float:
-    """명시적 오버라이드 > 설정 페이지의 「最低评分阈值」(settings.json, 핫 리로드) > 코드 기본값 0.7.
+    """명시적 오버라이드 > 설정 페이지의 「최소 점수 기준」(settings.json, 핫 리로드) > 코드 기본값 0.7.
     설정 페이지의 그 값은 예전에는 API 프로세스의 메모리만 바꿨고, 파이프라인은 한 번도 읽지 않았습니다."""
     if MIN_SCORE_OVERRIDE is not None:
         return float(MIN_SCORE_OVERRIDE)

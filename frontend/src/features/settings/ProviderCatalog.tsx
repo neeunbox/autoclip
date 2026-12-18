@@ -282,7 +282,7 @@ export default function ProviderCatalog({
       {CATALOG_GROUPS.map(group => {
         const rows = groups[group]
         if (!rows.length) return null
-        // OhMyGame models-settings.tsx 175–182：「更多服务商 (N)」은 독립된 접이식 막대로, 기본은 접혀 있고 펼쳐야 목록이 렌더링된다.
+        // OhMyGame models-settings.tsx 175–182：「서비스 더 보기 (N)」은 독립된 접이식 막대로, 기본은 접혀 있고 펼쳐야 목록이 렌더링된다.
         if (group === 'more') {
           return (
             <section key={group} className="ac-provider-group" data-provider-group={group} data-expanded={expandMore ? '1' : '0'}>

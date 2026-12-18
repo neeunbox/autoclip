@@ -61,7 +61,7 @@ test('private visibility only adds the documented fields for the selected platfo
 })
 
 test('api errors prefer the server detail over a generic message', () => {
-  assert.equal(readApiDetail({ response: { data: { detail: '没有配置' } } }, '실패'), '没有配置')
+  assert.equal(readApiDetail({ response: { data: { detail: '설정되지 않았습니다' } } }, '실패'), '설정되지 않았습니다')
   assert.equal(readApiDetail({ response: { data: { detail: [{ msg: 'a' }, { msg: 'b' }] } } }, '실패'), 'a；b')
   assert.equal(readApiDetail({ message: 'network' }, '실패'), 'network')
   assert.equal(readApiDetail(null, '실패'), '실패')
@@ -116,23 +116,23 @@ test('week plan ranks by score, skips clips already sent, and leaves an occupied
   const plain = (value) => JSON.parse(JSON.stringify(value))
   const plan = planWeek(
     [
-      { id: 'low', title: '低分', score: 0.4 },
-      { id: 'high', title: '高分', score: 0.9 },
-      { id: 'busy', title: '已发', score: 1 },
-      { id: 'mid', title: '中分', score: 0.7 },
-      { id: 'again', title: '再发', score: 0.95 },
+      { id: 'low', title: '낮은 점수', score: 0.4 },
+      { id: 'high', title: '높은 점수', score: 0.9 },
+      { id: 'busy', title: '게시됨', score: 1 },
+      { id: 'mid', title: '중간 점수', score: 0.7 },
+      { id: 'again', title: '다시 게시', score: 0.95 },
     ],
     [
-      { clip_id: 'busy', status: 'completed', title: '已发' },
-      { clip_id: 'again', status: 'cancelled', title: '再发' },
-      { clip_id: 'wed', status: 'scheduled', title: '周三已排', scheduled_date: '2026-09-23T09:00:00' },
+      { clip_id: 'busy', status: 'completed', title: '게시됨' },
+      { clip_id: 'again', status: 'cancelled', title: '다시 게시' },
+      { clip_id: 'wed', status: 'scheduled', title: '수요일 예약됨', scheduled_date: '2026-09-23T09:00:00' },
     ],
     now,
   ).map((slot) => ({ stamp: slot.stamp, state: slot.state, clipId: slot.clipId, title: slot.title }))
   assert.deepEqual(plain(plan), [
-    { stamp: '2026-09-21T09:00:00', state: 'new', clipId: 'again', title: '再发' },
-    { stamp: '2026-09-23T09:00:00', state: 'taken', clipId: 'wed', title: '周三已排' },
-    { stamp: '2026-09-25T09:00:00', state: 'new', clipId: 'high', title: '高分' },
+    { stamp: '2026-09-21T09:00:00', state: 'new', clipId: 'again', title: '다시 게시' },
+    { stamp: '2026-09-23T09:00:00', state: 'taken', clipId: 'wed', title: '수요일 예약됨' },
+    { stamp: '2026-09-25T09:00:00', state: 'new', clipId: 'high', title: '높은 점수' },
   ])
 })
 

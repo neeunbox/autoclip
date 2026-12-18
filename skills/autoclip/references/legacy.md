@@ -69,7 +69,7 @@ autoclip publish --status <request_id>
 
 ## 자주 묻는 질문
 
-- 자막이 없어 처음에 아주 느림: Whisper가 모델을 내려받아야 합니다. `check_environment`에서 `whisper.ok=false`이면 사용자에게 데스크톱「설정 → 기본 모델 → 음성→자막」(「设置 → 默认模型 → 语音转字幕」)에서 설치하게 하거나 `srt_path`를 넘깁니다.
+- 자막이 없어 처음에 아주 느림: Whisper가 모델을 내려받아야 합니다. `check_environment`에서 `whisper.ok=false`이면 사용자에게 데스크톱「설정 → 기본 모델 → 음성→자막」에서 설치하게 하거나 `srt_path`를 넘깁니다.
 - 모델에 연결되지 않음: `check_environment`의 `llm.error`를 봅니다. `ollama`에 닿지 않으면 `ollama serve`와 `ollama pull qwen2.5:7b`를 안내합니다. 클라우드 key가 없으면 사용자에게 데스크톱 설정에 입력하게 하거나 `AUTOCLIP_API_KEY`를 설정합니다.
 - 클립이 0개: `min_score`를 0.5로 낮춥니다. 그래도 0개면 내용이 하이라이트로 자르기에 맞지 않는다는 뜻입니다.
 - 로컬 주소가 시스템 프록시에 막혀 502: AutoClip은 localhost와 내부망에 대해 프록시를 우회합니다.

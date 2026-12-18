@@ -11,7 +11,7 @@ from backend.core.upstream_errors import classify_upstream_error
 from .mask import redact_text
 
 _STATUS = re.compile(r'(?:Error code|status(?:[_ ]code)?|HTTP)\D+(\d{3})\b', re.I)
-_FAIL_LINE = re.compile(r'(OpenAI调用失败|Gemini调用失败|API调用失败|Error code:\s*\d{3}).*', re.I)
+_FAIL_LINE = re.compile(r'(OpenAI 호출 실패|Gemini 호출 실패|LLM 호출 실패|Error code:\s*\d{3}).*', re.I)
 
 
 def http_status_of(value: Any) -> int | None:

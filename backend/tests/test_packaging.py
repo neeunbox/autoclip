@@ -62,14 +62,14 @@ def test_malformed_segments_fall_back_to_line_translation_never_the_source_langu
 
 def test_an_english_platform_never_shows_a_chinese_fallback_title():
     def unavailable(*_):
-        raise ValueError('文字模型不可用')
+        raise ValueError('텍스트 모델을 사용할 수 없음')
     result = packaging.build_packaging({'title': '好的投资人像飞行教练', 'hook': ''}, LINES, platform_strategy('tiktok'), call=unavailable)
     assert result['title_lines'] == [] and all(not packaging.CJK.search(c['text']) for c in result['cues'])
 
 
 def test_model_unavailable_never_blocks_output_and_keeps_english_titles_whole():
     def unavailable(*_):
-        raise ValueError('文字模型不可用')
+        raise ValueError('텍스트 모델을 사용할 수 없음')
     result = packaging.build_packaging(DRAFT, LINES, platform_strategy('douyin'), call=unavailable)
     assert result['fallback'] is True and result['title_lines'] == ['Great investors are flight', 'instructors']
 
@@ -101,7 +101,7 @@ def test_burned_foreign_captions_still_get_audience_captions_without_the_origina
 
 
 @pytest.mark.parametrize('lines, burned_language, platform, expect', [
-    # Chinese talk with Chinese captions in the picture (TIM × 罗永浩).
+    # Chinese talk with Chinese captions in the picture (TIM × 뤄융하오).
     ([{'start': 0.0, 'end': 3.0, 'text': '这是一个中文字幕，内容比较长一些'}], 'zh', 'douyin', None),
     ([{'start': 0.0, 'end': 3.0, 'text': '这是一个中文字幕，内容比较长一些'}], 'zh', 'tiktok', 'This is a subtitle'),
     # Japanese talk with English captions in the picture (Kojima × WIRED).

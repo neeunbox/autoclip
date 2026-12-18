@@ -1,8 +1,8 @@
 """
-设置端点在非桌面模式（Docker / 本地脚本）下必须可用（issue #100）。
+설정 엔드포인트는 데스크톱이 아닌 모드(Docker / 로컬 스크립트)에서도 쓸 수 있어야 한다(issue #100).
 
-以前 GET/PUT /settings、/test-api、/current-provider 等都被 check_desktop_mode() 拦成 400，
-Docker 用户只能改 .env。这里直接调用端点函数验证：读、写、热重载、环境变量回显都能走通。
+예전에는 GET/PUT /settings, /test-api, /current-provider 등이 모두 check_desktop_mode()에 막혀 400이 되어
+Docker 사용자는 .env만 고칠 수 있었다. 여기서는 엔드포인트 함수를 직접 호출해 읽기, 쓰기, 핫 리로드, 환경 변수 표시가 모두 되는지 확인한다.
 """
 
 import asyncio
@@ -35,7 +35,7 @@ def web_mode(monkeypatch, tmp_path):
         database_url=f"sqlite:///{tmp_path / 'autoclip.db'}",
     ))
 
-    # LLM 管理器读同一份 settings.json，且不碰真实用户目录
+    # LLM 관리자는 같은 settings.json을 읽고 실제 사용자 폴더는 건드리지 않는다
     monkeypatch.setattr(manager_module.config_sync_service, "is_sync_needed", lambda: False)
     manager = manager_module.LLMManager(settings_file=tmp_path / "settings.json")
     monkeypatch.setattr(manager_module, "get_llm_manager", lambda: manager)
@@ -72,7 +72,7 @@ def test_get_settings_works_without_desktop_mode(web_mode):
 
 
 def test_get_settings_reflects_env_config_before_first_save(web_mode, monkeypatch):
-    """Docker 用户在 .env 里写了 LLM_PROVIDER=gemini，设置页首屏就该显示 Gemini，而不是通义千问"""
+    """Docker 사용자가 .env에 LLM_PROVIDER=gemini를 쓰면 설정 페이지 첫 화면에는 통의천문이 아니라 Gemini가 보여야 한다"""
     settings_api, _, manager = web_mode
     monkeypatch.setenv("LLM_PROVIDER", "gemini")
     monkeypatch.setenv("API_MODEL_NAME", "gemini-2.5-flash")
@@ -102,7 +102,7 @@ def test_update_then_get_roundtrip_and_manager_reload(web_mode):
     assert reloaded.api.api_provider == "gemini"
     assert reloaded.api.api_model == "gemini-2.5-flash"
 
-    # API 进程内的 LLM 管理器立刻切换；worker 进程靠 mtime 走同一条重载逻辑
+    # API 프로세스의 LLM 관리자는 즉시 바뀌고, worker 프로세스는 mtime으로 같은 다시 읽기 로직을 탄다
     info = manager.get_current_provider_info()
     assert info["provider"] == "gemini"
     assert info["model"] == "gemini-2.5-flash"
@@ -122,7 +122,7 @@ def test_test_api_endpoint_no_longer_requires_desktop_mode(web_mode):
     settings_api, _, _ = web_mode
     request = settings_api.TestApiRequest(provider="gemini", api_key="short")
 
-    # 走到了业务校验（key 过短），而不是被 400 拦在门外
+    # 400으로 문전에서 막히지 않고 업무 검증(key가 너무 짧음)까지 도달했다
     result = asyncio.run(settings_api.test_api_connection(request))
 
     assert result["success"] is False

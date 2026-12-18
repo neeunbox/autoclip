@@ -33,7 +33,7 @@ class ExternalSceneSpec(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     start: float = Field(ge=0)
     end: float = Field(gt=0)
-    label: str = Field(default="片段", max_length=120)
+    label: str = Field(default="클립", max_length=120)
 
     @model_validator(mode="after")
     def valid_range(self):

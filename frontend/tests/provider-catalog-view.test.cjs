@@ -77,7 +77,7 @@ test('search matches display names and capability filter hides other types', () 
   const image = view.filterCatalog('', 'image')
   assert.ok(image.some(row => row.id === 'apimart'))
   assert.deepEqual(view.catalogPreset('apimart').capabilities, ['language', 'image', 'video'])
-  assert.equal(view.filterCatalog('没有这家', 'all').length, 0)
+  assert.equal(view.filterCatalog('없는 제공자', 'all').length, 0)
 })
 
 test('more stays collapsed until search or a capability filter is on', () => {

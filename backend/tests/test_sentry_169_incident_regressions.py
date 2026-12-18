@@ -204,7 +204,7 @@ def test_preflight_llm_converts_require_analysis_value_error_to_llm_not_configur
     monkeypatch.setattr(
         llm_manager,
         "get_llm_manager",
-        lambda: (_ for _ in ()).throw(ValueError("分析模型配置需要修复")),
+        lambda: (_ for _ in ()).throw(ValueError("분석 모델 설정을 복구해야 합니다")),
     )
 
     with pytest.raises(PipelineFailure) as exc_info:

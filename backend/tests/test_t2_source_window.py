@@ -23,7 +23,7 @@ def test_planning_duration_uses_window(source, monkeypatch):
     })
     monkeypatch.setattr(planning, '_local_recommendation', lambda *a, **k: (
         None,
-        planning.Recommendation(content_type='talk', goal='content', reason='访谈', confidence=0.8,
+        planning.Recommendation(content_type='talk', goal='content', reason='인터뷰', confidence=0.8,
                                 aspect='original', duration=30, suggested_goals=['content']),
     ))
     monkeypatch.setattr(planning, '_require_local_transcription', lambda *a, **k: None)

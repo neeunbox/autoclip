@@ -22,7 +22,7 @@ function renderCloud(saveResult) {
   const settings = {
     saved: true, migration_warnings: [],
     connections: [{
-      id: 'ds', name: '百炼', provider: 'dashscope',
+      id: 'ds', name: '바이롄', provider: 'dashscope',
       base_url: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
       api_key: 'sk-test', has_key: true, validation_status: 'unchecked',
       image_api: 'auto', image_base_url: '',

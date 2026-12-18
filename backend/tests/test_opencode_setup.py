@@ -1,4 +1,4 @@
-"""opencode 接入：配置路径 / 合并写入 / JSONC 与失败保护。全部落在 tmp_path，不碰真实用户配置。"""
+"""opencode 연동: 설정 경로 / 병합 쓰기 / JSONC와 실패 보호. 모두 tmp_path에 쓰며 실제 사용자 설정은 건드리지 않습니다."""
 import json
 import os
 import subprocess
@@ -62,7 +62,7 @@ def test_second_run_unchanged(tmp_path):
 
 def test_jsonc_config_not_touched_without_force(tmp_path):
     target = tmp_path / "opencode.json"
-    original = '{\n  // opencode 支持注释\n  "mcp": {},\n}\n'
+    original = '{\n  // opencode는 주석을 지원함\n  "mcp": {},\n}\n'
     target.write_text(original, encoding="utf-8")
 
     report = opencode_setup.install_opencode(target, server=SERVER)
@@ -79,10 +79,10 @@ def test_jsonc_config_not_touched_without_force(tmp_path):
 
 def test_broken_config_never_overwritten(tmp_path):
     target = tmp_path / "opencode.json"
-    target.write_text("{不是 JSON", encoding="utf-8")
+    target.write_text("{JSON이 아님", encoding="utf-8")
     report = opencode_setup.install_opencode(target, server=SERVER, force=True)
     assert report["ok"] is False and report["action"] == "manual"
-    assert target.read_text(encoding="utf-8") == "{不是 JSON"
+    assert target.read_text(encoding="utf-8") == "{JSON이 아님"
     assert not (tmp_path / "opencode.json.bak").exists()
 
 
@@ -104,7 +104,7 @@ def test_project_scope_and_module_fallback(tmp_path, monkeypatch):
 
 
 def test_reinstall_preserves_custom_entry_fields(tmp_path):
-    """[review P2] 重装只更新安装器负责的字段，用户自定义的 environment / timeout 不能丢。"""
+    """[review P2] 재설치는 설치 프로그램이 맡은 필드만 갱신하며 사용자가 정한 environment / timeout을 잃으면 안 됩니다."""
     target = tmp_path / "opencode.json"
     existing = {
         "$schema": opencode_setup.OPENCODE_SCHEMA,
@@ -123,13 +123,13 @@ def test_reinstall_preserves_custom_entry_fields(tmp_path):
     report = opencode_setup.install_opencode(target, server=SERVER)
     assert report["ok"] is True and report["action"] == "updated"
     entry = json.loads(target.read_text(encoding="utf-8"))["mcp"]["autoclip"]
-    assert entry["command"] == SERVER["command"]                      # 命令更新
-    assert entry["timeout"] == 30000                                  # 用户字段保留
+    assert entry["command"] == SERVER["command"]                      # 명령 갱신
+    assert entry["timeout"] == 30000                                  # 사용자 필드 유지
     assert entry["environment"] == {"AUTOCLIP_DATA_DIR": "D:/clips", "OPENAI_API_KEY": "sk-x"}
 
 
 def test_module_fallback_merges_environment(tmp_path, monkeypatch):
-    """[review P2] 模块回退写 PYTHONPATH 时要合并 environment，而不是整体覆盖。"""
+    """[review P2] 모듈 폴백이 PYTHONPATH를 쓸 때는 environment를 통째로 덮어쓰지 않고 병합해야 합니다."""
     monkeypatch.setattr(opencode_setup.shutil, "which", lambda name: None)
     server = opencode_setup.detect_server()
     target = tmp_path / "opencode.json"
@@ -142,8 +142,8 @@ def test_module_fallback_merges_environment(tmp_path, monkeypatch):
     report = opencode_setup.install_opencode(target, server=server)
     assert report["ok"] is True
     env = json.loads(target.read_text(encoding="utf-8"))["mcp"]["autoclip"]["environment"]
-    assert env["OPENAI_API_KEY"] == "sk-x"                            # 用户环境变量保留
-    assert env["PYTHONPATH"]                                          # 回退所需的 PYTHONPATH 合并进来
+    assert env["OPENAI_API_KEY"] == "sk-x"                            # 사용자 환경 변수 유지
+    assert env["PYTHONPATH"]                                          # 폴백에 필요한 PYTHONPATH를 병합
 
 
 def test_disabled_entry_stays_disabled_with_warning(tmp_path):
@@ -154,17 +154,17 @@ def test_disabled_entry_stays_disabled_with_warning(tmp_path):
 
     report = opencode_setup.install_opencode(target, server=SERVER)
     entry = json.loads(target.read_text(encoding="utf-8"))["mcp"]["autoclip"]
-    assert entry["enabled"] is False                                  # 不静默改用户的 enabled
+    assert entry["enabled"] is False                                  # 사용자의 enabled를 몰래 바꾸지 않음
     assert any("enabled=false" in w for w in report["warnings"])
 
 
 def test_existing_jsonc_is_used_when_json_missing(tmp_path):
-    """[review P2] 只有 opencode.jsonc 时直接写它；注释沿用非 --force 保护，不再多建一份不生效的 json。"""
+    """[review P2] opencode.jsonc만 있으면 거기에 직접 씁니다. 주석은 --force가 아닐 때의 보호를 그대로 따르고, 적용되지 않는 json을 하나 더 만들지 않습니다."""
     jsonc = tmp_path / "opencode.jsonc"
-    jsonc.write_text('{\n  // opencode 支持注释\n  "mcp": {}\n}\n', encoding="utf-8")
+    jsonc.write_text('{\n  // opencode는 주석을 지원함\n  "mcp": {}\n}\n', encoding="utf-8")
 
     report = opencode_setup.install_opencode(tmp_path / "opencode.json", server=SERVER)
-    assert report["ok"] is False and report["action"] == "manual"     # JSONC 默认不动
+    assert report["ok"] is False and report["action"] == "manual"     # JSONC는 기본적으로 건드리지 않음
 
     report = opencode_setup.install_opencode(tmp_path / "opencode.json", server=SERVER, force=True)
     assert report["ok"] is True and report["action"] == "updated"
@@ -187,7 +187,7 @@ def test_plain_jsonc_only_is_targeted(tmp_path):
 
 
 def test_conflicting_jsonc_with_mcp_blocks_write(tmp_path):
-    """[review P2] 两份配置都有且 jsonc 含 mcp 段时必须明确拒绝，不能报告成功但加载旧配置。"""
+    """[review P2] 두 설정이 모두 있고 jsonc에 mcp 구간이 있으면 분명히 거부해야 하며, 성공으로 보고하고 옛 설정을 불러오면 안 됩니다."""
     json_file = tmp_path / "opencode.json"
     original = {"$schema": opencode_setup.OPENCODE_SCHEMA, "model": "x"}
     json_file.write_text(json.dumps(original), encoding="utf-8")
@@ -197,7 +197,7 @@ def test_conflicting_jsonc_with_mcp_blocks_write(tmp_path):
     report = opencode_setup.install_opencode(json_file, server=SERVER)
     assert report["ok"] is False and report["action"] == "manual"
     assert "jsonc" in report["error"]
-    assert json.loads(json_file.read_text(encoding="utf-8")) == original   # json 未被写
+    assert json.loads(json_file.read_text(encoding="utf-8")) == original   # json은 쓰지 않음
     assert report["snippet"]
 
 
@@ -211,11 +211,11 @@ def test_both_exist_jsonc_without_mcp_writes_json(tmp_path):
     assert report["ok"] is True and report["action"] == "updated"
     assert report["path"].endswith("opencode.json")
     assert json.loads(json_file.read_text(encoding="utf-8"))["mcp"]["autoclip"]["enabled"] is True
-    assert json.loads(jsonc.read_text(encoding="utf-8")) == {"theme": "dark"}   # jsonc 未被改动
+    assert json.loads(jsonc.read_text(encoding="utf-8")) == {"theme": "dark"}   # jsonc는 바뀌지 않음
 
 
 def test_utf8_bom_jsonc_conflict_still_detected(tmp_path):
-    """Windows 编辑器常带 UTF-8 BOM，解析要容错，冲突判定不能因此失效。"""
+    """Windows 편집기는 UTF-8 BOM을 자주 붙이므로 해석할 때 허용해야 하며, 이 때문에 충돌 판정이 무력화되면 안 됩니다."""
     json_file = tmp_path / "opencode.json"
     json_file.write_text(json.dumps({"model": "x"}), encoding="utf-8")
     (tmp_path / "opencode.jsonc").write_text(

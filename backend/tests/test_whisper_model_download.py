@@ -1,7 +1,7 @@
-"""桌面端下载 Whisper 模型时，进度条写控制台失败不能打崩下载，也不能上报 Sentry。
+"""데스크톱에서 Whisper 모델을 내려받을 때 진행률 표시줄의 콘솔 쓰기가 실패해도 다운로드가 중단되거나 Sentry로 보고되면 안 됩니다.
 
-PYTHON-FASTAPI-H / A：huggingface_hub.snapshot_download → tqdm.status_printer
-在非控制台 stdout 上写 ``\\r``，抛 OSError / BrokenPipeError。
+PYTHON-FASTAPI-H / A: huggingface_hub.snapshot_download → tqdm.status_printer
+이 콘솔이 아닌 stdout에 ``\\r``을 쓰다가 OSError / BrokenPipeError를 던집니다.
 """
 import os
 import sys
@@ -340,7 +340,7 @@ def test_download_api_says_started_and_background_failure_is_visible(monkeypatch
         assert response.status_code == 202
         body = response.json()
         assert body["status"] == "downloading" and body["model"] == "base"
-        assert "完成" not in body["message"]
+        assert "완료" not in body["message"]
         again = client.post("/whisper-models/download", json={"model": "base"})
         assert again.status_code == 202 and again.json()["status"] == "downloading"
         assert client.get("/whisper-models/base/status").json()["status"] == "downloading"

@@ -34,7 +34,7 @@ export function pickPreset(platforms: string[]): 'shorts' | 'original' {
 
 /**
   * 게시 페이지의 완성본 규격은 게시할 계정을 따름.
-  * 세로형은 9:16이며 잘라내지 않음(douyin). B站에만 게시할 때는 가로형, 가로형 해외 계정만 있으면 원본 화면.
+  * 세로형은 9:16이며 잘라내지 않음(douyin). Bilibili에만 게시할 때는 가로형, 가로형 해외 계정만 있으면 원본 화면.
  */
 export function renderPreset(platforms: string[]): 'douyin' | 'bilibili' | 'original' {
   if (!platforms.length) return 'douyin'
@@ -43,7 +43,7 @@ export function renderPreset(platforms: string[]): 'douyin' | 'bilibili' | 'orig
   return 'original'
 }
 
-/** 게시 페이지에서 체크할 수 있는 목적지: Upload-Post에 연결된 것에, 설정된 B站를 더함. */
+/** 게시 페이지에서 체크할 수 있는 목적지: Upload-Post에 연결된 것에, 설정된 Bilibili를 더함. */
 export function publishDestinations(connected: string[], bilibili: boolean): string[] {
   const list = connected.filter((p) => p !== 'bilibili')
   if (bilibili) list.push('bilibili')

@@ -31,13 +31,13 @@ def _seed_completed_v1_awaiting_remake(project_id: str, plan_id: str = 'plan-rem
                 {
                     'id': 'draft-v1',
                     'revision': 1,
-                    'title': '旧版成片标题',
+                    'title': '이전 버전 영상 제목',
                     'origin': 'auto-content',
                     'language': 'zh',
                     'aspect': 'portrait',
                     'layout': 'crop',
                     'subtitles': True,
-                    'scenes': [{'id': 's-v1', 'label': '旧版成片标题', 'start': 0.0, 'end': 2.0}],
+                    'scenes': [{'id': 's-v1', 'label': '이전 버전 영상 제목', 'start': 0.0, 'end': 2.0}],
                 }
             ],
             'events': [],
@@ -58,7 +58,7 @@ def _seed_completed_v1_awaiting_remake(project_id: str, plan_id: str = 'plan-rem
                     'draft_revision': 1,
                     'render_job_id': 'job-v1',
                     'status': 'completed',
-                    'post': {'title': '旧版完整标题', 'description': '', 'tags': []},
+                    'post': {'title': '이전 버전 전체 제목', 'description': '', 'tags': []},
                     'branding': {'outro_enabled': True},
                 }
             ],
@@ -102,8 +102,8 @@ def test_confirm_remake_content_creates_new_draft_and_settles_generation_status(
             {
                 'start_time': '00:00:00,000',
                 'end_time': '00:00:02,000',
-                'generated_title': '再做新方案片段',
-                'recommend_reason': '完整观点表达',
+                'generated_title': '다시 만든 새 구성 클립',
+                'recommend_reason': '온전한 관점 표현',
                 'final_score': 0.92,
             }
         ],
@@ -134,7 +134,7 @@ def test_confirm_remake_content_creates_new_draft_and_settles_generation_status(
     new_draft = state['drafts'][1]
     assert new_draft['id'] != 'draft-v1'
     assert new_draft['origin'] == 'subtitle-content'
-    assert new_draft['title'] == '再做新方案片段'
+    assert new_draft['title'] == '다시 만든 새 구성 클립'
     assert new_draft['language'] == 'zh'
     assert new_draft['aspect'] == 'original'
     assert new_draft['subtitles'] is True
@@ -169,7 +169,7 @@ def test_confirm_remake_content_portrait_uses_blur_instead_of_untracked_crop(roo
             {
                 'start_time': '00:00:00,000',
                 'end_time': '00:00:02,000',
-                'generated_title': '竖屏再做片段',
+                'generated_title': '세로 화면으로 다시 만든 클립',
             }
         ],
     )

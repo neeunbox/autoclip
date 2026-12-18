@@ -18,7 +18,7 @@ from backend.tests.test_pipeline_failures import SRT
 @pytest.fixture
 def prompt_files(tmp_path):
     path = tmp_path / "outline.txt"
-    path.write_text("提取大纲", encoding="utf-8")
+    path.write_text("개요 추출", encoding="utf-8")
     return {"outline": path}
 
 
@@ -138,7 +138,7 @@ def test_step1_unparseable_outline_retries_twice_then_stops(tmp_path, prompt_fil
     class FakeLLM:
         def call_with_retry(self, prompt, input_data=None, **kw):
             calls.append(1)
-            return "抱歉，我无法完成这个任务。"
+            return "죄송합니다. 이 작업을 완료할 수 없습니다."
 
     monkeypatch.setattr(step1, "LLMClient", lambda: FakeLLM())
     extractor = step1.OutlineExtractor(metadata_dir=tmp_path / "meta", prompt_files=prompt_files)

@@ -64,7 +64,7 @@ def _clock(monkeypatch):
     return now
 
 
-def _segment(end, text="片段"):
+def _segment(end, text="구간"):
     return SimpleNamespace(start=max(0.0, end - 1), end=end, text=text, words=[])
 
 
@@ -204,7 +204,7 @@ def test_slow_segments_stop_on_the_cap_and_do_not_spend_the_clip_budget(tmp_path
                 for index in range(40):
                     time.sleep(0.05)
                     yielded.append(index)
-                    yield _segment(float(index + 1), text="慢")
+                    yield _segment(float(index + 1), text="느림")
             return lazy(), SimpleNamespace(duration=30, language="zh")
 
     video = _video(tmp_path, monkeypatch, Model, probe=30)
@@ -232,7 +232,7 @@ def test_model_download_stays_outside_the_whisper_clock(tmp_path, monkeypatch):
 
     class Model(_Model):
         def transcribe(self, path, **kwargs):
-            return [_segment(1.0, text="已下载")], SimpleNamespace(duration=10, language="zh")
+            return [_segment(1.0, text="다운로드됨")], SimpleNamespace(duration=10, language="zh")
 
     def ensure(self, name):
         time.sleep(0.35)
@@ -252,7 +252,7 @@ def test_model_download_stays_outside_the_whisper_clock(tmp_path, monkeypatch):
         drop = before - _current.get().remaining()
         ensure_clip_job_budget()
     assert downloaded == ["base"]
-    assert "已下载" in output.read_text(encoding="utf-8")
+    assert "다운로드됨" in output.read_text(encoding="utf-8")
     # 0.35s of download must not land on the 0.5s clip budget.
     assert drop < 0.2
 
@@ -271,16 +271,16 @@ def test_missing_info_duration_still_reports_against_the_probed_length(tmp_path,
         _recognizer()._generate_subtitle_whisper_local(video, tmp_path / "out.srt", SpeechRecognitionConfig())
     assert seen[0] == pytest.approx(0.5)
     assert seen[-1] == pytest.approx(1.0)
-    assert "片段" in (tmp_path / "out.srt").read_text(encoding="utf-8")
+    assert "구간" in (tmp_path / "out.srt").read_text(encoding="utf-8")
 
 
 def test_unknown_length_keeps_a_heartbeat_while_the_next_segment_is_blocked(tmp_path, monkeypatch):
     class Model(_Model):
         def transcribe(self, path, **kwargs):
             def lazy():
-                yield _segment(1.0, text="先")
+                yield _segment(1.0, text="먼저")
                 time.sleep(0.8)
-                yield _segment(2.0, text="后")
+                yield _segment(2.0, text="나중")
             return lazy(), SimpleNamespace(language="zh")
 
     video = _video(tmp_path, monkeypatch, Model, probe=None)

@@ -20,7 +20,7 @@ def _jpeg_bytes(color=(30, 60, 90), size=(640, 360)) -> bytes:
 def test_cover_redesign_body_accepts_allow_reference_once():
     default_body = CoverRedesignBody()
     assert default_body.allow_reference_once is False
-    once_body = CoverRedesignBody(title="奥特曼复盘：我们产品做得太多了", allow_reference_once=True)
+    once_body = CoverRedesignBody(title="올트먼의 회고: 우리는 제품을 너무 많이 만들었다", allow_reference_once=True)
     assert once_body.allow_reference_once is True
 
 
@@ -30,7 +30,7 @@ def test_cross_language_confirmed_title_with_reference_once_calls_image_model(mo
     # Confirmed Chinese title on an English transcript MUST produce status='ready' (not needs_source_validation)
     brief = cb.plan(
         frame,
-        title="奥特曼复盘：我们产品做得太多了",
+        title="올트먼의 회고: 우리는 제품을 너무 많이 만들었다",
         strategy="bilibili",
         size=(1146, 717),
         origin={"kind": "video_frame", "asset_id": "raw/input"},
@@ -83,7 +83,7 @@ def test_variant_request_ai_cover_honors_allow_reference_once_when_global_opt_ou
                 "cover": "design",
             }
         ],
-        "jobs": [{"job_id": render_job_id, "title": "奥特曼复盘：我们产品做得太多了", "status": "completed"}],
+        "jobs": [{"job_id": render_job_id, "title": "올트먼의 회고: 우리는 제품을 너무 많이 만들었다", "status": "completed"}],
     }
     (tmp_path / project_id).mkdir(parents=True, exist_ok=True)
     store.write(project_id, state)
@@ -121,13 +121,13 @@ def test_variant_request_ai_cover_honors_allow_reference_once_when_global_opt_ou
         render_job_id,
         allow_local=True,
         options=cb.Options(mode="editorial_edit"),
-        title="奥特曼复盘：我们产品做得太多了",
+        title="올트먼의 회고: 우리는 제품을 너무 많이 만들었다",
         allow_reference_once=True,
     )
     assert task is not None
     assert submitted and submitted[0][2]["mode"] == "ai"
     assert captured_ai_cover["kwargs"].get("allow_reference_once") is True
-    assert captured_ai_cover["kwargs"].get("title") == "奥特曼复盘：我们产品做得太多了"
+    assert captured_ai_cover["kwargs"].get("title") == "올트먼의 회고: 우리는 제품을 너무 많이 만들었다"
     # Global setting remains opt-out
     assert cfg.allow_send_frame is False
     # Public status must not leak internal allow_reference_once key
@@ -152,7 +152,7 @@ def test_measure_title_ink_skips_cleanly_without_numpy(monkeypatch):
     layout = cover_fidelity.TitleLayout(
         bbox_pct=(10, 10, 90, 90),
         align="left",
-        lines=[cover_fidelity.TitleLine(text="测试标题", color="#FFFFFF", weight="bold", height_pct=10.0)],
+        lines=[cover_fidelity.TitleLine(text="테스트 제목", color="#FFFFFF", weight="bold", height_pct=10.0)],
         emphasis="",
         emphasis_color="#FFFFFF",
     )

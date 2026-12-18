@@ -52,8 +52,8 @@ test('finished download and failed projects are not shown as in-progress downloa
 })
 
 test('a later list percent replaces the 5% importing placeholder when the download poll has not returned', () => {
-  // 卡片先以 pending、没有下载字段挂上，进度是写死的 5。
-  // 桌面端轮询如果打到壳页面会失败，polled 一直是 null，不能把 5 留住。
+  // 카드는 먼저 다운로드 필드 없이 pending으로 붙고, 진행률은 고정값 5다.
+  // 데스크톱 폴링이 셸 페이지로 가면 실패해 polled가 계속 null이다. 이때 5가 그대로 남으면 안 된다.
   assert.equal(displayedDownloadPercent(5, null), 5)
   assert.equal(displayedDownloadPercent(0, null), 0)
   assert.equal(displayedDownloadPercent(30, null), 30)

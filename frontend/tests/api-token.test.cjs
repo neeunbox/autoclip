@@ -51,7 +51,7 @@ test('apiToken stores/reads sessionStorage token, supports hash import, and igno
 
   // Auth error detector
   assert.equal(mod.isApiTokenAuthError({ response: { status: 401, headers: { 'www-authenticate': 'Bearer' } } }), true)
-  assert.equal(mod.isApiTokenAuthError({ response: { status: 401, data: { detail: '需要 AUTOCLIP_API_TOKEN' } } }), true)
+  assert.equal(mod.isApiTokenAuthError({ response: { status: 401, data: { detail: 'AUTOCLIP_API_TOKEN이 필요합니다' } } }), true)
   assert.equal(mod.isApiTokenAuthError({ response: { status: 403, data: { detail: 'AUTOCLIP_API_TOKEN' } } }), false)
 })
 

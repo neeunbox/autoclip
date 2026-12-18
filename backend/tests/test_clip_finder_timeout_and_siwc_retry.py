@@ -12,7 +12,7 @@ def _entries(count: int = 20):
         {
             "start_time": f"00:{i // 12:02d}:{(i % 12) * 5:02d},000",
             "end_time": f"00:{i // 12:02d}:{(i % 12) * 5 + 4:02d},000",
-            "text": f"这是一段完整口播内容第 {i} 句。",
+            "text": f"완결된 내레이션의 {i}번째 문장입니다.",
         }
         for i in range(count)
     ]
@@ -43,7 +43,7 @@ def test_clip_finder_splits_window_on_timeout_and_preserves_surviving_half(monke
             raise err
         return {
             "clips": [
-                {"start": first_id, "end": min(last_id, first_id + 5), "title": "后半段有效观点", "score": 0.9}
+                {"start": first_id, "end": min(last_id, first_id + 5), "title": "후반부의 유효한 관점", "score": 0.9}
             ]
         }
 
@@ -51,7 +51,7 @@ def test_clip_finder_splits_window_on_timeout_and_preserves_surviving_half(monke
         _entries(20), call_timeout_then_partial, threshold=0.5, window=clip_finder.CLOUD_WINDOW
     )
     assert clips
-    assert any(c["generated_title"] == "后半段有效观点" for c in clips)
+    assert any(c["generated_title"] == "후반부의 유효한 관점" for c in clips)
     # Full window should have been split immediately on timeout instead of retried 3 times at full size.
     assert seen_spans.count((0, 19)) == 1
     assert any(span[1] - span[0] < 12 for span in seen_spans[1:])

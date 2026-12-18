@@ -141,7 +141,7 @@ def test_missing_v1_is_normalized_and_models_404_still_probes_chat(monkeypatch):
 def test_console_host_is_rejected_without_a_network_call(monkeypatch):
     from pydantic import ValidationError
     monkeypatch.setattr('httpx.Client', lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError('network')))
-    with pytest.raises(ValidationError, match='控制台或官网'):
+    with pytest.raises(ValidationError, match='콘솔 또는 홈페이지'):
         _connection(base_url='https://platform.openai.com')
     # A stored row that skipped the constructor still must not hit the network.
     result = validate_connection(
@@ -538,7 +538,7 @@ def test_dashscope_sync_asr_passes_when_absent_from_the_account_list(monkeypatch
 
     _patch_httpx(monkeypatch, handler)
     result = validate_connection(
-        _connection(provider='dashscope', base_url='', name='百炼'),
+        _connection(provider='dashscope', base_url='', name='바이롄'),
         model, purpose='transcription',
     )
     assert result.ok is True
@@ -552,7 +552,7 @@ def test_dashscope_sync_asr_still_rejects_a_bad_key(monkeypatch):
 
     _patch_httpx(monkeypatch, handler)
     result = validate_connection(
-        _connection(provider='dashscope', base_url='', name='百炼'),
+        _connection(provider='dashscope', base_url='', name='바이롄'),
         'qwen-audio-3.1-asr-flash', purpose='transcription',
     )
     assert result.ok is False
@@ -565,7 +565,7 @@ def test_unadapted_or_non_bailian_asr_still_requires_the_account_list(monkeypatc
 
     _patch_httpx(monkeypatch, handler)
     missing = validate_connection(
-        _connection(provider='dashscope', base_url='', name='百炼'),
+        _connection(provider='dashscope', base_url='', name='바이롄'),
         'paraformer-v2', purpose='transcription',
     )
     assert missing.ok is False and missing.error_type == 'model_not_found'
@@ -971,7 +971,7 @@ def _chat_ok(topics=None):
         'choices': [{
             'message': {
                 'content': json.dumps(
-                    {'topics': topics or [{'title': '开场', 'start': '00:00:01', 'end': '00:00:20'}]},
+                    {'topics': topics or [{'title': '오프닝', 'start': '00:00:01', 'end': '00:00:20'}]},
                     ensure_ascii=False,
                 ),
             },

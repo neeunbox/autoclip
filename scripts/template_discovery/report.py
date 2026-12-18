@@ -129,7 +129,7 @@ def write_report(
         '위에서 마음에 드는 참고 영상을 고른 뒤 클론 스캐폴드를 바로 실행해 `templates-catalog/<new_id>/` 초안을 만들 수 있으며, 검수 후 `Publish Template Catalog`를 실행하면 모든 1.6.1+ 사용자에게 핫 푸시됩니다:',
         '',
         '```bash',
-        'python scripts/template_cloner.py --source <参考视频或链接> --id <new_template_id> --out templates-catalog',
+        'python scripts/template_cloner.py --source <참고 영상 또는 링크> --id <new_template_id> --out templates-catalog',
         'python scripts/template_factory.py verify templates-catalog/<new_template_id>',
         '```',
         '',

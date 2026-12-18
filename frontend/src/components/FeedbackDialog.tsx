@@ -25,7 +25,7 @@ interface FeedbackDialogProps {
 
 /**
  * 앱 내 피드백 — 설정 페이지의 「피드백」과 프로젝트 실패 상태에서 함께 사용한다.
- * 버전 / 시스템 / 아키텍처 / LLM provider & 模型 / 실패 단계와 오류가 자동으로 첨부되므로, 사용자는 한 문장만 쓰면 된다.
+ * 버전 / 시스템 / 아키텍처 / LLM provider & 모델 / 실패 단계와 오류가 자동으로 첨부되므로, 사용자는 한 문장만 쓰면 된다.
  */
 const FeedbackDialog: React.FC<FeedbackDialogProps> = ({ open, onClose, context }) => {
   useTranslation()

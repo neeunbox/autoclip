@@ -34,7 +34,7 @@ def preflight_llm() -> None:
         ) from None
     if info.get("available"):
         return
-    name = info.get("display_name") or info.get("provider") or "未选择"
+    name = info.get("display_name") or info.get("provider") or "선택 안 함"
     model = info.get("model") or "-"
     raise llm_key_failure(
         "ANALYZE",

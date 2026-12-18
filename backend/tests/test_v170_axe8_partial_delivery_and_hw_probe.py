@@ -192,7 +192,7 @@ def test_video_processor_extract_clip_retries_with_libx264_and_batch_keeps_survi
     def fake_run(cmd, **_kwargs):
         cmds.append(list(cmd))
         out = Path(cmd[-1])
-        # Clip 1 fails first pass (primary) and succeeds on libx264容错 retry
+        # Clip 1 fails first pass (primary) and succeeds on libx264 fault-tolerant retry
         if out.name.startswith('1_'):
             if '-err_detect' in cmd:
                 out.write_bytes(b'clip1-libx264')

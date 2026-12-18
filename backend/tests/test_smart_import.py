@@ -39,7 +39,7 @@ def queue_export_record(project_id, draft, job_id, expected):
     return {'job_id': job_id, 'status': 'queued'}
 
 def recommendation(goal='highlight'):
-    return {'content_type':'gameplay' if goal!='content' else 'talk', 'goal':goal, 'reason':'测试证据', 'confidence':.8, 'aspect':'original', 'duration':30}
+    return {'content_type':'gameplay' if goal!='content' else 'talk', 'goal':goal, 'reason':'테스트 근거', 'confidence':.8, 'aspect':'original', 'duration':30}
 
 def test_append_platforms_is_unavailable_in_1_5_7(client, root, monkeypatch):
     """The old append entry reused saved drafts. 1.5.7 refuses it before any attempt, derive, or render."""
@@ -138,7 +138,7 @@ def test_auto_start_skips_ineligible_long_output_without_faking_duration(client,
     monkeypatch.setattr(jobs, 'executor', ImmediateAuto())
     monkeypatch.setattr(intelligence, 'ready', lambda: False)
     monkeypatch.setattr(jobs, 'run_content', lambda *args: [
-        {'generated_title': '短观点', 'start_time': '00:00:00,000', 'end_time': '00:00:01,000'},
+        {'generated_title': '짧은 관점', 'start_time': '00:00:00,000', 'end_time': '00:00:01,000'},
     ])
     monkeypatch.setattr(jobs, 'export', lambda *_, **kwargs: (_ for _ in ()).throw(AssertionError('long form must not render')))
 
@@ -204,9 +204,9 @@ def _auto(monkeypatch, clips):
 def test_long_source_short_picks_produce_a_youtube_long_variant(client, source, monkeypatch):
     monkeypatch.setattr(intelligence, '_probe', lambda video: {'duration': 531})
     exports = _auto(monkeypatch, [
-        {'generated_title': '甲', 'start_time_seconds': 10, 'end_time_seconds': 50, 'final_score': 0.4},
-        {'generated_title': '乙', 'start_time_seconds': 80, 'end_time_seconds': 120, 'final_score': 0.9},
-        {'generated_title': '丙', 'start_time_seconds': 200, 'end_time_seconds': 240, 'final_score': 0.5},
+        {'generated_title': '가', 'start_time_seconds': 10, 'end_time_seconds': 50, 'final_score': 0.4},
+        {'generated_title': '나', 'start_time_seconds': 80, 'end_time_seconds': 120, 'final_score': 0.9},
+        {'generated_title': '다', 'start_time_seconds': 200, 'end_time_seconds': 240, 'final_score': 0.5},
     ])
     response = client.post(
         '/studio/import',
@@ -228,7 +228,7 @@ def test_long_source_short_picks_produce_a_youtube_long_variant(client, source, 
 
 def test_short_source_skips_youtube_long_and_still_renders_other_platforms(client, source, monkeypatch):
     exports = _auto(monkeypatch, [
-        {'generated_title': '短观点', 'start_time': '00:00:00,000', 'end_time': '00:00:01,000'},
+        {'generated_title': '짧은 관점', 'start_time': '00:00:00,000', 'end_time': '00:00:01,000'},
     ])
     response = client.post(
         '/studio/import',
@@ -253,7 +253,7 @@ def test_auto_start_creates_platform_variants_without_confirmation(client, sourc
     monkeypatch.setattr(jobs, 'executor', ImmediateAuto())
     monkeypatch.setattr(intelligence, 'ready', lambda: False)
     monkeypatch.setattr(jobs, 'run_content', lambda *args: [
-        {'generated_title': '完整观点', 'start_time': '00:00:00,000', 'end_time': '00:00:01,000'},
+        {'generated_title': '온전한 관점', 'start_time': '00:00:00,000', 'end_time': '00:00:01,000'},
     ])
     exports = []
     def fake_export(project_id, draft, *, _variant_identity, **kwargs):
@@ -320,12 +320,12 @@ def test_ai_plan_samples_real_source_and_explicit_preferences_win(source,monkeyp
     inputs=[]
     monkeypatch.setattr(intelligence,'ready',lambda:True)
     monkeypatch.setattr(intelligence,'vision_call',lambda content, **kw: inputs.append(content) or recommendation())
-    plan=planning.recommend(source,ImportOptions(language='ja',aspect='portrait',duration=60,instruction='保留完整挑战'))
+    plan=planning.recommend(source,ImportOptions(language='ja',aspect='portrait',duration=60,instruction='도전을 온전히 남기기'))
     assert plan['source_duration']>0
     assert plan['mode']=='ai' and plan['preferences']=={'goal':'highlight','language':'ja','aspect':'portrait','duration':60}
     assert sum(x['type']=='image_url' for x in inputs[0])==4
     assert all(x['image_url']['url'].startswith('data:image/jpeg;base64,') for x in inputs[0] if x['type']=='image_url')
-    assert '保留完整挑战' in inputs[0][0]['text']
+    assert '도전을 온전히 남기기' in inputs[0][0]['text']
 
 @pytest.mark.parametrize('goal',['content','highlight','promo'])
 def test_manual_correction_does_not_call_classifier(source,monkeypatch,goal):
@@ -427,7 +427,7 @@ def test_correction_during_analysis_is_rejected_without_changing_config(client):
 def test_classifier_failure_keeps_source_for_retry(client,source,monkeypatch):
     monkeypatch.setattr(jobs,'executor',Immediate())
     monkeypatch.setattr(intelligence,'ready',lambda:True)
-    monkeypatch.setattr(intelligence,'vision_call',lambda *a, **kw: (_ for _ in ()).throw(RuntimeError('模型超时，请重试')))
+    monkeypatch.setattr(intelligence,'vision_call',lambda *a, **kw: (_ for _ in ()).throw(RuntimeError('모델 응답 시간이 초과되었습니다. 다시 시도하세요')))
     response=client.post('/studio/import',files={'video':('source.mp4',source.read_bytes(),'video/mp4')})
     pid=response.json()['project_id'];state=client.get('/studio/'+pid).json()
     assert state['analysis']['status']=='awaiting_confirmation' and state['plan']['mode']=='fallback'
@@ -463,9 +463,9 @@ def test_user_request_reaches_visual_selection_and_copy(source,monkeypatch):
     monkeypatch.setattr(intelligence,'vision_call',provider)
     monkeypatch.setattr(intelligence,'sample',lambda *a, **kw:[])
     prefs=Preferences(goal='promo')
-    intelligence.analyze(source,prefs,instruction='强调连续躲避')
-    intelligence.make_drafts([Scene(id='e1',start=0,end=1)],prefs,instruction='强调连续躲避')
-    assert len(prompts)==3 and all('强调连续躲避' in prompt for prompt in prompts)
+    intelligence.analyze(source,prefs,instruction='연속 회피 강조')
+    intelligence.make_drafts([Scene(id='e1',start=0,end=1)],prefs,instruction='연속 회피 강조')
+    assert len(prompts)==3 and all('연속 회피 강조' in prompt for prompt in prompts)
 
 
 def test_link_import_uses_same_automatic_plan(client,source,monkeypatch):
@@ -556,10 +556,10 @@ def test_awaiting_confirmation_survives_restart_without_production(client,source
 
 def test_nearby_independent_events_remain_multiple_highlights_with_context():
     from backend.services.studio.models import Scene,Preferences
-    events=[Scene(id='a',label='躲避障碍',start=0,end=10),Scene(id='b',label='追赶避险',start=8,end=14),Scene(id='c',label='磁铁收集',start=16,end=20)]
+    events=[Scene(id='a',label='장애물 회피',start=0,end=10),Scene(id='b',label='추격 탈출',start=8,end=14),Scene(id='c',label='자석 수집',start=16,end=20)]
     drafts=intelligence.make_drafts(events,Preferences(goal='highlight',duration=22),source_duration=22)
     assert len(drafts)==3
-    assert [d['title'] for d in drafts]==['躲避障碍','追赶避险','磁铁收集']
+    assert [d['title'] for d in drafts]==['장애물 회피','추격 탈출','자석 수집']
     assert [(d['scenes'][0]['start'],d['scenes'][0]['end']) for d in drafts]==[(0,12),(6.5,16),(14.5,22)]
     assert [(e.start,e.end) for e in events]==[(0,10),(8,14),(16,20)]
 
@@ -582,7 +582,7 @@ def test_analysis_keeps_more_than_three_independent_events(source,monkeypatch):
     from backend.services.studio.models import Preferences
     monkeypatch.setattr(intelligence,'_probe',lambda video:{'duration':120})
     monkeypatch.setattr(intelligence,'sample',lambda *a,**kw:[])
-    events=[{'id':f'e{i}','start':i*20,'end':i*20+10,'label':f'事件{i}'} for i in range(5)]
+    events=[{'id':f'e{i}','start':i*20,'end':i*20+10,'label':f'이벤트{i}'} for i in range(5)]
     responses=iter([{'events':events},{'events':[events[0]]}])
     monkeypatch.setattr(intelligence,'vision_call',lambda *a,**kw:next(responses))
     found,_=intelligence.analyze(source,Preferences(goal='highlight'))
@@ -635,10 +635,10 @@ def test_hook_failure_preserves_other_goal_and_does_not_repeat_analysis(client,s
     def drafts(events,prefs,*a,**kw):
         calls.append(prefs.goal)
         if prefs.goal=='promo':
-            error=intelligence.VisionRequestError('output_truncated','模型输出不完整',elapsed_seconds=8)
+            error=intelligence.VisionRequestError('output_truncated','모델 출력이 온전하지 않음',elapsed_seconds=8)
             error.phase='hooks'
             raise error
-        return [Draft(id='highlight',title='完整高光',scenes=events).model_dump()]
+        return [Draft(id='highlight',title='온전한 하이라이트',scenes=events).model_dump()]
     monkeypatch.setattr(jobs,'make_drafts',drafts)
     response=client.post('/studio/import',files={'video':('input.mp4',source.read_bytes(),'video/mp4')})
     pid=response.json()['project_id'];plan=client.get('/studio/'+pid).json()['plan']
@@ -879,7 +879,7 @@ def test_automatic_auth_failure_persists_studio_generation_code(client, source, 
     error = RuntimeError('invalid api key')
     error.status_code = status
     def fail(*args):
-        raise PipelineFailure('ANALYZE', 'API Key 无效或已过期，请检查后重试',
+        raise PipelineFailure('ANALYZE', 'API 키가 잘못되었거나 만료되었습니다. 설정에서 업데이트한 뒤 다시 시도하세요.',
                               code=model_call_error_code(error), http_status=status)
     monkeypatch.setattr(jobs, 'executor', Immediate())
     monkeypatch.setattr(intelligence, 'ready', lambda: False)

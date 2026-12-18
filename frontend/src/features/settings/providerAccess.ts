@@ -66,7 +66,7 @@ export const IMAGE_MODEL_IN_ANALYSIS = 'image_model_in_analysis'
 export const JSON_INCOMPATIBLE = 'json_incompatible'
 export const JSON_INCOMPATIBLE_HINT = '이 모델은 구조화된 JSON을 안정적으로 반환하지 못했습니다. 생성 전에 추천 모델로 전환해 주세요.'
 
-/** Locked presets still show the official default and allow overrides (接口地址). */
+/** Locked presets still show the official default and allow overrides (API 엔드포인트). */
 export const canEditAddress = (key?: string) => {
   if (!key) return false
   if (key === 'compatible') return true
@@ -111,7 +111,7 @@ export function telemetryHost(url?: string) {
 }
 
 const SETTINGS_INVALID_KEY_COPY = 'settings.providers.invalid_key_inline'
-const LEGACY_SETTINGS_REDIRECT_KEYS = ['API Key 无效或已过期，请到设置里更新后再试', 'API 키가 잘못되었거나 만료되었습니다. 설정에서 업데이트한 뒤 다시 시도하세요.']
+const LEGACY_SETTINGS_REDIRECT_KEYS = ['API 키가 잘못되었거나 만료되었습니다. 설정에서 업데이트한 뒤 다시 시도하세요.']
 
 export function validationCopy(errorType?: string, hintKey?: string) {
   if (errorType === 'console_host') return t(CONSOLE_COPY)

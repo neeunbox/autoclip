@@ -52,7 +52,7 @@ def publish_clip(
             name = part.strip().lower()
             if not name:
                 continue
-            if name in ("bilibili", "b站"):
+            if name == "bilibili":
                 want_bili = True
             else:
                 overseas_raw.append(name)
@@ -213,7 +213,7 @@ def list_publish_profiles() -> Dict[str, Any]:
     if not cfg.configured:
         out["hint"] = (
             "먼저 UPLOAD_POST_API_KEY를 설정하거나 `autoclip publish --api-key … --user … --save`를 실행하세요"
-            "(https://app.upload-post.com/api-keys). B站(Bilibili)는 `autoclip publish --bilibili-login`으로 QR 코드 로그인할 수 있습니다"
+            "(https://app.upload-post.com/api-keys). Bilibili는 `autoclip publish --bilibili-login`으로 QR 코드 로그인할 수 있습니다"
         )
         return out
     try:
@@ -273,7 +273,7 @@ def list_styles() -> Dict[str, Any]:
     from backend.services.studio.templates import registry as template_registry
 
     styles = [{"id": item.spec.id, "name": item.spec.name.zh} for item in template_registry.list_loaded()]
-    styles.append({"id": "classic", "name": "经典"})
+    styles.append({"id": "classic", "name": "클래식"})
     return {"ok": True, "styles": styles}
 
 

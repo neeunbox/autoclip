@@ -38,8 +38,8 @@ def run(base, root, resources, source_video, source_srt):
             body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
             text = body['messages'][-1]['content']
             data = None
-            if '\n\n输入内容：\n' in text:
-                data = json.loads(text.rsplit('\n\n输入内容：\n', 1)[1])
+            if '\n\n입력 내용:\n' in text:
+                data = json.loads(text.rsplit('\n\n입력 내용:\n', 1)[1])
             if isinstance(data, dict) and 'srt_text' in data:
                 stage = 'timeline'
                 content = [{'outline':row['title'],'start_time':'00:00:00,000',
@@ -54,7 +54,7 @@ def run(base, root, resources, source_video, source_srt):
             elif isinstance(data, list) and data and 'title' in data[0]:
                 stage = 'title'
                 content = {str(row['id']):'Installed Windows sample' for row in data}
-            elif '视频切片列表' in text:
+            elif '영상 클립 목록' in text:
                 stage, content = 'collections', []
             else:
                 stage, content = 'connection', '{"ok":true}'

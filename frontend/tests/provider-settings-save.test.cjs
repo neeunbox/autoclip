@@ -58,7 +58,7 @@ function settingsHook(initial, transport, requireCloudTranscription = false, gui
 const whisperSettings = () => ({
   version: 1, saved: true,
   connections: [{
-    id: 'ds', name: '百炼', provider: 'dashscope',
+    id: 'ds', name: '바이롄', provider: 'dashscope',
     base_url: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
     api_key: 'sk-test', has_key: true, image_api: 'auto', image_base_url: '', validation_status: 'unchecked',
   }],

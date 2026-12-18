@@ -40,9 +40,9 @@ Live 채팅 주소와 대체 모델은 [`matrix.py`](../scripts/provider_e2e/mat
 로컬 OpenAI 호환 서비스가 개요 / 타임라인 / 점수 / 제목에 답합니다. 소재는 `ffmpeg` lavfi로 그 자리에서 만들며(약 70초, SRT 포함), 크기가 작고 재배포할 수 있습니다. 막아야 하는 두 개에는 SRT가 없습니다.
 
 **실제 서비스 제공자(키가 있을 때만, 그리고 위 표에서 허용한 트리거에서만 실행)**  
-88API, DeepSeek, Gemini, DashScope(알리바바 클라우드 바이롄(阿里云百炼)), Infistar. 키는 GitHub Environment `provider-e2e`에서만 읽습니다. 한도 소진이나 제품 실패는 실패로 처리하며, 보고서에서 오류 코드 / `error_class`로 구분합니다.
+88API, DeepSeek, Gemini, DashScope(알리바바 클라우드 바이롄), Infistar. 키는 GitHub Environment `provider-e2e`에서만 읽습니다. 한도 소진이나 제품 실패는 실패로 처리하며, 보고서에서 오류 코드 / `error_class`로 구분합니다.
 
-빌리빌리(B站) / YouTube 링크는 따로 검수하며 이 관문에 포함하지 않습니다.
+빌리빌리 / YouTube 링크는 따로 검수하며 이 관문에 포함하지 않습니다.
 
 ## Environment와 키 설정
 
@@ -58,7 +58,7 @@ Live 채팅 주소와 대체 모델은 [`matrix.py`](../scripts/provider_e2e/mat
 | `DEEPSEEK_MODEL` | 선택, 기본 `deepseek-flash` |
 | `GEMINI_API_KEY` | Gemini 별도 프로젝트 key(야간은 무료 등급) |
 | `GEMINI_MODEL` | 선택. 설정하지 않으면 프리셋 JSON 기본 모델(제품 카탈로그는 `gemini-3.8-flash`). JSON이 없으면 관문은 확인된 `gemini-3.5-flash-lite`로 대체. 채팅 주소는 `…/v1beta/openai`로 고정이며, `/openai`가 빠진 제품 카탈로그 주소를 쓰지 마세요. 종료된 `gemini-2.0-flash` / `gemini-2.0-flash-lite`는 더 이상 쓰지 마세요 |
-| `DASHSCOPE_API_KEY` | 알리바바 클라우드 바이롄(阿里云百炼) / DashScope. 주소 `https://dashscope.aliyuncs.com/compatible-mode/v1` |
+| `DASHSCOPE_API_KEY` | 알리바바 클라우드 바이롄 / DashScope. 주소 `https://dashscope.aliyuncs.com/compatible-mode/v1` |
 | `DASHSCOPE_MODEL` | 선택, 기본 `qwen-plus` |
 | `INFISTAR_API_KEY` | Infistar. 주소 `https://infistar.ai/v1` |
 | `INFISTAR_MODEL` | 선택, 기본 `gpt-4o-mini` |
@@ -97,7 +97,7 @@ live 실행이 끝날 때마다 민감 정보를 가린 기록을 하나 씁니�
 - 88API: token / 한도 상한, 사용 가능 모델 제한
 - DeepSeek: 사용량 또는 잔액 알림
 - Gemini: AI Studio / Cloud 예산과 일일 할당량
-- DashScope(바이롄(百炼)): 비용 경고와 한도
+- DashScope(바이롄): 비용 경고와 한도
 - Infistar: credit / 모델 허용 목록
 
 ## 비용 규모(월 추정 ¥80–180, 하드 상한 ¥300)
@@ -132,7 +132,7 @@ Actions `38508586808`(전체 매트릭스)과 `38511841070`(verify)에서 DeepSe
 
 | 서비스 제공자 | 분류 | 계약 `error_type` | 대표 HTTP | 민감 정보를 가린 단서 | 수정 |
 | --- | --- | --- | --- | --- | --- |
-| 88API | 설정 | 예전 기본 `gpt-4o-mini`가 그 token의 `/v1/models`에 없어 `upstream_unavailable`로 기록 | 503(`38514864277`) | 개요 추출 실패: 텍스트 블록 1/1개 모델 호출 모두 실패(`大纲提取失败：1/1 个文本块调用模型都失败了`). 과금 0회 | CI 기본 base `https://api.88api.ai/v1`(`GET /v1/models` 200). 기본 모델 `deepseek-v4-flash`. `API88_MODEL`도 Environment에 같은 값으로 설정함 |
-| Gemini | 설정(고침) | 예전 기본은 `model_not_found`. 지금 기본은 통과 | 예전 404 | 예전: Gemini 호출 실패(`Gemini调用失败`) / `gemini-2.0-flash*`. 새: `gemini-3.5-flash-lite` 과금 3회로 클립 완성 | 기본을 카탈로그에서 가장 싼 `gemini-3.5-flash-lite`로 바꿈. `GEMINI_MODEL`로 덮어쓸 수 있음 |
+| 88API | 설정 | 예전 기본 `gpt-4o-mini`가 그 token의 `/v1/models`에 없어 `upstream_unavailable`로 기록 | 503(`38514864277`) | 개요 추출 실패: 텍스트 블록 1/1개 모델 호출 모두 실패. 과금 0회 | CI 기본 base `https://api.88api.ai/v1`(`GET /v1/models` 200). 기본 모델 `deepseek-v4-flash`. `API88_MODEL`도 Environment에 같은 값으로 설정함 |
+| Gemini | 설정(고침) | 예전 기본은 `model_not_found`. 지금 기본은 통과 | 예전 404 | 예전: Gemini 호출 실패 / `gemini-2.0-flash*`. 새: `gemini-3.5-flash-lite` 과금 3회로 클립 완성 | 기본을 카탈로그에서 가장 싼 `gemini-3.5-flash-lite`로 바꿈. `GEMINI_MODEL`로 덮어쓸 수 있음 |
 
 재현 fixture: [`scripts/provider_e2e/testdata/live_24_of_40.json`](../scripts/provider_e2e/testdata/live_24_of_40.json). 예전 판정(이동 창만 보고, 표본이 부족하면 초록)은 통과시켰을 것이고, fail-closed에서는 반드시 빨간색이어야 합니다.

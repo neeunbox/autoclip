@@ -15,7 +15,7 @@ test('template render facts stay enumerable and drop captions and paths', () => 
   const props = workflow.safeStudioProperties({
     template: 'classic', requested_template: 'editorial', encoder: 'h264_nvenc', downgraded: false, downgrade_reason: 'rank',
     os: 'macos', cpu_count: 8, duration_ms: 90000, failure_reason: 'none', outcome: 'skipped',
-    strategy_id: 'douyin', flow_id: 't-abc123def456', title: '秘密标题', caption: '原话', path: '/Users/a/v.mp4',
+    strategy_id: 'douyin', flow_id: 't-abc123def456', title: '기밀 제목', caption: '원문 발언', path: '/Users/a/v.mp4',
   })
   assert.equal(props.template, 'classic')
   assert.equal(props.requested_template, 'editorial')
@@ -30,8 +30,8 @@ test('template render facts stay enumerable and drop captions and paths', () => 
   assert.equal(props.cpu_count, 8)
   assert.equal(props.duration_ms, 90000)
   const blob = JSON.stringify(props)
-  assert.equal(blob.includes('秘密'), false)
-  assert.equal(blob.includes('原话'), false)
+  assert.equal(blob.includes('기밀'), false)
+  assert.equal(blob.includes('원문 발언'), false)
   assert.equal(blob.includes('/Users'), false)
 })
 
@@ -67,13 +67,13 @@ test('override event helper keeps enums and drops free text', () => {
   })
   assert.equal(dyn.template, 'interview_card')
   assert.equal(dyn.to_template, 'interview_card')
-  const bad = workflow.safeStudioProperties({ template: '/Users/secret/path', to_template: '包含中文的标题' })
+  const bad = workflow.safeStudioProperties({ template: '/Users/secret/path', to_template: '한글이 들어간 제목' })
   assert.equal(bad.template, undefined)
   assert.equal(bad.to_template, undefined)
 
   // Clone lifecycle helpers emit enums/counts only and strip URLs, paths, and free-text instructions.
   events.length = 0
-  exports.trackTemplateCloneStarted({ source_kind: 'link', url: 'https://example.com/secret/clip.mp4', instruction: '换成霓虹紫' })
+  exports.trackTemplateCloneStarted({ source_kind: 'link', url: 'https://example.com/secret/clip.mp4', instruction: '네온 보라로 바꿔 줘' })
   exports.trackTemplateCloneCompleted({
     outcome: 'error',
     source_kind: 'file',
@@ -84,8 +84,8 @@ test('override event helper keeps enums and drops free text', () => {
     duration_ms: 4200,
     path: '/Users/a/ref.mp4',
   })
-  exports.trackTemplateCloneRefined({ trigger: 'manual', instruction: '字幕大一点' })
-  exports.trackTemplateCloneSaved({ template: 'my_clone_style', title: '私密名称' })
+  exports.trackTemplateCloneRefined({ trigger: 'manual', instruction: '자막을 조금 크게' })
+  exports.trackTemplateCloneSaved({ template: 'my_clone_style', title: '비밀 이름' })
   assert.deepEqual(events.map(e => e.name), [
     'studio_template_clone_started',
     'studio_template_clone_completed',
@@ -104,7 +104,7 @@ test('override event helper keeps enums and drops free text', () => {
   assert.equal(events[3].props.template, 'my_clone_style')
   const cloneBlob = JSON.stringify(events)
   assert.equal(cloneBlob.includes('example.com'), false)
-  assert.equal(cloneBlob.includes('霓虹紫'), false)
+  assert.equal(cloneBlob.includes('네온 보라'), false)
   assert.equal(cloneBlob.includes('/Users'), false)
-  assert.equal(cloneBlob.includes('私密名称'), false)
+  assert.equal(cloneBlob.includes('비밀 이름'), false)
 })

@@ -4,13 +4,13 @@ import { PACKAGED_ACTIVE_LIST, localizedDynamicText, readPromoSnapshot } from '.
 import { USER_CAUSE_REASONS, ingestConnectionCopy, llmFailureText } from '../../utils/llmFailure'
 /**
  * 1.5.7 failed-state action. User-attributable causes (bad/expired key, no balance, no model
- * configured, key lacks permission) cannot be fixed by retrying: show 「去设置」 instead.
+ * configured, key lacks permission) cannot be fixed by retrying: show 「설정 열기」 instead.
  * Mirrors event_catalog.json attribution.user_cause (contract-tested; same set the v4
  * success rate excludes as user cause).
  *
  * Whisper/ASR install gates are the same idea: retrying cannot install the runtime or model.
  * Those four codes (readiness.GATE_CODES without the in-progress WAITING_CODES) open
- * 「设置 → 语音转字幕」 with 「安装转写」. Keep this list aligned with
+ * 「설정 → 음성을 자막으로」 with 「전사 설치」. Keep this list aligned with
  * backend/services/studio/readiness.py GATE_CODES and importReadiness.gateKind === 'install'.
  */
 export { USER_CAUSE_ERROR_CODES, USER_CAUSE_UPSTREAM_TYPES }
@@ -303,8 +303,8 @@ export type PageFailureInfo = {
   quota_precheck?: string | null
   /**
    * 1.5.9 N3: analysis connection stamp.
-   * - string → quota locked (show 核对余额… until cleared / returnedFromSettings)
-   * - null → explicitly cleared by a successful 测试连接 (unlock without URL continue)
+   * - string → quota locked (show 잔액 확인… until cleared / returnedFromSettings)
+   * - null → explicitly cleared by a successful 연결 테스트 (unlock without URL continue)
    * - undefined → not plumbed; fall back to returnedFromSettings only
    */
   quota_exhausted_at?: string | null
@@ -328,7 +328,7 @@ export function pageSuggestedAction(info: PageFailureInfo): { action: SuggestedA
 /** Legacy fixed sentence. X3 prefers billableCallsLine(N); kept for callers that still read it. */
 export const BILLING_GUIDANCE = '이 요청은 이미 서비스에서 과금되었을 수 있습니다. 다시 시도하기 전에 잔액을 확인하고 설정에서 연결을 테스트하세요.'
 
-const BARE_FAILURE = new Set(['', '错误', '失败', 'Error', 'error', '处理失败', '处理失败：错误', '오류', '실패', '처리 실패', '처리 실패: 오류'])
+const BARE_FAILURE = new Set(['', 'Error', 'error', '오류', '실패', '처리 실패', '처리 실패: 오류'])
 const DOWNLOAD_CODES = new Set(['source_unreadable', 'source_too_short', 'source_no_audio', 'source_not_found', 'source_blocked', 'file_locked', 'source_unsupported'])
 const TRANSCRIBE_STAGES = new Set(['subtitle', 'transcribe'])
 const ANALYZE_STAGES = new Set(['analyze', 'outline', 'timeline', 'scoring', 'title', 'clustering', 'vision', 'highlight'])

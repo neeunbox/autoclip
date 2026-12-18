@@ -2,7 +2,7 @@
 
 Covers:
 1. Project list pagination returns newest-first beyond 20 projects (Windows QA saw
-   "我的项目 20" stuck on the oldest 20 SQLite rows after leaving the results page).
+   "내 프로젝트 20" stuck on the oldest 20 SQLite rows after leaving the results page).
 2. post_copy accepts equivalent valid JSON shapes on attempt 1 without burning a
    second model call, and logs a safe closed-set rejection reason when truly invalid.
 3. cover_planner increments degrade_count BEFORE intelligence.vision_call emits
@@ -96,9 +96,9 @@ def test_post_copy_normalizes_equivalent_json_shapes_without_retry():
     lines = ["We over-diversified on the product side and need to refocus."]
 
     for shape in (
-        {"douyin": {"title": "我们产品想做太多了", "description": "复盘失误并聚焦核心", "tags": ["product"]}},
-        {"title": "我们产品想做太多了", "description": "复盘失误并聚焦核心", "tags": ["product"]},
-        {"posts": [{"platform": "douyin", "title": "我们产品想做太多了", "description": "复盘失误并聚焦核心", "tags": ["product"]}]},
+        {"douyin": {"title": "제품에서 너무 많은 걸 하려 했다", "description": "실수를 돌아보고 핵심에 집중", "tags": ["product"]}},
+        {"title": "제품에서 너무 많은 걸 하려 했다", "description": "실수를 돌아보고 핵심에 집중", "tags": ["product"]},
+        {"posts": [{"platform": "douyin", "title": "제품에서 너무 많은 걸 하려 했다", "description": "실수를 돌아보고 핵심에 집중", "tags": ["product"]}]},
     ):
         calls = []
 
@@ -106,10 +106,10 @@ def test_post_copy_normalizes_equivalent_json_shapes_without_retry():
             calls.append(1)
             return _shape
 
-        result = post_copy.build_posts("产品复盘", lines, ["douyin"], call=fake_call)
+        result = post_copy.build_posts("제품 회고", lines, ["douyin"], call=fake_call)
         assert len(calls) == 1
-        assert result["douyin"]["title"] == "我们产品想做太多了"
-        assert result["douyin"]["description"] == "复盘失误并聚焦核心"
+        assert result["douyin"]["title"] == "제품에서 너무 많은 걸 하려 했다"
+        assert result["douyin"]["description"] == "실수를 돌아보고 핵심에 집중"
         assert result["douyin"]["tags"] == ["product"]
 
 
@@ -117,13 +117,13 @@ def test_post_copy_rejection_logs_safe_reason_code(caplog):
     secret_user_text = "TOP_SECRET_USER_PROMPT_FRAGMENT"
     responses = iter([
         {"unexpected_key": secret_user_text},
-        {"posts": {"douyin": {"title": "聚焦核心产品", "description": "保持克制", "tags": []}}},
+        {"posts": {"douyin": {"title": "핵심 제품에 집중", "description": "절제를 유지", "tags": []}}},
     ])
 
     with caplog.at_level(logging.WARNING, logger="backend.services.studio.post_copy"):
-        result = post_copy.build_posts("原标题", ["line one"], ["douyin"], call=lambda *_: next(responses))
+        result = post_copy.build_posts("원래 제목", ["line one"], ["douyin"], call=lambda *_: next(responses))
 
-    assert result["douyin"]["title"] == "聚焦核心产品"
+    assert result["douyin"]["title"] == "핵심 제품에 집중"
     warnings = [rec.getMessage() for rec in caplog.records if "Post copy rejected" in rec.getMessage()]
     assert len(warnings) == 1
     assert "error_type=ValueError" in warnings[0]
@@ -152,7 +152,7 @@ def _fake_vision_response(payload: dict):
 
 def _cover_ctx():
     return {
-        "title": "聚焦核心产品",
+        "title": "핵심 제품에 집중",
         "subtitle": "",
         "platform": "douyin",
         "aspect": "portrait",

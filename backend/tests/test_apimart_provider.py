@@ -137,7 +137,7 @@ def test_apimart_preset_is_an_openai_compatible_sponsor():
     assert preset.candidates["image"] == ()
     # Catalog badges declare language / image / video. Empty image lists stay empty:
     # OpenRouter (the peer with the same three caps) does not ship a model menu either.
-    assert "生成画面" not in preset.hint
+    assert "화면 생성" not in preset.hint
     assert "언어, 이미지, 비디오" in preset.hint
     assert preset.cloud_hint == preset.hint
     transport, base_url, cloud = resolve_cloud_preset("apimart")
@@ -318,7 +318,7 @@ def test_callers_stream_and_the_probe_stays_a_single_json_body():
         assert posted[-1]["stream"] is True
 
         from backend.core.llm_providers import OpenAIProvider
-        reply = OpenAIProvider(SECRET, "qwen3.8-flash", base_url=base).call("测试", max_tokens=16)
+        reply = OpenAIProvider(SECRET, "qwen3.8-flash", base_url=base).call("테스트", max_tokens=16)
         assert reply.content == '{"ok": true}'
         assert posted[-1]["stream"] is True
     finally:

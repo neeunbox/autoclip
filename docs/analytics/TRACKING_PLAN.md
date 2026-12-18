@@ -181,7 +181,7 @@ multiIf(
 | `output_truncated` | 포함 | 포함 |
 | `unknown` | 포함 | 포함 |
 
-`source_blocked`(빌리빌리(B站) 403, 또는 비공개 / 지역 제한 / 사람 인증), `source_not_found`(링크가 없거나 삭제됨), `source_too_short`, `source_no_audio`를 `upstream_error_type`으로 표시하지 **마세요**.
+`source_blocked`(빌리빌리 403, 또는 비공개 / 지역 제한 / 사람 인증), `source_not_found`(링크가 없거나 삭제됨), `source_too_short`, `source_no_audio`를 `upstream_error_type`으로 표시하지 **마세요**.
 
 ### 4.3 `error_code`와 귀속
 
@@ -245,8 +245,8 @@ multiIf(
 
 | 이벤트 | 필수 | 설명 |
 | --- | --- | --- |
-| `setup_presented` | `placement`, `trigger` | 첫 화면에서 내 영상 편집하기(「剪自己的视频」)를 눌러 선택기를 열었을 때만 안내 노출로 기록. 예시만 보는 것은 `example_project_viewed`. `placement`에는 `home_setup`과 가져오기 영역 대체 카드 `import_card`가 있음 |
-| `setup_action` | `placement`, `action` | `later` / `open_settings` / `one_click` / `connect_recommended`(스폰서 원클릭 받기, 그리고 기타(「其他」)에서 실측 기본 서비스 제공자 연결. action + provider만 기록하고 URL / key는 기록하지 않음) |
+| `setup_presented` | `placement`, `trigger` | 첫 화면에서 내 영상 편집하기를 눌러 선택기를 열었을 때만 안내 노출로 기록. 예시만 보는 것은 `example_project_viewed`. `placement`에는 `home_setup`과 가져오기 영역 대체 카드 `import_card`가 있음 |
+| `setup_action` | `placement`, `action` | `later` / `open_settings` / `one_click` / `connect_recommended`(스폰서 원클릭 받기, 그리고 기타에서 실측 기본 서비스 제공자 연결. action + provider만 기록하고 URL / key는 기록하지 않음) |
 | `setup_step_done` | `placement`, `step` | 가져오기 영역 3단계 카드의 각 단계 완료. `step` = `provider` / `key` / `connect`. 비밀 키와 URL은 기록하지 않음 |
 | `import_blocked` | `reason` | 설정하지 않아 가져오기에서 막힘 |
 | `provider_configuration_save_requested` / `_finished` | `provider`, `outcome`(finished) | 설정 저장. 원클릭으로 여러 용도를 설정해도 저장은 한 번으로 세고, 연결 탐침은 계정별로 셈 |
@@ -325,7 +325,7 @@ multiIf(
 | 이벤트 | 언제 | 파일 | 함수 |
 | --- | --- | --- | --- |
 | `app_installed` / `app_opened` / `app_updated` | 데스크톱 시작, 설치는 한 번만 보냄 | `frontend/src/analytics/lifecycle.ts` | `trackLaunch` |
-| `setup_presented` / `setup_action` | 안내가 실제로 표시됨 / 사용자가 나중에, 설정하러 가기, 스폰서 원클릭 받기를 누르거나 기타(「其他」)에서 실측 기본 서비스 제공자를 연결 | `frontend/src/features/settings/FirstRunSetup.tsx`, `frontend/src/features/studio/ImportSetupCard.tsx` → `experience.ts` | `trackExperience` |
+| `setup_presented` / `setup_action` | 안내가 실제로 표시됨 / 사용자가 나중에, 설정하러 가기, 스폰서 원클릭 받기를 누르거나 기타에서 실측 기본 서비스 제공자를 연결 | `frontend/src/features/settings/FirstRunSetup.tsx`, `frontend/src/features/studio/ImportSetupCard.tsx` → `experience.ts` | `trackExperience` |
 | `setup_step_done` | 가져오기 영역 설정 카드에서 서비스 제공자 선택, 비밀 키 입력, 빠른 연결 저장을 마침 | `frontend/src/features/studio/ImportSetupCard.tsx` → `experience.ts` | `trackExperience` |
 | `import_blocked` | 서비스 제공자를 설정하지 않아 가져오기에서 막힘 | `frontend/src/features/studio/CreativeImport.tsx` | `trackExperience('import_blocked', …)` |
 | `settings_section_viewed` | 설정 구역 열기 | `frontend/src/pages/SettingsPage.tsx` | `trackExperience` |
@@ -390,7 +390,7 @@ person_id NOT IN COHORT {internal_cohort_id}
 기계 판독 기준: `event_catalog.json` → `attribution.success_rate_v4`. SQL: [`success_rate.sql`](success_rate.sql)(둘은 반드시 일치해야 하며 테스트가 있음).
 
 - **한 번의 시도(attempt)** = `studio_generation_finished` / `studio_production_finished`를 `attempt_id`로 중복 제거한 뒤 마지막 한 줄(`attempt_id`가 없는 과거 행은 이벤트 uuid로 셈). 재시도는 새 attempt입니다.
-- **한 번의 흐름(flow)** = `retry_of`를 따라 재시도 사슬의 뿌리까지 거슬러 올라가(최대 4단계) 뿌리 attempt의 `flow_id`를 흐름 키로 씁니다. 결과는 그 흐름 / 재시도 사슬의 **마지막** attempt를 씁니다(최종 결과 기준). "마지막"의 정렬 키는 `(attempt_sequence, leaf, ts)`입니다: 먼저 최종 상태 이벤트의 `attempt_sequence`(백엔드 영수증 `sequence`, 프로젝트 안에서 엄격히 증가, #419. 번호가 없으면 0으로 보며, 번호가 있는 attempt는 항상 옛 attempt 뒤에 옴), 다음으로 `leaf`(`retry_of` 사슬 끝 = 더 이상 재시도되지 않은 것), `ts`(관찰 시각)는 동점 처리에만 쓰며, 이벤트가 순서 없이 도착해도 결과는 바뀌지 않습니다(R25 #346). **옛 데이터(#419 이전, `attempt_sequence` 없음)**: attempt가 하나인 흐름과 `retry_of` 사슬이 온전한 흐름은 평소처럼 계산하며 결과는 변경 전과 같습니다. 같은 flow에 attempt가 여러 번 있는데 어느 것이 마지막인지 사슬로 증명할 수 없는(사슬 끝이 여러 개) 흐름은 알 수 없음으로 기록하고, 그림 1 / 그림 5의 흐름 분자·분모에 넣지 않으며 `unknown_flows`로 따로 출력합니다. attempt 단위 성공률은 영향을 받지 않습니다(R26 #362). `retry_of` = 재시도된 attempt의 `attempt_id`(실패 상태의 다시 시도(「重试」) 버튼이 만듦). **#416과의 관계**: #416의 SQL은 `coalesce(retry_of, '')`를 쓰고 `attempt_sequence`가 없으면 0으로 봅니다. `retry_of`가 없으면 최종 상태마다 각자 flow가 되어 사슬로 잇지 않고 오류도 내지 않으므로, #416은 RC에 단독으로 병합할 수도 있고 #419보다 먼저 병합할 수도 있습니다. 이 PR에서 처음으로 `retry_of`와 `attempt_sequence`를 보냅니다. 그 전까지 흐름 비율은 시도별 비율과 같으며(각자 flow), 「재시도 사슬의 마지막」이 아닙니다. 대시보드에서 재시도 사슬의 마지막을 쓰려면 이 PR이 병합된 뒤의 `success_rate.sql`을 씁니다.
+- **한 번의 흐름(flow)** = `retry_of`를 따라 재시도 사슬의 뿌리까지 거슬러 올라가(최대 4단계) 뿌리 attempt의 `flow_id`를 흐름 키로 씁니다. 결과는 그 흐름 / 재시도 사슬의 **마지막** attempt를 씁니다(최종 결과 기준). "마지막"의 정렬 키는 `(attempt_sequence, leaf, ts)`입니다: 먼저 최종 상태 이벤트의 `attempt_sequence`(백엔드 영수증 `sequence`, 프로젝트 안에서 엄격히 증가, #419. 번호가 없으면 0으로 보며, 번호가 있는 attempt는 항상 옛 attempt 뒤에 옴), 다음으로 `leaf`(`retry_of` 사슬 끝 = 더 이상 재시도되지 않은 것), `ts`(관찰 시각)는 동점 처리에만 쓰며, 이벤트가 순서 없이 도착해도 결과는 바뀌지 않습니다(R25 #346). **옛 데이터(#419 이전, `attempt_sequence` 없음)**: attempt가 하나인 흐름과 `retry_of` 사슬이 온전한 흐름은 평소처럼 계산하며 결과는 변경 전과 같습니다. 같은 flow에 attempt가 여러 번 있는데 어느 것이 마지막인지 사슬로 증명할 수 없는(사슬 끝이 여러 개) 흐름은 알 수 없음으로 기록하고, 그림 1 / 그림 5의 흐름 분자·분모에 넣지 않으며 `unknown_flows`로 따로 출력합니다. attempt 단위 성공률은 영향을 받지 않습니다(R26 #362). `retry_of` = 재시도된 attempt의 `attempt_id`(실패 상태의 다시 시도 버튼이 만듦). **#416과의 관계**: #416의 SQL은 `coalesce(retry_of, '')`를 쓰고 `attempt_sequence`가 없으면 0으로 봅니다. `retry_of`가 없으면 최종 상태마다 각자 flow가 되어 사슬로 잇지 않고 오류도 내지 않으므로, #416은 RC에 단독으로 병합할 수도 있고 #419보다 먼저 병합할 수도 있습니다. 이 PR에서 처음으로 `retry_of`와 `attempt_sequence`를 보냅니다. 그 전까지 흐름 비율은 시도별 비율과 같으며(각자 flow), 「재시도 사슬의 마지막」이 아닙니다. 대시보드에서 재시도 사슬의 마지막을 쓰려면 이 PR이 병합된 뒤의 `success_rate.sql`을 씁니다.
 - **한 사람** = `person_id`(`distinct_id` / 기기가 아님).
 - **기간** = 고정 UTC 날짜 매개변수 `{date_from}`(포함) / `{date_to}`(미포함). 더 이상 `now() - 7d`를 쓰지 않습니다.
 - **필터** = `analytics_environment = production`, `runtime = desktop`, 내부 cohort `{internal_cohort_id}` 제외(450605는 641509). 표 `version_releases`에 있는 버전은 배포 시각 하한을 추가합니다: `{release_1_5_7}`은 Promote를 실행한 사람이 SQL을 붙여 넣을 때 채웁니다. GitHub Release `published_at`(UTC, `YYYY-MM-DDTHH:MM:SSZ` 형태)을 `'YYYY-MM-DD HH:MM:SS'`로 씁니다(`T`와 `Z`를 빼고, 그 시각 포함). 빈 문자열이면 그 버전은 전부 집계하지 않습니다. 1.5.6 이하는 표에 없습니다.
@@ -585,9 +585,9 @@ person_id NOT IN COHORT {internal_cohort_id}
     "sk-abc123deadbeef",
     "/Users/xxx/Movies/talk.mp4",
     "C:\\Users\\xxx\\Videos\\interview.mov",
-    "我的旅行vlog",
+    "나의 여행 vlog",
     "talk.mp4",
-    "大家好今天我们来聊",
+    "여러분 안녕하세요 오늘은",
     "Write a viral title for:"
   ]
 }
@@ -603,10 +603,10 @@ person_id NOT IN COHORT {internal_cohort_id}
 | 4 | `"path": "/Users/xxx/Movies/talk.mp4"` | 사용자 이름이 들어간 로컬 경로(macOS) |
 | 5 | `"file_path": "C:\\Users\\xxx\\Videos\\interview.mov"` | 사용자 이름이 들어간 로컬 경로(Windows) |
 | 6 | 아무 문자열 값에 `/Users/xxx` 또는 `C:\\Users\\xxx`가 들어 있음 | 경로가 아무 필드에 스며듦 |
-| 7 | `"title": "我的旅行vlog"` 또는 `"filename": "talk.mp4"` | 영상 제목 / 파일 이름 |
-| 8 | `"caption": "大家好今天我们来聊"` | 전사 / 자막 |
+| 7 | `"title": "나의 여행 vlog"` 또는 `"filename": "talk.mp4"` | 영상 제목 / 파일 이름 |
+| 8 | `"caption": "여러분 안녕하세요 오늘은"` | 전사 / 자막 |
 | 9 | `"prompt": "Write a viral title for:"` | 프롬프트 |
-| 10 | `"transcript": "大家好今天我们来聊"` | 전사 텍스트 |
+| 10 | `"transcript": "여러분 안녕하세요 오늘은"` | 전사 텍스트 |
 | 11 | `"base_url": "https://api.openai.com/v1/chat/completions"` | 전체 URL. `base_url_host`만 허용 |
 | 12 | `"base_url_host": "https://api.openai.com/v1"` | host 필드에 아직 scheme/path가 있음 |
 
@@ -622,13 +622,13 @@ person_id NOT IN COHORT {internal_cohort_id}
 
 제품은 기본적으로 추적을 켭니다. 사용자가 끄거나 빌드에 PostHog key가 설정되지 않았으면 **업무 이벤트는 단 하나도 네트워크로 나가면 안 됩니다**.
 
-**`feedback_submitted` 예외(`user_submitted`, Kris, 2026-10-14):** 사용자가 보내기(「发送」)를 누르는 것은 그 말을 직접 우리에게 넘기는 것이지 몰래 수집하는 것이 아닙니다. 이 이벤트는 `text`와 선택 항목 `contact`를 담을 **수 있고**, `/capture/`에 POST할 **수 있으며**, 익명 통계 스위치를 **보지 않습니다**. `scripts/ingest_app_feedback.py`가 이 두 열을 읽어 GitHub Issue / Discussion을 자동으로 열며, 이 경로는 유지합니다. PostHog key가 없거나 네트워크가 실패할 때만 미리 채운 GitHub 페이지를 엽니다. 화면에 반드시 다음을 적어야 합니다: 내용과 연락처는 개발자에게 전송되어 답변과 GitHub Issue 생성에 쓰입니다. `feedback_opened` / `feedback_dismissed`는 본문을 담지 않습니다. 그 밖의 자동 수집 이벤트는 여전히 사용자 본문, 이메일, 자유 텍스트를 보고하면 안 됩니다.
+**`feedback_submitted` 예외(`user_submitted`, Kris, 2026-10-14):** 사용자가 보내기를 누르는 것은 그 말을 직접 우리에게 넘기는 것이지 몰래 수집하는 것이 아닙니다. 이 이벤트는 `text`와 선택 항목 `contact`를 담을 **수 있고**, `/capture/`에 POST할 **수 있으며**, 익명 통계 스위치를 **보지 않습니다**. `scripts/ingest_app_feedback.py`가 이 두 열을 읽어 GitHub Issue / Discussion을 자동으로 열며, 이 경로는 유지합니다. PostHog key가 없거나 네트워크가 실패할 때만 미리 채운 GitHub 페이지를 엽니다. 화면에 반드시 다음을 적어야 합니다: 내용과 연락처는 개발자에게 전송되어 답변과 GitHub Issue 생성에 쓰입니다. `feedback_opened` / `feedback_dismissed`는 본문을 담지 않습니다. 그 밖의 자동 수집 이벤트는 여전히 사용자 본문, 이메일, 자유 텍스트를 보고하면 안 됩니다.
 
 ### 10.1 스위치를 껐을 때의 동작
 
 | 스위치 | 저장 위치 | 끈 뒤 |
 | --- | --- | --- |
-| 설정 화면 사용 분석(「使用分析」) | 프론트엔드 `setAnalyticsEnabled(false)` → `localStorage` 키 `autoclip.analytics.optOut=true` | `isAnalyticsEnabled()`가 false, `captureBusinessEvent`는 바로 return, `posthog.opt_out_capturing()`, flag 네트워크 중지, `syncSentryUser(null)`, `PUT /settings/analytics-identity`를 **더 이상 하지 않음**, 관찰기 `workflow.clear()` |
+| 설정 화면 사용 분석 | 프론트엔드 `setAnalyticsEnabled(false)` → `localStorage` 키 `autoclip.analytics.optOut=true` | `isAnalyticsEnabled()`가 false, `captureBusinessEvent`는 바로 return, `posthog.opt_out_capturing()`, flag 네트워크 중지, `syncSentryUser(null)`, `PUT /settings/analytics-identity`를 **더 이상 하지 않음**, 관찰기 `workflow.clear()` |
 | `VITE_PUBLIC_POSTHOG_KEY` 미설정 | 빌드 | `initAnalytics`가 SDK를 초기화하지 않음, 네트워크 0 |
 | `privacy.json`의 `analytics: false` | 데스크톱 데이터 폴더(충돌 보고와 같은 파일) | 백엔드 `qa.telemetry._analytics_allowed()` / MCP 전송 / `llm_emit._post_event` 모두 no-op |
 | 충돌 보고는 별도 | `privacy.json` `crash_reports`, 프론트엔드 `autoclip.crashReports.optOut` | 분석 스위치와 독립. 분석이 꺼져 있을 때 Sentry가 PostHog id를 담아 업무 이벤트를 「보충 전송」해서도 안 됨 |
@@ -645,8 +645,8 @@ key가 없는 개발 빌드는 사용자가 끈 것과 똑같이 취급합니다
 | --- | --- | --- |
 | key | `sk-…`, `Authorization`, `Bearer`, `api_key=`, `token=` | 속성 이름은 버림. 아무 문자열 값에 이런 표시가 있으면 키 전체를 버리고 `validate_event` 실패 |
 | 사용자 이름이 들어간 로컬 경로 | `/Users/xxx/Movies/talk.mp4`, `C:\Users\xxx\Videos\interview.mov`, `/home/xxx/…` | `path` / `file_path`를 보고하지 않음. 아무 값에 `/Users/`, `/home/`, `C:\Users\`, `C:/Users/`가 있으면 실패 |
-| 영상 제목 / 파일 이름 | `我的旅行vlog`, `talk.mp4`, `interview.mov` | title/filename 필드 없음. 허용 목록이 자유 텍스트를 버림. 값이 미디어 확장자와 맞으면 실패 |
-| 전사 텍스트 | 자막, 내레이션, `caption`, `transcript`, 「大家好今天我们来聊」 | `has_subtitle: bool`만 보고. 본문 키와 예시 문장은 반드시 실패 |
+| 영상 제목 / 파일 이름 | `나의 여행 vlog`, `talk.mp4`, `interview.mov` | title/filename 필드 없음. 허용 목록이 자유 텍스트를 버림. 값이 미디어 확장자와 맞으면 실패 |
+| 전사 텍스트 | 자막, 내레이션, `caption`, `transcript`, 「여러분 안녕하세요 오늘은」 | `has_subtitle: bool`만 보고. 본문 키와 예시 문장은 반드시 실패 |
 | 프롬프트 | `prompt`, 모델 system/user 원문, `Write a viral title for:` | `prompt` / `input_data`는 `LLMProvider.call` / `vision_call` 안에만 두고 전송 계층에 넘기지 않음 |
 | 전체 URL | `https://api.openai.com/v1/chat/completions?key=…` | 속성 이름 `base_url`은 **금지**. `base_url_host`만 보고하며, 값은 host 또는 `local`만 가능 |
 
@@ -689,7 +689,7 @@ hostname_of_base_url("/Users/xxx/models")                                      �
 hostname_of_base_url("C:\\Users\\xxx\\AppData\\api")                           →  None
 sanitize_model("sk-abc123deadbeef")                                           →  "redacted"
 sanitize_model("https://api.openai.com/v1")                                   →  "redacted"
-sanitize_llm_request_properties({prompt: "…", title: "我的旅行vlog"})         →  이 두 키가 없음
+sanitize_llm_request_properties({prompt: "…", title: "나의 여행 vlog"})         →  이 두 키가 없음
 ```
 
 Schema 테스트는 반드시 §9의 fixture 12개로 증명해야 합니다: sanitize 뒤에도 이 다섯 종류의 값이 남아 있거나, sanitize하지 않고 보내면 모두 실패입니다.
@@ -762,7 +762,7 @@ Schema 테스트는 반드시 §9의 fixture 12개로 증명해야 합니다: sa
 
 ### 1.5.7 원클릭 재시도
 
-최종 상태 이벤트는 `retry_of`(재시도된 attempt의 `attempt_id`, `t-` id)를 담을 수 있습니다. **attempt는 백엔드가 소유합니다(#419)**: v4 시도는 각각 프로젝트 상태 안의 AttemptReceipt 하나이며(`attempt_id, flow_id, sequence, retry_of, kind, state, causes[]`), 업무 상태와 같은 한 번의 원자적 쓰기로 저장됩니다. 실패 상태의 다시 시도(「重试」) / 계속 제작(「继续制作」) / 이것 다시 시도(「重试这条」)는 모두 같은 `POST /studio/{id}/retry`로 가며, 백엔드는 부모 attempt를 검증하고(반드시 failed/partial이며 아직 재시도되지 않았어야 함), 같은 프로젝트는 직렬로 처리하며(두 번째 이것 다시 시도(「重试这条」)는 진행 중인 것에 합쳐짐), 멱등 키로 중복을 막습니다. 프론트엔드 관찰기는 영수증을 그대로 투영만 합니다: `studio_generation_finished` / `studio_production_finished`의 `attempt_id`, `retry_of`, 주 원인과 `secondary_*`는 모두 영수증에서 가져오며, `$insert_id` = `studio-v1:{attempt_id}:finished`입니다. 순서는 타임스탬프가 아니라 `sequence`로 봅니다(최종 상태 이벤트는 `attempt_sequence` = 영수증 `sequence`를 담고, `success_rate.sql`은 이것으로 흐름의 마지막 attempt를 고름, R25 #346). 다시 시작하거나 브라우저 저장소를 비워도 계보는 바뀌지 않습니다. 주 원인은 catalog 계층에 따라 정해지며(제품 우선, `failure_attribution`), 화면은 따로 사용자가 고칠 수 있는 첫 번째 원인을 골라 설정하러 가기(「去设置」)에 씁니다. 자동으로 이어서 실행하지 않습니다.
+최종 상태 이벤트는 `retry_of`(재시도된 attempt의 `attempt_id`, `t-` id)를 담을 수 있습니다. **attempt는 백엔드가 소유합니다(#419)**: v4 시도는 각각 프로젝트 상태 안의 AttemptReceipt 하나이며(`attempt_id, flow_id, sequence, retry_of, kind, state, causes[]`), 업무 상태와 같은 한 번의 원자적 쓰기로 저장됩니다. 실패 상태의 다시 시도 / 계속 제작 / 이것 다시 시도는 모두 같은 `POST /studio/{id}/retry`로 가며, 백엔드는 부모 attempt를 검증하고(반드시 failed/partial이며 아직 재시도되지 않았어야 함), 같은 프로젝트는 직렬로 처리하며(두 번째 이것 다시 시도는 진행 중인 것에 합쳐짐), 멱등 키로 중복을 막습니다. 프론트엔드 관찰기는 영수증을 그대로 투영만 합니다: `studio_generation_finished` / `studio_production_finished`의 `attempt_id`, `retry_of`, 주 원인과 `secondary_*`는 모두 영수증에서 가져오며, `$insert_id` = `studio-v1:{attempt_id}:finished`입니다. 순서는 타임스탬프가 아니라 `sequence`로 봅니다(최종 상태 이벤트는 `attempt_sequence` = 영수증 `sequence`를 담고, `success_rate.sql`은 이것으로 흐름의 마지막 attempt를 고름, R25 #346). 다시 시작하거나 브라우저 저장소를 비워도 계보는 바뀌지 않습니다. 주 원인은 catalog 계층에 따라 정해지며(제품 우선, `failure_attribution`), 화면은 따로 사용자가 고칠 수 있는 첫 번째 원인을 골라 설정하러 가기에 씁니다. 자동으로 이어서 실행하지 않습니다.
 
-**출력 소유와 정산 범위(#419)**: 완성 클립 버전마다 만들 때 `produced_by_attempt` / `produced_by_plan`을 기록합니다. 한 회차의 결과와 영수증 개수는 이번 회차에 도장이 찍힌 출력과, 이것 다시 시도(「重试这条」)로 다시 만든 출력(`redone_by_attempt`)만 씁니다. 이전 회차에서 다시 만들지 않은 실패는 이번 회차에 넣지 않고 `generation.not_redone_failed_count`에만 기록합니다(결과 화면에서 「이번 재실행은 끝났고, 이전에 끝나지 않은 것이 N개 더 있음」(「本次重跑已完成，之前还有 N 条未完成」)을 안내할 수 있음). attempt 기록이 있을 때 이번 회차에 도장 찍힌 출력이 없으면 정산하지 않으며, 작업 공간 전체를 빌려 쓰지 않아 자기 출력 0개를 completed로 기록하는 일을 막습니다. attempt 기록이 없을 때(옛 데이터이거나 잘려 나감)만 작업 공간 전체로 돌아갑니다. 범위 안이 전부 후보(on_demand)이면 validation으로 판정합니다. 변형 재시도의 계획과 route는 재시도된 출력의 출처 계획을 씁니다.
-**알려진 제한**: (1) 1.5.7은 플랫폼 추가를 하지 않습니다. `POST /studio/{id}/platforms`는 항상 `append_platform_unavailable`(409)을 반환하며, attempt를 열지 않고 generation도 바꾸지 않습니다. 결과 화면에 입구가 없습니다. `trigger=append_platform`은 열거값에 남아 있지만 이번 버전에서는 만들어지지 않으며 1.5.9로 미룹니다. (2) 변경 전에 만든 옛 산출물에는 소유 정보가 없습니다: 영수증은 그 개수를 세지 않으며, attempt 기록이 없는 옛 회차에서는 이것 다시 시도(「重试这条」)가 출처 계획을 가져오지 않고 정산은 여전히 작업 공간 전체 대비책을 씁니다. (3) 수동 확정으로 쓴 초안은 영수증 `draft_ids`에 기록되지만, 성공률은 아직 초안별로 세지 않습니다.
+**출력 소유와 정산 범위(#419)**: 완성 클립 버전마다 만들 때 `produced_by_attempt` / `produced_by_plan`을 기록합니다. 한 회차의 결과와 영수증 개수는 이번 회차에 도장이 찍힌 출력과, 이것 다시 시도로 다시 만든 출력(`redone_by_attempt`)만 씁니다. 이전 회차에서 다시 만들지 않은 실패는 이번 회차에 넣지 않고 `generation.not_redone_failed_count`에만 기록합니다(결과 화면에서 「이번 재실행은 끝났고, 이전에 끝나지 않은 것이 N개 더 있음」을 안내할 수 있음). attempt 기록이 있을 때 이번 회차에 도장 찍힌 출력이 없으면 정산하지 않으며, 작업 공간 전체를 빌려 쓰지 않아 자기 출력 0개를 completed로 기록하는 일을 막습니다. attempt 기록이 없을 때(옛 데이터이거나 잘려 나감)만 작업 공간 전체로 돌아갑니다. 범위 안이 전부 후보(on_demand)이면 validation으로 판정합니다. 변형 재시도의 계획과 route는 재시도된 출력의 출처 계획을 씁니다.
+**알려진 제한**: (1) 1.5.7은 플랫폼 추가를 하지 않습니다. `POST /studio/{id}/platforms`는 항상 `append_platform_unavailable`(409)을 반환하며, attempt를 열지 않고 generation도 바꾸지 않습니다. 결과 화면에 입구가 없습니다. `trigger=append_platform`은 열거값에 남아 있지만 이번 버전에서는 만들어지지 않으며 1.5.9로 미룹니다. (2) 변경 전에 만든 옛 산출물에는 소유 정보가 없습니다: 영수증은 그 개수를 세지 않으며, attempt 기록이 없는 옛 회차에서는 이것 다시 시도가 출처 계획을 가져오지 않고 정산은 여전히 작업 공간 전체 대비책을 씁니다. (3) 수동 확정으로 쓴 초안은 영수증 `draft_ids`에 기록되지만, 성공률은 아직 초안별로 세지 않습니다.

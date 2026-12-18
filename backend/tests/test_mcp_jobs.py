@@ -12,7 +12,7 @@ def test_missing_record_stays_unknown_even_when_project_files_exist(data_dir):
     from backend.services import mcp_jobs
     from backend.tests.test_cli import _fake_project
 
-    _fake_project(data_dir, 'p9', '磁盘项目')
+    _fake_project(data_dir, 'p9', '디스크 프로젝트')
     missing = mcp_jobs.lookup('p9')
     assert missing['ok'] is False and missing['status'] == 'unknown' and missing['error_code'] == 'unknown'
     assert 'result' not in missing
@@ -230,11 +230,11 @@ def test_job_file_strips_secrets_and_paths(data_dir):
 
     mcp_jobs.write_job(
         'p4', status='completed', api_key='secret-token', video='/tmp/private/talk.mp4', error='failed at /tmp/private',
-        result={'title': '成片', 'api_key': 'secret-token', 'apiKey': 'also-secret'},
+        result={'title': '완성 영상', 'api_key': 'secret-token', 'apiKey': 'also-secret'},
     )
     raw = json.loads((data_dir / 'mcp-jobs' / 'p4.json').read_text(encoding='utf-8'))
     assert 'api_key' not in raw and 'video' not in raw and 'error' not in raw
-    assert raw['result'] == {'title': '成片'}
+    assert raw['result'] == {'title': '완성 영상'}
     blob = json.dumps(raw)
     assert 'secret-token' not in blob and '/tmp/private' not in blob
 

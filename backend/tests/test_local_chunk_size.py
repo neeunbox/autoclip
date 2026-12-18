@@ -106,12 +106,12 @@ class _Processor:
         self.seen = seen
 
     def parse_srt(self, path):
-        return [{'start_time': '00:00:00,000', 'end_time': '00:00:03,000', 'text': '你好'}]
+        return [{'start_time': '00:00:00,000', 'end_time': '00:00:03,000', 'text': '안녕하세요'}]
 
     def chunk_srt_data(self, data, interval_minutes=30):
         return [{
             'chunk_index': 0,
-            'text': '你好',
+            'text': '안녕하세요',
             'start_time': data[0]['start_time'],
             'end_time': data[-1]['end_time'],
             'srt_entries': data,

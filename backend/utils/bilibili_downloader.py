@@ -194,7 +194,7 @@ class BilibiliDownloader:
                 subtitle_path = await self._try_alternative_subtitle_strategies(url, safe_title)
             
             if progress_callback:
-                progress_callback("下载完成", 100)
+                progress_callback("다운로드 완료", 100)
             
             result = {
                 'video_path': str(video_path) if video_path else '',
@@ -360,7 +360,7 @@ class BilibiliDownloader:
                 status = f"다운로드 중... {speed} ETA: {eta}"
                 progress_callback(status, progress)
             elif d['status'] == 'finished':
-                progress_callback("下载完成，正在处理...", 95)
+                progress_callback("다운로드 완료, 처리 중...", 95)
         
         return progress_hook
     

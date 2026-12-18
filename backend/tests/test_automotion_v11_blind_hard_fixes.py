@@ -74,7 +74,7 @@ def test_sprint1_fix2_burned_caption_collision_guard_elevate_and_frosted_cover()
         chapter_label="",
         duration_sec=20.0,
         beats=(),
-        subtitles=(SubtitleCue(0.5, 4.0, "双语测试字幕", secondary_text="Bilingual test caption"),),
+        subtitles=(SubtitleCue(0.5, 4.0, "이중 언어 테스트 자막", secondary_text="Bilingual test caption"),),
         burned_subtitle_band=(0.84, 0.95),
         aspect="9:16",
         width=720,
@@ -89,7 +89,7 @@ def test_sprint1_fix2_burned_caption_collision_guard_elevate_and_frosted_cover()
         chapter_label="",
         duration_sec=20.0,
         beats=(),
-        subtitles=(SubtitleCue(0.5, 4.0, "双语测试字幕", secondary_text="Bilingual test caption"),),
+        subtitles=(SubtitleCue(0.5, 4.0, "이중 언어 테스트 자막", secondary_text="Bilingual test caption"),),
         burned_subtitle_band=(0.72, 0.88),
         aspect="9:16",
         width=720,
@@ -137,12 +137,12 @@ def test_sprint1_fix3_silence_over_slop_and_strict_dwell_floor() -> None:
         gsap_src="./gsap.min.js",
     )
     assert 'data-kind="kinetic_quote"' in html_quote
-    assert "核心观点拆解" not in html_quote
+    assert "핵심 데이터 흐름" not in html_quote
 
     # Strict dwell >= 2.2s floor across ALL beat kinds (including broll_badge & kinetic_quote)
     assert MIN_DWELL_FLOOR_SEC == 2.2
     short_badge = OverlayBeat("b1", "broll_badge", 1.0, 3.0, "BROLL", "Clip")  # 2.0s < 2.2s
-    short_quote = OverlayBeat("q1", "kinetic_quote", 1.0, 3.1, "", "短金句", {"quote": "短金句"})  # 2.1s < 2.2s
+    short_quote = OverlayBeat("q1", "kinetic_quote", 1.0, 3.1, "", "짧은 명언", {"quote": "짧은 명언"})  # 2.1s < 2.2s
     valid_badge = OverlayBeat("b2", "broll_badge", 1.0, 3.3, "BROLL", "Clip")  # 2.3s >= 2.2s
     assert compute_min_dwell_sec(short_badge) >= 2.2
     assert compute_min_dwell_sec(short_quote) >= 2.2

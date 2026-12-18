@@ -1,4 +1,4 @@
-"""YouTube 备用字幕策略：视频已下载，重试时只取字幕，不再重复下载视频"""
+"""YouTube 예비 자막 전략: 영상은 이미 받았으므로 재시도할 때는 자막만 받고 영상을 다시 내려받지 않는다"""
 import asyncio
 import sys
 from pathlib import Path
@@ -33,7 +33,7 @@ def test_subtitle_fallbacks_do_not_download_the_video(tmp_path, monkeypatch):
     assert asyncio.run(youtube._try_download_with_different_formats(url, tmp_path)) == ""
     assert asyncio.run(youtube._try_download_with_different_langs(url, tmp_path)) == ""
 
-    # 3 种格式 + 5 组语言，每次都只应下载字幕
+    # 형식 3종 + 언어 5묶음, 매번 자막만 내려받아야 한다
     assert len(_RecordingYDL.calls) == 8
     for opts in _RecordingYDL.calls:
         assert opts.get("skip_download") is True

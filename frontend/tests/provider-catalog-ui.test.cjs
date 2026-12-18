@@ -67,7 +67,7 @@ test('catalog renders recommended / popular / local and keeps more collapsed', (
   const moreBtn = nodes.find(node => node.props && node.props.className === 'ac-provider-more')
   assert.ok(moreBtn)
   assert.equal(moreBtn.props['aria-expanded'], false)
-  assert.match(textOf(moreBtn), /settings\.providers\.group\.more|更多服务商/)
+  assert.match(textOf(moreBtn), /settings\.providers\.group\.more|더 많은 제공자/)
 
   const whisper = cards.find(node => node.props['data-provider-id'] === 'whisper')
   assert.match(textOf(whisper), /settings\.providers\.available/)
@@ -210,7 +210,7 @@ test('detail only shows a successful status for verified connections or ready lo
       } else if (validation_status === 'unchecked') {
         assert.match(textOf(tree), /설정됨/)
       } else {
-        assert.doesNotMatch(textOf(tree), /설정됨/, 'failed validation must not show 已配置 badge')
+        assert.doesNotMatch(textOf(tree), /설정됨/, 'failed validation must not show 설정됨 badge')
       }
     }
   }
@@ -456,10 +456,10 @@ test('provider detail uses two-column connect/models layout without analysis Mod
   assert.ok(flatten(tree).some(node => node.props?.['data-panel'] === 'connect'))
   assert.ok(flatten(tree).some(node => node.props?.['data-panel'] === 'models'))
   assert.equal(flatten(tree).some(node => node.props?.role === 'analysis'), false)
-  assert.match(textOf(tree), /사용 가능한 모델|测通后/)
+  assert.match(textOf(tree), /사용 가능한 모델|테스트 성공 후/)
 })
 
-test('locked catalog detail shows editable 接口地址 and 测试连接', () => {
+test('locked catalog detail shows editable API 엔드포인트 and 연결 테스트', () => {
   const view = loadTs('providerCatalogView.ts', { '../../i18n': i18n })
   const openai = view.catalogProviders().find(row => row.id === 'openai')
   assert.ok(openai && openai.locked && openai.base_url)
@@ -607,7 +607,7 @@ test('all endpoint-only catalog cards open an address entry flow without binding
     input.props.onChange({ target: { value: 'https://endpoint.example.test/v1' } })
     assert.deepEqual(edits, [{ id: preset.id, patch: { base_url: 'https://endpoint.example.test/v1' } }])
     const testBtn = nodes.find(node => node.type === 'button' && textOf(node).includes('빠른 테스트'))
-    assert.ok(testBtn, '快速测试 for ' + preset.id)
+    assert.ok(testBtn, '빠른 테스트 for ' + preset.id)
     assert.equal(settings.analysis, null)
   }
 })
@@ -663,12 +663,12 @@ test('sponsor detail keeps only essentials: key, address, one-click, test, model
       onBack: () => {},
     })
     const text = textOf(tree)
-    assert.equal(/推广分成|项目维护|领取条件|注册并领取|설정 안내|仅保存在本机|unconnected_guide|one_click_hint/.test(text), false)
+    assert.equal(/수수료|프로젝트 유지|크레딧 조건|크레딧 받기|설정 안내|이 기기에만 저장|unconnected_guide|one_click_hint/.test(text), false)
     assert.match(text, /빠른 테스트/)
     assert.match(text, /사용 가능한 모델/)
     assert.ok(flatten(tree).some(n => n.props?.['aria-label'] === 'API 엔드포인트'))
     assert.ok(flatten(tree).some(n => n.props?.['aria-label'] === 'API 키'))
-    assert.ok(flatten(tree).some(n => n.type === 'button' && /one_click|一键获取/.test(textOf(n))))
+    assert.ok(flatten(tree).some(n => n.type === 'button' && /one_click|한 번에 받기/.test(textOf(n))))
   }
 })
 

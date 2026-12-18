@@ -27,7 +27,7 @@ test('cookieAssistFromLocation detects focus=browser-cookies inside HashRouter h
 test('extractImportUrl extracts Bilibili/YouTube share text and upgrades http links', () => {
   assert.equal(typeof pasteMod.extractImportUrl, 'function')
   assert.equal(
-    pasteMod.extractImportUrl('【Bill Gates 精彩访谈】 https://b23.tv/Ab12345'),
+    pasteMod.extractImportUrl('【Bill Gates 하이라이트 인터뷰】 https://b23.tv/Ab12345'),
     'https://b23.tv/Ab12345',
   )
   assert.equal(

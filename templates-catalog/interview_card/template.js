@@ -1,4 +1,4 @@
-/* 인터뷰 카드(访谈卡片). renderFrame(t) depends only on t and the fill. Every visible word comes from the fill:
+/* 인터뷰 카드. renderFrame(t) depends only on t and the fill. Every visible word comes from the fill:
    series   <- kicker, else issue (model's show · date, or "{guest} 访谈")
    headline <- title_lines (model, per clip)
    guest    <- guest {name, role} (model-identified single guest)

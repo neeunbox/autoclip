@@ -19,7 +19,7 @@ class ProviderType(Enum):
     OPENAI = "openai"  # OpenAI
     CHATGPT_SUBSCRIPTION = "chatgpt_subscription"  # Sign in with ChatGPT 구독
     GEMINI = "gemini"  # Google Gemini
-    SILICONFLOW = "siliconflow"  # SiliconFlow(硅基流动)
+    SILICONFLOW = "siliconflow"  # SiliconFlow
 
 
 @dataclass
@@ -142,7 +142,7 @@ class LLMProvider(ABC):
         if input_data:
             if isinstance(input_data, (dict, list, tuple)):
                 # Compact JSON: indentation adds ~10 tokens per subtitle row for no gain.
-                return f"{prompt}\n\n输入内容：\n{json.dumps(input_data, ensure_ascii=False, default=str)}"
+                return f"{prompt}\n\n입력 내용:\n{json.dumps(input_data, ensure_ascii=False, default=str)}"
             else:
-                return f"{prompt}\n\n输入内容：\n{input_data}"
+                return f"{prompt}\n\n입력 내용:\n{input_data}"
         return prompt

@@ -29,7 +29,7 @@ def _make_long_srt(num_rows: int = 360, sec_per_row: float = 10.0) -> list[dict]
                 "index": i + 1,
                 "start_time": to_srt_time(s),
                 "end_time": to_srt_time(e),
-                "text": f"这是第{i + 1}段关于人工智能与产品增长的深度访谈核心观点，包含具体案例和数据拆解。",
+                "text": f"인공지능과 제품 성장을 다룬 심층 인터뷰의 {i + 1}번째 핵심 관점이며, 구체적인 사례와 데이터 분석을 담았습니다.",
             }
         )
     return rows
@@ -55,8 +55,8 @@ def test_local_model_v1_bounds_windows_and_prevents_retry_storm():
                         {
                             "start": first_row,
                             "end": first_row + 5,
-                            "title": "本地模型一次命中的核心观点",
-                            "reason": "完整问答且信息密度高",
+                            "title": "로컬 모델이 한 번에 찾은 핵심 관점",
+                            "reason": "질문과 답이 온전하고 정보 밀도가 높음",
                             "score": 0.85,
                         }
                     ]
@@ -97,7 +97,7 @@ def test_recovery_policy_allows_vision_unavailable_subtitle_fallback(tmp_path):
     video.write_bytes(b"mp4")
     (tmp_path / "input.srt").write_text("1\n00:00:00,000 --> 00:00:05,000\nhello\n", encoding="utf-8")
 
-    err = UserFacingError("视觉服务不可用", code="vision_unavailable_subtitle_fallback")
+    err = UserFacingError("비전 서비스를 사용할 수 없음", code="vision_unavailable_subtitle_fallback")
     assert DEFAULT_RECOVERY_POLICY.can_fallback_visual_to_subtitle(err, video, {"analysis_preferences": {"analysis_mode": "auto"}}) is True
 
 
@@ -107,7 +107,7 @@ def test_visual_unready_or_empty_routes_to_native_text_llm_not_local_quick_cut(m
     video = tmp_path / "video.mp4"
     video.write_bytes(b"mp4")
     (tmp_path / "input.srt").write_text(
-        "1\n00:00:00,000 --> 00:00:35,000\n这是一段完整的原生字幕内容讲解。\n",
+        "1\n00:00:00,000 --> 00:00:35,000\n온전한 원본 자막 내용 설명입니다.\n",
         encoding="utf-8",
     )
 
@@ -118,8 +118,8 @@ def test_visual_unready_or_empty_routes_to_native_text_llm_not_local_quick_cut(m
             "end_time": "00:00:35,000",
             "start_time_seconds": 0.0,
             "end_time_seconds": 35.0,
-            "generated_title": "原生文本模型提炼的高光观点",
-            "recommend_reason": "观点清晰完整",
+            "generated_title": "원본 텍스트 모델이 뽑은 하이라이트 관점",
+            "recommend_reason": "관점이 분명하고 온전함",
             "final_score": 0.88,
             "score_source": "llm",
         }
@@ -170,9 +170,9 @@ def test_editorial_v2_soft_threshold_preserves_valid_native_clips_when_strict_ve
     doc = build_discourse_document(srt)
 
     cand1 = NarrativeCandidate(
-        title="核心洞察一：产品增长本质",
-        reason="逻辑清晰完整",
-        thesis="增长来自留存",
+        title="핵심 통찰 1: 제품 성장의 본질",
+        reason="논리가 분명하고 온전함",
+        thesis="성장은 유지율에서 나온다",
         start_row=2,
         end_row=8,
         start_quote="",
@@ -183,9 +183,9 @@ def test_editorial_v2_soft_threshold_preserves_valid_native_clips_when_strict_ve
         window_index=0,
     )
     cand2 = NarrativeCandidate(
-        title="核心洞察二：商业化闭环",
-        reason="案例具体",
-        thesis="先做好核心体验",
+        title="핵심 통찰 2: 수익화의 완성",
+        reason="사례가 구체적임",
+        thesis="핵심 경험부터 잘 만든다",
         start_row=12,
         end_row=18,
         start_quote="",
@@ -222,26 +222,26 @@ def test_editorial_v2_soft_threshold_preserves_valid_native_clips_when_strict_ve
     assert report["soft_threshold_fallback_used"] is True
     assert len(final_clips) == 2
     assert all(c.score_source == "llm" for c in final_clips)
-    assert final_clips[0].title == "核心洞察一：产品增长本质"
+    assert final_clips[0].title == "핵심 통찰 1: 제품 성장의 본질"
 
 
 def test_clip_finder_parse_soft_fallback_keeps_valid_short_llm_clips():
     """clip_finder._parse keeps valid >=5s LLM clips via soft fallback instead of raising no valid clips."""
     srt = _make_long_srt(num_rows=40, sec_per_row=3.0)
-    rows = [{"start": i * 3.0, "end": i * 3.0 + 2.8, "text": f"中文内容第{i}句。"} for i in range(40)]
+    rows = [{"start": i * 3.0, "end": i * 3.0 + 2.8, "text": f"{i}번째 내용 문장입니다."} for i in range(40)]
     profile = clip_finder.profile_from_srt(srt)
     # 12s clip is shorter than strict min_allowed on longer profiles, but >= 5s and valid row range
     raw = json.dumps(
         {
             "clips": [
-                {"start": 2, "end": 5, "title": "精炼金句拆解", "reason": "干货直击痛点", "score": 0.82},
+                {"start": 2, "end": 5, "title": "핵심 명언 풀이", "reason": "알찬 내용으로 고민을 정확히 짚음", "score": 0.82},
             ]
         },
         ensure_ascii=False,
     )
     parsed = clip_finder._parse(raw, 0, 39, rows, profile)
     assert len(parsed) == 1
-    assert parsed[0]["title"] == "精炼金句拆解"
+    assert parsed[0]["title"] == "핵심 명언 풀이"
 
 
 def test_local_413_after_split_budget_exhausted_drops_only_offending_window():
@@ -262,8 +262,8 @@ def test_local_413_after_split_budget_exhausted_drops_only_offending_window():
                         {
                             "start": first_row,
                             "end": first_row + 5,
-                            "title": "前序窗口已成功产出",
-                            "reason": "必须保留不能被后续413整批抹掉",
+                            "title": "앞 창에서 이미 성공한 결과",
+                            "reason": "반드시 유지하고, 뒤이은 413 때문에 통째로 지워지면 안 됨",
                             "score": 0.9,
                         }
                     ]
@@ -274,7 +274,7 @@ def test_local_413_after_split_budget_exhausted_drops_only_offending_window():
 
     clips = clip_finder.find_clips(srt, _mixed_local_call, threshold=0.7, window=clip_finder.LOCAL_WINDOW)
     assert len(clips) >= 1
-    assert clips[0]["generated_title"] == "前序窗口已成功产出"
+    assert clips[0]["generated_title"] == "앞 창에서 이미 성공한 결과"
 
 
 def test_visual_empty_subtitle_fallback_propagates_hard_stop_errors(monkeypatch, tmp_path):

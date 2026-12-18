@@ -12,9 +12,9 @@ CONFIG = {'base_url': 'https://fixture.example/v1', 'model': 'fixture-vision', '
 
 
 def event(start=10, end=16):
-    return {'id': 'event-1', 'label': '使用滑板躲避障碍', 'start': start, 'end': end,
-            'evidence': '公开游戏静帧中的道具和障碍', 'event_type': 'gameplay',
-            'watch_score': 90, 'selection_reason': '可见的道具与避险动作'}
+    return {'id': 'event-1', 'label': '스케이트보드로 장애물 피하기', 'start': start, 'end': end,
+            'evidence': '공개 게임 정지 화면 속 아이템과 장애물', 'event_type': 'gameplay',
+            'watch_score': 90, 'selection_reason': '화면에 보이는 아이템과 회피 동작'}
 
 
 def respond(monkeypatch, values, fenced=False):

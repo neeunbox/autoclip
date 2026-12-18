@@ -231,11 +231,11 @@ def get_current_provider_info(mgr: Any) -> Dict[str, Any]:
 def get_provider_display_name(provider_type: ProviderType) -> str:
     """제공자 표시 이름을 가져온다"""
     display_names = {
-        ProviderType.DASHSCOPE: "阿里通义千问",
-        ProviderType.OPENAI: "OpenAI / 兼容接口",
-        ProviderType.CHATGPT_SUBSCRIPTION: "ChatGPT 订阅",
+        ProviderType.DASHSCOPE: "알리바바 통의천문",
+        ProviderType.OPENAI: "OpenAI / 호환 API",
+        ProviderType.CHATGPT_SUBSCRIPTION: "ChatGPT 구독",
         ProviderType.GEMINI: "Google Gemini",
-        ProviderType.SILICONFLOW: "硅基流动",
+        ProviderType.SILICONFLOW: "SiliconFlow",
     }
     return display_names.get(provider_type, provider_type.value)
 

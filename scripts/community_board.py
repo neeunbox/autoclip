@@ -28,7 +28,7 @@ STATUSES: list[dict[str, str]] = [
         "label": "status:exploring",
         "color": "6e7781",
         "project_color": "GRAY",
-        "description": "社区里出现过，还没决定要不要做",
+        "description": "커뮤니티에 나온 적은 있지만 할지 아직 정하지 않음",
     },
     {
         "id": "researching",
@@ -36,7 +36,7 @@ STATUSES: list[dict[str, str]] = [
         "label": "status:researching",
         "color": "0969da",
         "project_color": "BLUE",
-        "description": "值得研究。人确认后才进入这一列",
+        "description": "살펴볼 가치가 있음. 사람이 확인한 뒤에만 이 열로 옮김",
     },
     {
         "id": "planned",
@@ -44,7 +44,7 @@ STATUSES: list[dict[str, str]] = [
         "label": "status:planned",
         "color": "1f6feb",
         "project_color": "BLUE",
-        "description": "已承诺做，还没开始写代码",
+        "description": "하기로 했지만 아직 코드를 쓰지 않음",
     },
     {
         "id": "building",
@@ -52,7 +52,7 @@ STATUSES: list[dict[str, str]] = [
         "label": "status:building",
         "color": "bf8700",
         "project_color": "YELLOW",
-        "description": "正在做，或代码已在 main、还没发版",
+        "description": "작업 중이거나, 코드는 main에 있지만 아직 릴리스하지 않음",
     },
     {
         "id": "testing",
@@ -60,7 +60,7 @@ STATUSES: list[dict[str, str]] = [
         "label": "status:testing",
         "color": "bc4c00",
         "project_color": "ORANGE",
-        "description": "有可安装的包或可运行的版本，等人验收",
+        "description": "설치하거나 실행할 수 있는 버전이 있어 사람의 검수를 기다림",
     },
     {
         "id": "shipped",
@@ -68,7 +68,7 @@ STATUSES: list[dict[str, str]] = [
         "label": "status:shipped",
         "color": "1a7f37",
         "project_color": "GREEN",
-        "description": "已经出现在某次 Release 里",
+        "description": "이미 Release에 포함됨",
     },
 ]
 
@@ -84,7 +84,7 @@ CATEGORIES: list[dict[str, Any]] = [
         "slug": "ideas",
         "is_answerable": False,
         "create": True,
-        "description": "希望 AutoClip 支持什么。先写场景，不要开 Issue。",
+        "description": "AutoClip에 바라는 기능. 사용 상황을 먼저 적고 Issue는 열지 마세요.",
     },
     {
         "name": "Use Cases",
@@ -92,7 +92,7 @@ CATEGORIES: list[dict[str, Any]] = [
         "slug": "use-cases",
         "is_answerable": False,
         "create": True,
-        "description": "你拿 AutoClip 做什么：游戏切片、播客、课程、短剧。",
+        "description": "AutoClip으로 무엇을 만드나요: 게임 클립, 팟캐스트, 강의, 숏폼 드라마.",
     },
     {
         "name": "AI Models",
@@ -100,7 +100,7 @@ CATEGORIES: list[dict[str, Any]] = [
         "slug": "ai-models",
         "is_answerable": False,
         "create": True,
-        "description": "希望支持哪个模型或供应商，以及现在卡在哪。",
+        "description": "지원했으면 하는 모델이나 제공자, 그리고 지금 막힌 부분.",
     },
     {
         "name": "Q&A",
@@ -108,7 +108,7 @@ CATEGORIES: list[dict[str, Any]] = [
         "slug": "q-a",
         "is_answerable": True,
         "create": True,
-        "description": "怎么用、模型怎么选、效果怎么调。能复现的故障请开 Issue。",
+        "description": "사용법, 모델 선택, 결과 조정. 재현되는 고장은 Issue로 열어 주세요.",
     },
     {
         "name": "Announcements",
@@ -116,7 +116,7 @@ CATEGORIES: list[dict[str, Any]] = [
         "slug": "announcements",
         "is_answerable": False,
         "create": True,
-        "description": "维护者发布版本、已知问题和方向变化。",
+        "description": "관리자가 올리는 버전, 알려진 문제, 방향 변경 소식.",
     },
 ]
 
@@ -128,7 +128,7 @@ SIDE_CATEGORIES: list[dict[str, Any]] = [
         "slug": "general",
         "is_answerable": False,
         "create": False,
-        "description": "对不上分类时再用。功能想法去 Ideas，用法去 Use Cases，模型去 AI Models。",
+        "description": "맞는 분류가 없을 때만 쓰세요. 기능 아이디어는 Ideas, 활용 사례는 Use Cases, 모델은 AI Models로.",
     },
     {
         "name": "Polls",
@@ -136,7 +136,7 @@ SIDE_CATEGORIES: list[dict[str, Any]] = [
         "slug": "polls",
         "is_answerable": False,
         "create": False,
-        "description": "需要社区投票时由维护者发起。日常想法仍发 Ideas。",
+        "description": "커뮤니티 투표가 필요할 때 관리자가 엽니다. 평소 아이디어는 Ideas에 올려 주세요.",
     },
     {
         "name": "Show and tell",
@@ -144,14 +144,14 @@ SIDE_CATEGORIES: list[dict[str, Any]] = [
         "slug": "show-and-tell",
         "is_answerable": False,
         "create": False,
-        "description": "展示你用 AutoClip 做出的成片。场景描述请发 Use Cases。",
+        "description": "AutoClip으로 만든 완성본을 보여 주세요. 활용 방법 설명은 Use Cases에 올려 주세요.",
     },
 ]
 
 FEATURE_LABEL = {
     "name": "feature",
     "color": "1f6feb",
-    "description": "已进入 backlog 的需求。还在设想的想法请发 Discussions，不要开 Issue。",
+    "description": "backlog에 들어간 요구 사항. 아직 구상 중인 아이디어는 Issue가 아니라 Discussions에 올려 주세요.",
 }
 
 STOP_CHARS = set("的了是在我你他她它这那个和与或及也都很就还把被让给对从到为而而且并吗呢吧啊呀嘛着过地得")

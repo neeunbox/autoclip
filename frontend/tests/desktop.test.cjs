@@ -79,13 +79,13 @@ test('an available update is checked again next launch; an up-to-date result wai
   const mid = schedule.applyDownloadEvent(started, { event: 'Progress', data: { chunkLength: 50 } })
   assert.equal(mid.percent, 25)
   assert.equal(schedule.applyDownloadEvent(mid, { event: 'Finished' }).percent, 100)
-  assert.equal(schedule.previewNotes('# 标题\n\n- 后台下载新版本\n'), '后台下载新版本')
+  assert.equal(schedule.previewNotes('# 제목\n\n- 백그라운드에서 새 버전 다운로드\n'), '백그라운드에서 새 버전 다운로드')
   const store2 = new Map()
   const storage2 = { getItem: (k) => store2.get(k) ?? null, setItem: (k, v) => store2.set(k, String(v)) }
   let calls = 0
   const updater = load('updater', {
     '../utils/desktopMode': { isDesktopMode: async () => true },
-    '@tauri-apps/plugin-updater': { check: async () => { calls += 1; return calls === 1 ? null : { version: '1.4.0', body: '- 提示重启', download() {}, install() {}, close() {} } } },
+    '@tauri-apps/plugin-updater': { check: async () => { calls += 1; return calls === 1 ? null : { version: '1.4.0', body: '- 재시작 안내', download() {}, install() {}, close() {} } } },
   }, { localStorage: storage2 })
   assert.equal(await updater.maybeCheckForUpdate(), null)
   assert.equal(store2.get('autoclip.updater.lastResult'), 'current')

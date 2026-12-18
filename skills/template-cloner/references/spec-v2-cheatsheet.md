@@ -57,7 +57,7 @@ caption_layout:
   screen_sec: null            # grouped_screen일 때 한 화면 표시 시간 제한 가능(예: 2.6)
   hold_slack: 0               # 짧게 스치는 문장을 합칠 때 허용 글자 수
   bilingual_align: per_cue    # synced | per_cue | sentence_screens
-  strip_speaker_prefix: false # true면 자막의 화자 접두어(「讲者：」) 제거
+  strip_speaker_prefix: false # true면 자막의 화자 접두어(「화자:」) 제거
   en_key_propagates: true     # 영어 키워드가 걸리면 중국어도 함께 강조할지
 meta:
   desc: {zh: "适合小红书技术访谈与干货观点切片", en: "Clean bilingual tech talk style"}

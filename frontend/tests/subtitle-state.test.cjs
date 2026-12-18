@@ -51,7 +51,7 @@ test('R11: with subtitles off the fallback hint never says captions were kept', 
   const { packagingFallbackHint } = loadTs(path.join(studio, 'packagingLabel.ts'), { '../../i18n': { t: s => s } })
   const pack = { fallback: true, burned_captions: true, cues: [{ start: 0, end: 1, text: 'x', original: 'x' }] }
   for (const warnings of [[], ['꾸밈을 완전히 만들지 못해 원본 자막을 사용합니다']]) {
-    assert.ok(!packagingFallbackHint(pack, warnings, false).includes('已保留可用字幕'))
+    assert.ok(!packagingFallbackHint(pack, warnings, false).includes('사용 가능한 자막은 유지했습니다'))
   }
   assert.equal(packagingFallbackHint(pack, [], true), '꾸밈은 미완성이지만 사용 가능한 자막은 유지했습니다')
 })

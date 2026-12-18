@@ -3,7 +3,7 @@
 
 업로드 단계는 공개된 크리에이터 센터 흐름(preupload → upos 분할 업로드 → web/add/v3)에 맞췄습니다.
 나만 보기는 is_only_self, 예약 발행은 dtime을 사용합니다(현재보다 두 시간 이후여야 함).
-抖音 / 小红书 / 快手에는 이런 업로드 API가 없으므로 여기서 발행되는 척하지 않습니다.
+Douyin / Xiaohongshu / 콰이쇼우에는 이런 업로드 API가 없으므로 여기서 발행되는 척하지 않습니다.
 """
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ PARTITIONS: tuple[dict[str, Any], ...] = (
     {"tid": 171, "name": "게임 · e스포츠"},
     {"tid": 181, "name": "영화·드라마 · 이야기"},
     {"tid": 5, "name": "예능"},
-    {"tid": 3, "name": "音乐"},
+    {"tid": 3, "name": "음악"},
     {"tid": 160, "name": "생활 · 종합"},
 )
 QR_GENERATE_URL = "https://passport.bilibili.com/x/passport-login/web/qrcode/generate"
@@ -407,7 +407,7 @@ def verify_cookie(raw: str, session: requests.Session | None = None) -> dict[str
     info = data.get("data") if isinstance(data.get("data"), dict) else {}
     if data.get("code") != 0 or not info.get("isLogin"):
         raise BilibiliError("Cookie가 유효하지 않거나 만료되었습니다", 401)
-    nickname = str(info.get("uname") or "").strip() or "B站"
+    nickname = str(info.get("uname") or "").strip() or "Bilibili"
     uid = str(info.get("mid") or parsed["DedeUserID"])
     return {"cookie": header, "nickname": nickname, "uid": uid}
 
@@ -449,7 +449,7 @@ def build_submit(
     cover: str = "",
     tags: list[str] | None = None,
 ) -> dict[str, Any]:
-    text = title.strip()[:TITLE_LIMIT].rstrip() or "切片"
+    text = title.strip()[:TITLE_LIMIT].rstrip() or "클립"
     cover_url = (cover or "").strip()
     body: dict[str, Any] = {
         "copyright": 1,
@@ -458,7 +458,7 @@ def build_submit(
         "cover43": cover_url,
         "title": text,
         "tid": tid,
-        "tag": ",".join(tag.replace(",", " ") for tag in (tags or [])[:10]) or "日常",
+        "tag": ",".join(tag.replace(",", " ") for tag in (tags or [])[:10]) or "일상",
         "desc_format_id": 9999,
         "desc": (description or "")[:2000],
         "recreate": -1,
@@ -743,7 +743,7 @@ def publish_clip(req: BilibiliPublishRequest, session: requests.Session | None =
 
     cfg = load_config()
     if not cfg.configured:
-        raise BilibiliError("아직 B站(Bilibili) 계정을 설정하지 않음")
+        raise BilibiliError("아직 Bilibili 계정을 설정하지 않음")
     target_tid = normalize_tid(req.tid)
     dtime = schedule_unix(req.scheduled_date, req.timezone)
     variant_cover = None
@@ -765,9 +765,9 @@ def publish_clip(req: BilibiliPublishRequest, session: requests.Session | None =
             title_card=req.title_card,
         ))
     post = clip.get("post") or {}
-    title = (req.title or post.get("title") or clip.get("generated_title") or clip.get("title") or clip.get("outline") or f"切片 {req.clip_id}").strip()
+    title = (req.title or post.get("title") or clip.get("generated_title") or clip.get("title") or clip.get("outline") or f"클립 {req.clip_id}").strip()
     if not title:
-        title = f"切片 {req.clip_id}"
+        title = f"클립 {req.clip_id}"
     description = req.description if req.description is not None else post.get("description", "")
     video_path = Path(export["path"])
     dtime = schedule_unix(req.scheduled_date, req.timezone)
@@ -830,7 +830,7 @@ def cancel_record(project_id: str, request_id: str, session: requests.Session | 
         raise BilibiliError("이 예약에는 원격 번호가 없어 취소할 수 없습니다")
     cfg = load_config()
     if not cfg.configured:
-        raise BilibiliError("아직 B站(Bilibili) 계정을 설정하지 않음")
+        raise BilibiliError("아직 Bilibili 계정을 설정하지 않음")
     parsed = parse_cookie(cfg.cookie)
     resp = (session or requests.Session()).post(
         "https://member.bilibili.com/x/web/archive/delete",

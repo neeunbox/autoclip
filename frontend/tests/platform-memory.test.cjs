@@ -65,7 +65,7 @@ test('T1: reuse stash carries platforms and source meta once', () => {
   assert.equal(memory.takeReuseImport(), null)
 })
 
-test('T1: suggest another platform prefers 小红书 / Shorts', () => {
+test('T1: suggest another platform prefers 샤오홍슈 / Shorts', () => {
   assert.equal(memory.suggestAnotherPlatform('zh-CN', ['douyin']), 'xiaohongshu')
   assert.equal(memory.suggestAnotherPlatform('en', ['tiktok']), 'youtube_shorts')
 })

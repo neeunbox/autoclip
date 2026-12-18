@@ -44,7 +44,7 @@ def test_page_hardcodes_no_reference_content():
     for text in REFERENCE_ONLY:
         assert text not in page, text
     # The translation disclosure is conditional, not static HTML.
-    assert '辅助翻译' not in (CARD / 'index.html').read_text(encoding='utf-8')
+    assert '보조 번역' not in (CARD / 'index.html').read_text(encoding='utf-8')
 
 
 def test_installed_card_keeps_title_and_clause_punctuation(tmp_path, monkeypatch):

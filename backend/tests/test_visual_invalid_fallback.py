@@ -20,7 +20,7 @@ def _mode(monkeypatch, mode, behaviour):
 
 
 def invalid(*_a, **_k):
-    raise intelligence.VisionRequestError('invalid_response', '视觉模型返回了无法解析的响应')
+    raise intelligence.VisionRequestError('invalid_response', '비전 모델이 해석할 수 없는 응답을 반환했습니다')
 
 
 def malformed(*_a, **_k):

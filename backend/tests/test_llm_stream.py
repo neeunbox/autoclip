@@ -26,11 +26,11 @@ def test_sse_assembles_deltas_and_leaves_reasoning_out():
     body = "\n".join([
         ": keep-alive",
         "",
-        "data: " + json.dumps({"choices": [{"delta": {"reasoning_content": "先想清楚"}}]}),
+        "data: " + json.dumps({"choices": [{"delta": {"reasoning_content": "먼저 생각하기"}}]}),
         "",
-        _event("你").rstrip("\n"),
+        _event("안").rstrip("\n"),
         "",
-        _event("好", finish_reason="stop").rstrip("\n"),
+        _event("녕", finish_reason="stop").rstrip("\n"),
         "",
         "data: " + json.dumps({
             "choices": [],
@@ -42,18 +42,18 @@ def test_sse_assembles_deltas_and_leaves_reasoning_out():
         "",
     ])
     got = collect_sse(body)
-    assert got.content == "你好"
-    assert "先想" not in got.content
+    assert got.content == "안녕"
+    assert "먼저" not in got.content
     assert got.finish_reason == "stop"
     assert got.usage["total_tokens"] == 4
     assert got.model == "slow-thinker"
 
 
 def test_repeated_delta_is_kept_and_a_longer_prefix_replaces():
-    repeated = _event("哈") + "\n" + _event("哈") + "\n"
-    assert collect_sse(repeated).content == "哈哈"
-    cumulative = _event("哈") + "\n" + _event("哈哈") + "\n"
-    assert collect_sse(cumulative).content == "哈哈"
+    repeated = _event("하") + "\n" + _event("하") + "\n"
+    assert collect_sse(repeated).content == "하하"
+    cumulative = _event("하") + "\n" + _event("하하") + "\n"
+    assert collect_sse(cumulative).content == "하하"
 
 
 def test_a_single_json_body_is_the_non_stream_fallback():
@@ -134,7 +134,7 @@ def test_stream_notes_existing_progress_without_moving_the_bar(monkeypatch):
                 "project_id": "stream-progress",
                 "stage": "ANALYZE",
                 "percent": 45,
-                "message": "正在通读全文挑选片段",
+                "message": "전체 내용을 읽으며 구간을 고르는 중",
                 "ts": 1,
             }
             self.saved = []
@@ -149,15 +149,15 @@ def test_stream_notes_existing_progress_without_moving_the_bar(monkeypatch):
     store = Store()
     monkeypatch.setattr(progress, "store", store)
     monkeypatch.setattr(progress, "_listeners", [])
-    body = _event("想" * 40) + "\n" + _event("好") + "\n"
+    body = _event("음" * 40) + "\n" + _event("녕") + "\n"
     with bind("stream-progress"):
-        assert collect_sse(body).content.startswith("想")
+        assert collect_sse(body).content.startswith("음")
     assert store.saved
     assert {item[0] for item in store.saved} == {"ANALYZE"}
     assert {item[1] for item in store.saved} == {45}
-    assert "已接收" in store.row["message"]
-    assert "失败" not in store.row["message"]
-    assert "错误" not in store.row["message"]
+    assert "받음" in store.row["message"]
+    assert "실패" not in store.row["message"]
+    assert "오류" not in store.row["message"]
 
 
 def test_a_failed_snapshot_and_a_call_without_a_project_are_left_alone(monkeypatch):
@@ -165,7 +165,7 @@ def test_a_failed_snapshot_and_a_call_without_a_project_are_left_alone(monkeypat
 
     class Store:
         def __init__(self):
-            self.row = {"project_id": "p", "stage": "ANALYZE", "percent": 10, "message": "处理失败：超时", "ts": 1}
+            self.row = {"project_id": "p", "stage": "ANALYZE", "percent": 10, "message": "처리 실패: 시간 초과", "ts": 1}
 
         def get(self, project_id):
             return dict(self.row)
@@ -188,11 +188,11 @@ def test_openai_stream_chunks_keep_the_shortened_read_timeout(monkeypatch):
 
     def chunks():
         yield SimpleNamespace(
-            choices=[SimpleNamespace(index=0, delta=SimpleNamespace(content="你", reasoning_content="想"), finish_reason=None)],
+            choices=[SimpleNamespace(index=0, delta=SimpleNamespace(content="안", reasoning_content="음"), finish_reason=None)],
             usage=None, model="m",
         )
         yield SimpleNamespace(
-            choices=[SimpleNamespace(index=0, delta=SimpleNamespace(content="好", reasoning_content=None), finish_reason="stop")],
+            choices=[SimpleNamespace(index=0, delta=SimpleNamespace(content="녕", reasoning_content=None), finish_reason="stop")],
             usage=SimpleNamespace(prompt_tokens=3, completion_tokens=2, total_tokens=5), model="m",
         )
 
@@ -213,7 +213,7 @@ def test_openai_stream_chunks_keep_the_shortened_read_timeout(monkeypatch):
     provider = providers.OpenAIProvider("sk-test", "gpt-4o-mini", base_url="https://example.test/v1")
     with bound_clip_job(9):
         reply = provider.call("hi")
-    assert reply.content == "你好"
+    assert reply.content == "안녕"
     assert reply.usage["total_tokens"] == 5
     assert calls[0]["stream"] is True
     assert isinstance(calls[0]["timeout"], httpx.Timeout)
@@ -234,7 +234,7 @@ def test_sdk_stream_handle_with_a_json_body_is_one_completion():
         response = SimpleNamespace(
             headers={"Content-Type": "application/json; charset=utf-8"},
             json=lambda: {
-                "choices": [{"message": {"content": "整包"}, "finish_reason": "stop"}],
+                "choices": [{"message": {"content": "전체 응답"}, "finish_reason": "stop"}],
                 "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
             },
         )
@@ -242,7 +242,7 @@ def test_sdk_stream_handle_with_a_json_body_is_one_completion():
     from backend.core.llm_stream import collect_sdk
     handle = Handle()
     got = collect_sdk(handle)
-    assert got.content == "整包"
+    assert got.content == "전체 응답"
     assert got.finish_reason == "stop"
     assert got.usage["total_tokens"] == 2
     assert handle.closed is True
@@ -261,7 +261,7 @@ def test_openai_reads_json_when_the_host_ignores_stream():
                 "object": "chat.completion",
                 "created": 0,
                 "model": "slow-thinker",
-                "choices": [{"index": 0, "message": {"role": "assistant", "content": "整包仍在"}, "finish_reason": "stop"}],
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": "전체 응답 유지"}, "finish_reason": "stop"}],
                 "usage": {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3},
             }).encode()
             self.send_response(200)
@@ -279,10 +279,10 @@ def test_openai_reads_json_when_the_host_ignores_stream():
     try:
         reply = OpenAIProvider(
             "sk-test", "slow-thinker", base_url=f"http://127.0.0.1:{server.server_address[1]}/v1",
-        ).call("想很久")
+        ).call("오래 생각하기")
     finally:
         server.shutdown()
-    assert reply.content == "整包仍在"
+    assert reply.content == "전체 응답 유지"
     assert reply.usage["total_tokens"] == 3
 
 
@@ -324,7 +324,7 @@ def test_dashscope_compatible_reads_sse_and_shrinks_the_timeout(monkeypatch):
         headers = {"Content-Type": "text/event-stream"}
 
         def iter_lines(self, decode_unicode=False):
-            yield _event("片").rstrip("\n")
+            yield _event("편").rstrip("\n")
             yield ""
             yield "data: [DONE]"
 
@@ -338,7 +338,7 @@ def test_dashscope_compatible_reads_sse_and_shrinks_the_timeout(monkeypatch):
     monkeypatch.setattr(requests, "post", post)
     with bound_clip_job(8):
         reply = DashScopeProvider("sk-test", "qwen-plus", base_url="https://example.test/v1", mode="compatible").call("x")
-    assert reply.content == "片"
+    assert reply.content == "편"
     assert sent[0][0]["stream"] is True
     assert sent[0][1][1] <= 8
 

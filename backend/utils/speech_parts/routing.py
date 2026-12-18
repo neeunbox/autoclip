@@ -104,17 +104,11 @@ def _is_fallback_eligible_speech_error(exc: SpeechRecognitionError) -> bool:
     if any(
         token in msg
         for token in (
-            "已超过时间上限",
             "시간 제한을 넘어",
             "전사가 시간 초과",
             "음성을 인식하지 못했습니다",
             "음성을 찾지 못했습니다",
             "오디오 트랙이 너무 길어",
-            "转写超时",
-            "未识别出任何语音",
-            "未识别出可用人声",
-            "没有从这段视频",
-            "视频音轨过长",
         )
     ):
         return False

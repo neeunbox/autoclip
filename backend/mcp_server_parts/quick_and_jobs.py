@@ -281,7 +281,7 @@ def _run_job(req: RunRequest, override: LLMOverride, link: bool) -> Dict[str, An
         try:
             info = configure_llm(override)
             video_in_raw = prepare_project(req, link=link)
-            m._job_update(req.project_id, status="running", llm=info, percent=0, stage="INGEST", message="开始")
+            m._job_update(req.project_id, status="running", llm=info, percent=0, stage="INGEST", message="시작")
 
             def on_progress(p: Dict[str, Any]) -> None:
                 m._job_update(
@@ -305,7 +305,7 @@ def _run_job(req: RunRequest, override: LLMOverride, link: bool) -> Dict[str, An
                 status="completed",
                 percent=100,
                 stage="DONE",
-                message="完成",
+                message="완료",
                 error_code="none",
                 result=summary,
             )

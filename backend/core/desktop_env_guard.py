@@ -224,7 +224,7 @@ def check_heavy_job_disk_space(
             )
             raise OSError(
                 errno.ENOSPC,
-                f'磁盘可用空间不足（剩余约 {free_mb} MB，建议至少保留 {req_gb:g} GB），请清理磁盘空间后重试。',
+                f'디스크 여유 공간이 부족합니다(약 {free_mb} MB 남음, 최소 {req_gb:g} GB 권장). 공간을 정리한 뒤 다시 시도하세요.',
             )
 
 

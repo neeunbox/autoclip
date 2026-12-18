@@ -1,4 +1,4 @@
-"""autoclip CLI / local_runner：参数解析、项目目录准备、结果汇总、进度监听（不跑真流水线、不联网）"""
+"""autoclip CLI / local_runner: 인수 해석, 프로젝트 디렉터리 준비, 결과 요약, 진행률 수신(실제 파이프라인 실행과 네트워크 접속 없음)"""
 import json
 import os
 import subprocess
@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 @pytest.fixture
 def data_dir(tmp_path, monkeypatch):
-    """独立数据目录 + 独立 SQLite，避免碰用户真实目录"""
+    """별도 데이터 디렉터리와 별도 SQLite를 써서 사용자의 실제 디렉터리를 건드리지 않음"""
     d = tmp_path / "data"
     monkeypatch.setenv("AUTOCLIP_DATA_DIR", str(d))
     monkeypatch.setenv("AUTOCLIP_APP_DIR", str(d))
@@ -22,21 +22,21 @@ def data_dir(tmp_path, monkeypatch):
     return d
 
 
-def _fake_project(data_dir: Path, project_id: str = "p1", name: str = "示例") -> Path:
+def _fake_project(data_dir: Path, project_id: str = "p1", name: str = "예시") -> Path:
     pdir = data_dir / "projects" / project_id
     (pdir / "metadata").mkdir(parents=True)
     (pdir / "output" / "clips").mkdir(parents=True)
     (pdir / "project.json").write_text(json.dumps({"project_name": name, "source": {"via": "cli"}}), encoding="utf-8")
     clips = [
-        {"id": "1", "generated_title": "低分", "start_time": "00:00:01,000", "end_time": "00:00:05,000", "final_score": 0.62},
-        {"id": "2", "generated_title": "高分", "start_time": "00:01:00,000", "end_time": "00:01:30,000", "final_score": 9.1},
+        {"id": "1", "generated_title": "낮은점수", "start_time": "00:00:01,000", "end_time": "00:00:05,000", "final_score": 0.62},
+        {"id": "2", "generated_title": "높은점수", "start_time": "00:01:00,000", "end_time": "00:01:30,000", "final_score": 9.1},
     ]
     (pdir / "metadata" / "clips_metadata.json").write_text(json.dumps(clips, ensure_ascii=False), encoding="utf-8")
     (pdir / "metadata" / "collections_metadata.json").write_text(
-        json.dumps([{"id": "1", "collection_title": "合集甲", "clip_ids": ["1", "2"]}], ensure_ascii=False), encoding="utf-8")
-    clip_paths = [str(pdir / "output" / "clips" / "1_低分.mp4"), str(pdir / "output" / "clips" / "2_高分.mp4")]
+        json.dumps([{"id": "1", "collection_title": "모음집갑", "clip_ids": ["1", "2"]}], ensure_ascii=False), encoding="utf-8")
+    clip_paths = [str(pdir / "output" / "clips" / "1_낮은점수.mp4"), str(pdir / "output" / "clips" / "2_높은점수.mp4")]
     (pdir / "output" / "step6_video_output.json").write_text(
-        json.dumps({"clip_paths": clip_paths, "collection_paths": [str(pdir / "output" / "collections" / "合集甲.mp4")]}, ensure_ascii=False),
+        json.dumps({"clip_paths": clip_paths, "collection_paths": [str(pdir / "output" / "collections" / "모음집갑.mp4")]}, ensure_ascii=False),
         encoding="utf-8")
     return pdir
 
@@ -115,32 +115,32 @@ def test_summarize_project_normalizes_scores_and_paths(data_dir):
     _fake_project(data_dir)
     s = summarize_project("p1")
 
-    assert s["name"] == "示例"
+    assert s["name"] == "예시"
     assert s["counts"] == {"clips": 2, "collections": 1}
-    # 0–1 与 0–10 两种口径都归一到 0–100，且按分数倒序
+    # 0–1과 0–10 두 기준 모두 0–100으로 정규화하고 점수 내림차순으로 정렬
     assert [c["score_100"] for c in s["clips"]] == [91, 62]
-    assert s["clips"][0]["file"].endswith("2_高分.mp4")
-    assert s["collections"][0]["file"].endswith("合集甲.mp4")
+    assert s["clips"][0]["file"].endswith("2_높은점수.mp4")
+    assert s["collections"][0]["file"].endswith("모음집갑.mp4")
 
 
 def test_list_projects_reads_filesystem(data_dir):
     from backend.services.local_runner import list_projects
 
-    _fake_project(data_dir, "p1", "甲")
-    _fake_project(data_dir, "p2", "乙")
+    _fake_project(data_dir, "p1", "갑")
+    _fake_project(data_dir, "p2", "을")
     items = list_projects()
-    assert {i["name"] for i in items} == {"甲", "乙"}
+    assert {i["name"] for i in items} == {"갑", "을"}
     assert all(i["status"] == "completed" and i["clips"] == 2 for i in items)
 
 
 @pytest.fixture
 def isolated_db(data_dir, monkeypatch):
-    """backend.core.database 的 engine 是 import 时定死的，可能已被别的测试模块指到别处；这里换成临时库。"""
+    """backend.core.database의 engine은 import할 때 고정되므로 다른 테스트 모듈이 이미 다른 곳을 가리키게 했을 수 있습니다. 여기서는 임시 DB로 바꿉니다."""
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
     from sqlalchemy.pool import StaticPool
     import backend.core.database as database
-    from backend.models import project as _  # noqa: F401  确保模型注册到 Base
+    from backend.models import project as _  # noqa: F401  모델이 Base에 등록되게 함
 
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     database.Base.metadata.create_all(bind=engine)
@@ -155,33 +155,33 @@ def test_prepare_project_links_video_and_registers_db(data_dir, tmp_path, isolat
     from backend.services import local_runner
     from backend.services.local_runner import RunRequest, prepare_project
 
-    # 不真的调 ffmpeg 抽帧
+    # 실제로 ffmpeg를 호출해 프레임을 추출하지 않음
     import backend.utils.thumbnail_generator as tg
     monkeypatch.setattr(tg, "generate_project_thumbnail", lambda *a, **k: None)
-    # 1.5.7 #73: CLI 没有设置文件时也按默认本地 Whisper 门禁；这条只测链接/入库，假定 Whisper 已装好
+    # 1.5.7 #73: CLI에 설정 파일이 없어도 기본 로컬 Whisper 검사를 적용함. 여기서는 링크와 DB 등록만 시험하므로 Whisper가 설치되었다고 가정
     from backend.services.studio import readiness
     monkeypatch.setattr(readiness, "_transcription", lambda settings: {"ok": True, "code": "whisper_installed"})
 
     video = tmp_path / "talk.mp4"
     video.write_bytes(b"\x00" * 1024)
-    req = RunRequest(video=video, name="链接测试", register_db=True)
+    req = RunRequest(video=video, name="링크 테스트", register_db=True)
     target = prepare_project(req, link=True)
 
     assert target.exists() and target.name == "input.mp4"
     assert target.stat().st_size == 1024
     meta = json.loads((target.parent.parent / "project.json").read_text(encoding="utf-8"))
-    assert meta["project_name"] == "链接测试" and meta["source"]["via"] == "cli"
+    assert meta["project_name"] == "링크 테스트" and meta["source"]["via"] == "cli"
 
     from backend.models.project import Project
     db = isolated_db()
     try:
         row = db.query(Project).filter(Project.id == req.project_id).first()
-        assert row is not None and row.name == "链接测试"
+        assert row is not None and row.name == "링크 테스트"
         assert row.status.value == "processing"
     finally:
         db.close()
 
-    # 状态回写
+    # 상태 되쓰기
     local_runner._set_project_status(req.project_id, "completed")
     db = isolated_db()
     try:
@@ -189,7 +189,7 @@ def test_prepare_project_links_video_and_registers_db(data_dir, tmp_path, isolat
     finally:
         db.close()
 
-    # 再跑一次不重复建行
+    # 다시 실행해도 행을 중복 생성하지 않음
     prepare_project(req, link=True)
     db = isolated_db()
     try:
@@ -211,12 +211,12 @@ def test_progress_listener_receives_payload(data_dir):
     got = []
     sp.add_progress_listener(got.append)
     try:
-        sp.emit_progress("proj-x", "ANALYZE", "时间线提取完成", subpercent=50)
+        sp.emit_progress("proj-x", "ANALYZE", "타임라인 추출 완료", subpercent=50)
     finally:
         sp.remove_progress_listener(got.append)
     assert got and got[-1]["project_id"] == "proj-x" and got[-1]["stage"] == "ANALYZE"
     assert got[-1]["percent"] == sp.compute_percent("ANALYZE", 50)
-    # 移除后不再收到
+    # 제거한 뒤에는 더 받지 않음
     sp.emit_progress("proj-x", "EXPORT", "x")
     assert len(got) == 1
 
@@ -246,7 +246,7 @@ def test_mcp_missing_job_is_unknown_not_completed(data_dir):
     pytest.importorskip("mcp")
     from backend import mcp_server
 
-    _fake_project(data_dir, "p9", "磁盘项目")
+    _fake_project(data_dir, "p9", "디스크 프로젝트")
     r = mcp_server.get_job_status("p9")
     assert r["ok"] is False and r["status"] == "unknown" and r["error_code"] == "unknown"
     assert "result" not in r

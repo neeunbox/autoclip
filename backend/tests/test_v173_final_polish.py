@@ -167,7 +167,7 @@ def test_vision_runtime_fallback_handles_400_and_dirty_json_while_preserving_aut
 
     # 400 vision_unsupported, dirty JSON, and JSONDecodeError must gracefully degrade to subtitle
     assert content_analysis._can_fallback_visual_to_subtitle(
-        UserFacingError("模型不支持图片输入", code="vision_unsupported"), video, auto_plan
+        UserFacingError("모델이 이미지 입력을 지원하지 않습니다", code="vision_unsupported"), video, auto_plan
     ) is True
     assert content_analysis._can_fallback_visual_to_subtitle(
         json.JSONDecodeError("Expecting value", "", 0), video, auto_plan
@@ -178,11 +178,11 @@ def test_vision_runtime_fallback_handles_400_and_dirty_json_while_preserving_aut
 
     # Auth/quota errors, valid empty visual results (`timeline_empty`), and bare silent-video ValueError must NOT be masked
     assert content_analysis._can_fallback_visual_to_subtitle(
-        UserFacingError("API Key 无效", code="invalid_key"), video, auto_plan
+        UserFacingError("API Key가 올바르지 않습니다", code="invalid_key"), video, auto_plan
     ) is False
     assert content_analysis._can_fallback_visual_to_subtitle(
-        UserFacingError("没有找到可用镜头", code="timeline_empty"), video, auto_plan
+        UserFacingError("사용 가능한 샷을 찾지 못했습니다", code="timeline_empty"), video, auto_plan
     ) is False
     assert content_analysis._can_fallback_visual_to_subtitle(
-        ValueError("没有找到可用镜头"), video, auto_plan
+        ValueError("사용 가능한 샷을 찾지 못했습니다"), video, auto_plan
     ) is False

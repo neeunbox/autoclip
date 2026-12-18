@@ -17,12 +17,12 @@ def test_clamp_the_tail_and_skip_invalid_ranges_without_losing_other_clips(monke
 
 def test_content_drafts_keep_the_existing_reason_on_the_scene(monkeypatch):
     monkeypatch.setattr(jobs, 'run_content', lambda *_: [
-        {'generated_title': 'kept', 'start_time_seconds': 1, 'end_time_seconds': 20, 'recommend_reason': '完整讲完一个例子' + '。' * 2000},
+        {'generated_title': 'kept', 'start_time_seconds': 1, 'end_time_seconds': 20, 'recommend_reason': '사례 하나를 끝까지 설명함' + '.' * 2000},
     ])
     monkeypatch.setattr(jobs, '_complete_thought_bounds', lambda _, bounds: bounds)
     monkeypatch.setattr(jobs.intelligence, '_probe', lambda _: {'duration': 100})
     result = jobs._content_drafts('p', {'preferences': {'goal': 'content'}}, 'video.mp4')
-    assert result[0]['scenes'][0]['evidence'].startswith('完整讲完一个例子')
+    assert result[0]['scenes'][0]['evidence'].startswith('사례 하나를 끝까지 설명함')
     assert len(result[0]['scenes'][0]['evidence']) == 1000
 
 
@@ -64,16 +64,16 @@ def test_overlapping_clips_keep_only_the_higher_scored_draft(monkeypatch):
     assert [d['title'] for d in result] == ['high', 'other']
 
 
-def _span(start, end, score=0.5, title='片段'):
+def _span(start, end, score=0.5, title='클립'):
     return {'id': f'{start:g}-{end:g}', 'title': title, 'language': 'source', 'aspect': 'landscape',
-            'scenes': [{'id': 's', 'label': title, 'start': start, 'end': end, 'evidence': '例子'}],
+            'scenes': [{'id': 's', 'label': title, 'start': start, 'end': end, 'evidence': '예시'}],
             jobs.SCORE_KEY: score}
 
 
 def test_short_picks_on_a_long_source_gain_one_span_of_at_least_180s():
-    drafts = [_span(10, 50, 0.4, '甲'), _span(80, 120, 0.9, '乙'), _span(200, 240, 0.5, '丙')]
+    drafts = [_span(10, 50, 0.4, '가'), _span(80, 120, 0.9, '나'), _span(200, 240, 0.5, '다')]
     out = jobs._ensure_long_coverage(drafts, 531, 180)
-    assert [draft['title'] for draft in out[:3]] == ['甲', '乙', '丙']
+    assert [draft['title'] for draft in out[:3]] == ['가', '나', '다']
     added = out[-1]
     start, end = added['scenes'][0]['start'], added['scenes'][0]['end']
     assert added[jobs.LONG_ONLY_KEY] is True
@@ -81,10 +81,10 @@ def test_short_picks_on_a_long_source_gain_one_span_of_at_least_180s():
 
 
 def test_adjacent_short_picks_are_merged_until_the_span_reaches_180s():
-    drafts = [_span(0, 40, 0.2), _span(50, 90, 0.3), _span(100, 140, 0.8, '合并')]
+    drafts = [_span(0, 40, 0.2), _span(50, 90, 0.3), _span(100, 140, 0.8, '병합')]
     added = jobs._ensure_long_coverage(drafts, 200, 180)[-1]
     start, end = added['scenes'][0]['start'], added['scenes'][0]['end']
-    assert added['title'] == '合并'
+    assert added['title'] == '병합'
     assert end - start >= 180 and end <= 200
 
 
@@ -107,18 +107,18 @@ def test_an_existing_long_draft_is_left_alone():
 def test_youtube_long_passes_its_minimum_into_content_selection(monkeypatch):
     seen = []
     monkeypatch.setattr(jobs, 'run_content', lambda *args: seen.append(args) or [
-        {'generated_title': '已够长', 'start_time_seconds': 0, 'end_time_seconds': 200},
+        {'generated_title': '이미 충분히 긺', 'start_time_seconds': 0, 'end_time_seconds': 200},
     ])
     monkeypatch.setattr(jobs, '_complete_thought_bounds', lambda _, bounds: bounds)
     monkeypatch.setattr(jobs.intelligence, '_probe', lambda _: {'duration': 600})
     jobs._content_drafts('p', {'preferences': {'goal': 'content'}}, 'video.mp4', ['youtube_long', 'douyin'])
-    assert seen == [('p', 'video.mp4', 180, 'YouTube 横屏')]
+    assert seen == [('p', 'video.mp4', 180, 'YouTube 가로형')]
 
 
 def test_short_platforms_do_not_pass_a_long_minimum(monkeypatch):
     seen = []
     monkeypatch.setattr(jobs, 'run_content', lambda *args: seen.append(args) or [
-        {'generated_title': '短', 'start_time_seconds': 0, 'end_time_seconds': 30},
+        {'generated_title': '짧음', 'start_time_seconds': 0, 'end_time_seconds': 30},
     ])
     monkeypatch.setattr(jobs, '_complete_thought_bounds', lambda _, bounds: bounds)
     monkeypatch.setattr(jobs.intelligence, '_probe', lambda _: {'duration': 600})

@@ -99,7 +99,7 @@ def _validate_chatgpt_subscription(
             ok=False,
             result='failed',
             error_type='permission_denied',
-            hint_key='ChatGPT 订阅不支持 AI 生图封面或云端转写，请使用本地转写与默认排版封面，或改用标准 API Key',
+            hint_key='ChatGPT 구독은 AI 이미지 표지나 클라우드 전사를 지원하지 않습니다. 로컬 전사와 기본 레이아웃 표지를 쓰거나 일반 API 키로 바꾸세요',
             normalized_base_url=base,
             base_url_host=_host(base),
             empty_key=False,

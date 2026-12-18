@@ -230,7 +230,7 @@ def test_subtitle_styles_reach_the_ffmpeg_filter(tmp_path):
 def test_plain_export_names_the_resolved_font_and_sets_the_bundled_fonts_dir(tmp_path):
     from backend.services.studio.packaging_render import FONT_DIR
     srt = tmp_path / "a.srt"
-    srt.write_text("1\n00:00:00,000 --> 00:00:01,000\n字\n", encoding="utf-8")
+    srt.write_text("1\n00:00:00,000 --> 00:00:01,000\n글\n", encoding="utf-8")
     req = ExportRequest("p", "c", layout="fit")
     spec = {"layout": "fit", "w": 1920, "h": 1080}
     windows, _ = _build_filter(req, spec, srt, None, Path("C:/Windows/Fonts/msyh.ttc"))
@@ -252,6 +252,6 @@ def test_macos_heiti_fallback_uses_an_installed_family_name(tmp_path):
     assert cjk_font_family(heiti) == "Heiti SC"
     assert cjk_font_family(Path("/System/Library/Fonts/STHeiti Medium.ttc")) == "Heiti SC"
     srt = tmp_path / "a.srt"
-    srt.write_text("1\n00:00:00,000 --> 00:00:01,000\n字\n", encoding="utf-8")
+    srt.write_text("1\n00:00:00,000 --> 00:00:01,000\n글\n", encoding="utf-8")
     graph, _ = _build_filter(ExportRequest("p", "c", layout="fit"), {"layout": "fit", "w": 1920, "h": 1080}, srt, None, heiti)
     assert "FontName=Heiti SC" in graph and "FontName=STHeiti" not in graph

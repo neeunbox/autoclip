@@ -102,7 +102,7 @@ def _fake_openai(monkeypatch):
                                             ('qwen3.8-2.4t-a95b', None), ('qwen-plus', None)])
 def test_openai_provider_payload_on_bailian(monkeypatch, model, expected):
     calls, _ = _fake_openai(monkeypatch)
-    lp.OpenAIProvider(api_key='sk-test', model_name=model, base_url=MAAS).call('挑片', {'rows': '1|00:00|x'})
+    lp.OpenAIProvider(api_key='sk-test', model_name=model, base_url=MAAS).call('클립 고르기', {'rows': '1|00:00|x'})
     assert calls[0].get('extra_body') == expected
     assert calls[0]['model'] == model
 
@@ -195,8 +195,8 @@ class _Session:
 @pytest.mark.parametrize('model,expected', [('qwen3.8-flash', {'enable_thinking': False}), ('qwen-vl-plus', None)])
 def test_cover_ocr_native_dashscope_payload(model, expected):
     from backend.core import image_providers as ip
-    session = _Session({'output': {'choices': [{'message': {'content': [{'text': '标题'}]}}]}})
-    assert ip.read_image_text(provider='dashscope', api_key='k', base_url='', model=model, image=b'\xff\xd8\xff', session=session) == '标题'
+    session = _Session({'output': {'choices': [{'message': {'content': [{'text': '제목'}]}}]}})
+    assert ip.read_image_text(provider='dashscope', api_key='k', base_url='', model=model, image=b'\xff\xd8\xff', session=session) == '제목'
     assert session.sent[0][1].get('parameters') == expected
 
 
@@ -204,6 +204,6 @@ def test_cover_ocr_native_dashscope_payload(model, expected):
                                                  ('gpt-4o-mini', '', None)])
 def test_cover_ocr_compatible_payload(model, base, expected):
     from backend.core import image_providers as ip
-    session = _Session({'choices': [{'message': {'content': '标题'}}]})
-    assert ip.read_image_text(provider='openai', api_key='k', base_url=base, model=model, image=b'\xff\xd8\xff', session=session) == '标题'
+    session = _Session({'choices': [{'message': {'content': '제목'}}]})
+    assert ip.read_image_text(provider='openai', api_key='k', base_url=base, model=model, image=b'\xff\xd8\xff', session=session) == '제목'
     assert session.sent[0][1].get('enable_thinking') == expected

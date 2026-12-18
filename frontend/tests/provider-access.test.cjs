@@ -7,7 +7,7 @@ const { loadTs } = require('./load-ts.cjs')
 const providers = {
   PROVIDERS: {
     gemini: { name: 'Google Gemini' }, openai: { name: 'OpenAI' }, grok: { name: 'Grok' },
-    compatible: { name: '自定义兼容' }, api88: { keyUrl: 'https://88api.ai/sign-up?aff=2PIc' },
+    compatible: { name: '사용자 지정 호환' }, api88: { keyUrl: 'https://88api.ai/sign-up?aff=2PIc' },
     infistar: { keyUrl: 'https://www.infistar.cc/register' }, ollama: { local: { baseUrl: 'http://localhost:11434/v1' } },
   },
 }

@@ -24,7 +24,7 @@ test('AIModelSettings renders calm connected overview card, collapses DefaultMod
   assert.match(src, /data-section="connected-overview"/)
   assert.match(src, /className="ac-overview-card ac-model-section"/)
   assert.match(src, /settings\.overview\.advanced_custom_models/)
-  assert.doesNotMatch(src, /智能自动路由|自动路由|auto-router/i)
+  assert.doesNotMatch(src, /자동 라우팅|auto-router/i)
 
   const css = fs.readFileSync(
     path.join(__dirname, '../src/ui/ac.css'),
@@ -42,7 +42,7 @@ test('all 20 UI locales carry calm overview keys with zero routing jargon', () =
     for (const key of OVERVIEW_KEYS) {
       assert.equal(typeof data[key], 'string', `Missing ${key} in ${file}`)
       assert.ok(data[key].trim().length > 0, `Empty ${key} in ${file}`)
-      assert.doesNotMatch(data[key], /智能自动路由|自动路由|auto-router/i, `Forbidden jargon in ${file}:${key}`)
+      assert.doesNotMatch(data[key], /智能自动路由|自动路由|자동 라우팅|auto-router/i, `Forbidden jargon in ${file}:${key}`)
     }
   }
 })

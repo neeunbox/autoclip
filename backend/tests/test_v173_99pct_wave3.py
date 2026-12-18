@@ -10,7 +10,7 @@ from backend.services.studio import attempts, intelligence
 def test_capabilities_degrades_cleanly_on_invalid_runtime_bindings(monkeypatch) -> None:
     """Sentry PYTHON-FASTAPI-B7: /api/v1/studio/capabilities must never 500 when ensure_runtime_bindings raises ValueError."""
     def _boom():
-        raise ValueError("已保存的模型配置需要修复")
+        raise ValueError("저장된 모델 설정을 복구해야 합니다")
 
     monkeypatch.setattr(intelligence, "ready", _boom)
     monkeypatch.setattr(intelligence, "visual_config", _boom)

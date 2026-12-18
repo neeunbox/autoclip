@@ -123,10 +123,10 @@ test('submitting remake keeps existing OutputVariantCard intact instead of flipp
     draft_revision: 1,
     render_job_id: 'j1',
     status: 'completed',
-    post: { title: '过去12个月不是最好的，主要是我的错', description: '', tags: [] },
+    post: { title: '지난 12개월이 최고는 아니었고 주로 내 잘못', description: '', tags: [] },
     branding: { outro_enabled: true },
   }
-  const baseDraft = { id: 'd1', revision: 1, title: '过去12个月不佳，主要是我的错', aspect: 'portrait', scenes: [] }
+  const baseDraft = { id: 'd1', revision: 1, title: '지난 12개월이 부진했던 건 주로 내 잘못', aspect: 'portrait', scenes: [] }
   const baseJob = { job_id: 'j1', draft_id: 'd1', revision: 1, status: 'completed', created_at: '2026-11-22T00:00:00Z' }
 
   // 1. Before remake: automatic completed state
@@ -141,8 +141,8 @@ test('submitting remake keeps existing OutputVariantCard intact instead of flipp
   assert.deepEqual(before.variantCards.map(c => c.variant.id), ['v1'])
   assert.deepEqual(before.draftCards.map(c => c.draft.id), [])
   assert.equal(before.sectionCount, 1)
-  assert.ok(before.buttons.some(b => b.children === '다시 만들기'), 'header remake button should use concise 重做')
-  assert.ok(!before.buttons.some(b => b.children === '같은 소재로 하나 더 만들기'), 'header should not use verbose 用同一素材再做一个')
+  assert.ok(before.buttons.some(b => b.children === '다시 만들기'), 'header remake button should use concise 다시 만들기')
+  assert.ok(!before.buttons.some(b => b.children === '같은 소재로 하나 더 만들기'), 'header should not use verbose 같은 소재로 하나 더 만들기')
 
   // 2. Immediately after submitting remake (auto_start flips to false, no new draft yet):
   // MUST keep rendering v1 as OutputVariantCard, NOT flip it into DraftResultCard!
@@ -157,12 +157,12 @@ test('submitting remake keeps existing OutputVariantCard intact instead of flipp
   assert.deepEqual(afterSubmit.variantCards.map(c => c.variant.id), ['v1'])
   assert.deepEqual(afterSubmit.draftCards.map(c => c.draft.id), [])
   assert.equal(afterSubmit.sectionCount, 1)
-  assert.ok(afterSubmit.buttons.some(b => b.children === '다시 만들기'), 'header button stays 重做 after submitting remake')
+  assert.ok(afterSubmit.buttons.some(b => b.children === '다시 만들기'), 'header button stays 다시 만들기 after submitting remake')
 
   // 3. After remake creates a new standalone draft d2:
   // Original v1 stays OutputVariantCard; new d2 appends as DraftResultCard (no duplicate d1).
   const afterNewDraft = renderStudioResults({
-    drafts: [baseDraft, { id: 'd2', revision: 1, title: '新方案草稿', aspect: 'portrait', scenes: [] }],
+    drafts: [baseDraft, { id: 'd2', revision: 1, title: '새 계획 초안', aspect: 'portrait', scenes: [] }],
     jobs: [baseJob],
     events: [],
     output_variants: [baseVariant],
@@ -230,11 +230,11 @@ test('ExportCover sends visible confirmed title and exposes allow_reference_once
     './nativeDownload': { isDesktopDownload: () => false, saveLocalFile: async () => {} },
   })
   // Unedited input on existing cover -> confirms savedTitle so backend treats it as locked instead of needs_source_validation
-  assert.equal(mod.resolvedCoverTitle(null, '奥特曼复盘：我们产品做得太多了', 'fallback'), '奥特曼复盘：我们产品做得太多了')
+  assert.equal(mod.resolvedCoverTitle(null, '올트먼의 회고: 우리는 제품을 너무 많이 만들었다', 'fallback'), '올트먼의 회고: 우리는 제품을 너무 많이 만들었다')
   // Unedited input before first cover exists (savedTitle empty, placeholder=job.title) -> confirms job.title
-  assert.equal(mod.resolvedCoverTitle(null, '', '奥特曼复盘：我们产品做得太多了'), '奥特曼复盘：我们产品做得太多了')
+  assert.equal(mod.resolvedCoverTitle(null, '', '올트먼의 회고: 우리는 제품을 너무 많이 만들었다'), '올트먼의 회고: 우리는 제품을 너무 많이 만들었다')
   // Explicitly edited input -> sends trimmed value
-  assert.equal(mod.resolvedCoverTitle('  自定义封面标题  ', 'old', 'job'), '自定义封面标题')
+  assert.equal(mod.resolvedCoverTitle('  직접 쓴 표지 제목  ', 'old', 'job'), '직접 쓴 표지 제목')
   // Explicitly cleared input -> undefined (does not override with stale title)
   assert.equal(mod.resolvedCoverTitle('', 'old', 'job'), undefined)
 

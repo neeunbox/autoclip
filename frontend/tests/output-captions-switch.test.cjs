@@ -1,4 +1,4 @@
-// Main-page 「字幕」 and settings 「自动成片压字幕」 read and write one output-captions setting.
+// Main-page 「자막」 and settings 「자동 완성본에 자막 넣기」 read and write one output-captions setting.
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -130,7 +130,7 @@ function studioMocks(templates) {
       flagEnabled: () => false, flagValue: () => 'button', flagAssigned: () => false, featureSnapshot: () => ({}),
     },
     '../../analytics/experience': { trackExperience() {} },
-    './TemplatePicker': { default: () => h('h2', null, '剪辑风格'), templateImportFields: () => ({}) },
+    './TemplatePicker': { default: () => h('h2', null, '편집 스타일'), templateImportFields: () => ({}) },
     './StyleProbeLine': { default: () => null },
     './editingStyleSession': { readStyle: () => ({ key: '', result: null }) },
     './types': { defaultImportOptions: { goal: 'auto', language: 'source', aspect: null, duration: null, instruction: '' } },
@@ -289,7 +289,7 @@ serial('a failed save keeps the shared value and shows the save error', async ()
 
 serial('the captions row sits below the editing style and above special requests', async () => {
   const main = await mountMain(true)
-  const style = [...main.host.querySelectorAll('h2')].find(node => node.textContent === '剪辑风格')
+  const style = [...main.host.querySelectorAll('h2')].find(node => node.textContent === '편집 스타일')
   const row = [...main.host.querySelectorAll('.ac-row')].find(node => node.querySelector('b')?.textContent === MAIN)
   const details = main.host.querySelector('details')
   assert.ok(style && row && details)
@@ -300,7 +300,7 @@ serial('the captions row sits below the editing style and above special requests
   await main.unmount()
 
   const plain = await mountMain(false)
-  assert.equal(plain.host.textContent.includes('剪辑风格'), false)
+  assert.equal(plain.host.textContent.includes('편집 스타일'), false)
   const plainRow = [...plain.host.querySelectorAll('.ac-row')].find(node => node.querySelector('b')?.textContent === MAIN)
   const plainDetails = plain.host.querySelector('details')
   assert.equal(plainRow.compareDocumentPosition(plainDetails) & after, after)

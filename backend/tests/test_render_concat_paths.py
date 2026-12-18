@@ -23,7 +23,7 @@ def _ffmpeg(*args):
 def test_classic_and_overlay_concat_paths_with_space_cjk_and_apostrophe(tmp_path, monkeypatch):
     monkeypatch.setenv('AUTOCLIP_VIDEO_ENCODER', 'libx264')
     monkeypatch.setenv('AUTOCLIP_DATA_DIR', str(tmp_path / 'data'))
-    nasty = tmp_path / "a clip it's 中文"
+    nasty = tmp_path / "a clip it's 한글"
     nasty.mkdir()
     from backend.services.studio import packaging_html as html
     from backend.services.studio import store
@@ -74,7 +74,7 @@ def test_classic_and_overlay_concat_paths_with_space_cjk_and_apostrophe(tmp_path
     for listing in listings:
         assert "\\'" in listing
         assert '\\ ' in listing
-        assert '中文' in listing
+        assert '한글' in listing
         assert "file '" not in listing
     assert abs(classic['duration'] - 0.6) < 0.05
     assert abs(overlay_result['duration'] - 0.6) < 0.05

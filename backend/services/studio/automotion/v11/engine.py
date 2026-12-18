@@ -239,7 +239,7 @@ def plan_v11_beats_from_cues(
                     start=round(b2_start, 2),
                     end=round(b2_end, 2),
                     kicker="",
-                    title=(title or "核心数据脉络")[:26],
+                    title=(title or "핵심 데이터 흐름")[:26],
                     payload={
                         "foot_left": "",
                         "foot_right": " · ".join(m.display_value for m in metrics[:3]),

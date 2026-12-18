@@ -165,10 +165,10 @@ test('active automatic output never offers a second analysis submission', () => 
 test('#428 studio keeps a one-line reason and does not offer a second model picker', () => {
   const buttons = []
   navigations.length = 0
-  const weak = '时间线模型回复没有有效时间区间（82 个话题，14 个字幕块）。 这个模型经常无法返回可用的时间线，自动重试已经用完。请改用云端模型，或更大、能返回结构化时间区间的模型。这一步尚未进入评分或最短时长筛选。'
+  const weak = '현재 로컬 모델이 쓸 수 있는 타임라인을 반환하지 못했습니다.'
   const html = render(true, 'production', 'failed', buttons, [], 'invalid_response', 'analyze', weak)
   assert.match(html, /현재 로컬 모델이 쓸 수 있는 타임라인을 반환하지 못했습니다./)
-  assert.doesNotMatch(html, /82|话题|字幕块|自动重试已经用完|전환 후 다시 시도/)
+  assert.doesNotMatch(html, /82|주제|자막 블록|자동 재시도를 모두 사용|전환 후 다시 시도/)
   assert.equal(buttons.some(button => button.children === '模型设置'), false)
   const configure = buttons.find(button => button.children === '去配置模型')
   assert.ok(configure)
@@ -183,7 +183,7 @@ test('invalid API key renders the new copy instead of missing-key guidance', () 
   assert.doesNotMatch(html, /API 키는 직접 준비해야|직접 준비/)
 })
 
-test('R22 #212 / B2: a whisper gate failure leads with 安装转写, retry stays secondary', () => {
+test('R22 #212 / B2: a whisper gate failure leads with 전사 설치, retry stays secondary', () => {
   for (const code of ['whisper_not_installed', 'whisper_install_failed', 'whisper_model_missing', 'whisper_model_failed']) {
     const buttons = []
     navigations.length = 0
@@ -245,7 +245,7 @@ for (const [code, automatic] of [['llm_auth_invalid', true], ['insufficient_quot
     const buttons = []
     const html = render(automatic, 'production', 'failed', buttons, [], code)
     assert.equal(buttons.some(b => b.children === '재시도'), false)
-    // 1.5.9 3B: insufficient_quota uses 核对余额并测试连接; other user-cause codes keep 「去设置」.
+    // 1.5.9 3B: insufficient_quota uses 잔액 확인 및 연결 테스트; other user-cause codes keep 「설정 열기」.
     // Navigation target stays /settings?section=analysis&return_project=test either way.
     const label = code === 'insufficient_quota' ? '잔액 확인 및 연결 테스트' : '去设置'
     const go = buttons.find(b => b.children === label)
@@ -257,7 +257,7 @@ for (const [code, automatic] of [['llm_auth_invalid', true], ['insufficient_quot
   })
 }
 for (const code of ['service_restarted', 'timeout', 'provider_error', 'model_not_found']) {
-  test(`1.5.7 non-user failure ${code} keeps Retry and no 「去设置」`, () => {
+  test(`1.5.7 non-user failure ${code} keeps Retry and no 「설정 열기」`, () => {
     const buttons = []
     render(true, 'production', 'failed', buttons, [], code)
     assert.ok(buttons.some(b => b.children === '재시도' || b.children === '이번 제작을 다시 시도'))
@@ -266,7 +266,7 @@ for (const code of ['service_restarted', 'timeout', 'provider_error', 'model_not
 }
 
 for (const [stage, destination] of [['subtitle', '/settings?section=speech'], ['analyze', '/settings?section=analysis'], ['screening', '/settings?section=analysis'], [undefined, '/settings?section=analysis']]) {
-  test(`1.5.7 「去设置」 for a user-cause failure at stage ${stage} opens ${destination}`, () => {
+  test(`1.5.7 「설정 열기」 for a user-cause failure at stage ${stage} opens ${destination}`, () => {
     const buttons = []
     render(true, 'production', 'failed', buttons, [], 'invalid_key', stage)
     navigations.length = 0
@@ -275,7 +275,7 @@ for (const [stage, destination] of [['subtitle', '/settings?section=speech'], ['
   })
 }
 
-test('1.5.7 settings page resolves both 「去设置」 targets to their own rows (no fallback to the top)', () => {
+test('1.5.7 settings page resolves both 「설정 열기」 targets to their own rows (no fallback to the top)', () => {
   const page = fs.readFileSync(path.join(__dirname, '../src/pages/SettingsPage.tsx'), 'utf8')
   const aliases = page.slice(page.indexOf('const SECTION_ALIASES'), page.indexOf('}\n', page.indexOf('const SECTION_ALIASES')))
   assert.match(aliases, /analysis: \{ section: 'ai', anchor: 'ai-defaults-analysis' \}/)
@@ -300,7 +300,7 @@ for (const [code, stage, destination] of [['authentication', 'subtitle', '/setti
     navigations.length = 0; go.onClick(); assert.deepEqual(navigations, [destination + '&return_project=test'])
   })
 }
-test('R19 #106 manual mode: transcription 401 (authentication @ subtitle) -> 「去设置」 opens speech', () => {
+test('R19 #106 manual mode: transcription 401 (authentication @ subtitle) -> 「설정 열기」 opens speech', () => {
   const buttons = []
   render(false, 'production', 'failed', buttons, [], 'authentication', 'subtitle')
   assert.equal(buttons.some(b => b.children === '재시도'), false)
@@ -310,7 +310,7 @@ test('R19 #106 manual mode: transcription 401 (authentication @ subtitle) -> 「
 })
 
 // after an auth failure the user fixes the key; there must be a way to continue the same project.
-test('R20 #125 auth failure: 「继续制作」 sits beside 「去设置」 and reuses the retry API (retry=true)', async () => {
+test('R20 #125 auth failure: 「계속 만들기」 sits beside 「설정 열기」 and reuses the retry API (retry=true)', async () => {
   routeSearch.value = ''
   const buttons = [], calls = []
   render(true, 'production', 'failed', buttons, calls, 'invalid_key', 'subtitle')
@@ -318,7 +318,7 @@ test('R20 #125 auth failure: 「继续制作」 sits beside 「去设置」 and 
   assert.equal(buttons.some(b => b.children === '계속 만들기'), false)
   assert.equal(buttons.some(b => b.children === '재시도'), false)
 })
-test('R20 #125 back from a successful settings save (?continue=1): 「继续制作」 is the primary action', async () => {
+test('R20 #125 back from a successful settings save (?continue=1): 「계속 만들기」 is the primary action', async () => {
   routeSearch.value = '?continue=1'
   const buttons = [], calls = []
   render(false, 'production', 'failed', buttons, calls, 'authentication', 'subtitle')
@@ -402,19 +402,19 @@ test('download, transcription and export progress stay concise without bloated c
   assert.doesNotMatch(exporting, /모델 단계는 최대 약 20분/)
 })
 
-test('a bare 错误 names the step, and a billable call adds the billing sentence', () => {
+test('a bare 오류 names the step, and a billable call adds the billing sentence', () => {
   const sentence = '모델 응답 시간이 초과되었습니다. 서비스와 네트워크를 확인한 뒤 다시 시도하세요. 로컬 모델은 서비스가 계속 실행 중인지 확인하세요.'
   const guidance = '이번 작업에서 요청 2회를 사용했습니다'
   generationOverride.value = { auto_start: true, status: 'failed', billable_calls_before_failure: 2 }
   try {
-    const html = render(true, 'production', 'failed', [], [], 'timeout', 'analyze', '错误')
+    const html = render(true, 'production', 'failed', [], [], 'timeout', 'analyze', '오류')
     assert.match(html, new RegExp('분석：' + sentence))
     assert.match(html, new RegExp(guidance))
-    assert.doesNotMatch(html, /<span class="studio-error">错误<\/span>/)
+    assert.doesNotMatch(html, /<span class="studio-error">오류<\/span>/)
   } finally {
     generationOverride.value = null
   }
-  const quiet = render(true, 'production', 'failed', [], [], 'timeout', 'analyze', '错误')
+  const quiet = render(true, 'production', 'failed', [], [], 'timeout', 'analyze', '오류')
   assert.match(quiet, new RegExp('분석：' + sentence))
   assert.doesNotMatch(quiet, /이번 작업에서 요청/)
 })
@@ -441,11 +441,11 @@ test('gameplay review opens from rendered outputs even without visual events', (
 test('results page survives chapter coverage without sample_interval and shows replay origin', () => {
   const html = render(false, 'production', 'completed', [], [], undefined, undefined, '', '', {
     import_source: 'obs',
-    analysis: { status: 'completed', phase: 'production', coverage: { duration: 1800, note: '分段扫描完成' } },
-    events: [{ id: 'ev-1', label: '短高光', start: 10, end: 17, evidence: 'proof' }],
+    analysis: { status: 'completed', phase: 'production', coverage: { duration: 1800, note: '구간별 스캔 완료' } },
+    events: [{ id: 'ev-1', label: '짧은 하이라이트', start: 10, end: 17, evidence: 'proof' }],
   })
   assert.match(html, /OBS Studio/)
-  assert.match(html, /分段扫描完成/)
+  assert.match(html, /구간별 스캔 완료/)
   assert.match(html, /<details[^>]*open=""/)
 })
 
@@ -469,13 +469,13 @@ test('download connection hides the extra model-settings button; a model-stage c
   }
   for (const stage of ['analyze', 'outline', 'screening']) {
     const buttons = []
-    render(true, 'production', 'failed', buttons, [], 'connection', stage, '无法连接模型服务。请检查 API 地址和网络；如果是本地模型，请先启动服务再重试。')
+    render(true, 'production', 'failed', buttons, [], 'connection', stage, '모델 서비스에 연결할 수 없습니다. API 엔드포인트와 네트워크를 확인하세요. 로컬 모델은 먼저 서비스를 시작한 뒤 다시 시도하세요.')
     assert.equal(labels(buttons).includes('模型设置'), false, stage)
     assert.ok(labels(buttons).includes('재시도'), stage)
     assert.equal(labels(buttons).includes('去设置'), false, stage)
   }
   const unspecified = []
-  render(true, 'production', 'failed', unspecified, [], 'connection', undefined, '无法连接模型服务。请检查 API 地址和网络；如果是本地模型，请先启动服务再重试。')
+  render(true, 'production', 'failed', unspecified, [], 'connection', undefined, '모델 서비스에 연결할 수 없습니다. API 엔드포인트와 네트워크를 확인하세요. 로컬 모델은 먼저 서비스를 시작한 뒤 다시 시도하세요.')
   assert.equal(labels(unspecified).includes('模型设置'), false)
   assert.ok(labels(unspecified).includes('재시도'))
 })

@@ -1,4 +1,4 @@
-"""Tauri updater latest.json 生成。"""
+"""Tauri updater latest.json 생성."""
 import importlib.util
 import json
 import re
@@ -44,7 +44,7 @@ def test_collect_platforms_includes_signed(tmp_path: Path):
 
 
 def _notes_before_highlights(version: str, changelog: Path, limit: int = 1200) -> str:
-    """2026-10-21 之前的截取：版本段全文，超过 limit 时在字符处截断。"""
+    """2026-10-21 이전의 추출 방식: 버전 구간 전체를 쓰고 limit을 넘으면 글자 단위로 자른다."""
     text = changelog.read_text(encoding="utf-8")
     ver = version.lstrip("v")
     match = re.search(
@@ -65,36 +65,36 @@ def test_changelog_notes_uses_only_highlights(tmp_path: Path):
     log.write_text(
         "## [1.5.7] - 2026-10-21\n\n"
         "### 要点\n\n"
-        "给用户看的说明。\n\n"
-        "- 第一条\n"
-        "- 第二条\n\n"
+        "사용자에게 보여 줄 설명입니다.\n\n"
+        "- 첫 번째 항목\n"
+        "- 두 번째 항목\n\n"
         "### 详细改动\n\n"
-        "- 工程细节 llm_auth_invalid\n\n"
+        "- 엔지니어링 세부 사항 llm_auth_invalid\n\n"
         "## [1.5.6] - 2026-10-01\n\n"
-        "- 旧版本\n",
+        "- 이전 버전\n",
         encoding="utf-8",
     )
     notes = _mod.changelog_notes("1.5.7", log)
-    assert notes == "给用户看的说明。\n\n- 第一条\n- 第二条"
+    assert notes == "사용자에게 보여 줄 설명입니다.\n\n- 첫 번째 항목\n- 두 번째 항목"
     assert "### 要点" not in notes
     assert "llm_auth_invalid" not in notes
-    assert "旧版本" not in notes
+    assert "이전 버전" not in notes
 
 
 def test_changelog_notes_without_highlights_matches_the_old_window(tmp_path: Path):
-    body = "- 旧行为 " + ("甲" * 2000)
+    body = "- 이전 동작 " + ("甲" * 2000)
     log = tmp_path / "CHANGELOG.md"
     log.write_text(
         "## [1.5.7] - 2026-10-21\n\n"
         f"{body}\n\n"
         "## [1.5.6] - 2026-10-01\n\n"
-        "- 下一段\n",
+        "- 다음 구간\n",
         encoding="utf-8",
     )
     notes = _mod.changelog_notes("v1.5.7", log)
     assert notes == _notes_before_highlights("v1.5.7", log)
     assert notes == body[:1200].rstrip() + "…"
-    assert "下一段" not in notes
+    assert "다음 구간" not in notes
 
 
 def test_changelog_notes_caps_a_long_highlights_block(tmp_path: Path):
@@ -105,25 +105,25 @@ def test_changelog_notes_caps_a_long_highlights_block(tmp_path: Path):
         "### 要点\n\n"
         f"{highlights}\n\n"
         "### 详细改动\n\n"
-        "- 不要出现\n",
+        "- 나오면 안 됨\n",
         encoding="utf-8",
     )
     notes = _mod.changelog_notes("1.5.7", log)
     assert notes == ("测" * 1200) + "…"
     assert len(notes) == 1201
-    assert "不要出现" not in notes
+    assert "나오면 안 됨" not in notes
     assert "### 要点" not in notes
 
 
 def test_changelog_notes_uses_only_that_version(tmp_path: Path):
     log = tmp_path / "CHANGELOG.md"
     log.write_text(
-        "## [1.4.0] - 2026-09-22\n\n- 应用内更新提示\n\n## [1.3.1] - 2026-09-21\n\n- 旧版本\n",
+        "## [1.4.0] - 2026-09-22\n\n- 앱 내 업데이트 알림\n\n## [1.3.1] - 2026-09-21\n\n- 이전 버전\n",
         encoding="utf-8",
     )
     notes = _mod.changelog_notes("v1.4.0", log)
-    assert "应用内更新提示" in notes
-    assert "旧版本" not in notes
+    assert "앱 내 업데이트 알림" in notes
+    assert "이전 버전" not in notes
     assert _mod.changelog_notes("9.9.9", log) == ""
 
 
@@ -133,11 +133,11 @@ def test_changelog_notes_supports_bilingual_user_highlights_section(tmp_path: Pa
         "## [1.6.2] - 2026-11-26\n\n"
         "### 用户更新要点\n\n"
         "#### 中文\n"
-        "- 修复模型连接稳定性\n\n"
+        "- 모델 연결 안정성 수정\n\n"
         "#### English\n"
         "- Improved model connection stability\n\n"
         "### 详细改动\n\n"
-        "- 内部 SQLite NullPool 实现细节\n",
+        "- 내부 SQLite NullPool 구현 세부 사항\n",
         encoding="utf-8",
     )
     notes = _mod.changelog_notes("1.6.2", log)

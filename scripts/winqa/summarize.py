@@ -133,7 +133,7 @@ def gen_row(tag, d, label):
          f"완성본 {d.get('clip_count')}개, 길이 {d.get('clip_durations_sec')}s; 모델 호출 {sp.get('http_posts_to_endpoint_logged')}회 / {sp.get('total_tokens_logged')} tokens; "
          f"증거 {d.get('evidence_clip')}, {d.get('evidence_thumb')}" + (f"; 오류  {d.get('generation_error')[:120]}" if d.get('generation_error') else ''))
 gen_row('local', LO, 'A4 로컬 영상(자막 없음) → Whisper → 출력 → 내보내기')
-gen_row('link', LK, f"A5 B 站 링크 가져오기 → 진행 → 출력({LK.get('url', '')})")
+gen_row('link', LK, f"A5 Bilibili 링크 가져오기 → 진행 → 출력({LK.get('url', '')})")
 if FN:
     rrow('A6 프로젝트 목록에 멈춘 processing 없음', FN.get('ok'), f"프로젝트 {len(FN.get('projects') or [])}개, 상태  {sorted({p['status'] for p in FN.get('projects') or []})}; 멈춘 WinQA 프로젝트  {FN.get('stuck_winqa_projects')}")
 if real_rows:

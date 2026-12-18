@@ -17,7 +17,7 @@ from backend.models.base import Base
 from backend.models.project import Project, ProjectStatus
 from backend.models.task import Task, TaskStatus
 
-SRT = "1\n00:00:00,000 --> 00:00:05,000\n第一句\n\n2\n00:00:05,000 --> 00:00:10,000\n第二句\n"
+SRT = "1\n00:00:00,000 --> 00:00:05,000\n첫 번째 문장\n\n2\n00:00:05,000 --> 00:00:10,000\n두 번째 문장\n"
 
 
 import openai
@@ -65,7 +65,7 @@ def pipeline(tmp_path, monkeypatch, request):
     monkeypatch.setattr(mod.SimplePipelineAdapter, '_prompt_files', lambda self, project_dir: {})
     if not getattr(request, 'param', False):
         monkeypatch.setattr(mod.SimplePipelineAdapter, '_find_clips_in_one_pass', lambda *a: None)
-    info = {'provider': 'dashscope', 'model': 'qwen-plus', 'available': True, 'display_name': '通义千问'}
+    info = {'provider': 'dashscope', 'model': 'qwen-plus', 'available': True, 'display_name': '알리바바 통의천문'}
     monkeypatch.setattr(llm_manager, 'get_llm_manager', lambda: SimpleNamespace(get_current_provider_info=lambda: info))
     video = tmp_path / 'source.mp4'
     video.write_bytes(b'')
@@ -116,7 +116,7 @@ def _wrapped_500():
         try:
             raise ProviderError('Error code: 500 - internal (private body)', 500)
         except ProviderError as provider:
-            raise PipelineFailure('ANALYZE', '大纲提取失败：1/1 个文本块调用模型都失败了。', code='') from provider
+            raise PipelineFailure('ANALYZE', '개요 추출 실패: 텍스트 블록 1/1개의 모델 호출이 모두 실패했습니다.', code='') from provider
     except PipelineFailure as failure:
         return failure
 
@@ -144,7 +144,7 @@ def test_coded_failure_keeps_code_stage_and_status(pipeline, monkeypatch):
     from backend.pipeline.failures import PipelineFailure
     from backend.services.studio import jobs
     mod, video = pipeline
-    failure = PipelineFailure('ANALYZE', '无法连接模型服务。', code='connection')
+    failure = PipelineFailure('ANALYZE', '모델 서비스에 연결할 수 없습니다.', code='connection')
     failure.__cause__ = ProviderError('boom', 503)
     _outline_raises(mod, monkeypatch, failure)
 
@@ -176,7 +176,7 @@ def test_failure_without_status_and_out_of_range_values_add_nothing(pipeline, mo
     from backend.pipeline.failures import PipelineFailure
     from backend.services.studio import jobs
     mod, video = pipeline
-    _outline_raises(mod, monkeypatch, PipelineFailure('ANALYZE', '字幕为空。', code='transcription_empty'))
+    _outline_raises(mod, monkeypatch, PipelineFailure('ANALYZE', '자막이 비어 있습니다.', code='transcription_empty'))
     with pytest.raises(PipelineFailure) as raised:
         jobs.run_content('p', video)
     assert raised.value.http_status is None
@@ -223,7 +223,7 @@ def test_r28_i450_an_uncoded_wrapper_over_a_bare_status_is_not_a_model_failure(p
         try:
             raise bare
         except Exception as inner:
-            raise PipelineFailure('ANALYZE', '大纲提取失败', code='') from inner
+            raise PipelineFailure('ANALYZE', '개요 추출 실패', code='') from inner
     except PipelineFailure as failure:
         wrapped = failure
     _outline_raises(mod, monkeypatch, wrapped)

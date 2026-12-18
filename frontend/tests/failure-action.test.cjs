@@ -8,7 +8,7 @@ const { loadTs } = require('./load-ts.cjs')
 const fa = loadTs(path.resolve(__dirname, '../src/features/studio/failureAction.ts'))
 
 ;(() => {
-test('R21 #162: vision-stage user-cause failure sends 「去设置」 to the vision binding', () => {
+test('R21 #162: vision-stage user-cause failure sends 「설정 열기」 to the vision binding', () => {
   assert.equal(fa.failureAction('llm_auth_invalid', 'invalid_key', 'vision').destination, '/settings?section=vision')
   assert.equal(fa.failureAction('authentication', null, 'vision').destination, '/settings?section=vision')
   assert.equal(fa.failureAction('authentication', null, 'subtitle').destination, '/settings?section=speech')
@@ -116,7 +116,7 @@ const record = { error: 'x', error_code: 'timeout', failure_stage: 'vision', ups
   secondary_error_codes: ['authentication'], secondary_upstream_error_types: ['invalid_key'], secondary_failure_stages: ['subtitle'] }
 
 for (const order of ['content,highlight', 'highlight,content']) {
-  test(`R24 page: auth + timeout (${order}) shows the auth reason and 「去设置」`, () => {
+  test(`R24 page: auth + timeout (${order}) shows the auth reason and 「설정 열기」`, () => {
     const action = fa.pageFailureAction(record)
     assert.equal(action.kind, 'settings')
     assert.equal(action.destination, '/settings?section=speech')
@@ -318,7 +318,7 @@ test('A3-3: insufficient_quota billable=0 / billable=3 copy + verify-balance loc
     billable_calls_before_failure: 3,
   })
   assert.match(three.billing, /이번 제작에서 과금 가능 요청을 3회 보냈습니다/)
-  // Without provider → settings labelled 核对余额并测试连接
+  // Without provider → settings labelled 잔액 확인 및 연결 테스트
   const locked = fa.failureAction('provider_error', 'insufficient_quota')
   assert.equal(locked.kind, 'settings')
   assert.equal(locked.label, fa.QUOTA_RETRY_CHECK_BALANCE)
@@ -354,7 +354,7 @@ test('ingest connection copy is the download sentence, not the model sentence or
     error_code: 'source_not_found',
     failure_stage: 'ingest',
   })
-  assert.equal(deleted.reason.includes('超时'), false)
+  assert.equal(deleted.reason.includes('시간 초과'), false)
   assert.equal(fa.pageFailureText({
     error: model,
     error_code: 'connection',

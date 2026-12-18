@@ -57,20 +57,20 @@ def _open(pid='p'):
 
 
 def test_frontend_disconnect_still_emits_one_terminal(tmp_path, monkeypatch):
-    """制作已开始、前端不再连接：任务跑完后终态事件仍只发一次，再结算一次也不加一条。"""
+    """제작 시작 후 프런트엔드가 더는 연결하지 않는 경우: 작업이 끝나면 종료 이벤트는 한 번만 보내고, 다시 정산해도 추가하지 않습니다."""
     _project(tmp_path, monkeypatch)
     monkeypatch.setenv('AUTOCLIP_POSTHOG_KEY', 'phc_test')
     posted = _capture(monkeypatch)
     _open()
-    assert posted == []  # 还在跑，没有终态
+    assert posted == []  # 아직 실행 중이라 종료 상태 없음
 
     def finish(data):
         data['output_variants'][0]['status'] = 'completed'
         return store.settle_attempt(data, kind='finish')
 
     assert store.change('p', finish) is True
-    assert store.change('p', finish) is False  # 终态已写入，第二次幂等
-    store.change('p', lambda data: jobs._finish_generation(data))  # 渲染/取消走同一个函数
+    assert store.change('p', finish) is False  # 종료 상태가 이미 기록되어 두 번째는 멱등
+    store.change('p', lambda data: jobs._finish_generation(data))  # 렌더링과 취소가 같은 함수를 탐
     assert wait_until_idle()
     assert len(posted) == 1
     body = posted[0]
@@ -89,15 +89,15 @@ def test_failure_terminal_is_idempotent_and_off_when_telemetry_is_off(tmp_path, 
     _open()
 
     def fail(data):
-        return store.settle_attempt(data, kind='fail', error='服务商原始报错 sk-secret', error_code='timeout',
+        return store.settle_attempt(data, kind='fail', error='제공업체 원본 오류 sk-secret', error_code='timeout',
                                     context={'failure_stage': 'production'})
 
     assert store.change('p', fail) is True
     assert store.change('p', fail) is False
-    assert posted == []  # 没有 key，不发
+    assert posted == []  # key가 없어 보내지 않음
     assert pending_ids() == []
     assert not (tmp_path / 'terminal-outbox.json').exists()
-    assert store.read('p')['generation']['error'] == '服务商原始报错 sk-secret'
+    assert store.read('p')['generation']['error'] == '제공업체 원본 오류 sk-secret'
     assert store.read('p')['generation']['error_code'] == 'timeout'
     monkeypatch.setenv('AUTOCLIP_POSTHOG_KEY', 'phc_test')
     (tmp_path / 'privacy.json').write_text('{"analytics": false}', encoding='utf-8')
@@ -121,8 +121,8 @@ def test_failure_terminal_is_idempotent_and_off_when_telemetry_is_off(tmp_path, 
         '{"pending":[{"insert_id":"studio-v1:old:finished","event":"studio_generation_finished","properties":{"outcome":"success","$insert_id":"studio-v1:old:finished"},"envelope":{}}]}',
         encoding='utf-8')
     assert store.change('q', finish_quiet) is True
-    assert posted == []  # 有 key，但遥测关闭，新的终态也不发
-    assert pending_ids() == []  # 关闭遥测时把还没发出去的一并清掉
+    assert posted == []  # key는 있지만 원격 측정이 꺼져 새 종료 상태도 보내지 않음
+    assert pending_ids() == []  # 원격 측정을 끌 때 아직 보내지 않은 것도 함께 지움
 
 
 def test_read_does_not_persist_an_interrupted_run(tmp_path, monkeypatch):
@@ -141,7 +141,7 @@ def test_read_does_not_persist_an_interrupted_run(tmp_path, monkeypatch):
 
 
 def test_stuck_post_does_not_hold_the_studio_lock(tmp_path, monkeypatch):
-    """发送卡住时，别的线程不用等 PostHog 就能拿到工作室锁。外层 with lock 也一样。"""
+    """전송이 멈춰도 다른 스레드는 PostHog를 기다리지 않고 스튜디오 잠금을 얻습니다. 바깥쪽 with lock도 같습니다."""
     _project(tmp_path, monkeypatch)
     monkeypatch.setenv('AUTOCLIP_POSTHOG_KEY', 'phc_test')
     monkeypatch.setattr('backend.services.studio.terminal_outbox._RETRY_DELAYS', ())
@@ -245,7 +245,7 @@ class _Response:
 
 
 def test_offline_settle_replays_once_after_restart(tmp_path, monkeypatch):
-    """结算时断网：调用方不等网络。重启后同一条 $insert_id 补发一次，再补发不再发。"""
+    """정산할 때 네트워크가 끊긴 경우: 호출자는 네트워크를 기다리지 않습니다. 재시작 후 같은 $insert_id를 한 번 다시 보내고, 그다음에는 보내지 않습니다."""
     _project(tmp_path, monkeypatch)
     monkeypatch.setenv('AUTOCLIP_POSTHOG_KEY', 'phc_test')
     seen = []
@@ -292,7 +292,7 @@ def test_offline_settle_replays_once_after_restart(tmp_path, monkeypatch):
 
 
 def test_queued_terminal_keeps_the_settle_time(tmp_path, monkeypatch):
-    """补发用结算当时的时间，发布前的事件不会被算进发布之后。"""
+    """다시 보낼 때는 정산 당시의 시각을 쓰므로 출시 전 이벤트가 출시 후로 집계되지 않습니다."""
     _project(tmp_path, monkeypatch)
     monkeypatch.setenv('AUTOCLIP_POSTHOG_KEY', 'phc_test')
     posted = _capture(monkeypatch)
@@ -377,7 +377,7 @@ def test_rejected_terminal_is_dropped_without_retry(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize('status', [408, 429])
 def test_request_timeout_and_rate_limit_stay_queued(tmp_path, monkeypatch, status):
-    """408 和 429 与 5xx 一样：本进程退避后仍留在队列，下次启动还能补发。"""
+    """408과 429는 5xx와 같습니다: 이 프로세스가 백오프한 뒤에도 대기열에 남아 다음 시작 때 다시 보낼 수 있습니다."""
     _project(tmp_path, monkeypatch)
     monkeypatch.setenv('AUTOCLIP_POSTHOG_KEY', 'phc_test')
     sleeps = []

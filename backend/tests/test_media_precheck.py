@@ -3,7 +3,7 @@
 #10: a 10 s talk video spent 5 LLM calls (screening, clip finding, outline, timeline) and then
      failed with timeline_empty after 108 s.
 #11: a video without an audio track went down the subtitle route; local Whisper raised
-     IndexError and the UI showed "本地 Whisper 生成字幕失败（IndexError）…" with subtitle_setup.
+     IndexError and the UI showed "로컬 Whisper 자막 생성 실패(IndexError)…" with subtitle_setup.
 """
 import asyncio
 import shutil
@@ -129,7 +129,7 @@ def test_silent_source_without_visual_route_is_blocked_before_screening(tmp_path
 
 def test_silent_source_with_srt_keeps_the_subtitle_route(tmp_path, monkeypatch):
     video = _video(tmp_path / 'raw' / 'input.mp4', 2, audio=False)
-    (video.parent / 'input.srt').write_text('1\n00:00:00,000 --> 00:00:30,000\n你好\n', encoding='utf-8')
+    (video.parent / 'input.srt').write_text('1\n00:00:00,000 --> 00:00:30,000\n안녕하세요\n', encoding='utf-8')
     _preferences(monkeypatch, 'subtitle', False)
     monkeypatch.setattr(intelligence, 'ready', lambda: False)
     monkeypatch.setattr(intelligence, '_probe', lambda v: {'duration': 45.0})
@@ -148,7 +148,7 @@ def test_silent_source_goes_visual_when_screening_picks_a_visual_goal(tmp_path, 
     answer = {'goal': 'highlight'}
     def vision_call(content, config=None):
         prompts.append(content[0]['text'])
-        return {'content_type': 'gameplay', 'goal': answer['goal'], 'reason': '画面', 'confidence': .8,
+        return {'content_type': 'gameplay', 'goal': answer['goal'], 'reason': '화면', 'confidence': .8,
                 'suggested_goals': ['highlight', 'content']}
     monkeypatch.setattr(intelligence, 'vision_call', vision_call)
     plan = planning.recommend(video, ImportOptions(auto_start=True))
@@ -209,7 +209,7 @@ def test_confirm_refuses_the_subtitle_route_for_a_short_source(client, monkeypat
     monkeypatch.setattr(intelligence, 'ready', lambda: True)
     monkeypatch.setattr(intelligence, 'sample', lambda *a, **k: [])
     monkeypatch.setattr(intelligence, 'vision_call', lambda content, config=None: {
-        'content_type': 'talk', 'goal': 'content', 'reason': '口播', 'confidence': .7})
+        'content_type': 'talk', 'goal': 'content', 'reason': '내레이션', 'confidence': .7})
     monkeypatch.setattr(jobs, 'executor', Immediate())
     monkeypatch.setattr(jobs, 'run_content', lambda *a: pytest.fail('content pipeline must not start'))
     response = client.post('/studio/import', files={'video': ('short.mp4', short.read_bytes(), 'video/mp4')})
@@ -240,7 +240,7 @@ def test_content_pipeline_stops_before_llm_and_transcription(tmp_path, monkeypat
     assert result['error'] == media_precheck.NO_AUDIO_MESSAGE and result['stage'] == 'INGEST'
     short = _video(tmp_path / 'short.mp4', 3)
     srt = tmp_path / 'short.srt'
-    srt.write_text('1\n00:00:00,000 --> 00:00:03,000\n你好\n', encoding='utf-8')
+    srt.write_text('1\n00:00:00,000 --> 00:00:03,000\n안녕하세요\n', encoding='utf-8')
     result = asyncio.run(adapter.process_project_sync(str(short), str(srt), clips_only=True))
     assert result['error_code'] == 'source_too_short' and result['error'] == media_precheck.TOO_SHORT_MESSAGE
 

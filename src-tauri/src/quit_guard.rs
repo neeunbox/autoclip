@@ -48,7 +48,7 @@ pub fn is_ready(app: &AppHandle) -> bool {
 ///
 /// `exit_code` is [`None`] for user interaction (macOS Cmd+Q / app menu Quit)
 /// and [`Some`] when exit was requested via [`AppHandle::exit`] / restart
-/// (e.g. FE chose 「仍然退出」 → `confirm_quit`). Only intercept the former,
+/// (e.g. FE chose 「그래도 종료」 → `confirm_quit`). Only intercept the former,
 /// and only after the FE listener is live.
 pub fn should_intercept_exit(ready: bool, exit_code: Option<i32>) -> bool {
     ready && exit_code.is_none()

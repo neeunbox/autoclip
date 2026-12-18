@@ -203,7 +203,7 @@ def _deterministic_srt_or_duration_drafts(
                 span_len = r_end - seg_start
                 if (span_len >= target_sec and gap >= 0.6) or span_len >= max(target_sec * 1.35, 60.0):
                     if seg_end - seg_start >= 6.0:
-                        title_seed = ' '.join(t for t in seg_texts if t)[:28].strip() or f'片段 {len(spans) + 1}'
+                        title_seed = ' '.join(t for t in seg_texts if t)[:28].strip() or f'클립 {len(spans) + 1}'
                         spans.append((seg_start, seg_end, title_seed))
                         if len(spans) >= max_clips:
                             break
@@ -213,7 +213,7 @@ def _deterministic_srt_or_duration_drafts(
                     if r_text and len(seg_texts) < 3:
                         seg_texts.append(r_text)
             if len(spans) < max_clips and seg_end - seg_start >= 6.0:
-                title_seed = ' '.join(t for t in seg_texts if t)[:28].strip() or f'片段 {len(spans) + 1}'
+                title_seed = ' '.join(t for t in seg_texts if t)[:28].strip() or f'클립 {len(spans) + 1}'
                 spans.append((seg_start, seg_end, title_seed))
 
     if not spans and duration and duration >= MIN_REAL_RESCUE_DURATION_SEC:
@@ -223,7 +223,7 @@ def _deterministic_srt_or_duration_drafts(
             s = round(idx * step, 2)
             e = round(min(duration, s + min(target_sec, step)), 2)
             if e - s >= 5.0:
-                spans.append((s, e, f'快速保底片段 {idx + 1}'))
+                spans.append((s, e, f'빠른 기본 클립 {idx + 1}'))
 
     drafts: list[dict] = []
     for idx, (s, e, title) in enumerate(spans, start=1):
@@ -274,7 +274,7 @@ def build_budget_rescue_drafts(
                     e = _parse_srt_seconds(str(clip.get('end_time') or ''))
                     if e - s < 2.0:
                         continue
-                    title = str(clip.get('generated_title') or clip.get('outline') or f'快速保底片段 {idx}').strip()
+                    title = str(clip.get('generated_title') or clip.get('outline') or f'빠른 기본 클립 {idx}').strip()
                     drafts.append({
                         'id': f'budget-rescue-{idx}-{uuid.uuid4().hex[:6]}',
                         'title': title,

@@ -8,7 +8,7 @@ from backend.pipeline.quality import SHORT_MIN_CLIP_SEC, to_srt_time
 from backend.services.studio import jobs
 
 
-def _cue(start: float, end: float, text: str = "完整观点讲解内容") -> dict:
+def _cue(start: float, end: float, text: str = "온전한 관점 설명 내용") -> dict:
     return {"start_time": to_srt_time(start), "end_time": to_srt_time(end), "text": text}
 
 
@@ -16,16 +16,16 @@ def test_clip_finder_relaxes_min_clip_sec_instead_of_returning_zero_clips(tmp_pa
     """On a >8 min video, isolated 30s highlights must not all be dropped by the 60s tier floor."""
     # Sparse cues spanning 15 minutes, with two isolated 30s speech islands separated by long silence.
     srt_entries = [
-        _cue(0, 30, "开场核心观点"),
-        _cue(300, 330, "中段精彩案例"),
-        _cue(890, 900, "结尾总结"),
+        _cue(0, 30, "오프닝 핵심 관점"),
+        _cue(300, 330, "중반 인상적인 사례"),
+        _cue(890, 900, "마무리 요약"),
     ]
 
     def fake_call(_prompt, _payload):
         return {
             "clips": [
-                {"start": 0, "end": 0, "title": "开场核心观点", "reason": "信息密度高", "score": 0.9},
-                {"start": 1, "end": 1, "title": "中段精彩案例", "reason": "案例很具体", "score": 0.85},
+                {"start": 0, "end": 0, "title": "오프닝 핵심 관점", "reason": "정보 밀도가 높음", "score": 0.9},
+                {"start": 1, "end": 1, "title": "중반 인상적인 사례", "reason": "사례가 구체적임", "score": 0.85},
             ]
         }
 
@@ -45,16 +45,16 @@ def test_clip_finder_relaxes_min_clip_sec_instead_of_returning_zero_clips(tmp_pa
 def test_clip_finder_preserves_top_clips_when_all_below_threshold_and_short(tmp_path):
     """Combined 0-clip protection: isolated 25s picks scoring below threshold still yield clips."""
     srt_entries = [
-        _cue(0, 25, "第一段干货"),
-        _cue(360, 385, "第二段干货"),
-        _cue(715, 720, "结尾总结"),
+        _cue(0, 25, "첫 번째 알짜 구간"),
+        _cue(360, 385, "두 번째 알짜 구간"),
+        _cue(715, 720, "마무리 요약"),
     ]
 
     def fake_call(_prompt, _payload):
         return {
             "clips": [
-                {"start": 0, "end": 0, "title": "第一段干货", "reason": "观点清晰", "score": 0.42},
-                {"start": 1, "end": 1, "title": "第二段干货", "reason": "案例完整", "score": 0.58},
+                {"start": 0, "end": 0, "title": "첫 번째 알짜 구간", "reason": "관점이 명확함", "score": 0.42},
+                {"start": 1, "end": 1, "title": "두 번째 알짜 구간", "reason": "사례가 온전함", "score": 0.58},
             ]
         }
 

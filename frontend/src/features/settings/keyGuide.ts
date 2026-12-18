@@ -42,7 +42,7 @@ const PREFIXES: Array<[RegExp, string]> = [
 ]
 
 const GENERIC_SK = /^sk-[A-Za-z0-9][A-Za-z0-9_-]{19,}$/
-const LABELED = /(?:api[ _-]?key|token|secret|密钥)\s*[:=：]\s*['"]?([A-Za-z0-9_\-.]{16,200})/i
+const LABELED = /(?:api[ _-]?key|token|secret|키)\s*[:=：]\s*['"]?([A-Za-z0-9_\-.]{16,200})/i
 const BEARER = /bearer\s+([A-Za-z0-9_\-.]{16,200})/i
 const PATH_SEPARATOR = /[\\/]/
 const FILENAME_EXTENSION = /\.[A-Za-z]{1,8}$/

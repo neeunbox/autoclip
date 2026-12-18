@@ -128,7 +128,7 @@ def _ensure_project(item: dict[str, Any], prefs) -> tuple[str, Path]:
         if project is None:
             if store.directory(project_id).exists():
                 raise iq.QueueConflict("queue project directory exists without a durable ownership record")
-            data = import_project_data(Path(item["name"]).stem[:200] or "智能剪辑", prefs)
+            data = import_project_data(Path(item["name"]).stem[:200] or "스마트 편집", prefs)
             data.settings["batch_import_queue"] = {
                 "item_id": item["id"],
                 "batch_id": item["batch_id"],
@@ -202,8 +202,8 @@ def _ensure_project(item: dict[str, Any], prefs) -> tuple[str, Path]:
 
 
 _DISK_FULL_HINTS = (
-    "磁盘可用空间不足",
-    "磁盘空间不足",
+    "디스크 여유 공간이 부족",
+    "디스크 공간이 부족",
     "no space left",
     "disk_full",
     "enospc",
@@ -376,7 +376,7 @@ def _run_claimed(item: dict[str, Any]) -> None:
             iq._mark_item_and_pause(
                 item["id"],
                 "blocked",
-                (issue or "磁盘可用空间不足，队列已自动暂停，请清理空间后恢复。")[:1000],
+                (issue or "디스크 여유 공간이 부족하여 대기열을 자동으로 멈췄습니다. 공간을 정리한 뒤 다시 시작하세요.")[:1000],
                 "disk_full",
             )
             return

@@ -108,9 +108,9 @@ def test_ingest_connection_sentence_is_not_the_model_service_sentence():
     assert code == 'connection'
     assert hint == INGEST_CONNECTION_MESSAGE
     assert hint != sentence('connection')
-    assert '模型' not in hint
-    assert '登录' not in hint
-    assert '删除' not in hint
+    assert '모델' not in hint
+    assert '로그인' not in hint
+    assert '삭제' not in hint
     dns_code, dns_hint = classify_download_error_text('ERROR: getaddrinfo failed')
     assert dns_code == 'connection' and dns_hint == INGEST_CONNECTION_MESSAGE
     assert classify_download_error_text('ERROR: This video is unavailable')[0] == 'source_not_found'

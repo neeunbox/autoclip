@@ -145,7 +145,7 @@ function renderStudioResultsForRemake(project) {
   return { buttons, navigated, stashed, setRemakingCalls }
 }
 
-test('StudioResults opens in-place remake dialog for both local-file and link projects with unified 重做 copy', () => {
+test('StudioResults opens in-place remake dialog for both local-file and link projects with unified 다시 만들기 copy', () => {
   // Local-file project: opens in-place PlanEditDialog, NEVER jumps to '/'
   const local = renderStudioResultsForRemake({
     id: 'proj-local',
@@ -156,7 +156,7 @@ test('StudioResults opens in-place remake dialog for both local-file and link pr
     settings: { smart_import: { goal: 'content' } },
   })
   const localBtn = local.buttons.find(b => b.children === '다시 만들기')
-  assert.ok(localBtn, 'local completed automatic project should expose 重做')
+  assert.ok(localBtn, 'local completed automatic project should expose 다시 만들기')
   localBtn.onClick()
   assert.equal(local.setRemakingCalls.length, 1)
   assert.deepEqual(local.navigated, [])
@@ -171,7 +171,7 @@ test('StudioResults opens in-place remake dialog for both local-file and link pr
     settings: { smart_import: { goal: 'content' } },
   })
   const linkBtn = link.buttons.find(b => b.children === '다시 만들기')
-  assert.ok(linkBtn, 'URL completed automatic project should expose 重做')
+  assert.ok(linkBtn, 'URL completed automatic project should expose 다시 만들기')
   linkBtn.onClick()
   assert.equal(link.setRemakingCalls.length, 1)
   assert.deepEqual(link.navigated, [])
@@ -205,17 +205,17 @@ test('ExportHistory displays matched variant post title consistently with result
   )
   const ExportHistory = exportsObj.default
   const jobs = [
-    { job_id: 'j1', draft_id: 'd1', revision: 1, title: '过去12个月不佳，主要是我的错', status: 'completed', created_at: '2026-11-22T08:00:00Z' },
-    { job_id: 'j2', draft_id: 'd1', revision: 2, title: '模糊背景第二版', status: 'completed', created_at: '2026-11-22T09:00:00Z' },
+    { job_id: 'j1', draft_id: 'd1', revision: 1, title: '지난 12개월이 부진했던 건 주로 내 잘못', status: 'completed', created_at: '2026-11-22T08:00:00Z' },
+    { job_id: 'j2', draft_id: 'd1', revision: 2, title: '흐린 배경 두 번째 버전', status: 'completed', created_at: '2026-11-22T09:00:00Z' },
   ]
   const variants = [
-    { id: 'v1', strategy_id: 'douyin', draft_id: 'd1', draft_revision: 1, render_job_id: 'j1', status: 'completed', post: { title: '过去12个月不是最好的，主要是我的错', description: '', tags: [] } },
+    { id: 'v1', strategy_id: 'douyin', draft_id: 'd1', draft_revision: 1, render_job_id: 'j1', status: 'completed', post: { title: '지난 12개월이 최고는 아니었고 주로 내 잘못', description: '', tags: [] } },
   ]
   const html = renderToStaticMarkup(React.createElement(ExportHistory, { projectId: 'p1', jobs, variants, open: true, onClose() {} }))
-  assert.ok(html.includes('<b>过去12个月不是最好的，主要是我的错</b>'), 'variant-linked job should show post.title')
-  assert.ok(!html.includes('<b>过去12个月不佳，主要是我的错</b>'), 'stale draft title should not diverge from card')
+  assert.ok(html.includes('<b>지난 12개월이 최고는 아니었고 주로 내 잘못</b>'), 'variant-linked job should show post.title')
+  assert.ok(!html.includes('<b>지난 12개월이 부진했던 건 주로 내 잘못</b>'), 'stale draft title should not diverge from card')
   assert.ok(html.includes('variant=v1'), 'variant-linked publish link should carry variant id')
-  assert.ok(html.includes('<b>模糊背景第二版</b>'), 'standalone export keeps its own job.title')
+  assert.ok(html.includes('<b>흐린 배경 두 번째 버전</b>'), 'standalone export keeps its own job.title')
 
   const resultsSrc = read('src/features/studio/StudioResults.tsx')
   assert.match(resultsSrc, /<ExportHistory projectId=\{project\.id\} jobs=\{workspace\.jobs\} variants=\{workspace\.output_variants\}/)

@@ -182,7 +182,7 @@ def _privacy_path() -> Optional[Path]:
 
 
 def crash_reports_enabled() -> bool:
-    """설정 페이지의 「崩溃报告」가 privacy.json에 기록한다. 기본값은 켜짐."""
+    """설정 페이지의 「충돌 보고」가 privacy.json에 기록한다. 기본값은 켜짐."""
     path = _privacy_path()
     if path is None or not path.exists():
         return True

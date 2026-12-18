@@ -61,8 +61,8 @@ test('setup_action one_click keeps provider and drops keys, URLs and user text',
     api_key: 'sk-secret',
     register_url: 'https://88api.ai/sign-up?aff=2PIc&key=sk-secret',
     base_url: 'https://api.88api.ai/v1',
-    title: '用户自己的标题',
-    text: '用户粘贴的说明',
+    title: '사용자가 쓴 제목',
+    text: '사용자가 붙여 넣은 설명',
   })
   assert.equal(props.action, 'one_click')
   assert.equal(props.provider, 'api88')
@@ -75,5 +75,5 @@ test('setup_action one_click keeps provider and drops keys, URLs and user text',
   const dumped = JSON.stringify(props)
   assert.equal(dumped.includes('sk-secret'), false)
   assert.equal(dumped.includes('88api.ai'), false)
-  assert.equal(dumped.includes('用户'), false)
+  assert.equal(dumped.includes('사용자'), false)
 })

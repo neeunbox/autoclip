@@ -80,27 +80,27 @@ _STRATEGIES = (
     # TikTok up to 60 min, Reels up to 20 min (<=3 min recommended), YouTube Shorts 3 min (180s),
     # X free tier 140s, Threads 5 min (300s), Bluesky 3 min (180s), LinkedIn up to 15 min.
     PlatformStrategy(
-        "douyin", "抖音 9:16", "download_only", None, 1080, 1920, "blur", "short", 15, None,
+        "douyin", "Douyin 9:16", "download_only", None, 1080, 1920, "blur", "short", 15, None,
         "accent", "comic", True, "portrait", ("douyin",), 90, "interview_zh", "zh",
         cover_size=(1080, 1920), creator_upload_url="https://creator.douyin.com/creator-micro/content/upload",
     ),
     PlatformStrategy(
-        "xiaohongshu", "小红书 9:16", "download_only", None, 1080, 1920, "blur", "short", 20, None,
+        "xiaohongshu", "Xiaohongshu 9:16", "download_only", None, 1080, 1920, "blur", "short", 20, None,
         "box", "card", True, "portrait", ("xiaohongshu", "xhs"), 90, "interview_zh", "zh",
         cover_size=(1080, 1440), creator_upload_url="https://creator.xiaohongshu.com/publish/publish",
     ),
     PlatformStrategy(
-        "wechat_channels", "微信视频号 9:16", "download_only", None, 1080, 1920, "blur", "short", 15, None,
+        "wechat_channels", "위챗 채널 9:16", "download_only", None, 1080, 1920, "blur", "short", 15, None,
         "accent", "card", True, "portrait", ("wechat_channels", "wechat", "shipinhao", "channels"), 90, "interview_zh", "zh",
         cover_size=(1080, 1920), creator_upload_url="https://channels.weixin.qq.com/platform/post/create",
     ),
     PlatformStrategy(
-        "kuaishou", "快手 9:16", "download_only", None, 1080, 1920, "blur", "short", 15, None,
+        "kuaishou", "콰이쇼우 9:16", "download_only", None, 1080, 1920, "blur", "short", 15, None,
         "accent", "comic", True, "portrait", ("kuaishou", "ks"), 90, "interview_zh", "zh",
         cover_size=(1080, 1920), creator_upload_url="https://cp.kuaishou.com/article/publish/video",
     ),
     PlatformStrategy(
-        "bilibili", "B站横屏", "bilibili_direct", "bilibili", 1920, 1080, "fit", "adaptive", 180, None,
+        "bilibili", "Bilibili 가로형", "bilibili_direct", "bilibili", 1920, 1080, "fit", "adaptive", 180, None,
         "clean", "editorial", False, "landscape", ("bilibili",), None, "landscape", "zh",
         cover_size=(1146, 717),
     ),
@@ -120,7 +120,7 @@ _STRATEGIES = (
         cover_size=(1080, 1920),
     ),
     PlatformStrategy(
-        "youtube_long", "YouTube 横屏", "upload_post", "youtube", 1920, 1080, "fit", "long", 180, None,
+        "youtube_long", "YouTube 가로형", "upload_post", "youtube", 1920, 1080, "fit", "long", 180, None,
         "clean", "editorial", False, "landscape", ("youtube_long",), None, "landscape", "en",
         cover_size=(1280, 720),
     ),
@@ -145,7 +145,7 @@ _STRATEGIES = (
         cover_size=(1080, 1920),
     ),
     PlatformStrategy(
-        "original", "原画重编码", "download_only", None, None, None, "none", "adaptive", None, None,
+        "original", "원본 화면 재인코딩", "download_only", None, None, None, "none", "adaptive", None, None,
         "clean", "plain", False, "original", ("original",),
     ),
 )

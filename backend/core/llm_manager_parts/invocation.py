@@ -319,7 +319,7 @@ def call_text(mgr: Any, prompt: str, input_data: Any = None, **kwargs: Any) -> s
         )
         if init_error:
             raise RuntimeError(f"LLM 제공자 초기화 실패 ({init_error}), 서비스 제공자 설정을 확인하거나 앱을 다시 시작하세요")
-        raise ValueError("未配置LLM提供商，请自备 API Key 并到「设置 → 服务商与模型」填写")
+        raise ValueError("LLM 제공업체가 설정되지 않았습니다. API 키를 준비해 「설정 → 서비스 제공자 및 모델」에 입력하세요")
 
     saved = str(info.get("model") or getattr(provider, "model_name", "") or "").strip()
     asked = str(override).strip() if isinstance(override, str) and str(override).strip() else saved

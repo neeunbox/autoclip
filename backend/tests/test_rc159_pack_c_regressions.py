@@ -68,12 +68,12 @@ def test_cover_extract_frame_jpeg_enforces_subprocess_timeout(tmp_path, monkeypa
 
 def test_render_translate_hook_and_cues_falls_back_to_source_on_llm_error(monkeypatch):
     monkeypatch.setattr(render, 'text_json', lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError('upstream 503')))
-    entries = [{'start': 0.0, 'end': 2.0, 'text': '你好世界'}]
+    entries = [{'start': 0.0, 'end': 2.0, 'text': '안녕 세상'}]
     warnings: list[str] = []
 
-    hook = render._translate_hook_and_cues('en', '原始标题', entries, warnings)
-    assert hook == '原始标题'
-    assert entries[0]['text'] == '你好世界'
+    hook = render._translate_hook_and_cues('en', '원래 제목', entries, warnings)
+    assert hook == '원래 제목'
+    assert entries[0]['text'] == '안녕 세상'
     assert warnings, 'expected graceful degradation warning when subtitle translation fails'
 
 

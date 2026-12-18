@@ -1,4 +1,4 @@
-"""70 秒杂志风测速脚本的纯计算：帧哈希、两遍编码参数、对比表。"""
+"""70초 매거진 스타일 속도 측정 스크립트의 순수 계산: 프레임 해시, 2패스 인코딩 인자, 비교표."""
 import importlib.util
 import json
 from pathlib import Path
@@ -63,24 +63,24 @@ def test_comparison_table_scales_reuse_and_keeps_capture_plus_encode():
     }
     encodes = {"two_pass": {"seconds": 80}, "one_pass": {"seconds": 25}}
     rows = {row["name"]: row for row in bench.comparison_rows(captures, encodes)}
-    baseline = rows["基线·单条：720p 全帧、单页、两遍 x264"]
+    baseline = rows["기준·단일: 720p 전체 프레임, 1페이지, x264 2회 인코딩"]
     assert baseline["capture_s"] == 100
     assert baseline["encode_s"] == 80
     assert baseline["total_s"] == 180
     assert baseline["frames"] == 2100
-    reused = rows["优化1·双平台叠加层复用"]
-    doubled = rows["优化1·双平台不复用（对照）"]
+    reused = rows["최적화1·두 플랫폼 오버레이 재사용"]
+    doubled = rows["최적화1·두 플랫폼 재사용 안 함(비교용)"]
     assert doubled["capture_s"] == 200 and doubled["frames"] == 4200
     assert reused["capture_s"] == 100 and reused["encode_s"] == 160
     assert reused["total_s"] < doubled["total_s"]
-    changed = rows["优化2·只抓变化帧（单条，两遍编码）"]
+    changed = rows["최적화2·바뀐 프레임만 캡처(단일, 2회 인코딩)"]
     assert changed["frames"] == 220
     assert changed["total_s"] == 100
-    combined = rows["组合·单条：变化帧 + 2 页并行 + 单遍"]
+    combined = rows["조합·단일: 바뀐 프레임 + 2페이지 병렬 + 1회 인코딩"]
     assert combined["capture_s"] == 12 and combined["encode_s"] == 25
     assert combined["total_s"] == combined["capture_s"] + combined["encode_s"]
     table = bench.markdown_table(list(rows.values()))
-    assert "基线·单条" in table and "캡처 프레임 수" in table
+    assert "기준·단일" in table and "캡처 프레임 수" in table
 
 
 def test_ffconcat_holds_each_unique_frame_for_its_span(tmp_path):
@@ -94,14 +94,14 @@ def test_ffconcat_holds_each_unique_frame_for_its_span(tmp_path):
 
 
 def test_unmeasured_platforms_stay_explicit():
-    notes = bench.platform_notes("本机没有可用的 Docker 守护进程")
+    notes = bench.platform_notes("로컬에 사용 가능한 Docker 데몬이 없음")
     by_name = {item["platform"]: item for item in notes}
-    assert by_name["macOS"]["status"] == "未测"
+    assert by_name["macOS"]["status"] == "미측정"
     assert "cursor-agent-worker-114e0e00e2" in by_name["macOS"]["owner"]
     assert "uname -m" in by_name["macOS"]["note"]
-    assert by_name["Windows"]["status"] == "未测"
-    assert "腾讯云" in by_name["Windows"]["machine"]
-    assert by_name["Docker"]["status"] == "未测"
+    assert by_name["Windows"]["status"] == "미측정"
+    assert "텐센트 클라우드" in by_name["Windows"]["machine"]
+    assert by_name["Docker"]["status"] == "미측정"
 
 
 def test_main_records_the_ffmpeg_lookup_order_when_it_is_missing(monkeypatch, tmp_path):

@@ -151,7 +151,7 @@ test('custom dialog and first-run source have no clipboard-paste control', () =>
   ]
   for (const name of files) {
     const source = fs.readFileSync(path.join(__dirname, '../src/features/settings', name), 'utf8')
-    assert.equal(/从剪贴板粘贴|pasteFromClipboard|navigator\.clipboard/i.test(source), false, name)
+    assert.equal(/클립보드에서 붙여넣기|클립보드에서 키|pasteFromClipboard|navigator\.clipboard/i.test(source), false, name)
   }
 })
 
@@ -245,5 +245,5 @@ test('ASR support is taken from backend adapter metadata, never user types', () 
 
 test('custom model editor has no ineffective scenario checkboxes', () => {
   const source = fs.readFileSync(path.join(__dirname, '../src/features/settings/AddCustomProviderDialog.tsx'), 'utf8')
-  assert.equal(source.includes("label={t('适用场景')}"), false)
+  assert.equal(source.includes("label={t('사용 장면')}"), false)
 })

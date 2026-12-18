@@ -93,7 +93,7 @@ test('launchDomesticPublish desktop mode copies caption, saves once, reveals fol
   const events = []
   const first = await launchDomesticPublish({
     strategyId: 'wechat_channels',
-    caption: '标题\n\n正文\n\n#标签',
+    caption: '제목\n\n본문\n\n#태그',
     desktop: true,
     copyCaption: async (text) => { events.push(['copy', text]); return true },
     saveVideo: async () => { events.push(['save']); return '/tmp/video.mp4' },
@@ -111,7 +111,7 @@ test('launchDomesticPublish desktop mode copies caption, saves once, reveals fol
   const secondEvents = []
   const second = await launchDomesticPublish({
     strategyId: 'kuaishou',
-    caption: '快手文案',
+    caption: '콰이쇼우 문구',
     desktop: true,
     cachedVideoPath: '/tmp/video.mp4',
     copyCaption: async () => { secondEvents.push('copy'); return true },
@@ -174,7 +174,7 @@ test('PublishKit renders domestic One-Click Publish Launcher for domestic platfo
     projectId: 'p1',
     job: { job_id: 'j1', status: 'completed', title: 't' },
     variant: { id: 'v1', strategy_id: 'douyin', status: 'completed', render_job_id: 'j1' },
-    post: { title: '爆款标题', description: '核心看点', tags: ['创业', 'AI'] },
+    post: { title: '인기 제목', description: '핵심 볼거리', tags: ['창업', 'AI'] },
     onPostChange: () => {},
     coverStamp: 0,
     onCoverChanged: () => {},
@@ -187,8 +187,8 @@ test('PublishKit renders domestic One-Click Publish Launcher for domestic platfo
   assert.ok(btn, 'expected domestic launcher button for douyin')
   await React.act(async () => { await btn.click() })
   assert.equal(calls.copied.length, 1)
-  assert.match(calls.copied[0], /爆款标题/)
-  assert.match(calls.copied[0], /#创业 #AI/)
+  assert.match(calls.copied[0], /인기 제목/)
+  assert.match(calls.copied[0], /#창업 #AI/)
   assert.equal(calls.saved, 1)
   assert.deepEqual(calls.revealed, ['/Users/test/Downloads/clip.mp4'])
   assert.deepEqual(calls.opened, ['https://creator.douyin.com/creator-micro/content/upload'])

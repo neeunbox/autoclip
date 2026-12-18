@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""社区看板纯函数测试。不访问 GitHub。"""
+"""커뮤니티 보드 순수 함수 테스트. GitHub에 접속하지 않는다."""
 from __future__ import annotations
 
 import json
@@ -32,7 +32,7 @@ def test_overlaps_ignore_short_titles() -> None:
     rows = find_overlaps([
         {"id": "a", "title": "字幕样式", "text": "烧录字幕时选样式"},
         {"id": "b", "title": "字幕样式模板", "text": "导出时套用字幕样式"},
-        {"id": "c", "title": "Windows 签名", "text": "SmartScreen"},
+        {"id": "c", "title": "Windows 서명", "text": "SmartScreen"},
     ])
     pairs = {(row["a"], row["b"]) for row in rows}
     assert ("a", "b") in pairs
@@ -71,12 +71,12 @@ def test_report_splits_backlog_and_window() -> None:
         {"ok": True, "note": "", "items": [
             {"id": "discussion:1", "title": "自动字幕样式", "text": "烧录时选择字幕样式", "created_at": "2026-09-10T00:00:00Z",
              "updated_at": "2026-09-10T00:00:00Z", "upvotes": 3, "comments": 1, "reactions": 0, "category": "Ideas", "url": "https://example.test/1"},
-            {"id": "discussion:2", "title": "旧帖", "text": "太早", "created_at": "2026-08-01T00:00:00Z",
+            {"id": "discussion:2", "title": "지난 글", "text": "너무 이름", "created_at": "2026-08-01T00:00:00Z",
              "updated_at": "2026-08-01T00:00:00Z", "upvotes": 9, "comments": 0, "reactions": 0, "category": "Ideas", "url": "https://example.test/2"},
         ]},
         {"ok": True, "note": "", "items": [
             {"id": "issue:7", "number": 7, "title": "字幕样式", "text": "字幕样式已经在做", "labels": ["feature", "status:building"], "status": "building", "url": "https://example.test/i/7"},
-            {"id": "issue:8", "number": 8, "title": "随便说说", "text": "还没进看板", "labels": ["feature"], "status": None, "url": "https://example.test/i/8"},
+            {"id": "issue:8", "number": 8, "title": "그냥 한마디", "text": "아직 보드에 없음", "labels": ["feature"], "status": None, "url": "https://example.test/i/8"},
         ]},
         since=since,
     )

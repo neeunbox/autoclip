@@ -433,7 +433,7 @@ class VideoProcessor:
         
         for clip_data in clips_data:
             clip_id = clip_data['id']
-            title = clip_data.get('title', f"片段_{clip_id}")
+            title = clip_data.get('title', f"클립_{clip_id}")
             start_time = clip_data['start_time']
             end_time = clip_data['end_time']
             
@@ -472,7 +472,7 @@ class VideoProcessor:
         
         for collection_data in collections_data:
             collection_id = collection_data['id']
-            collection_title = collection_data.get('collection_title', f'合集_{collection_id}')
+            collection_title = collection_data.get('collection_title', f'모음_{collection_id}')
             clip_ids = collection_data['clip_ids']
             
             # 클립 경로 리스트 구성

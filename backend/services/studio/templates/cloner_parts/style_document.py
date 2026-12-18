@@ -45,9 +45,9 @@ class StyleSettings(BaseModel):
         return layers
 
     model_config = ConfigDict(extra="forbid")
-    name_zh: str = Field(default="灵感风格", min_length=1, max_length=24)
+    name_zh: str = Field(default="영감 스타일", min_length=1, max_length=24)
     name_en: str = Field(default="Custom Vibe", min_length=1, max_length=28)
-    desc_zh: str = Field(default="从参考视频克隆的自定义模板", max_length=120)
+    desc_zh: str = Field(default="참고 영상에서 복제한 사용자 템플릿", max_length=120)
     desc_en: str = Field(
         default="Custom style cloned from reference video", max_length=120
     )

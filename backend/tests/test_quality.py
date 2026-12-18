@@ -1,4 +1,4 @@
-"""出片质量：时长画像、时间线校正、评分对齐与筛选兜底（不调模型）"""
+"""결과물 품질: 길이 프로필, 타임라인 보정, 점수 맞춤, 선별 대비책(모델 호출 없음)"""
 import json
 import sys
 from pathlib import Path
@@ -24,8 +24,8 @@ def test_profile_short_video_does_not_use_podcast_minimums():
     assert p.topics_hint[1] <= 8
     hint = p.prompt_hint()
     assert "이번 작업 매개변수" in hint and "5분" in hint
-    assert "90초" in hint  # 明确覆盖旧规则
-    # 8 分钟及以上仍用原来的中/长档下限，不跟着短视频的 10 秒走。
+    assert "90초" in hint  # 이전 규칙을 명확히 덮어쓴다
+    # 8분 이상은 기존 중간/긴 구간 하한을 그대로 쓰고, 짧은 영상의 10초를 따르지 않는다.
     assert profile_for(8 * 60).tier == "medium" and profile_for(8 * 60).min_clip_sec == 45
     assert profile_for(30 * 60).tier == "long" and profile_for(30 * 60).min_clip_sec == 90
 
@@ -38,24 +38,24 @@ def test_profile_long_keeps_podcast_scale():
 
 
 def test_refine_snaps_to_cue_and_drops_too_short():
-    # 0–80s，每条 cue 2 秒。70–76s 留空，短视频档 min=10s。
+    # 0–80s, cue마다 2초. 70–76s는 비워 두며 짧은 영상 구간은 min=10s.
     cues = [_cue(i, i + 2, f"c{i}") for i in range(0, 80, 2) if not (70 <= i < 76)]
     items = [
-        {"outline": "可延长", "start_time": "00:00:20,200", "end_time": "00:00:28,000", "content": ["b"]},
-        {"outline": "重叠甲", "start_time": "00:00:40,000", "end_time": "00:01:10,000", "content": ["c"]},
-        {"outline": "重叠乙", "start_time": "00:00:50,000", "end_time": "00:01:08,000", "content": ["d"]},
-        # 片尾约 4 秒，与前一段空档 > 5s，前后都补不到 10 秒 → 丢弃
-        {"outline": "太短", "start_time": "00:01:17,000", "end_time": "00:01:19,400", "content": ["a"]},
+        {"outline": "연장 가능", "start_time": "00:00:20,200", "end_time": "00:00:28,000", "content": ["b"]},
+        {"outline": "겹침 갑", "start_time": "00:00:40,000", "end_time": "00:01:10,000", "content": ["c"]},
+        {"outline": "겹침 을", "start_time": "00:00:50,000", "end_time": "00:01:08,000", "content": ["d"]},
+        # 끝부분 약 4초. 앞 구간과의 공백이 > 5s라 앞뒤로 늘려도 10초가 안 됨 → 버림
+        {"outline": "너무 짧음", "start_time": "00:01:17,000", "end_time": "00:01:19,400", "content": ["a"]},
     ]
     out, report = refine_timeline(items, cues, profile_for(300))
     titles = [_t(x) for x in out]
-    assert "太短" not in titles
-    assert any(d.get("outline") == "太短" for d in report["dropped"])
-    extend = next(x for x in out if x["outline"] == "可延长")
+    assert "너무 짧음" not in titles
+    assert any(d.get("outline") == "너무 짧음" for d in report["dropped"])
+    extend = next(x for x in out if x["outline"] == "연장 가능")
     assert extend["duration_sec"] >= 10
     assert "snap" in extend["refine"]["ops"]
     assert report["output"] <= 3
-    assert any(m.get("absorbed") == "重叠乙" for m in report["merged"])
+    assert any(m.get("absorbed") == "겹침 을" for m in report["merged"])
     for x in out:
         assert x["duration_sec"] >= 10
         assert abs(to_seconds(x["start_time"]) % 2) < 1e-6
@@ -68,22 +68,22 @@ def _t(x):
 
 def test_align_scores_falls_back_when_count_mismatch():
     clips = [
-        {"outline": "甲", "id": "1"},
-        {"outline": "乙", "id": "2"},
-        {"outline": "丙", "id": "3"},
+        {"outline": "갑", "id": "1"},
+        {"outline": "을", "id": "2"},
+        {"outline": "병", "id": "3"},
     ]
-    llm = [{"outline": "乙", "final_score": 0.9, "recommend_reason": "好"}]
+    llm = [{"outline": "을", "final_score": 0.9, "recommend_reason": "좋음"}]
     scored, stats = align_scores(clips, llm)
     assert stats["matched"] == 1 and stats["fallback"] == 2
     by = {c["outline"]: c for c in scored}
-    assert by["乙"]["final_score"] == 0.9
-    assert by["甲"]["score_source"] == "fallback"
-    assert by["甲"]["final_score"] == 0.5
+    assert by["을"]["final_score"] == 0.9
+    assert by["갑"]["score_source"] == "fallback"
+    assert by["갑"]["final_score"] == 0.5
 
 
 def test_align_scores_normalizes_0_10_scale():
-    clips = [{"outline": "甲"}]
-    scored, _ = align_scores(clips, [{"outline": "甲", "final_score": 8, "recommend_reason": "x"}])
+    clips = [{"outline": "갑"}]
+    scored, _ = align_scores(clips, [{"outline": "갑", "final_score": 8, "recommend_reason": "x"}])
     assert scored[0]["final_score"] == 0.8
 
 
@@ -102,7 +102,7 @@ def test_select_clips_keeps_top_k_when_all_below_threshold():
 
 
 def test_excerpt_between_truncates():
-    cues = [_cue(0, 2, "一二三四五六七八九十" * 20), _cue(2, 4, "后段")]
+    cues = [_cue(0, 2, "일이삼사오육칠팔구십" * 20), _cue(2, 4, "뒷부분")]
     text = excerpt_between(cues, 0, 3, max_chars=20)
     assert len(text) == 20
 
@@ -125,7 +125,7 @@ def test_container_and_subtitle_span_share_the_ten_second_floor():
     assert profile.min_clip_sec == 10
     assert abs(profile.total_sec - subtitle_end) < 1e-6
     out, report = refine_timeline(
-        [{"outline": "整段", "start_time": to_srt_time(0), "end_time": to_srt_time(subtitle_end)}],
+        [{"outline": "전체 구간", "start_time": to_srt_time(0), "end_time": to_srt_time(subtitle_end)}],
         cues,
         profile,
     )
@@ -142,7 +142,7 @@ def test_duration_comparison_does_not_round_into_a_contradiction():
     assert format_shorter_than(8, 10) == "8s < 10s"
     cues = [_cue(0, 9.6)]
     out, report = refine_timeline(
-        [{"outline": "短", "start_time": to_srt_time(0), "end_time": to_srt_time(9.6)}],
+        [{"outline": "짧음", "start_time": to_srt_time(0), "end_time": to_srt_time(9.6)}],
         cues,
         profile_for(30),
     )
@@ -154,7 +154,7 @@ def test_duration_comparison_does_not_round_into_a_contradiction():
 
 
 def test_to_srt_time_carries_into_minutes_and_hours():
-    # 75.1 - 15.1 == 59.99999999999999（slice_srt 里平移时间轴就会得到这种值）
+    # 75.1 - 15.1 == 59.99999999999999(slice_srt에서 시간축을 옮기면 이런 값이 나온다)
     assert to_srt_time(75.1 - 15.1) == "00:01:00,000"
     assert to_srt_time(3599.9999) == "01:00:00,000"
     assert to_srt_time(59.9994) == "00:00:59,999"

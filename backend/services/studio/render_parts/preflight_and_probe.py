@@ -238,7 +238,7 @@ def _check_render_disk_space(project_id: str, duration_sec: float) -> None:
             )
             raise OSError(
                 errno.ENOSPC,
-                f'磁盘可用空间不足（剩余约 {free_mb} MB，至少需要 {req_mb} MB），请清理磁盘空间后重试。',
+                f'디스크 여유 공간이 부족합니다(약 {free_mb} MB 남음, 최소 {req_mb} MB 필요). 공간을 정리한 뒤 다시 시도하세요.',
             )
 
 

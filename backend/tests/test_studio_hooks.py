@@ -14,20 +14,20 @@ from backend.services.studio.models import AudioTrack, Draft, Packaging, Packagi
 
 def _draft_with_cues() -> tuple[Draft, list[tuple[float, float, str]]]:
     cues = [
-        (0.0, 2.2, '大家好，今天聊 AI 切片'),
-        (3.5, 6.4, '很多人花两小时剪一条播客'),
-        (14.0, 16.8, '不是内容不好，是观众没看到干货'),
-        (24.0, 26.6, '90% 的切片都死在前三秒的平淡开场'),
-        (29.0, 31.8, '现在十分钟可以批量出五条成片'),
+        (0.0, 2.2, '안녕하세요, 오늘은 AI 클립 이야기입니다'),
+        (3.5, 6.4, '많은 사람이 팟캐스트 하나 편집에 두 시간을 씁니다'),
+        (14.0, 16.8, '내용이 나쁜 게 아니라 시청자가 알맹이를 못 본 겁니다'),
+        (24.0, 26.6, '클립의 90%는 밋밋한 첫 3초에서 끝납니다'),
+        (29.0, 31.8, '이제 10분이면 완성본 다섯 편을 뽑을 수 있습니다'),
     ]
     draft = Draft(
         id='d-hook-1',
-        title='AI 时代内容复利',
+        title='AI 시대의 콘텐츠 복리',
         aspect='portrait',
         layout='crop',
         scenes=[
-            Scene(id='s1', label='开场抛出痛点', start=0.0, end=12.0, crop_x=0.5),
-            Scene(id='s2', label='核心结论', start=13.5, end=33.0, crop_x=0.65),
+            Scene(id='s1', label='오프닝에서 문제 제기', start=0.0, end=12.0, crop_x=0.5),
+            Scene(id='s2', label='핵심 결론', start=13.5, end=33.0, crop_x=0.65),
         ],
         packaging=Packaging(
             template='interview_zh',
@@ -57,8 +57,8 @@ def test_generate_hook_package_enforces_angles_sanitizes_clickbait_and_rejects_h
         return {
             'variants': [
                 {'angle': 'contrarian', 'text': '震惊！剪得越精细反而没人看？', 'recommended_style': 'editorial'},
-                {'angle': 'result', 'text': '10 分钟出 5 条成片，效率翻倍', 'recommended_style': 'comic'},
-                {'angle': 'question', 'text': '为什么你的播客切片总卡在 500 播放？', 'recommended_style': 'unknown_style'},
+                {'angle': 'result', 'text': '10분에 5편 완성, 효율 두 배', 'recommended_style': 'comic'},
+                {'angle': 'question', 'text': '왜 당신의 팟캐스트 클립은 늘 500회에서 멈출까?', 'recommended_style': 'unknown_style'},
             ],
             'highlights': [
                 {'id': 'H999_FAKE', 'reason': 'hallucinated'},
@@ -91,8 +91,8 @@ def test_scene_hook_role_and_audio_tracks_schema_and_nle_marker(tmp_path):
         aspect='portrait',
         layout='crop',
         scenes=[
-            Scene(id='hook-1', label='高光前置', role='hook', start=24.0, end=26.6, crop_x=0.65),
-            Scene(id='s1', label='正片开场', role='main', start=0.0, end=10.0, crop_x=0.5),
+            Scene(id='hook-1', label='하이라이트 먼저', role='hook', start=24.0, end=26.6, crop_x=0.65),
+            Scene(id='s1', label='본편 시작', role='main', start=0.0, end=10.0, crop_x=0.5),
         ],
         audio_tracks=[
             AudioTrack(
@@ -121,8 +121,8 @@ def test_http_hook_variants_route(monkeypatch):
     monkeypatch.setattr(
         'backend.services.studio.hooks.generate_hook_package',
         lambda body, cues, strategy_id=None: {
-            'variants': [{'id': 'hook-contrarian', 'angle': 'contrarian', 'text': '别再从寒暄开头了', 'recommended_style': 'editorial'}],
-            'highlights': [{'id': 'H1', 'scene_id': 's2', 'start': 24.0, 'end': 26.6, 'clip_start': 24.0, 'duration': 2.6, 'quote': '90% 的切片都死在前三秒', 'reason': '高光句'}],
+            'variants': [{'id': 'hook-contrarian', 'angle': 'contrarian', 'text': '인사말로 시작하지 마세요', 'recommended_style': 'editorial'}],
+            'highlights': [{'id': 'H1', 'scene_id': 's2', 'start': 24.0, 'end': 26.6, 'clip_start': 24.0, 'duration': 2.6, 'quote': '클립의 90%는 첫 3초에서 끝납니다', 'reason': '하이라이트 문장'}],
         },
     )
 

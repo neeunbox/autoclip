@@ -22,7 +22,7 @@
 ## 레시피 2: 팟캐스트 / 인터뷰 링크 → 여러 플랫폼 세로 영상 + 표지 + 게시 패키지
 - **내장 MCP Prompt**: `/clip_podcast_to_shorts`
 - **Agent에게 바로 말하기**:
-  > 「이 YouTube 인터뷰 링크를 잡지 스타일(`editorial`)로 더우인(抖音)과 YouTube Shorts 세로 완성 영상 5개로 잘라 줘. 화면 가득 얼굴 추적하고 표지와 게시 패키지도 붙여 줘: https://www.youtube.com/watch?v=...」
+  > 「이 YouTube 인터뷰 링크를 잡지 스타일(`editorial`)로 더우인과 YouTube Shorts 세로 완성 영상 5개로 잘라 줘. 화면 가득 얼굴 추적하고 표지와 게시 패키지도 붙여 줘: https://www.youtube.com/watch?v=...」
 - **도구 순서**: `list_styles` → `start_quick_output(source=..., platforms=["douyin", "youtube_shorts"], goal="content", template="editorial", max_clips=5, portrait_layout="crop")` → `get_quick_output_status(export_kits=true)`
 
 ---
@@ -38,7 +38,7 @@
 ## 레시피 4: 참고할 인기 영상 → 같은 스타일 템플릿 복제 → 적용해서 영상 만들기
 - **내장 MCP Prompt**: `/clone_viral_style`
 - **Agent에게 바로 말하기**:
-  > 「`~/Downloads/viral_ref.mp4`의 자막과 레이아웃을 따라 새 AutoClip 템플릿을 하나 복제하고, 그 템플릿으로 `~/Movies/interview.mp4`를 샤오훙수(小红书) 완성 영상 3개로 잘라 줘.」
+  > 「`~/Downloads/viral_ref.mp4`의 자막과 레이아웃을 따라 새 AutoClip 템플릿을 하나 복제하고, 그 템플릿으로 `~/Movies/interview.mp4`를 샤오훙수 완성 영상 3개로 잘라 줘.」
 - **도구 순서**: `skills/template-cloner/SKILL.md`를 불러 템플릿 생성·즉시 설치 → `list_styles()`로 확인 → `start_quick_output(template=새 템플릿 ID)`
 
 ---

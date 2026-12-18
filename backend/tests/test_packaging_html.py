@@ -131,9 +131,9 @@ def test_packaging_html_sentry_phase_drops_paths_and_captions(tmp_path, monkeypa
     monkeypatch.setenv('AUTOCLIP_APP_DIR', str(tmp_path))
     event = {
         'tags': {'area': 'studio', 'phase': 'packaging_html', 'error_code': 'unexpected', 'path': str(tmp_path / 'secret.mp4')},
-        'exception': {'values': [{'type': 'RuntimeError', 'value': f'failed {tmp_path}/clip.mp4 原话字幕'}]},
+        'exception': {'values': [{'type': 'RuntimeError', 'value': f'failed {tmp_path}/clip.mp4 원문 자막'}]},
     }
     clean = before_send(event)
     assert clean['tags']['phase'] == 'packaging_html'
     blob = str(clean)
-    assert 'secret' not in blob and '原话' not in blob and 'clip.mp4' not in blob
+    assert 'secret' not in blob and '원문' not in blob and 'clip.mp4' not in blob

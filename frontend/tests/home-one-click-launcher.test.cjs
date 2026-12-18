@@ -107,7 +107,7 @@ async function mountCreativeImport({ launcherEnabled, templatesEnabled = true })
     },
     './LiveReplayPicker': { default: () => null },
     './PlatformPicker': { default: ({ hideLegend }) => h('fieldset', { 'data-testid': 'platform-picker-mock', 'data-hide-legend': String(Boolean(hideLegend)) }, hideLegend ? null : h('span', { className: 'studio-platform-legend' }, '어디에 올리시나요?')) },
-    './TemplatePicker': { default: ({ hideLegend }) => h('fieldset', { 'data-testid': 'template-picker-mock', 'data-hide-legend': String(Boolean(hideLegend)) }, hideLegend ? null : h('legend', null, '剪辑风格')), templateImportFields: () => ({}) },
+    './TemplatePicker': { default: ({ hideLegend }) => h('fieldset', { 'data-testid': 'template-picker-mock', 'data-hide-legend': String(Boolean(hideLegend)) }, hideLegend ? null : h('legend', null, '편집 스타일')), templateImportFields: () => ({}) },
     './StyleProbeLine': { default: () => null },
     './editingStyleSession': { readStyle: () => ({ key: '', result: null }) },
     './types': { defaultImportOptions: { goal: 'auto', language: 'source', aspect: null, duration: null, instruction: '' }, FIRST_WINDOW_END_SEC: 1800 },
@@ -238,7 +238,7 @@ test('1-Click Launcher: StyleProbeLine hides placeholder unknown signals while l
         signals: { scene: 'unknown', duration_bucket: 'unknown', pace: 'unknown', captions: 'unknown', people: 'unknown' },
       },
     }
-    assert.equal(StyleProbeLine({ sourceKey: 'url:https://youtu.be/abc' }), null, 'all-unknown signals must not render 待定 text')
+    assert.equal(StyleProbeLine({ sourceKey: 'url:https://youtu.be/abc' }), null, 'all-unknown signals must not render 미확인 text')
 
     snap = {
       key: 'url:https://youtu.be/abc',
@@ -316,7 +316,7 @@ test('1-Click Launcher (flag ON): renders single-box launcher, auto-previews on 
     assert.ok(dialog, 'platform dialog opens')
     assert.ok(dialog.querySelector('.ac-dialog-close[aria-label="닫기"]'), 'platform dialog has top-right close button')
     assert.equal(dialog.querySelector('[data-testid="platform-picker-mock"]').getAttribute('data-hide-legend'), 'true', 'platform dialog suppresses duplicate inner legend')
-    assert.ok(dialog.querySelector('.ac-launcher-dialog-foot.is-end'), 'platform dialog right-aligns 完成 button')
+    assert.ok(dialog.querySelector('.ac-launcher-dialog-foot.is-end'), 'platform dialog right-aligns 완료 button')
     await React.act(async () => { dialog.querySelector('.ac-dialog-close').click() })
     assert.equal(view.host.querySelector('[role="dialog"]'), null, 'clicking × closes platform dialog')
 
@@ -326,10 +326,10 @@ test('1-Click Launcher (flag ON): renders single-box launcher, auto-previews on 
     assert.ok(dialog, 'style dialog opens')
     assert.ok(dialog.querySelector('.ac-dialog-close[aria-label="닫기"]'), 'style dialog has top-right close button')
     assert.equal(dialog.querySelector('[data-testid="template-picker-mock"]').getAttribute('data-hide-legend'), 'true', 'style dialog suppresses duplicate inner legend')
-    assert.ok(dialog.querySelector('.ac-launcher-dialog-foot.is-end'), 'style dialog right-aligns 完成 button')
+    assert.ok(dialog.querySelector('.ac-launcher-dialog-foot.is-end'), 'style dialog right-aligns 완료 button')
     await React.act(async () => { dialog.querySelector('.ac-dialog-close').click() })
 
-    // Options dialog: closable ×, space-between footer (恢复自动 left, 完成 right)
+    // Options dialog: closable ×, space-between footer (자동 설정으로 복원 left, 완료 right)
     await React.act(async () => { view.host.querySelector('[data-testid="launcher-options-pill"]').click() })
     dialog = view.host.querySelector('[role="dialog"]')
     assert.ok(dialog, 'options dialog opens')

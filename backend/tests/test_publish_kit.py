@@ -32,7 +32,7 @@ def test_one_call_writes_copy_for_every_platform_within_its_rules():
 def test_copy_falls_back_to_the_clip_title_when_the_model_fails():
     def broken(*_):
         raise RuntimeError('provider down')
-    assert post_copy.build_posts('一个标题', LINES, ['bilibili'], call=broken) == {'bilibili': {'title': '一个标题', 'description': '', 'tags': []}}
+    assert post_copy.build_posts('제목 하나', LINES, ['bilibili'], call=broken) == {'bilibili': {'title': '제목 하나', 'description': '', 'tags': []}}
 
 
 def _frame(width=1920, height=1080):
@@ -43,8 +43,8 @@ def _frame(width=1920, height=1080):
 
 def test_covers_match_each_platform_slot_and_keep_the_title_band_clear():
     for strategy, size in (('douyin', (1080, 1920)), ('xiaohongshu', (1080, 1440)), ('bilibili', (1146, 717))):
-        data = cover_design.design(_frame(), width=size[0], height=size[1], title_lines=['电子变 Token', '无法被完全商品化'],
-                                   palette='coral', speaker=('Jensen Huang', '英伟达 CEO'), crop_centre=.4)
+        data = cover_design.design(_frame(), width=size[0], height=size[1], title_lines=['전자가 Token으로', '완전한 상품화는 불가능'],
+                                   palette='coral', speaker=('Jensen Huang', '엔비디아 CEO'), crop_centre=.4)
         image = Image.open(io.BytesIO(data))
         assert image.size == size == cover_design.size_for(strategy)
     portrait = Image.open(io.BytesIO(cover_design.design(_frame(), width=1080, height=1920, title_lines=['A', 'B'], palette='mint')))
@@ -52,8 +52,8 @@ def test_covers_match_each_platform_slot_and_keep_the_title_band_clear():
 
 
 def test_the_cover_names_the_guest_and_follows_the_track_to_the_speaker():
-    packaging = {'speakers': [{'name': 'Dwarkesh Patel', 'role': '访谈主持人'}, {'name': 'Jensen Huang', 'role': '英伟达CEO'}]}
-    assert cover_design.cover_speaker(packaging) == ('Jensen Huang', '英伟达CEO')
+    packaging = {'speakers': [{'name': 'Dwarkesh Patel', 'role': '访谈主持人'}, {'name': 'Jensen Huang', 'role': '엔비디아 CEO'}]}
+    assert cover_design.cover_speaker(packaging) == ('Jensen Huang', '엔비디아 CEO')
     assert cover_design.cover_speaker({'speakers': [{'name': 'Host', 'role': 'podcast host'}]}) is None
     # A 4:3 window at the left edge (position 0) of a 1920×1080 frame is centred at 720 px.
     assert abs(cover_design.speaker_centre(0.0, 'window', 1920, 1080) - 720 / 1920) < 1e-6
@@ -64,15 +64,15 @@ def test_the_kit_bundles_video_cover_and_copy(tmp_path):
     video, cover = tmp_path / 'v.mp4', tmp_path / 'c.jpg'
     video.write_bytes(b'mp4')
     cover.write_bytes(_frame(10, 10))
-    data, name = publish_kit.kit_zip(video, cover, {'title': 'AI/还不能当实习生', 'description': '一句话', 'tags': ['AI', 'Karpathy']}, '抖音 9:16')
+    data, name = publish_kit.kit_zip(video, cover, {'title': 'AI/아직 인턴도 못 된다', 'description': '한 문장', 'tags': ['AI', 'Karpathy']}, '더우인 9:16')
     names = zipfile.ZipFile(io.BytesIO(data)).namelist()
-    assert name == 'AI 还不能当实习生.zip' and names == ['AI 还不能当实习生.mp4', 'AI 还不能当实习生 封面.jpg', 'AI 还不能当实习生 发布文案.txt']
+    assert name == 'AI 아직 인턴도 못 된다.zip' and names == ['AI 아직 인턴도 못 된다.mp4', 'AI 아직 인턴도 못 된다 표지.jpg', 'AI 아직 인턴도 못 된다 게시 문구.txt']
     text = zipfile.ZipFile(io.BytesIO(data)).read(names[2]).decode()
-    assert '#AI #Karpathy' in text and '抖音' in text
+    assert '#AI #Karpathy' in text and '더우인' in text
 
 
 def test_reference_prompt_requests_a_finished_cover():
-    title = '最好的12个月？'
+    title = '최고의 12개월?'
     prompt = publish_kit.reference_prompt('douyin', [title])
     assert prompt.count(title) == 1
     assert '1080×1920' in prompt and '글자가 배치된' in prompt

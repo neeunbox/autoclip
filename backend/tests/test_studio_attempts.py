@@ -88,7 +88,7 @@ def test_variant_retries_are_one_aggregate_attempt_serial_and_joined():
     partial = flow.receipts(pid)[0]
     assert partial['state'] == 'partial'
     a = flow.retry_variant(pid, 'bad1', 'c1')
-    b = flow.retry_variant(pid, 'bad2', 'c2')  # second 「重试这条」 while the first is open: joins it
+    b = flow.retry_variant(pid, 'bad2', 'c2')  # second 「이 항목 다시 시도」 while the first is open: joins it
     again = flow.retry_variant(pid, 'bad1', 'c1')
     assert a['attempt']['attempt_id'] == b['attempt']['attempt_id'] == again['attempt']['attempt_id']
     assert a['attempt']['retry_of'] == partial['attempt_id'] and len(flow.receipts(pid)) == 2
@@ -666,7 +666,7 @@ def test_repeat_failure_streak_is_on_workspace_generation_not_the_frozen_summary
     assert 'repeat_failure' not in same['generation']
     assert 'repeat_failure' not in generation_summary(same)
     assert public_workspace({'drafts': []}).get('generation') is None
-"""a second 「重试这条」 joining the open variant-retry attempt goes through the same parent check and
+"""a second 「이 항목 다시 시도」 joining the open variant-retry attempt goes through the same parent check and
 idempotency registration as the first request."""
 
 
@@ -828,7 +828,7 @@ def test_376_new_plan_failing_before_its_outputs_does_not_freeze_the_previous_ou
 
 
 def _rescreen_fails_then_retry_a_variant(pid, monkeypatch):
-    """Degraded plan A partially completes -> whole-flow retry (plan B) fails -> 「重试这条」 on A's failed output."""
+    """Degraded plan A partially completes -> whole-flow retry (plan B) fails -> 「이 항목 다시 시도」 on A's failed output."""
     plan_a, first = _plan_a_partial(pid, monkeypatch)
     _screen_and_plan(pid, monkeypatch, PLAN_B, retry={'key': 'r1', 'parent_attempt_id': first['attempt_id']})
     flow.production_failed_before_outputs(pid)
@@ -969,7 +969,7 @@ def test_i442_recorded_round_with_only_on_demand_outputs_is_validation():
                  records=[{'attempt_id': 't-1', 'kind': 'generation', 'state': 'open', 'sequence': 2}])
     store.settle_generation(data)
     assert (data['generation']['status'], data['generation']['error_code']) == ('failed', 'validation')
-    assert data['generation']['error'] == '没有自动生成的成片，可选择备选片段继续生成'
+    assert data['generation']['error'] == '자동으로 만든 완성 영상이 없습니다. 후보 클립을 골라 계속 만들 수 있습니다'
 
 
 # N counts only failed outputs outside the round; the error text comes from the round only
@@ -1036,7 +1036,7 @@ def test_409b_retrying_one_of_two_failures_is_judged_on_the_redone_one(monkeypat
     flow.retry_variant(pid, 'b1', 'v1')
     flow.render_outcome(pid, {'b1': OK})
     data, receipt = store.read(pid), flow.receipts(pid)[1]
-    # (10:42): a 「重试这条」 round is judged only on what it redid (redone_by_attempt) b2 belongs to
+    # (10:42): a 「이 항목 다시 시도」 round is judged only on what it redid (redone_by_attempt) b2 belongs to
     # the earlier round. Was: ('partial', 'timeout', 'partial') with b2 in scope and N == 0.
     assert (data['generation']['status'], data['generation'].get('error_code'), receipt['state']) == ('completed', None, 'completed')
     assert data['generation']['not_redone_failed_count'] == 1             # b2: an earlier round's failure, not redone
@@ -1149,7 +1149,7 @@ def test_413_joined_variant_retries_from_two_plans_keep_the_first_plan(monkeypat
 
 @pytest.mark.usefixtures('env__r27_419_output_owner')
 def test_409b_variant_retry_is_judged_on_the_round_it_redid(monkeypatch):
-    """A partial -> re-run B partial -> 「重试这条」 on A's failed output succeeds: the retry is judged on A's outputs
+    """A partial -> re-run B partial -> 「이 항목 다시 시도」 on A's failed output succeeds: the retry is judged on A's outputs
 the round is the output it redid (redone_by_attempt); A's other outputs and B's failure are not its."""
     pid = flow.new_project()
     _plan_a, first = _plan_a_partial(pid, monkeypatch)

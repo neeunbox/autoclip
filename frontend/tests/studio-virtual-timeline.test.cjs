@@ -170,13 +170,13 @@ test('upsertEditableCueText preserves source Persian captions without translatin
 test('formatTranscriptText separates non-empty cues with one blank line', () => {
   assert.equal(
     vt.formatTranscriptText([
-      { text: '  第一句台词  ' },
+      { text: '  첫 번째 대사  ' },
       { text: '   ' },
       { text: '' },
       { text: null },
-      { text: '第二句台词\n' },
+      { text: '두 번째 대사\n' },
     ]),
-    '第一句台词\n\n第二句台词',
+    '첫 번째 대사\n\n두 번째 대사',
   )
   assert.equal(vt.formatTranscriptText([]), '')
 })

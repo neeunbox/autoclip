@@ -73,7 +73,7 @@ function renderStudioWith(workspace, project = {}, connectionCount = 1) {
 test('StudioResults renders billing transparency copy and sponsor top-up button for insufficient_quota', () => {
   const { html, buttons } = renderStudioWith({
     analysis: {
-      status: 'failed', error: '余额不足', error_code: 'insufficient_quota',
+      status: 'failed', error: '잔액이 부족합니다', error_code: 'insufficient_quota',
       upstream_error_type: 'insufficient_quota', provider: 'apimart',
       failure_stage: 'analyze', billable_calls_before_failure: 0, run_id: 'r1',
     },
@@ -88,17 +88,17 @@ test('StudioResults renders billing transparency copy and sponsor top-up button 
 
 test('StudioResults wires R3 checkpoint resume label + fresh restart and X1 repeat-failure diagnose CTA', () => {
   const resumed = renderStudioWith({
-    analysis: { status: 'failed', error: '模型响应超时', error_code: 'timeout', failure_stage: 'analyze', run_id: 'r1' },
+    analysis: { status: 'failed', error: '모델 응답 시간이 초과되었습니다', error_code: 'timeout', failure_stage: 'analyze', run_id: 'r1' },
     generation: { auto_start: true, status: 'failed', error_code: 'timeout' },
-    resume_point: { point: 'analyze', label: '从分析继续' },
+    resume_point: { point: 'analyze', label: '2단계부터 계속' },
     drafts: [], jobs: [], output_variants: [], attempts: [], events: [],
   })
   const resumeLabels = resumed.buttons.map(b => b.children)
-  assert.ok(resumeLabels.includes('从分析继续'), `expected checkpoint label, got ${resumeLabels}`)
+  assert.ok(resumeLabels.includes('2단계부터 계속'), `expected checkpoint label, got ${resumeLabels}`)
   assert.ok(resumeLabels.includes('처음부터 다시'), `expected fresh retry button, got ${resumeLabels}`)
 
   const repeated = renderStudioWith({
-    analysis: { status: 'failed', error: '模型响应超时', error_code: 'timeout', failure_stage: 'analyze', run_id: 'r2' },
+    analysis: { status: 'failed', error: '모델 응답 시간이 초과되었습니다', error_code: 'timeout', failure_stage: 'analyze', run_id: 'r2' },
     generation: { auto_start: true, status: 'failed', error_code: 'timeout', repeat_failure: { count: 2, same_code: true } },
     drafts: [], jobs: [], output_variants: [], attempts: [], events: [],
   })

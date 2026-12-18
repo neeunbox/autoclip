@@ -1,4 +1,4 @@
-"""B 站投稿：Cookie 只留本机、投稿体、分片顺序、定时两小时、取消排期。不连真站、不跑 ffmpeg。"""
+"""Bilibili 투고: Cookie는 이 컴퓨터에만 보관, 투고 본문, 조각 순서, 두 시간 뒤 예약, 예약 취소. 실제 사이트와 ffmpeg는 쓰지 않는다."""
 import json
 import os
 import sys
@@ -77,8 +77,8 @@ def test_config_file_is_private_and_hides_the_cookie(data_dir, monkeypatch):
     from backend.services import bilibili_publisher as bili
 
     assert bili.load_config().configured is False
-    saved = bili.save_config(COOKIE, "测试UP", "42")
-    assert saved.configured and saved.nickname == "测试UP" and saved.source == "file"
+    saved = bili.save_config(COOKIE, "테스트UP", "42")
+    assert saved.configured and saved.nickname == "테스트UP" and saved.source == "file"
     assert "SESSDATA" not in json.dumps(saved.public())
     if os.name == "posix":
         mode = os.stat(bili.config_path()).st_mode & 0o777
@@ -95,7 +95,7 @@ def test_submit_body_is_private_by_default_and_truncates_title():
 
     body = build_submit(
         title="标" * 90,
-        description="说明",
+        description="설명",
         private=True,
         dtime=None,
         csrf="jct",
@@ -107,7 +107,7 @@ def test_submit_body_is_private_by_default_and_truncates_title():
     assert body["videos"][0]["cid"] == 11
     assert body["tid"] == 21
     assert "dtime" not in body
-    public = build_submit(title="公开", description="", private=False, dtime=1_900_000_000, csrf="jct", filename="f", cid=1)
+    public = build_submit(title="공개", description="", private=False, dtime=1_900_000_000, csrf="jct", filename="f", cid=1)
     assert "is_only_self" not in public and public["dtime"] == 1_900_000_000
     from datetime import datetime, timezone
     target = datetime(2026, 9, 22, 6, 0, tzinfo=timezone.utc)
@@ -133,7 +133,7 @@ def test_upload_walks_preupload_chunks_and_submit(data_dir, tmp_path, monkeypatc
         _Resp(200, {"code": 0, "data": {"url": "https://i0.hdslb.com/cover.jpg"}}),
         _Resp(200, {"code": 0, "data": {"bvid": "BV1test", "aid": 555}}),
     ])
-    uploaded = upload_video(COOKIE, video, title="把一句讲透", description="说明", private=True, dtime=None, session=session)
+    uploaded = upload_video(COOKIE, video, title="한 문장을 끝까지 풀기", description="설명", private=True, dtime=None, session=session)
     assert uploaded["bvid"] == "BV1test" and uploaded["aid"] == 555
     methods = [call[0] for call in session.calls]
     assert methods == ["GET", "POST", "PUT", "POST", "POST", "POST"]
@@ -152,7 +152,7 @@ def test_upload_continues_when_cover_fails(data_dir, tmp_path, monkeypatch):
     video.write_bytes(b"x" * 8)
     monkeypatch.setattr(
         "backend.services.bilibili_publisher.extract_cover_jpeg",
-        lambda *_a, **_k: (_ for _ in ()).throw(Exception("截帧失败")),
+        lambda *_a, **_k: (_ for _ in ()).throw(Exception("프레임 캡처에 실패했습니다")),
     )
     session = _Session([
         _Resp(200, {"OK": 1, "auth": "ak", "biz_id": 99, "chunk_size": 8, "endpoint": "//up.example", "upos_uri": "upos://ugc/abc.mp4"}),
@@ -161,7 +161,7 @@ def test_upload_continues_when_cover_fails(data_dir, tmp_path, monkeypatch):
         _Resp(200, {"OK": 1, "key": "/abc.mp4"}),
         _Resp(200, {"code": 0, "data": {"bvid": "BV1ok", "aid": 7}}),
     ])
-    uploaded = upload_video(COOKIE, video, title="无封面", description="", private=True, dtime=None, session=session)
+    uploaded = upload_video(COOKIE, video, title="표지 없음", description="", private=True, dtime=None, session=session)
     assert uploaded["bvid"] == "BV1ok"
     submit = session.calls[-1][2]["json"]
     assert submit["cover"] == ""
@@ -170,7 +170,7 @@ def test_upload_continues_when_cover_fails(data_dir, tmp_path, monkeypatch):
 def test_publish_records_a_completed_bilibili_post(data_dir, monkeypatch, tmp_path):
     from backend.services import bilibili_publisher as bili
 
-    bili.save_config(COOKIE, "测试UP", "42")
+    bili.save_config(COOKIE, "테스트UP", "42")
     video = tmp_path / "out.mp4"
     video.write_bytes(b"mp4")
 
@@ -179,7 +179,7 @@ def test_publish_records_a_completed_bilibili_post(data_dir, monkeypatch, tmp_pa
         return {"path": str(video), "warnings": []}
 
     monkeypatch.setattr("backend.services.publish_export.export_clip", fake_export)
-    monkeypatch.setattr("backend.services.publish_export.load_clip_meta", lambda _p, _c: {"generated_title": "把一句讲透"})
+    monkeypatch.setattr("backend.services.publish_export.load_clip_meta", lambda _p, _c: {"generated_title": "한 문장을 끝까지 풀기"})
     monkeypatch.setattr(
         "backend.services.bilibili_publisher.extract_cover_jpeg",
         lambda *_a, **_k: b"\xff\xd8\xffjpeg",
@@ -206,7 +206,7 @@ def test_cancel_scheduled_deletes_the_manuscript(data_dir):
     from backend.services import bilibili_publisher as bili
     from backend.services.upload_post_publisher import cancel_record, records_dir
 
-    bili.save_config(COOKIE, "测试UP", "42")
+    bili.save_config(COOKIE, "테스트UP", "42")
     path = records_dir("p1") / "req-1.json"
     path.write_text(json.dumps({
         "request_id": "req-1", "provider": "bilibili", "job_id": "9", "aid": 9,
@@ -228,11 +228,11 @@ def test_api_saves_only_a_verified_cookie(data_dir, monkeypatch):
 
     def fake_verify(cookie, session=None):
         assert "SESSDATA" in cookie
-        return {"cookie": COOKIE, "nickname": "测试UP", "uid": "42"}
+        return {"cookie": COOKIE, "nickname": "테스트UP", "uid": "42"}
 
     monkeypatch.setattr(api.bili, "verify_cookie", fake_verify)
     saved = asyncio.run(api.put_bilibili_config(api.BilibiliConfigBody(cookie=COOKIE)))
-    assert saved["nickname"] == "测试UP" and "SESSDATA" not in json.dumps(saved)
+    assert saved["nickname"] == "테스트UP" and "SESSDATA" not in json.dumps(saved)
     view = asyncio.run(api.get_bilibili_config())
     assert view["configured"] is True and view["uid"] == "42"
 
@@ -240,7 +240,7 @@ def test_api_saves_only_a_verified_cookie(data_dir, monkeypatch):
 def test_publish_rejects_non_bilibili_variant(data_dir, monkeypatch):
     from backend.services import bilibili_publisher as bili
 
-    bili.save_config(COOKIE, "测试UP", "42")
+    bili.save_config(COOKIE, "테스트UP", "42")
     monkeypatch.setattr("backend.services.studio.publishing.output_variant_meta",
                         lambda _p, _v: {"strategy_id": "douyin", "video_path": "/tmp/x.mp4"})
     monkeypatch.setattr("backend.services.publish_export.export_clip",
@@ -262,7 +262,7 @@ def test_qr_login_lifecycle_pending_scanned_confirmed_and_one_time(data_dir):
             {"code": 0, "data": {"code": 0, "url": "https://passport.biligame.com/x/passport-login/web/crossDomain?DedeUserID=42&bili_jct=jct1&SESSDATA=sess1"}},
             cookies={"SESSDATA": "sess1", "bili_jct": "jct1", "DedeUserID": "42"},
         ),
-        _Resp(200, {"code": 0, "data": {"isLogin": True, "uname": "扫码UP", "mid": 42}}),
+        _Resp(200, {"code": 0, "data": {"isLogin": True, "uname": "스캔UP", "mid": 42}}),
     ])
 
     started = bili.start_qr_login(session=session)
@@ -279,7 +279,7 @@ def test_qr_login_lifecycle_pending_scanned_confirmed_and_one_time(data_dir):
     p3 = bili.poll_qr_login(started["session_id"], session=session)
     assert p3["status"] == "confirmed"
     assert p3["configured"] is True
-    assert p3["nickname"] == "扫码UP"
+    assert p3["nickname"] == "스캔UP"
     assert p3["uid"] == "42"
     assert "SESSDATA" not in json.dumps(p3)
     assert "sess1" not in json.dumps(p3)
@@ -362,7 +362,7 @@ def test_upload_upos_multi_line_fallback_and_fail_fast_on_risk(data_dir, tmp_pat
         _Resp(200, {"code": 0, "data": {"url": "https://i0.hdslb.com/cover.jpg"}}),
         _Resp(200, {"code": 0, "data": {"bvid": "BV1tx", "aid": 777}}),
     ])
-    uploaded = upload_video(COOKIE, video, title="线路回退", description="", private=True, dtime=None, tid=188, session=session)
+    uploaded = upload_video(COOKIE, video, title="회선 대체", description="", private=True, dtime=None, tid=188, session=session)
     assert uploaded["bvid"] == "BV1tx"
     assert uploaded["line"] == "tx"
     assert uploaded["tid"] == 188
@@ -379,8 +379,8 @@ def test_upload_upos_multi_line_fallback_and_fail_fast_on_risk(data_dir, tmp_pat
         _Resp(200, {"code": 0, "data": {"url": "https://i0.hdslb.com/c.jpg"}}),
         _Resp(200, {"code": 21540, "message": "需要极验验证码"}),
     ])
-    with pytest.raises(BilibiliError, match="风控|验证") as risk_exc:
-        upload_video(COOKIE, video, title="风控测试", description="", private=True, dtime=None, session=risk_session)
+    with pytest.raises(BilibiliError, match="Geetest|보안 인증") as risk_exc:
+        upload_video(COOKIE, video, title="위험 제어 테스트", description="", private=True, dtime=None, session=risk_session)
     assert risk_exc.value.status_code == 403
     # Did not retry tx or qn after 403 risk error
     preuploads = [c for c in risk_session.calls if "preupload" in c[1]]
@@ -389,7 +389,7 @@ def test_upload_upos_multi_line_fallback_and_fail_fast_on_risk(data_dir, tmp_pat
     # Auth 401 on preupload (even with empty/non-JSON body) must fail fast without trying remaining lines
     auth_session = _Session([_Resp(401, None, text="")])
     with pytest.raises(BilibiliError, match="로그인|만료") as auth_exc:
-        upload_video(COOKIE, video, title="失效测试", description="", private=True, dtime=None, session=auth_session)
+        upload_video(COOKIE, video, title="만료 테스트", description="", private=True, dtime=None, session=auth_session)
     assert auth_exc.value.status_code == 401
     assert len(auth_session.calls) == 1
 
@@ -400,7 +400,7 @@ def test_upload_upos_multi_line_fallback_and_fail_fast_on_risk(data_dir, tmp_pat
         _Resp(403, None, text="Forbidden"),
     ])
     with pytest.raises(BilibiliError, match="Geetest|인증") as chunk_exc:
-        upload_video(COOKIE, video, title="分片风控", description="", private=True, dtime=None, session=chunk_risk_session)
+        upload_video(COOKIE, video, title="조각 위험 제어", description="", private=True, dtime=None, session=chunk_risk_session)
     assert chunk_exc.value.status_code == 403
     assert len([c for c in chunk_risk_session.calls if "preupload" in c[1]]) == 1
 
@@ -408,7 +408,7 @@ def test_upload_upos_multi_line_fallback_and_fail_fast_on_risk(data_dir, tmp_pat
 def test_publish_rejects_invalid_tid_before_export(data_dir, monkeypatch):
     from backend.services import bilibili_publisher as bili
 
-    bili.save_config(COOKIE, "测试UP", "42")
+    bili.save_config(COOKIE, "테스트UP", "42")
     monkeypatch.setattr("backend.services.publish_export.export_clip",
                         lambda req: pytest.fail("invalid tid must fail before export"))
     with pytest.raises(bili.BilibiliError, match="분류"):
@@ -483,7 +483,7 @@ def test_mcp_exposes_bilibili_publish_tools_and_telemetry(data_dir, monkeypatch)
         return {"request_id": "mcp-1", "provider": "bilibili", "status": "completed", "bvid": "BV1mcp", "tid": req.tid}
 
     monkeypatch.setattr(bili, "publish_clip", fake_publish_clip)
-    res1 = mcp_server.publish_bilibili("p1", "2", title="MCP直投", tid=188, visibility="public")
+    res1 = mcp_server.publish_bilibili("p1", "2", title="MCP 직접 투고", tid=188, visibility="public")
     assert res1["bvid"] == "BV1mcp"
     assert captured[-1].tid == 188
 
@@ -493,7 +493,7 @@ def test_mcp_exposes_bilibili_publish_tools_and_telemetry(data_dir, monkeypatch)
     # Mixed provider: Upload-Post succeeds, Bilibili fails -> preserve Upload-Post request_id
     from backend.services import upload_post_publisher as up
     monkeypatch.setattr(up, "publish_clip", lambda req: {"ok": True, "request_id": "up-req-9", "status": "submitted"})
-    monkeypatch.setattr(bili, "publish_clip", lambda req: (_ for _ in ()).throw(bili.BilibiliError("还没有配置 B 站账号")))
+    monkeypatch.setattr(bili, "publish_clip", lambda req: (_ for _ in ()).throw(bili.BilibiliError("Bilibili 계정이 아직 설정되지 않았습니다")))
     partial = mcp_server.publish_clip("p1", "2", platforms=["tiktok", "bilibili"])
     assert partial["ok"] is False
     assert partial["partial"] is True

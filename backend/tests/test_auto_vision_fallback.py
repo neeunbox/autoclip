@@ -63,7 +63,7 @@ def configure(monkeypatch, failure, mode='auto'):
     ))
 
     def unavailable(*_args, **_kwargs):
-        raise intelligence.VisionRequestError('connection', '视觉连接不可用')
+        raise intelligence.VisionRequestError('connection', '비전 모델에 연결할 수 없습니다')
 
     monkeypatch.setattr(intelligence, 'vision_call', unavailable)
     monkeypatch.setattr(intelligence, 'sample', lambda *_args, **_kwargs: [])

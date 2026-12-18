@@ -21,7 +21,7 @@ body:
       options:
         - macOS 데스크톱 버전
         - Windows 데스크톱 버전
-        - Docker / 源码
+        - Docker / 소스
         - 아직 사용 전
     validations:
       required: false

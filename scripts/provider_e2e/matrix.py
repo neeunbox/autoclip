@@ -37,7 +37,7 @@ VERIFY_PROBE_CLIP_ID = 'talk_zh'
 ASSETS: tuple[dict[str, Any], ...] = (
     {
         'id': 'talk_zh',
-        'label': '中文口播',
+        'label': '중국어 단독 발화',
         'expect': 'succeed',
         'duration_sec': SUCCESS_DURATION_SEC,
         'width': 640,
@@ -55,7 +55,7 @@ ASSETS: tuple[dict[str, Any], ...] = (
     },
     {
         'id': 'interview_zh',
-        'label': '中文访谈',
+        'label': '중국어 인터뷰',
         'expect': 'succeed',
         'duration_sec': SUCCESS_DURATION_SEC,
         'width': 640,
@@ -73,7 +73,7 @@ ASSETS: tuple[dict[str, Any], ...] = (
     },
     {
         'id': 'podcast_en',
-        'label': '英文播客',
+        'label': '영어 팟캐스트',
         'expect': 'succeed',
         'duration_sec': SUCCESS_DURATION_SEC,
         'width': 640,
@@ -91,7 +91,7 @@ ASSETS: tuple[dict[str, Any], ...] = (
     },
     {
         'id': 'with_srt',
-        'label': '带字幕',
+        'label': '자막 포함',
         'expect': 'succeed',
         'duration_sec': SUCCESS_DURATION_SEC,
         'width': 640,
@@ -109,7 +109,7 @@ ASSETS: tuple[dict[str, Any], ...] = (
     },
     {
         'id': 'portrait',
-        'label': '竖屏',
+        'label': '세로 화면',
         'expect': 'succeed',
         'duration_sec': SUCCESS_DURATION_SEC,
         'width': 360,
@@ -127,7 +127,7 @@ ASSETS: tuple[dict[str, Any], ...] = (
     },
     {
         'id': 'gameplay',
-        'label': '游戏',
+        'label': '게임',
         'expect': 'succeed',
         'duration_sec': SUCCESS_DURATION_SEC,
         'width': 640,
@@ -145,7 +145,7 @@ ASSETS: tuple[dict[str, Any], ...] = (
     },
     {
         'id': 'sport',
-        'label': '体育',
+        'label': '스포츠',
         'expect': 'succeed',
         'duration_sec': SUCCESS_DURATION_SEC,
         'width': 640,
@@ -163,7 +163,7 @@ ASSETS: tuple[dict[str, Any], ...] = (
     },
     {
         'id': 'music',
-        'label': '纯音乐',
+        'label': '연주 음악',
         'expect': 'succeed',
         'duration_sec': SUCCESS_DURATION_SEC,
         'width': 640,
@@ -181,7 +181,7 @@ ASSETS: tuple[dict[str, Any], ...] = (
     },
     {
         'id': 'too_short',
-        'label': '太短',
+        'label': '너무 짧음',
         'expect': 'block',
         'block_code': 'source_too_short',
         'duration_sec': TOO_SHORT_DURATION_SEC,
@@ -195,7 +195,7 @@ ASSETS: tuple[dict[str, Any], ...] = (
     },
     {
         'id': 'no_audio',
-        'label': '无音轨',
+        'label': '오디오 트랙 없음',
         'expect': 'block',
         'block_code': 'source_no_audio',
         'duration_sec': SUCCESS_DURATION_SEC,
@@ -289,14 +289,14 @@ FAULTS: tuple[dict[str, Any], ...] = (
     },
     {
         'id': 'disconnect',
-        'label': '断线',
+        'label': '연결 끊김',
         'fault': 'disconnect',
         'expect': 'succeed',
         'upstream_error_type': UpstreamErrorType.CONNECTION.value,
     },
     {
         'id': 'kill_backend',
-        'label': '中途杀后端',
+        'label': '도중에 백엔드 종료',
         'fault': 'kill',
         'expect': 'service_restarted',
         'upstream_error_type': None,
@@ -305,7 +305,7 @@ FAULTS: tuple[dict[str, Any], ...] = (
 
 MOCK_PROVIDER = {
     'id': 'mock',
-    'label': '本地 mock OpenAI',
+    'label': '로컬 mock OpenAI',
     'kind': 'mock',
     'provider': 'compatible',
     'model': 'mock-gpt',

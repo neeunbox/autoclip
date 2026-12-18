@@ -382,7 +382,7 @@ test('R20 #168: a coded backend 422 opens the install prompt (and the installing
 })
 
 test('R20 #168: the prompt is never chosen from the Chinese text; an uncoded 422 shows its message', async () => {
-  const text = '需要先安装本地转写：视频没有字幕，所选的本地 Whisper 还没装好。'
+  const text = '먼저 로컬 받아쓰기를 설치해야 합니다: 영상에 자막이 없고 선택한 로컬 Whisper가 설치되지 않았습니다.'
   const view = render({ importError: axios422(text) })
   await button(view.tree, '영상 생성').props.onClick()
   assert.equal(view.errors.at(-1), text)

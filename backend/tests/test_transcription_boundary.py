@@ -11,7 +11,7 @@ from backend.services import simple_pipeline_adapter as pipeline, simple_progres
 from backend.services.studio import preflight, readiness, pipeline_resume
 from backend.utils import speech_recognizer
 
-SRT = '1\n00:00:00,000 --> 00:01:00,000\n有效的人声字幕。\n'
+SRT = '1\n00:00:00,000 --> 00:01:00,000\n실제 사람 목소리 자막입니다.\n'
 BAD_SRT = ['', '\n', 'not a subtitle', '1\n00:00:00,000 --> 00:01:00,000\n\n']
 
 
@@ -70,7 +70,7 @@ def test_unusable_subtitle_cannot_bypass_missing_asr(case, monkeypatch, raw):
 
 def test_valid_numeric_cue_is_preserved_without_transcription(case):
     adapter, video, srt, calls = case
-    srt.write_text(SRT.replace('有效的人声字幕。', '123'), encoding='utf-8')
+    srt.write_text(SRT.replace('실제 사람 목소리 자막입니다.', '123'), encoding='utf-8')
     result = asyncio.run(adapter.process_project_sync(str(video), str(srt), clips_only=True))
     assert result['error_code'] == 'fixture_stop'
     assert 'asr' not in calls
@@ -92,7 +92,7 @@ def test_attached_utf16_subtitles_reach_analysis_without_asr(case, monkeypatch):
     assert result['error_code'] == 'fixture_stop'
     assert 'asr' not in calls
     assert ('analyse', [{'start_time': '00:00:00,000', 'end_time': '00:01:00,000',
-                         'text': '有效的人声字幕。', 'index': 1}]) in calls
+                         'text': '실제 사람 목소리 자막입니다.', 'index': 1}]) in calls
     assert srt.read_bytes() == original
 
 

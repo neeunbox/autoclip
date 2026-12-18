@@ -36,8 +36,8 @@ def test_stage2_recommended_providers_put_deepseek_and_dashscope_ahead_of_sponso
     assert rec[:3] == ['deepseek', 'dashscope', 'apimart']
     catalog = provider_presets.get_catalog().providers
     assert catalog['minimax-cn'].group == 'more'
-    assert '上线前须核实' not in catalog['qianfan'].hint
-    assert '上线前须核实' not in catalog['hunyuan'].hint
+    assert '출시 전 확인' not in catalog['qianfan'].hint
+    assert '출시 전 확인' not in catalog['hunyuan'].hint
 
 
 def test_golden_journey_1_settings_mask_clear_key_and_delete_last_connection(tmp_path, monkeypatch):

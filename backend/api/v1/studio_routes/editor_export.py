@@ -577,7 +577,7 @@ def export_nle(project_id: str, draft_id: str, body: ExportNleRequest, db: Sessi
         if not is_desktop_mode():
             raise HTTPException(400, "로컬 초안 직접 쓰기는 데스크톱 버전에서만 지원합니다. ZIP 다운로드를 이용하세요")
         if body.format not in ("jianying", "capcut"):
-            raise HTTPException(422, "JianyingPro(剪映) 또는 CapCut 초안만 로컬 디렉터리에 직접 쓸 수 있습니다")
+            raise HTTPException(422, "JianyingPro 또는 CapCut 초안만 로컬 디렉터리에 직접 쓸 수 있습니다")
         dest = s.call(nle_export.write_local_jianying_draft, ir, body.format)
         return {
             "delivery": "local_draft",
@@ -692,7 +692,7 @@ def _render_clean_source_mp4(source_video, scenes: list[Scene], dest, *, limit: 
     if free_bytes < min_free:
         free_mb = max(0, free_bytes // (1024 * 1024))
         req_mb = max(1, min_free // (1024 * 1024))
-        raise OSError(errno.ENOSPC, f"磁盘可用空间不足（剩余约 {free_mb} MB，至少需要 {req_mb} MB），请清理磁盘空间后重试。")
+        raise OSError(errno.ENOSPC, f"디스크 여유 공간이 부족합니다(약 {free_mb} MB 남음, 최소 {req_mb} MB 필요). 공간을 정리한 뒤 다시 시도하세요.")
     part_path = dest_path.with_name(f"{dest_path.stem}.{uuid.uuid4().hex}.part.mp4")
     ffmpeg = get_ffmpeg_path()
     timeout_sec = _clean_export_timeout_seconds(total_dur)
@@ -913,7 +913,7 @@ def clean_source_video(project_id: str, draft_id: str, download: bool = True, db
                 507,
                 detail={
                     "code": "disk_full",
-                    "message": str(error.strerror or "磁盘空间不足，请清理硬盘空间后重试。"),
+                    "message": str(error.strerror or "디스크 공간이 부족합니다. 공간을 정리한 뒤 다시 시도하세요."),
                 },
             ) from None
         s.capture_studio_exception(error, "clean_source_video")

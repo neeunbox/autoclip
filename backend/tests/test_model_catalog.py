@@ -1,4 +1,4 @@
-"""云端模型目录：内置名单、过滤、合并，以及有密钥时实时拉取。"""
+"""클라우드 모델 목록: 내장 목록, 필터, 병합, 그리고 키가 있을 때의 실시간 조회."""
 import asyncio
 
 import pytest
@@ -53,7 +53,7 @@ def test_is_chat_model_drops_embeddings_and_media():
     assert model_catalog.is_chat_model("gpt-5-mini", "openai", official=True)
     assert not model_catalog.is_chat_model("whisper-1", "openai", official=True)
     assert not model_catalog.is_chat_model("dall-e-3", "openai", official=True)
-    # 自建兼容接口：自定义名字要留下来
+    # 직접 만든 호환 API: 사용자 지정 이름을 남겨야 함
     assert model_catalog.is_chat_model("glm-4-flash", "openai", official=False)
     assert not model_catalog.is_chat_model("bge-m3-embedding", "openai", official=False)
     assert model_catalog.is_chat_model("gemini-3.8-flash", "gemini")
@@ -228,7 +228,7 @@ def test_provider_catalog_infos_follow_curated_list():
 
 
 def test_infistar_has_no_builtin_list_and_fetches_gateway_models(monkeypatch):
-    # 没 key：不拿通义的型号冒充
+    # key가 없으면 통의천문 모델로 대신하지 않음
     empty = asyncio.run(model_catalog.list_available_models("infistar"))
     assert empty.models == [] and empty.default_model == "" and empty.source == "catalog"
 
@@ -244,12 +244,12 @@ def test_infistar_has_no_builtin_list_and_fetches_gateway_models(monkeypatch):
     monkeypatch.setattr(httpx, "AsyncClient", _FakeAsyncClient)
     live = asyncio.run(model_catalog.list_available_models("infistar", api_key="sk-infistar-key-123", refresh=True))
     assert live.source == "live"
-    # 网关里各家型号都保留，只去掉嵌入 / 视频
+    # 게이트웨이에서는 각 업체 모델을 모두 남기고 임베딩 / 비디오만 뺌
     assert live.models == ["claude-sonnet-5-5", "deepseek-v4-pro", "gemini-3.8-flash"]
 
 
 def test_api88_has_no_builtin_list_and_fetches_gateway_models(monkeypatch):
-    # 没 key：不拿通义的型号冒充
+    # key가 없으면 통의천문 모델로 대신하지 않음
     empty = asyncio.run(model_catalog.list_available_models("api88"))
     assert empty.models == [] and empty.default_model == "" and empty.source == "catalog"
 
@@ -265,5 +265,5 @@ def test_api88_has_no_builtin_list_and_fetches_gateway_models(monkeypatch):
     monkeypatch.setattr(httpx, "AsyncClient", _FakeAsyncClient)
     live = asyncio.run(model_catalog.list_available_models("api88", api_key="sk-api88-key-123", refresh=True))
     assert live.source == "live"
-    # 网关里各家型号都保留，只去掉嵌入 / 视频
+    # 게이트웨이에서는 각 업체 모델을 모두 남기고 임베딩 / 비디오만 뺌
     assert live.models == ["claude-sonnet-5-5", "deepseek-v4-pro", "gemini-3.8-flash"]

@@ -49,7 +49,7 @@ def test_d695_ollama_qwen35_trial_run_strips_thinking_params_on_400(monkeypatch)
                         {
                             "message": {
                                 "content": json.dumps(
-                                    {"topics": [{"title": "开场", "start": "00:00:01", "end": "00:00:20"}]},
+                                    {"topics": [{"title": "오프닝", "start": "00:00:01", "end": "00:00:20"}]},
                                     ensure_ascii=False,
                                 )
                             }
@@ -104,7 +104,7 @@ def test_response_format_400_on_local_qwen35_does_not_poison_thinking_cache(monk
                         {
                             "message": {
                                 "content": json.dumps(
-                                    {"topics": [{"title": "开场", "start": "00:00:01", "end": "00:00:20"}]},
+                                    {"topics": [{"title": "오프닝", "start": "00:00:01", "end": "00:00:20"}]},
                                     ensure_ascii=False,
                                 )
                             }

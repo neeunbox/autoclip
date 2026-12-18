@@ -70,7 +70,7 @@ export function usePublishCover({
           existing = await coverApi.get(projectId, clipId, 'bilibili')
         } catch (err) {
           if (!active) return
-          if (isNotFound(err, `项目 ${projectId} 没有切片 ${clipId}`)) {
+          if (isNotFound(err, `프로젝트 ${projectId}에 클립 ${clipId}가 없습니다`)) {
             setTarget('missing')
             return
           }

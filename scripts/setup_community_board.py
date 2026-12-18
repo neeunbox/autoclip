@@ -96,15 +96,15 @@ def load_context() -> dict:
 
 def project_readme(seed: dict) -> str:
     lines = [
-        "AutoClip 的公开路线图。想法在 Discussions，这里只放已经决定要跟的事。",
+        "AutoClip 공개 로드맵입니다. 아이디어는 Discussions에 있고, 여기에는 진행하기로 정한 일만 둡니다.",
         "",
         "Exploring → Researching → Planned → Building → Testing → Shipped",
         "",
-        "合入 main 不等于发版。代码进了 main、还没有 Release 的卡片停在 Building。攒一批再打一个 tag，不为单个 PR 发版。",
+        "main에 병합했다고 릴리스된 것은 아닙니다. 코드가 main에 들어갔지만 아직 Release가 없는 카드는 Building에 머뭅니다. 여러 건을 모아 tag를 하나 달며, PR 하나만으로 릴리스하지 않습니다.",
         "",
-        "规则见仓库 `docs/COMMUNITY_BOARD.md`。",
+        "규칙은 저장소의 `docs/COMMUNITY_BOARD.md`를 보세요.",
         "",
-        "## 已经发过版",
+        "## 이미 릴리스됨",
         "",
     ]
     for item in seed.get("columns", {}).get("shipped", []):
@@ -202,7 +202,7 @@ def ensure_project(repo: dict, seed: dict, *, write: bool) -> dict | None:
         {"input": {
             "projectId": current["id"],
             "public": True,
-            "shortDescription": "Discussions 收想法，这里只放已经决定要跟的事。",
+            "shortDescription": "아이디어는 Discussions에서 받고, 여기에는 진행하기로 정한 일만 둡니다.",
             "readme": project_readme(seed),
         }},
     )
@@ -259,10 +259,10 @@ def seed_issues(project: dict | None, seed: dict, *, write: bool) -> None:
 
 
 def _issue_body(item: dict) -> str:
-    lines = [item.get("body") or "见 `docs/COMMUNITY_BOARD.md` 的初始看板。", ""]
+    lines = [item.get("body") or "`docs/COMMUNITY_BOARD.md`의 초기 보드를 보세요.", ""]
     if item.get("acceptance"):
-        lines.extend(["## 验收", "", *[f"- [ ] {line}" for line in item["acceptance"]], ""])
-    lines.append("来源：`docs/community/roadmap-seed.json`。讨论仍以 Discussions 为准，这里是已决定跟进的条目。")
+        lines.extend(["## 검수 기준", "", *[f"- [ ] {line}" for line in item["acceptance"]], ""])
+    lines.append("출처: `docs/community/roadmap-seed.json`. 논의는 계속 Discussions를 기준으로 하며, 여기는 진행하기로 정한 항목입니다.")
     return "\n".join(lines)
 
 

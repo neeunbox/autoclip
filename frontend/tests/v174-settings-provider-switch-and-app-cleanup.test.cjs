@@ -106,7 +106,7 @@ test('all 20 UI locales define the 7 v1.7.4 provider-switch and OBS keys without
     for (const key of V174_KEYS) {
       assert.equal(typeof data[key], 'string', `Missing ${key} in ${file}`)
       assert.ok(data[key].trim().length > 0, `Empty ${key} in ${file}`)
-      assert.doesNotMatch(data[key], /智能自动路由|自动路由|auto-router/i, `Forbidden jargon in ${file}:${key}`)
+      assert.doesNotMatch(data[key], /智能自动路由|自动路由|자동 라우팅|auto-router/i, `Forbidden jargon in ${file}:${key}`)
     }
   }
 })

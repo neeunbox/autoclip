@@ -57,7 +57,7 @@ def test_6c_coerce_recommendation_tolerates_weak_model_json_drift():
     weak_payload = {
         'content_type': 'Gameplay ',
         'goal': 'HIGHLIGHT',
-        'reason': '  精彩团战画面  ',
+        'reason': '  멋진 팀 전투 장면  ',
         'confidence': 85,
         'aspect': 'vertical',
         'duration': 5,
@@ -117,7 +117,7 @@ def test_screening_inspect_runs_disk_space_preflight_before_recommend(tmp_path):
 
     def fake_disk_check(paths):
         called['paths'] = tuple(paths)
-        raise UserFacingError('磁盘空间不足', code='insufficient_disk_space')
+        raise UserFacingError('디스크 공간이 부족', code='insufficient_disk_space')
 
     class _FakeStore:
         INSTANCE = 'test'
