@@ -463,7 +463,7 @@ test('R31 addition 2 (DOM): a settled receipt of another run is not shown for th
     assert.ok(!text.includes('API Key 无效或已过期'), 'the receipt of another run must not supply the cause')
     // Analysis primary is rate_limited (SWITCHABLE). With 0 connections that is 「去设置」+ add-provider, not the other run's vision auth.
     assert.ok(!text.includes('다른 서비스 제공업체를 추가하세요'), 'a mismatched receipt does not become an add-provider hint')
-    assert.ok(text.includes('재시도'), 'the analysis rate limit keeps a retry, without the other run')
+    assert.ok(text.includes('다시 시도'), 'the analysis rate limit keeps a retry, without the other run')
   } finally { await page.close() }
 })
 
