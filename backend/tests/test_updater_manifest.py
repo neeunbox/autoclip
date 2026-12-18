@@ -171,10 +171,10 @@ def test_release_notes_renders_english_first_then_chinese():
     assert "### What's New" in body[en_idx:zh_idx]
     assert "### Fixes & Improvements" in body[en_idx:zh_idx]
     assert "### 更新要点" in body[zh_idx:]
-    assert "### 新增" in body[zh_idx:]
-    assert "### 修复与改进" in body[zh_idx:]
+    assert "### 추가" in body[zh_idx:]
+    assert "### 수정 및 개선" in body[zh_idx:]
     # Legacy Chinese-detailed changelog entry still splits highlights cleanly
     legacy = release_notes.build("v1.6.3")
     assert legacy.index("## English") < legacy.index("## 中文")
     assert "### Highlights" in legacy[: legacy.index("## 中文")]
-    assert "### 新增" in legacy[legacy.index("## 中文") :]
+    assert "### 추가" in legacy[legacy.index("## 中文") :]

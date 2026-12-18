@@ -110,7 +110,7 @@ AutoClip(이하 "본 소프트웨어", "우리")은 **로컬 우선** 데스크�
 ## 5. 데이터 저장과 보관
 
 - **로컬 데이터**(프로젝트, 영상, 자막, 설정, 키): 이 컴퓨터에 저장되며 여러분이 완전히 관리합니다. 프로젝트를 지우면 그 프로젝트의 데이터도 지워집니다. 소프트웨어를 제거해도 다시 설치한 뒤 이어 쓸 수 있도록 이 데이터는 기본적으로 남겨 둡니다.
-  - Windows: 제거할 때 「AutoClip 데이터도 함께 삭제(프로젝트, 설정, API 키)」를 체크하면 `%APPDATA%\AutoClip`와 앱의 WebView 데이터(`%APPDATA%\com.autoclip.desktop`, `%LOCALAPPDATA%\com.autoclip.desktop`)를 함께 지웁니다. 기본값은 체크 해제입니다. 무인 제거는 `/DELETEAPPDATA`를 명시적으로 넘길 때만 지우며, 지우는 범위는 체크했을 때와 같습니다. 업그레이드 설치는 절대 지우지 않습니다.
+  - Windows: 제거할 때 「AutoClip 데이터(프로젝트, 설정, API 키)도 함께 삭제」를 체크하면 `%APPDATA%\AutoClip`와 앱의 WebView 데이터(`%APPDATA%\com.autoclip.desktop`, `%LOCALAPPDATA%\com.autoclip.desktop`)를 함께 지웁니다. 기본값은 체크 해제입니다. 무인 제거는 `/DELETEAPPDATA`를 명시적으로 넘길 때만 지우며, 지우는 범위는 체크했을 때와 같습니다. 업그레이드 설치는 절대 지우지 않습니다.
   - macOS / Linux: 데이터 폴더 `~/Library/Application Support/AutoClip` 또는 `~/.local/share/AutoClip`을 직접 지워 주세요.
 - **익명 통계 데이터**: PostHog에 저장되며, 보관 기간은 우리가 정한 데이터 보관 정책(기본 **12개월** 이하)을 따르고, 기간이 지나면 자동으로 정리하거나 익명화합니다.
 - **충돌 보고**: Sentry에 저장되며 기본 보관 기간은 **90일** 이하입니다.

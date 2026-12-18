@@ -2148,6 +2148,7 @@ NOT_SNAPSHOT_READERS = {
     ('backend/services/studio/store_parts/persistence.py', 'fill'): "normalizes the job's own error_code/stage",
     ('backend/services/studio/vision_settings.py', '*'): 'vision settings',
     ('backend/api/v1/settings.py', 'get_settings'): 'model settings page',
+    ('backend/api/v1/settings_probe.py', 'get_available_models'): 'saved model settings: keeps a saved key off a foreign base_url',
     ('backend/api/v1/settings.py', '_load_raw_settings'): 'model settings page',
     ('backend/api/v1/settings.py', 'get_current_provider'): 'model settings page',
     ('backend/services/studio/pipeline_resume.py', 'current_model_stamp'): 'pipeline stamp model identity, not failure snapshot',
@@ -2271,7 +2272,7 @@ def test_grep_guard_catches_direct_reads_of_every_field(tmp_path):
 @pytest.mark.usefixtures('isolated__r22_415')
 def test_i422_release_validation_splits_by_attribution_source():
     sql = (ROOT / 'docs/analytics/release_validation.sql').read_text(encoding='utf-8')
-    block = sql[sql.index('1.5.7 成功率埋点'):sql.index('ORDER BY event, events DESC;')]
+    block = sql[sql.index('1.5.7 성공률 이벤트'):sql.index('ORDER BY event, events DESC;')]
     assert 'properties.attribution_source AS attribution_source' in block
     assert "if(toString(properties.attribution_source) = 'local', NULL, properties.provider)" in block
     assert 'GROUP BY event, attribution_source, provider' in block
@@ -2510,7 +2511,7 @@ def test_i457_no_unreachable_code_after_the_return():
 def test_i458_release_validation_comment_says_local_is_not_responsibility():
     sql = (ROOT / 'docs/analytics/release_validation.sql').read_text(encoding='utf-8')
     assert 'local = 产品原因' not in sql
-    assert 'local = 非模型归因，统计责任仍按错误码判断' in sql
+    assert 'local = 모델 외 원인이며 책임은 여전히 오류 코드로 판단' in sql
 
 
 # --- design: one factory --------------------------------------------------------------------------------
@@ -2823,15 +2824,15 @@ def test_cloud_transcription_connection_failure_is_model_without_status(cloud_ad
 # --- ModelResponseInvalid: 200 + content failed our validation is MODEL (invalid_response) ---------------
 
 _INVALID_SITES = {
-    'backend/services/studio/intelligence_parts/json_and_text.py': ('文字模型返回的内容不是有效 JSON',),
+    'backend/services/studio/intelligence_parts/json_and_text.py': ('텍스트 모델이 반환한 내용이 올바른 JSON이 아닙니다',),
     'backend/services/studio/intelligence_parts/sampling_and_analysis.py': (
-        '视觉模型返回的候选格式无效',
-        '模型返回重复候选标识',
-        '模型选段超出期望时长',
-        '模型复核边界超出采样区间',
-        '模型未返回成片方案',
+        '비전 모델이 반환한 후보 형식이 올바르지 않습니다',
+        '모델이 중복된 후보 식별자를 반환했습니다',
+        '모델이 고른 구간이 기대 길이를 초과했습니다',
+        '모델이 재검토한 경계가 샘플링 구간을 벗어났습니다',
+        '모델이 완성 영상 안을 반환하지 않았습니다',
     ),
-    'backend/services/studio/subtitle_promo.py': ('推广方案格式无效', '推广方案引用了无效片段', '推广文案为空'),
+    'backend/services/studio/subtitle_promo.py': ('프로모션 안의 형식이 올바르지 않습니다', '프로모션 안이 올바르지 않은 구간을 참조했습니다', '프로모션 문구가 비어 있습니다'),
     'backend/utils/llm_client.py': ('응답에서 올바른 JSON 을 파싱할 수 없음',),
 }
 
@@ -2971,7 +2972,7 @@ def test_i505_status_only_on_the_implicit_context_is_not_written():
 def test_i506_monitoring_doc_says_source_blocked_keeps_no_site_status():
     text = (ROOT / 'docs/analytics/STUDIO_MONITORING.md').read_text(encoding='utf-8')
     assert '`failure_stage=ingest` 和 `http_status`' not in text
-    assert '**不记录**站点状态码' in text
+    assert '사이트 상태 코드는 **기록하지 않습니다**' in text
 
 
 @pytest.mark.usefixtures('isolated__r22_415')

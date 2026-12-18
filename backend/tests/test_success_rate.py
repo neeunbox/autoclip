@@ -592,15 +592,17 @@ PLAN = (Path(__file__).resolve().parents[2] / 'docs/analytics/TRACKING_PLAN.md')
 
 def test_204_dashboard_null_claim_waits_for_the_post_merge_sync():
     assert '看板显示为空' not in PLAN
-    assert '合入后同步' in PLAN
+    assert '비어 있게 표시' not in PLAN and '빈칸으로 표시' not in PLAN
+    assert '병합 후 이 저장소 SQL로 동기화' in PLAN
 
 
 def test_205_416_can_merge_without_419_producer():
     """#416's SQL is valid when retry_of is absent. #419 is what emits it; they do not have to merge together."""
     assert '#419' in PLAN and '#416' in PLAN
-    assert '可以单独合入' in PLAN
-    assert '先于 #419' in PLAN
+    assert '단독으로 병합할 수도' in PLAN
+    assert '#419보다 먼저 병합할 수도' in PLAN
     assert '同批合入' not in PLAN
+    assert '함께 병합' not in PLAN and '같이 병합' not in PLAN
 
 
 def test_225_sql_header_does_not_claim_live_dashboard_is_aligned():
@@ -609,7 +611,8 @@ already match. Fails on 101deaf4."""
     sql = (Path(__file__).resolve().parents[2] / 'docs/analytics/success_rate.sql').read_text(encoding='utf-8')
     header = sql.splitlines()[0]
     assert '对齐' not in header
-    assert '合入后同步' in header
+    assert '일치' not in header and '맞춰' not in header
+    assert '병합 후 동기화' in header
 """run identity survives analysis_history and reaches the terminal event on the real
 path: store.write -> later run replaces live analysis -> store.read -> frontend WorkflowTracker."""
 

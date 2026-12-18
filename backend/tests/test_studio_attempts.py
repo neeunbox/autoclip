@@ -205,7 +205,7 @@ def test_editing_the_plan_settles_the_interrupted_attempt_before_refusing(monkey
 @pytest.mark.usefixtures('env')
 def test_a_live_run_is_still_refused_and_its_attempt_stays_open():
     pid = flow.new_project(); flow.auto_import(pid)
-    with pytest.raises(ValueError, match='当前任务正在运行'):
+    with pytest.raises(ValueError, match='현재 작업이 실행 중입니다'):
         jobs.inspect_project(pid, flow.AUTO)
     [receipt] = flow.receipts(pid)
     assert receipt['state'] == 'open'

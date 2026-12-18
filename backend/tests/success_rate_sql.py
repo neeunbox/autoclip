@@ -87,8 +87,8 @@ def to_duckdb(sql):
 
 
 def figure(n, sql=SQL, params=None):
-    """Statement of "-- 图 n" (statements are in figure order)."""
-    assert f'-- 图 {n}' in sql, f'success_rate.sql has no figure {n}'
+    """Statement of "-- 그림 n" (statements are in figure order)."""
+    assert f'-- 그림 {n}' in sql, f'success_rate.sql has no figure {n}'
     return statements(sql, params)[n - 1]
 
 

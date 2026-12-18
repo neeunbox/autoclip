@@ -194,7 +194,7 @@ def test_custom_language_files_keep_every_tauri_key_and_name_what_is_deleted():
 def test_privacy_docs_match_the_uninstaller():
     zh = (ROOT / 'docs' / 'PRIVACY.md').read_text(encoding='utf-8')
     en = (ROOT / 'docs' / 'PRIVACY.en.md').read_text(encoding='utf-8')
-    for doc, lang in ((zh, 'SimpChinese'), (en, 'English')):
+    for doc, lang in ((zh, 'Korean'), (en, 'English')):  # docs/PRIVACY.md is the Korean translation
         assert CHECKBOX[lang] in doc
         assert '`%APPDATA%\\AutoClip`' in doc
         assert '`/DELETEAPPDATA`' in doc
