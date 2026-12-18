@@ -249,7 +249,7 @@ def test_same_code_keeps_the_generation_stage_and_a_same_run_receipt():
 
 
 def test_failed_generation_mirrors_billable_calls_onto_home_settings(project):
-    """Home ProjectCard reads processing_config.billable_calls_before_failure for 「本次已消耗」."""
+    """Home ProjectCard reads processing_config.billable_calls_before_failure for 「이번 작업에서 요청 N회를 사용했습니다」."""
     data = state(['failed'])
     data['generation'].update(status='failed', error='错误', error_code='provider_error',
                                billable_calls_before_failure=4)

@@ -145,7 +145,7 @@ test('Golden Journey 4: StudioResults renders actionable recovery buttons across
     ...base,
     analysis: { status: 'failed', error_code: 'insufficient_quota', provider: 'dashscope', billable_calls_before_failure: 0 },
   })
-  assert.ok(quota.buttons.some(label => /充值|余额/.test(label)), `expected recharge/balance CTA, got ${quota.buttons}`)
+  assert.ok(quota.buttons.some(label => /충전|잔액 보기/.test(label)), `expected recharge/balance CTA, got ${quota.buttons}`)
   assert.ok(quota.buttons.some(label => /어디가 잘못됐는지 보기/.test(label)))
 
   // Case 2: model_not_found with alternate provider offers switch_model; bad_endpoint routes to settings

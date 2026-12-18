@@ -54,8 +54,8 @@ def test_issue_428_weak_local_copy_is_one_short_sentence_without_counters():
     text = failure.user_message()
     assert failure.code == "invalid_response"
     assert text == WEAK_LOCAL_TIMELINE_REASON
-    assert "话题" not in text and "字幕块" not in text
-    assert "自动重试" not in text and "经常无法" not in text
+    assert "주제" not in text and "자막 블록" not in text
+    assert "자동 재시도" not in text and "자주" not in text
     assert "11434" not in text and "http" not in text
 
 

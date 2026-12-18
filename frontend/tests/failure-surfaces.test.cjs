@@ -218,9 +218,9 @@ test('a same-run receipt secondary quota is the primary on both, and another run
   assert.match(other.card.html, /요청이 너무 많습니다\. 잠시 후 다시 시도해 주세요\./)
   assert.doesNotMatch(other.card.html, /제작：|선별：/)
   assert.match(other.detail.html, /제작：/)
-  assert.doesNotMatch(other.detail.html, /筛选：/)
+  assert.doesNotMatch(other.detail.html, /선별：/)
   for (const side of [other.card, other.detail]) {
-    assert.doesNotMatch(side.html, /API Key 无效/)
+    assert.doesNotMatch(side.html, /API 키가 잘못되었/)
     assert.ok(labels(side.buttons).includes('재시도'))
     assert.equal(labels(side.buttons).includes('去设置'), false)
   }

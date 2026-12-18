@@ -152,7 +152,7 @@ def test_provider_text_stays_out_of_the_user_message(caplog):
     assert full == failure_codes.sentence("disk")
     assert render == failure_codes.sentence("frame_extract_failed")
     for text in (missing, full, render):
-        assert "模型" not in text and "设置" not in text
+        assert "모델" not in text and "설정" not in text
     failure = PipelineFailure("ANALYZE", failure_codes.sentence("llm_auth_invalid"), code="llm_auth_invalid")
     assert failure_codes.user_visible_error(failure) == failure_codes.sentence("llm_auth_invalid")
     catalog = failure_codes.sentence("invalid_response")

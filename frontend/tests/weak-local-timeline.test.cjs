@@ -65,13 +65,13 @@ test('the analysis slot warns for qwen2.5:7b and still leaves the model selectab
   const tree = renderModels(settingsFor('ollama', 'qwen2.5:7b', 'http://127.0.0.1:11434/v1'))
   const text = textOf(tree)
   assert.match(text, /이 로컬 모델은 클립을 만들지 못하는 경우가 많습니다\. 더 큰 모델이나 클라우드 모델을 쓰세요\./)
-  assert.doesNotMatch(text, /结构化时间区间/)
+  assert.doesNotMatch(text, /구조화된 시간 구간/)
   const card = flatten(tree).find(node => node?.props?.className === 'ac-purpose-card' && textOf(node).includes('精彩片段分析'))
   assert.ok(card)
   assert.equal(card.props.disabled, undefined)
   assert.equal(analysisUsesWeakLocalTimelineModel(settingsFor('ollama', 'qwen2.5:32b')), false)
-  assert.doesNotMatch(textOf(renderModels(settingsFor('ollama', 'qwen2.5:32b'))), /往往剪不出片段/)
-  assert.doesNotMatch(textOf(renderModels(settingsFor('dashscope', 'qwen2.5:7b', 'https://dashscope.aliyuncs.com/compatible-mode/v1'))), /往往剪不出片段/)
+  assert.doesNotMatch(textOf(renderModels(settingsFor('ollama', 'qwen2.5:32b'))), /클립을 만들지 못하는 경우가 많습니다/)
+  assert.doesNotMatch(textOf(renderModels(settingsFor('dashscope', 'qwen2.5:7b', 'https://dashscope.aliyuncs.com/compatible-mode/v1'))), /클립을 만들지 못하는 경우가 많습니다/)
 })
 
 test('a connected cloud model is the one home-card replacement; a lone 7b is not', () => {

@@ -65,7 +65,7 @@ test('#428 weak-local empty intervals are not an empty timeline and keep the sho
   assert.equal(classifyLlmKeyFailure(WEAK, 'invalid_response'), false)
   const backend = fs.readFileSync(path.join(__dirname, '../../backend/core/weak_local_timeline.py'), 'utf8')
   assert.match(backend, /현재 로컬 모델이 쓸 수 있는 타임라인을 반환하지 못했습니다./)
-  assert.doesNotMatch(backend, /自动重试已经用完/)
+  assert.doesNotMatch(backend, /자동 재시도를 모두 사용/)
   const detail = fs.readFileSync(path.join(__dirname, '../src/pages/ProjectDetailPage.tsx'), 'utf8')
   const card = fs.readFileSync(path.join(__dirname, '../src/components/ProjectCard.tsx'), 'utf8')
   const presentation = fs.readFileSync(path.join(__dirname, '../src/features/studio/failurePresentation.ts'), 'utf8')

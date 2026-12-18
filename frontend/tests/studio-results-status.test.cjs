@@ -93,7 +93,7 @@ const attemptsOverride = { value: null }
 const routeSearch = { value: '' }
 
 test('automatic screening never asks for a manual confirmation', () => {
-  assert.doesNotMatch(render(true, 'screening'), /识别完成后，请确认要制作的类型/)
+  assert.doesNotMatch(render(true, 'screening'), /식별 후 제작 유형을 확인하세요/)
 })
 test('manual screening keeps its confirmation guidance', () => {
   assert.match(render(false, 'screening'), /식별 후 제작 유형을 확인하세요\. 아직 편집은 시작되지 않았습니다\./)
@@ -180,7 +180,7 @@ test('#428 studio keeps a one-line reason and does not offer a second model pick
 test('invalid API key renders the new copy instead of missing-key guidance', () => {
   const html = render(true, 'production', 'failed', [], [], 'llm_auth_invalid')
   assert.match(html, /API 키가 잘못되었거나 만료되었습니다. 설정에서 업데이트한 뒤 다시 시도하세요./)
-  assert.doesNotMatch(html, /需要你自己的 API Key|自备/)
+  assert.doesNotMatch(html, /API 키는 직접 준비해야|직접 준비/)
 })
 
 test('R22 #212 / B2: a whisper gate failure leads with 安装转写, retry stays secondary', () => {
@@ -385,7 +385,7 @@ test('merge does not keep a download percent on the studio bar', () => {
   assert.match(html, /오디오와 영상 합치는 중/)
   assert.match(html, /aria-busy="true"/)
   assert.match(html, /studio-progress-fill--busy/)
-  assert.doesNotMatch(html, /下载中/)
+  assert.doesNotMatch(html, /다운로드 중/)
   assert.doesNotMatch(html, /\d+%/)
   assert.doesNotMatch(html, /진행률은 추정치이며, 단계를 기준으로 보세요/)
 })
@@ -404,7 +404,7 @@ test('download, transcription and export progress stay concise without bloated c
 
 test('a bare 错误 names the step, and a billable call adds the billing sentence', () => {
   const sentence = '모델 응답 시간이 초과되었습니다. 서비스와 네트워크를 확인한 뒤 다시 시도하세요. 로컬 모델은 서비스가 계속 실행 중인지 확인하세요.'
-  const guidance = '本次已消耗 2 次请求'
+  const guidance = '이번 작업에서 요청 2회를 사용했습니다'
   generationOverride.value = { auto_start: true, status: 'failed', billable_calls_before_failure: 2 }
   try {
     const html = render(true, 'production', 'failed', [], [], 'timeout', 'analyze', '错误')
@@ -416,12 +416,12 @@ test('a bare 错误 names the step, and a billable call adds the billing sentenc
   }
   const quiet = render(true, 'production', 'failed', [], [], 'timeout', 'analyze', '错误')
   assert.match(quiet, new RegExp('분석：' + sentence))
-  assert.doesNotMatch(quiet, /本次已消耗/)
+  assert.doesNotMatch(quiet, /이번 작업에서 요청/)
 })
 
 test('1.5.7 results page has no control that appends platforms', () => {
   const html = render(true, 'rendering', 'completed')
-  assert.doesNotMatch(html, /追加平台/)
+  assert.doesNotMatch(html, /플랫폼 버전 추가/)
 })
 
 test('gameplay review opens from rendered outputs even without visual events', () => {
@@ -465,7 +465,7 @@ test('download connection hides the extra model-settings button; a model-stage c
     assert.ok(labels(buttons).includes('재시도'), stage)
     assert.equal(labels(buttons).includes('제작 계획 조정'), false, stage)
     assert.match(html, new RegExp(downloadSentence.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
-    assert.doesNotMatch(html, /无法连接모델 서비스/)
+    assert.doesNotMatch(html, /모델 서비스에 연결할 수 없습니다/)
   }
   for (const stage of ['analyze', 'outline', 'screening']) {
     const buttons = []

@@ -56,8 +56,8 @@ export function trialEstimateCopy(result: TrialResultLike | null | undefined): s
   const n = result.trial_estimate_requests
   const m = result.trial_estimate_minutes
   if (typeof n !== 'number' || typeof m !== 'number') return ''
-  // Concrete Chinese string remains the i18n key fallback when templates are missing.
-  return `预计 30 分钟素材约需 ${n} 次请求、约 ${m} 分钟`
+  // Concrete Korean string remains the i18n key fallback when templates are missing.
+  return `30분 분량 소재에 요청 약 ${n}회, 약 ${m}분이 걸릴 것으로 예상됩니다`
 }
 
 export function trialEstimateParts(result: TrialResultLike | null | undefined): { n: number; m: number } | null {

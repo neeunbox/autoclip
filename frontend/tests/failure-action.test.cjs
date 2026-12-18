@@ -209,15 +209,15 @@ test('X2: FailureAction.kind covers retry | settings | install_asr | switch_mode
   const recharge = fa.failureAction('provider_error', 'insufficient_quota', null, null, 'apimart')
   assert.equal(recharge.kind, 'recharge')
   assert.equal(recharge.provider, 'apimart')
-  assert.equal(recharge.label, '去 APIMart 充值')
+  assert.equal(recharge.label, 'APIMart 충전하기')
   assert.match(recharge.destination, /^https?:\/\//)
   const ended = fa.failureAction('provider_error', 'insufficient_quota', null, null, 'api88')
   assert.equal(String(ended.destination || '').includes('apimart'), false)
   assert.equal(String(ended.label || '').includes('APIMart'), false)
-  // non-sponsor quota → 查看余额 (opens keyUrl / docs)
+  // non-sponsor quota → 잔액 보기 (opens keyUrl / docs)
   const quota = fa.failureAction('provider_error', 'insufficient_quota', null, null, 'openai')
   assert.equal(quota.kind, 'recharge')
-  assert.equal(quota.label, '查看余额')
+  assert.equal(quota.label, '잔액 보기')
   assert.match(quota.destination, /^https?:\/\//)
 })
 
@@ -258,11 +258,11 @@ test('api.retry accepts fresh', () => {
 
 
 ;(() => {
-test('X3: sponsor insufficient_quota → 去 XX 充值 with topup_url', () => {
+test('X3: sponsor insufficient_quota → XX 충전하기 with topup_url', () => {
   for (const [id, short] of [['apimart', 'APIMart']]) {
     const action = fa.failureAction('provider_error', 'insufficient_quota', null, null, id)
     assert.equal(action.kind, 'recharge', id)
-    assert.equal(action.label, `去 ${short} 充值`, id)
+    assert.equal(action.label, `${short} 충전하기`, id)
     const target = fa.rechargeTarget(id)
     assert.equal(target.sponsor, true, id)
     assert.equal(action.destination, target.url, id)
@@ -271,10 +271,10 @@ test('X3: sponsor insufficient_quota → 去 XX 充值 with topup_url', () => {
   assert.equal(fa.rechargeTarget('api88'), null)
   const stored = fa.rechargeTarget('infistar')
   assert.equal(stored, null)
-  assert.equal(fa.RECHARGE_HINT, '密钥没问题，是余额不足。充值后点重试即可。')
+  assert.equal(fa.RECHARGE_HINT, 'API 키는 정상이며 잔액이 부족합니다. 충전한 뒤 다시 시도하세요.')
 })
 
-test('X3: non-sponsor insufficient_quota → 查看余额', () => {
+test('X3: non-sponsor insufficient_quota → 잔액 보기', () => {
   const action = fa.failureAction('provider_error', 'insufficient_quota', null, null, 'deepseek')
   assert.equal(action.kind, 'recharge')
   assert.equal(action.label, fa.VIEW_BALANCE_LABEL)
@@ -282,8 +282,8 @@ test('X3: non-sponsor insufficient_quota → 查看余额', () => {
 })
 
 test('X3: billableCallsLine has N requests, no dollar amount', () => {
-  assert.equal(fa.billableCallsLine(3), '本次已消耗 3 次请求')
-  assert.doesNotMatch(fa.billableCallsLine(3), /\$|￥|元/)
+  assert.equal(fa.billableCallsLine(3), '이번 작업에서 요청 3회를 사용했습니다')
+  assert.doesNotMatch(fa.billableCallsLine(3), /\$|￥|₩|위안/)
   const card = fa.presentedFailure({
     error_code: 'provider_error',
     upstream_error_type: 'insufficient_quota',
@@ -293,12 +293,12 @@ test('X3: billableCallsLine has N requests, no dollar amount', () => {
   assert.match(card.billing, /서비스 제공자가 잔액 부족이라고 응답했습니다\./)
   assert.match(card.billing, /충전 후 연결 테스트하고 다시 시도하세요\./)
   assert.equal(card.reason, fa.RECHARGE_HINT)
-  // 3C: non-quota failures must NOT use quotaBillingCopy — keep 「本次已消耗 N 次请求」
+  // 3C: non-quota failures must NOT use quotaBillingCopy — keep 「이번 작업에서 요청 N회를 사용했습니다」
   const other = fa.presentedFailure({
     error_code: 'provider_error',
     billable_calls_before_failure: 3,
   })
-  assert.equal(other.billing, '本次已消耗 3 次请求')
+  assert.equal(other.billing, '이번 작업에서 요청 3회를 사용했습니다')
   assert.equal(fa.quotaBillingCopy({ error_code: 'timeout', billable_calls_before_failure: 2 }), null)
 })
 
@@ -311,7 +311,7 @@ test('A3-3: insufficient_quota billable=0 / billable=3 copy + verify-balance loc
   })
   assert.match(zero.billing, /이번 제작에서는 과금 가능 요청을 보내지 않았습니다\./)
   assert.match(zero.billing, /시작 전에 잔액을 확인했습니다\./)
-  assert.doesNotMatch(zero.billing, /发出了 \d+ 次/)
+  assert.doesNotMatch(zero.billing, /요청을 \d+회 보냈습니다/)
   const three = fa.presentedFailure({
     error_code: 'provider_error',
     upstream_error_type: 'insufficient_quota',

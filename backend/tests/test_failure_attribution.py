@@ -1631,7 +1631,7 @@ def test_338_run_accumulator_has_no_write_only_identity_fields():
 @pytest.mark.usefixtures('isolated__r22_415')
 def test_338_tracking_plan_states_the_failing_request_rule():
     text = (ROOT / 'docs' / 'analytics' / 'TRACKING_PLAN.md').read_text(encoding='utf-8')
-    assert '每个 role 以第一个请求为准' not in text and '取最近一次请求' not in text
+    assert '첫 번째 요청을 기준' not in text and '가장 최근 요청을' not in text
     assert 'attribution_source=request' in text
 
 
@@ -1800,7 +1800,7 @@ def test_392_model_failure_without_record_still_takes_phase_identity():
 def test_390_store_lock_timeout_is_its_own_product_code_not_a_model_timeout():
     error = file_lock.LockTimeout()
     assert studio_error_code(error) == 'store_lock_timeout' and 'store_lock_timeout' in STUDIO_ERROR_CODES
-    assert '模型' not in str(error) and '服务商' not in str(error) and '提供商' not in str(error)
+    assert '모델' not in str(error) and '서비스 제공' not in str(error) and '제공업체' not in str(error)
     for path in ('backend/core/event_catalog.json', 'docs/analytics/event_catalog.json'):
         attr = json.loads((ROOT / path).read_text(encoding='utf-8'))['attribution']
         assert 'store_lock_timeout' in attr['product_error_codes'], path

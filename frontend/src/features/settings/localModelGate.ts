@@ -53,7 +53,7 @@ export function localModelSizeLabel(
   } else if (provider === 'lmstudio' && typeof model.params_b !== 'number') {
     // already 「未知」 for params; skip duplicate
   } else if (provider === 'lmstudio') {
-    parts.push('ctx 未知')
+    parts.push('ctx 알 수 없음')
   }
   return parts.join(' · ')
 }

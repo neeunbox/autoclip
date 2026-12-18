@@ -132,7 +132,7 @@ test('failure copy names the step and adds billing guidance only after a billabl
   assert.equal(billed.step, '분석')
   assert.notEqual(billed.reason, '错误')
   assert.equal(billed.reason, '모델이 돌려준 내용을 사용할 수 없습니다. 잠시 후 다시 시도하세요.')
-  assert.match(billed.billing, /本次已消耗 1 次请求/)
+  assert.match(billed.billing, /이번 작업에서 요청 1회를 사용했습니다/)
   assert.equal(billed.billing.includes('元'), false)
   const quiet = failure.presentedFailure({ error: '错误', error_code: 'invalid_response', failure_stage: 'analyze', billable_calls_before_failure: 0 })
   assert.equal(quiet.billing, null)

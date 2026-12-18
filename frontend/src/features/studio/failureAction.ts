@@ -58,9 +58,9 @@ export const SPONSOR_PROVIDERS: readonly string[] = PACKAGED_ACTIVE_LIST
 
 export const ADD_PROVIDER_HINT = '다른 서비스 제공업체를 추가하세요'
 export const RECHARGE_LABEL = '충전하기'
-export const VIEW_BALANCE_LABEL = '查看余额'
+export const VIEW_BALANCE_LABEL = '잔액 보기'
 /** Fixed copy on the sponsor insufficient_quota failure card. */
-export const RECHARGE_HINT = '密钥没问题，是余额不足。充值后点重试即可。'
+export const RECHARGE_HINT = 'API 키는 정상이며 잔액이 부족합니다. 충전한 뒤 다시 시도하세요.'
 export const SWITCH_MODEL_LABEL = '다른 모델로 다시 시도'
 /** 1.5.9 3B: replace bare retry while quota is locked. */
 export const QUOTA_RETRY_CHECK_BALANCE = '잔액 확인 및 연결 테스트'
@@ -70,9 +70,9 @@ export const QUOTA_N_BILLABLE = '이번 제작에서 과금 가능 요청을 {{c
 export const QUOTA_PRECHECK_EXHAUSTED = '시작 전에 잔액을 확인했습니다.'
 export const QUOTA_RECHARGE_THEN_TEST = '충전 후 연결 테스트하고 다시 시도하세요.'
 
-/** 「本次已消耗 N 次请求」 — no dollar amount (X3). */
+/** 「이번 작업에서 요청 N회를 사용했습니다」 — no dollar amount (X3). */
 export function billableCallsLine(count: number): string {
-  return `本次已消耗 ${count} 次请求`
+  return `이번 작업에서 요청 ${count}회를 사용했습니다`
 }
 
 function hostOfBase(urlOrHost?: string | null): string {
@@ -116,7 +116,7 @@ export function rechargeTarget(provider?: string | null, baseUrl?: string | null
         return {
           provider: dyn.id,
           url,
-          label: `去 ${displayName} 充值`,
+          label: `${displayName} 충전하기`,
           displayName,
           sponsor: true,
         }
@@ -131,7 +131,7 @@ export function rechargeTarget(provider?: string | null, baseUrl?: string | null
   if (isIn(SPONSOR_PROVIDERS, key) && row.sponsor) {
     const url = (row.sponsor.topup_url || row.sponsor.register_url || '').trim()
     if (!url) return null
-    return { provider: key, url, label: `去 ${row.short_name} 充值`, displayName: row.short_name, sponsor: true }
+    return { provider: key, url, label: `${row.short_name} 충전하기`, displayName: row.short_name, sponsor: true }
   }
   const url = (row.docs_url || '').trim()
   if (!url) return null
@@ -360,7 +360,7 @@ export function readableFailure(error?: string | null, code?: string | null, ups
 
 export function quotaBillingCopy(info: Pick<PageFailureInfo, 'upstream_error_type' | 'error_code' | 'billable_calls_before_failure' | 'quota_precheck'>): string | null {
   // 3C: this richer sentence is ONLY for insufficient_quota. Other failures keep billableCallsLine
-  // via presentedFailure ("本次已消耗 N 次请求").
+  // via presentedFailure ("이번 작업에서 요청 N회를 사용했습니다").
   const quota = info.upstream_error_type === 'insufficient_quota' || info.error_code === 'insufficient_quota'
   if (!quota) return null
   const count = Number(info.billable_calls_before_failure)

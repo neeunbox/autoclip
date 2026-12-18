@@ -221,7 +221,7 @@ def preserved_result_count(drafts, variants, jobs, clips=0, collections=0):
 
 
 def _billable_before_failure(generation, analysis):
-    """Max positive billable_calls from analysis/generation so the home card can show 「本次已消耗」."""
+    """Max positive billable_calls from analysis/generation so the home card can show 「이번 작업에서 요청 N회를 사용했습니다」."""
     counts = []
     for record in (generation, analysis):
         if not isinstance(record, dict):

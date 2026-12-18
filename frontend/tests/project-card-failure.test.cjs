@@ -176,8 +176,8 @@ test('a quota failure is not rewritten into an invalid-key prompt', () => {
     project: { error_code: 'llm_auth_invalid', upstream_error_type: 'insufficient_quota' },
   })
   assert.match(html, /사용 한도를 모두 썼습니다\. 잔액을 확인해 주세요\./)
-  assert.doesNotMatch(html, /充值或更换令牌/)
-  assert.doesNotMatch(html, /API Key 无效/)
+  assert.doesNotMatch(html, /충전하거나 토큰을 교체/)
+  assert.doesNotMatch(html, /API 키가 잘못되었/)
 })
 
 test('failed project shows the persisted reason even after progress state is lost', () => {
@@ -282,8 +282,8 @@ test('X2/X3 home card: insufficient_quota leads with balance check, not a rechar
     onButton: (label, onClick, variant) => { buttons[label] = { onClick, variant } },
   }, () => {}, { analysisProvider: 'api88' })
   assert.equal(buttons['잔액 확인 및 연결 테스트'].variant, 'cta')
-  assert.equal(buttons['去 88API 充值'], undefined)
-  assert.doesNotMatch(html, /API Key 无效/)
+  assert.equal(buttons['88API 충전하기'], undefined)
+  assert.doesNotMatch(html, /API 키가 잘못되었/)
 })
 
 
@@ -306,8 +306,8 @@ test('failed card shows one short reason and keeps the long catalog text off the
   })
   assert.match(html, /응답 시간이 초과되었습니다\. 다시 시도할 수 있습니다\./)
   assert.match(html, /더 많은 옵션/)
-  assert.doesNotMatch(html, />상세 보기<|>진단 보내기<|>反馈</)
-  assert.doesNotMatch(html, /分析：/)
+  assert.doesNotMatch(html, />상세 보기<|>진단 보내기<|>피드백</)
+  assert.doesNotMatch(html, /분석：/)
   assert.equal(html.includes(messages.timeout), false)
 })
 
@@ -320,8 +320,8 @@ test('failed card keeps one primary action and does not show a billable-call cha
     },
   })
   assert.match(html, /모델 서비스가 인식할 수 없는 오류/)
-  assert.doesNotMatch(html, /分析：/)
-  assert.doesNotMatch(html, /本次已消耗/)
+  assert.doesNotMatch(html, /분석：/)
+  assert.doesNotMatch(html, /이번 작업에서 요청/)
   assert.doesNotMatch(html, /ac-project-billing/)
   assert.doesNotMatch(html, /이번에는 쓸 수 있는 결과가 없습니다/)
 })

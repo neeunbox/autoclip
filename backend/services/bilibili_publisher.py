@@ -41,16 +41,16 @@ DEFAULT_TID = 21  # 생활 · 일상
 SCHEDULE_LEAD_SEC = 2 * 60 * 60
 UPOS_LINES: tuple[str, ...] = ("bda2", "tx", "qn")
 PARTITIONS: tuple[dict[str, Any], ...] = (
-    {"tid": 21, "name": "生活 · 日常"},
-    {"tid": 188, "name": "科技 · 数码"},
-    {"tid": 201, "name": "知识 · 科学科普"},
-    {"tid": 207, "name": "知识 · 财经商业"},
-    {"tid": 17, "name": "游戏 · 单机游戏"},
-    {"tid": 171, "name": "游戏 · 电子竞技"},
-    {"tid": 181, "name": "影视 · 影视杂谈"},
-    {"tid": 5, "name": "娱乐"},
+    {"tid": 21, "name": "생활 · 일상"},
+    {"tid": 188, "name": "과학기술 · 디지털"},
+    {"tid": 201, "name": "지식 · 과학 상식"},
+    {"tid": 207, "name": "지식 · 경제·비즈니스"},
+    {"tid": 17, "name": "게임 · 싱글 플레이 게임"},
+    {"tid": 171, "name": "게임 · e스포츠"},
+    {"tid": 181, "name": "영화·드라마 · 이야기"},
+    {"tid": 5, "name": "예능"},
     {"tid": 3, "name": "音乐"},
-    {"tid": 160, "name": "生活 · 综合"},
+    {"tid": 160, "name": "생활 · 종합"},
 )
 QR_GENERATE_URL = "https://passport.bilibili.com/x/passport-login/web/qrcode/generate"
 QR_POLL_URL = "https://passport.bilibili.com/x/passport-login/web/qrcode/poll"

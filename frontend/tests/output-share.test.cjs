@@ -51,7 +51,7 @@ test('web publishing reports failed copy and removes the fallback input', async 
 test('one copy action keeps platform post copy without adding a product credit',()=>{
  assert.match(share,/navigator\.clipboard\.writeText/)
  assert.match(kit,/copyText\(postCaption\(post\)\)/)
- assert.doesNotMatch(kit,/shareCaption|用 AutoClip 剪的|Made with AutoClip/)
+ assert.doesNotMatch(kit,/shareCaption|AutoClip으로 편집|Made with AutoClip/)
  assert.doesNotMatch(card,/复制分享文案|shareCaption/)
  assert.match(kit,/onCopied\(\)/)
  assert.match(read('src/features/studio/StudioPublishPreview.tsx'),/trackOutputShare\(projectId, \{ share_target: 'copy_caption', \.\.\.analytics \}\)/)

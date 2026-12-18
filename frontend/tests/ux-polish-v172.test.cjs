@@ -108,7 +108,7 @@ test('UX-3b: validationCopy avoids telling users to go to Settings while already
   const msg2 = access.validationCopy('invalid_key', 'API 키가 잘못되었거나 만료되었습니다. 설정에서 업데이트한 뒤 다시 시도하세요.')
   assert.equal(msg1, 'settings.providers.invalid_key_inline')
   assert.equal(msg2, 'settings.providers.invalid_key_inline')
-  assert.doesNotMatch(msg1, /到设置里/)
+  assert.doesNotMatch(msg1, /설정에서/)
 })
 
 test('UX-3d/3e/3a/3c: Settings source contracts (cover gap, arch unknown, return_import catalog priority & explicit stay error)', () => {

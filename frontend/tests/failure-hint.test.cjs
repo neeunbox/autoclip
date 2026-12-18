@@ -29,13 +29,13 @@ test('the startup card and the import prompt are gone', () => {
   const importer = fs.readFileSync(path.join(root, 'frontend/src/features/studio/CreativeImport.tsx'), 'utf8')
   assert.equal(fs.existsSync(path.join(root, 'frontend/src/features/diagnostics/DiagnosticsNotice.tsx')), false)
   assert.doesNotMatch(app, /DiagnosticsNotice/)
-  assert.doesNotMatch(importer, /FailureHint|一小段视频|自动发送/)
+  assert.doesNotMatch(importer, /FailureHint|짧은 영상|자동 전송/)
   assert.match(viewSource, /aria-live="polite"/)
   assert.match(viewSource, /FAILURE_HINT_MS/)
   assert.match(viewSource, /FAILURE_HINT_MAX_MS/)
   assert.match(viewSource, /navigate\('\/settings\?section=diagnostics'\)/)
   assert.doesNotMatch(viewSource, /setConsent|aria-modal|ac-dialog-backdrop|autoFocus/)
-  assert.doesNotMatch(viewSource, /已发送|成功发送/)
+  assert.doesNotMatch(viewSource, /보냈습니다|전송했습니다/)
 })
 
 test('the short hint does not mention media, and an explicit off choice does not claim collection', () => {
@@ -46,9 +46,9 @@ test('the short hint does not mention media, and an explicit off choice does not
   assert.equal(hint.hintKind('link', { diagnostics: false, media: false }), 'off')
   assert.equal(hint.hintKind('file', { diagnostics: true, media: true, unreadable: true }), 'off')
   assert.equal(hint.HINT_COPY.on, '이번 오류 정보를 모아 경험을 개선합니다. 설정에서 끌 수 있습니다.')
-  assert.doesNotMatch(hint.HINT_COPY.on, /视频|片段|原片|已发送|成功/)
+  assert.doesNotMatch(hint.HINT_COPY.on, /영상|클립|원본|보냈습니다|성공/)
   assert.match(hint.HINT_COPY.off, /이번에는 자동으로 보내지 않습니다\. 설정에서 켤 수 있습니다\./)
-  assert.doesNotMatch(hint.HINT_COPY.off, /会收集|视频/)
+  assert.doesNotMatch(hint.HINT_COPY.off, /모아|영상/)
 })
 
 test('the first failure is remembered across a restart and does not repeat', () => {

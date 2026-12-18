@@ -1764,7 +1764,7 @@ test('R24 #232: a stalled download times out into retry (model download again) o
   // the clock jumps 10 minutes at once (no polls in between: unobserved) -> NO timeout, polling goes on
   await clock.advance(10 * 60 * 1000)
   await clock.advance(2000)
-  assert.doesNotMatch(view.host.textContent, /长时间没有进展/, 'a 10-minute jump is not 10 observed minutes')
+  assert.doesNotMatch(view.host.textContent, /설치가 한동안 진행되지 않았습니다/, 'a 10-minute jump is not 10 observed minutes')
   assert.equal(button(view.host, '재시도'), undefined)
   // ...and the stall time keeps counting afterwards: 10 awake minutes of 2s polls without progress are a timeout
   for (let i = 0; i < 301; i++) await clock.advance(2000)
@@ -1853,7 +1853,7 @@ test('#371: link_import_without_whisper background install runs through the cont
   assert.equal(view.host.querySelector('[role=alertdialog]'), null, 'background install stays inline')
   report = READY
   await clock.advance(2000); await act(async () => {}); await act(async () => {})
-  assert.doesNotMatch(view.host.textContent, /正在安装本地转写/, 'readiness was refreshed by the controller (was stuck)')
+  assert.doesNotMatch(view.host.textContent, /로컬 받아쓰기를 설치하는 중/, 'readiness was refreshed by the controller (was stuck)')
   assert.deepEqual(installs, ['runtime'])
   act(() => view.root.unmount())
 })

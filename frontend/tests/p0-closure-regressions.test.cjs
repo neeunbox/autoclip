@@ -83,7 +83,7 @@ test('StudioResults renders billing transparency copy and sponsor top-up button 
   assert.match(html, /class="studio-billing"/)
   const labels = buttons.map(b => b.children)
   assert.ok(labels.includes('잔액 확인 및 연결 테스트'), `expected quota check button, got ${labels}`)
-  assert.ok(labels.some(label => /去.*充值/.test(String(label))), `expected top-up button, got ${labels}`)
+  assert.ok(labels.some(label => /APIMart 충전하기/.test(String(label))), `expected top-up button, got ${labels}`)
 })
 
 test('StudioResults wires R3 checkpoint resume label + fresh restart and X1 repeat-failure diagnose CTA', () => {

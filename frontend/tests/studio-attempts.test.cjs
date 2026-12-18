@@ -444,7 +444,7 @@ test('retry page (DOM): the mounted page adopts the open retry attempt, the obse
   assert.deepEqual(r.observedWhileOpen, ['/studio/p1'])                                                   // (a) the observer polls it
   assert.equal(r.finishedWhileOpen, 0)
   assert.deepEqual(r.finished, [])
-  assert.ok(!r.text.includes('追加平台'), 'no append-platform entry on the page')
+  assert.ok(!r.text.includes('플랫폼 버전 추가'), 'no append-platform entry on the page')
   assert.ok(r.text.includes('제작이 완료되지 않았습니다'), '(b) failure block rendered')
   // rate_limited is SWITCHABLE; with 0 usable connections the page prefers ADD_PROVIDER_HINT over vision auth copy.
   assert.ok(!r.text.includes('다른 서비스 제공업체를 추가하세요'), '(b) rate limit is not rewritten as add-a-provider for run_id ' + RUN)
@@ -460,7 +460,7 @@ test('R31 addition 2 (DOM): a settled receipt of another run is not shown for th
   try {
     const text = page.container.textContent
     assert.ok(text.includes('제작이 완료되지 않았습니다'))
-    assert.ok(!text.includes('API Key 无效或已过期'), 'the receipt of another run must not supply the cause')
+    assert.ok(!text.includes('API 키가 잘못되었거나 만료되었습니다'), 'the receipt of another run must not supply the cause')
     // Analysis primary is rate_limited (SWITCHABLE). With 0 connections that is 「去设置」+ add-provider, not the other run's vision auth.
     assert.ok(!text.includes('다른 서비스 제공업체를 추가하세요'), 'a mismatched receipt does not become an add-provider hint')
     assert.ok(text.includes('다시 시도'), 'the analysis rate limit keeps a retry, without the other run')
