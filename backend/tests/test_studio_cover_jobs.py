@@ -66,7 +66,7 @@ def test_interrupted_cover_is_failed_and_can_be_requested_again(tmp_path, monkey
     store.write('p', state)
     store.recover('p')
     result = jobs.ai_cover_status('p', 'v')
-    assert result['status'] == 'failed' and '重启' in result['error']
+    assert result['status'] == 'failed' and '다시 시작' in result['error']
     assert store.read('p')['output_variants'][0]['status'] == 'completed'
 
 

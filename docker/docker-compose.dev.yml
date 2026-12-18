@@ -1,5 +1,5 @@
 services:
-  # 单内核主应用服务（开发模式）
+  # 단일 커널 메인 앱 서비스(개발 모드)
   autoclip-dev:
     build:
       context: ..
@@ -8,8 +8,8 @@ services:
     container_name: autoclip-app-dev
     restart: unless-stopped
     ports:
-      - "8000:8000"  # 后端 API
-      - "3000:3000"  # 前端开发界面
+      - "8000:8000"  # 백엔드 API
+      - "3000:3000"  # 프런트엔드 개발 UI
     volumes:
       - ../backend:/app/backend
       - ../frontend:/app/frontend

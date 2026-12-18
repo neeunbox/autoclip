@@ -82,7 +82,7 @@ test('StudioResults renders billing transparency copy and sponsor top-up button 
   })
   assert.match(html, /class="studio-billing"/)
   const labels = buttons.map(b => b.children)
-  assert.ok(labels.includes('核对余额并测试连接'), `expected quota check button, got ${labels}`)
+  assert.ok(labels.includes('잔액 확인 및 연결 테스트'), `expected quota check button, got ${labels}`)
   assert.ok(labels.some(label => /去.*充值/.test(String(label))), `expected top-up button, got ${labels}`)
 })
 
@@ -95,7 +95,7 @@ test('StudioResults wires R3 checkpoint resume label + fresh restart and X1 repe
   })
   const resumeLabels = resumed.buttons.map(b => b.children)
   assert.ok(resumeLabels.includes('从分析继续'), `expected checkpoint label, got ${resumeLabels}`)
-  assert.ok(resumeLabels.includes('从头重做'), `expected fresh retry button, got ${resumeLabels}`)
+  assert.ok(resumeLabels.includes('처음부터 다시'), `expected fresh retry button, got ${resumeLabels}`)
 
   const repeated = renderStudioWith({
     analysis: { status: 'failed', error: '模型响应超时', error_code: 'timeout', failure_stage: 'analyze', run_id: 'r2' },
@@ -103,7 +103,7 @@ test('StudioResults wires R3 checkpoint resume label + fresh restart and X1 repe
     drafts: [], jobs: [], output_variants: [], attempts: [], events: [],
   })
   const ctas = repeated.buttons.filter(b => b.variant === 'cta').map(b => b.children)
-  assert.deepEqual(ctas, ['看看哪里不对'])
+  assert.deepEqual(ctas, ['어디가 잘못됐는지 보기'])
 })
 
 test('QuitGuard runningCount includes active detail-page workspace sources and deduplicates by project id', () => {
@@ -147,14 +147,14 @@ test('BackendCrashBanner invokes registered restart_backend_service command, is 
   const app = fs.readFileSync(path.join(ROOT, 'src/App.tsx'), 'utf8')
   assert.match(app, /BackendCrashBanner/)
 
-  const key = '本地后台服务多次意外退出，已暂停自动重启。请点击重启服务恢复使用。'
+  const key = '로컬 백그라운드 서비스가 여러 번 예기치 않게 종료되어 자동 재시작이 일시 중지되었습니다. 지금 재시작을 눌러 복구하세요.'
   const localesDir = path.join(ROOT, 'src/i18n/locales')
   const files = fs.readdirSync(localesDir).filter(f => f.endsWith('.json'))
   assert.equal(files.length, 21)
   for (const file of files) {
     const data = JSON.parse(fs.readFileSync(path.join(localesDir, file), 'utf8'))
     assert.ok(data[key], `${file} missing translation for crash banner`)
-    if (file !== 'zh.json') assert.notEqual(data[key], key, `${file} must translate crash banner`)
+    if (file !== 'zh.json' && file !== 'ko.json') assert.notEqual(data[key], key, `${file} must translate crash banner`)
   }
 
   const rust = fs.readFileSync(path.join(REPO, 'src-tauri/src/backend_manager.rs'), 'utf8')

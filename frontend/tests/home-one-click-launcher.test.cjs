@@ -106,7 +106,7 @@ async function mountCreativeImport({ launcherEnabled, templatesEnabled = true })
       },
     },
     './LiveReplayPicker': { default: () => null },
-    './PlatformPicker': { default: ({ hideLegend }) => h('fieldset', { 'data-testid': 'platform-picker-mock', 'data-hide-legend': String(Boolean(hideLegend)) }, hideLegend ? null : h('span', { className: 'studio-platform-legend' }, '准备发布到哪里？')) },
+    './PlatformPicker': { default: ({ hideLegend }) => h('fieldset', { 'data-testid': 'platform-picker-mock', 'data-hide-legend': String(Boolean(hideLegend)) }, hideLegend ? null : h('span', { className: 'studio-platform-legend' }, '어디에 올리시나요?')) },
     './TemplatePicker': { default: ({ hideLegend }) => h('fieldset', { 'data-testid': 'template-picker-mock', 'data-hide-legend': String(Boolean(hideLegend)) }, hideLegend ? null : h('legend', null, '剪辑风格')), templateImportFields: () => ({}) },
     './StyleProbeLine': { default: () => null },
     './editingStyleSession': { readStyle: () => ({ key: '', result: null }) },
@@ -148,7 +148,7 @@ async function mountCreativeImport({ launcherEnabled, templatesEnabled = true })
       flagAssigned: () => false,
       featureSnapshot: () => ({ studio_one_click_launcher_v1: launcherEnabled }),
     },
-    './platformLabel': { platformLabel: id => id === 'douyin' ? '抖音' : id },
+    './platformLabel': { platformLabel: id => id === 'douyin' ? 'Douyin' : id },
     './platformMemory': { hasSuccessHistory: () => false, readRememberedPlatforms: () => null, resolvePlatforms: () => ({ platforms: ['douyin'], source: 'user' }), samePlatforms: () => true, takeReuseImport: () => null, writeRememberedPlatforms() {} },
     './importPreferencesStore': { readImportPreferences: () => null },
     './settingsReturn': { SETTINGS_SAVED_EVENT: 'autoclip:model-settings-saved' },
@@ -281,7 +281,7 @@ test('1-Click Launcher: UrlPreview renders compact single-row strip with platfor
   const fullText = textOf(tree)
   assert.match(fullText, /How AI Agents Work/)
   assert.match(fullText, /10:00/)
-  assert.match(fullText, /有平台字幕 · 约 1 分钟/)
+  assert.match(fullText, /플랫폼 자막 있음 · 약 1분/)
 
   const buttons = flatten(tree).filter(n => n.type === 'button' || typeof n.type === 'function')
   const ctaButtons = buttons.filter(b => b.props?.variant === 'cta')
@@ -314,7 +314,7 @@ test('1-Click Launcher (flag ON): renders single-box launcher, auto-previews on 
     await React.act(async () => { view.host.querySelector('[data-testid="launcher-platform-pill"]').click() })
     let dialog = view.host.querySelector('[role="dialog"]')
     assert.ok(dialog, 'platform dialog opens')
-    assert.ok(dialog.querySelector('.ac-dialog-close[aria-label="关闭"]'), 'platform dialog has top-right close button')
+    assert.ok(dialog.querySelector('.ac-dialog-close[aria-label="닫기"]'), 'platform dialog has top-right close button')
     assert.equal(dialog.querySelector('[data-testid="platform-picker-mock"]').getAttribute('data-hide-legend'), 'true', 'platform dialog suppresses duplicate inner legend')
     assert.ok(dialog.querySelector('.ac-launcher-dialog-foot.is-end'), 'platform dialog right-aligns 完成 button')
     await React.act(async () => { dialog.querySelector('.ac-dialog-close').click() })
@@ -324,7 +324,7 @@ test('1-Click Launcher (flag ON): renders single-box launcher, auto-previews on 
     await React.act(async () => { view.host.querySelector('[data-testid="launcher-style-pill"]').click() })
     dialog = view.host.querySelector('[role="dialog"]')
     assert.ok(dialog, 'style dialog opens')
-    assert.ok(dialog.querySelector('.ac-dialog-close[aria-label="关闭"]'), 'style dialog has top-right close button')
+    assert.ok(dialog.querySelector('.ac-dialog-close[aria-label="닫기"]'), 'style dialog has top-right close button')
     assert.equal(dialog.querySelector('[data-testid="template-picker-mock"]').getAttribute('data-hide-legend'), 'true', 'style dialog suppresses duplicate inner legend')
     assert.ok(dialog.querySelector('.ac-launcher-dialog-foot.is-end'), 'style dialog right-aligns 完成 button')
     await React.act(async () => { dialog.querySelector('.ac-dialog-close').click() })
@@ -333,7 +333,7 @@ test('1-Click Launcher (flag ON): renders single-box launcher, auto-previews on 
     await React.act(async () => { view.host.querySelector('[data-testid="launcher-options-pill"]').click() })
     dialog = view.host.querySelector('[role="dialog"]')
     assert.ok(dialog, 'options dialog opens')
-    assert.ok(dialog.querySelector('.ac-dialog-close[aria-label="关闭"]'), 'options dialog has top-right close button')
+    assert.ok(dialog.querySelector('.ac-dialog-close[aria-label="닫기"]'), 'options dialog has top-right close button')
     assert.ok(dialog.querySelector('[data-testid="captions-switch-mock"]'))
     assert.ok(dialog.querySelector('[data-testid="branding-switch-mock"]'))
     assert.ok(dialog.querySelector('.ac-launcher-dialog-foot:not(.is-end)'), 'options dialog uses space-between footer')
@@ -346,7 +346,7 @@ test('1-Click Launcher (flag OFF): cleanly falls back to classic full-form layou
   const view = await mountCreativeImport({ launcherEnabled: false })
   try {
     assert.equal(view.host.querySelector('[data-testid="one-click-launcher"]'), null, 'launcher does not render when flag is false')
-    assert.ok(view.host.querySelector('[data-segmented="导入来源"]'), 'classic source segmented control renders')
+    assert.ok(view.host.querySelector('[data-segmented="가져오기 소스"]'), 'classic source segmented control renders')
     assert.ok(view.host.querySelector('[data-testid="platform-picker-mock"]'), 'classic expanded platform picker renders')
     assert.ok(view.host.querySelector('[data-testid="captions-switch-mock"]'), 'classic inline captions switch renders')
   } finally {
@@ -362,17 +362,17 @@ test('1-Click Launcher: flag default is true and all 20 locales carry all launch
   const files = fs.readdirSync(localesDir).filter(f => f.endsWith('.json'))
   assert.equal(files.length, 21)
   const requiredKeys = [
-    '自动匹配',
-    '风格：{{name}}',
-    '松开鼠标以导入视频',
-    '粘贴 B 站 / YouTube 链接，或拖拽本地视频到这里',
-    '本地文件',
-    '偏好',
-    '可选：附带 SRT 字幕文件',
-    '有平台字幕',
-    '约 {{minutes}} 分钟',
-    '一键单框启动器',
-    '关闭',
+    '자동 맞춤',
+    '스타일: {{name}}',
+    '놓아서 동영상 가져오기',
+    'Bilibili / YouTube 링크를 붙여넣거나 로컬 동영상을 여기에 끌어다 놓으세요',
+    '로컬 파일',
+    '옵션',
+    '선택 사항: SRT 자막 파일 첨부',
+    '플랫폼 자막 있음',
+    '약 {{minutes}}분',
+    '원클릭 단일 박스 런처',
+    '닫기',
   ]
   for (const file of files) {
     const data = JSON.parse(fs.readFileSync(path.join(localesDir, file), 'utf8'))

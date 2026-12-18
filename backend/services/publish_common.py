@@ -12,7 +12,7 @@ import uuid
 
 logger = logging.getLogger(__name__)
 
-INTERRUPTED_JOB_ERROR = "发布进程已中断，请再发一次。"
+INTERRUPTED_JOB_ERROR = "발행 프로세스가 중단되었습니다. 다시 발행해 주세요."
 
 
 def publisher_user_agent() -> str:

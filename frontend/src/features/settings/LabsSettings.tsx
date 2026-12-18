@@ -73,7 +73,7 @@ export default function LabsSettings() {
     } catch {
       if (mounted.current) {
         setSettings(prev)
-        acToast.error(t('保存失败，请稍后重试'))
+        acToast.error(t('저장하지 못했습니다. 다시 시도해 주세요'))
       }
     } finally {
       if (mounted.current) setSavingKey(null)
@@ -88,7 +88,7 @@ export default function LabsSettings() {
       <div className="ac-rows">
         <Row label={automotionLabel} hint={t('settings.labs.automotion.hint')}>
           {failed ? (
-            <Btn size="sm" onClick={() => void load()}>{t('重试')}</Btn>
+            <Btn size="sm" onClick={() => void load()}>{t('재시도')}</Btn>
           ) : loaded && (
             <Switch
               aria-label={automotionLabel}
@@ -101,7 +101,7 @@ export default function LabsSettings() {
         </Row>
         <Row label={styleCloneLabel} hint={t('settings.labs.style_clone.hint')}>
           {failed ? (
-            <Btn size="sm" onClick={() => void load()}>{t('重试')}</Btn>
+            <Btn size="sm" onClick={() => void load()}>{t('재시도')}</Btn>
           ) : loaded && (
             <Switch
               aria-label={styleCloneLabel}

@@ -36,21 +36,21 @@ def make_promos(project_id, clips, preferences, source_duration, instruction='')
         if transcript:
             evidence.append({'candidate': i, 'transcript': transcript})
     if not evidence:
-        raise UserFacingError('推广草稿需要可用字幕证据，请检查字幕后重试；原素材已保留')
+        raise UserFacingError('프로모션 초안에는 사용 가능한 자막 근거가 필요합니다. 자막을 확인한 뒤 다시 시도해 주세요. 원본 소스는 보존되었습니다')
     answer = intelligence.text_json(
-        '根据字幕证据选择适合分享推广的完整片段，输出1至3条草稿。'
-        '返回 {"drafts":[{"candidate":0,"title":"标题","hook":"简短开头文字"}]}。'
-        'candidate只能选择输入编号；尽量选择不同主题，不为数量重复同一片段。'
-        '标题和开头必须有字幕事实依据，不虚构玩法、价格、承诺、胜负或投放效果。'
-        '这些是待人工复核的推广草稿，不是已验证广告。不得改变镜头起止范围。',
+        '자막 근거를 바탕으로 공유·홍보에 적합한 완결된 클립을 골라 초안 1~3개를 출력하세요. '
+        '{"drafts":[{"candidate":0,"title":"제목","hook":"짧은 도입 문구"}]} 형식으로 반환하세요. '
+        'candidate는 입력 번호만 고를 수 있습니다. 가능한 한 서로 다른 주제를 고르고, 개수를 채우려고 같은 클립을 반복하지 마세요. '
+        '제목과 도입 문구는 자막의 사실에 근거해야 하며, 플레이 방식·가격·약속·승패·광고 효과를 지어내지 마세요. '
+        '이것들은 사람이 검토해야 하는 홍보 초안이며 검증된 광고가 아닙니다. 샷의 시작·끝 범위를 바꾸지 마세요.',
         {'candidates': evidence, 'language': preferences.language, 'instruction': instruction[:1000]})
     try:
         response = PromoResponse.model_validate(answer)
     except ValueError:  # the model's answer failed the schema
-        raise ModelResponseInvalid('推广方案格式无效，请重试；原稿已保留') from None
+        raise ModelResponseInvalid('프로모션 안의 형식이 올바르지 않습니다. 다시 시도해 주세요. 원본 초안은 보존되었습니다') from None
     valid = {e['candidate'] for e in evidence}
     if any(choice.candidate not in valid for choice in response.drafts):
-        raise ModelResponseInvalid('推广方案引用了无效片段，请重试；原稿已保留')
+        raise ModelResponseInvalid('프로모션 안이 올바르지 않은 구간을 참조했습니다. 다시 시도해 주세요. 원본 초안은 보존되었습니다')
     output = []
     seen = set()
     for choice in response.drafts:
@@ -58,7 +58,7 @@ def make_promos(project_id, clips, preferences, source_duration, instruction='')
             continue
         seen.add(choice.candidate)
         if not choice.title.strip() or not choice.hook.strip():
-            raise ModelResponseInvalid('推广文案为空，请重试；原稿已保留')
+            raise ModelResponseInvalid('프로모션 문구가 비어 있습니다. 다시 시도해 주세요. 원본 초안은 보존되었습니다')
         output.append(Draft.model_validate({**candidates[choice.candidate],
             'id': uuid.uuid4().hex, 'title': choice.title.strip(), 'hook': choice.hook.strip(),
             'origin': 'subtitle-promo', 'title_style': 'comic', 'title_template_version': 6}).model_dump())

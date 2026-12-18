@@ -49,7 +49,7 @@ export default function PublishDetailDrawer({
     .map((r) => r.platform)
   const needsReauth = record.results.some((r) =>
     r.status === 'failed'
-    && /token|expired|unauthoriz|auth|reconnect|授权|过期|重新连接|失效/i.test(String(r.error || '')),
+    && /token|expired|unauthoriz|auth|reconnect|授权|过期|重新连接|失效|승인|만료|재연결|무효|인증/i.test(String(r.error || '')),
   )
   const canRetryAllFailed =
     failedPlatforms.length > 0 || record.status === 'failed' || record.status === 'interrupted'
@@ -108,8 +108,8 @@ export default function PublishDetailDrawer({
           {record.project_name || record.project_id}
         </div>
         <div>
-          <span>{t('可见范围')}</span>
-          {record.visibility === 'public' ? t('公开') : t('仅自己')}
+          <span>{t('공개 범위')}</span>
+          {record.visibility === 'public' ? t('공개') : t('나만')}
         </div>
         <div>
           <span>{record.mode === 'scheduled' ? t('publish.calendar.scheduled_time') : t('publish.calendar.submitted_time')}</span>
@@ -145,7 +145,7 @@ export default function PublishDetailDrawer({
                     className="ac-pr-btn"
                     onClick={() => void openExternalLink(item.url!)}
                   >
-                    {t('打开链接')} ↗
+                    {t('링크 열기')} ↗
                   </button>
                 ) : isFail ? (
                   <button
@@ -154,7 +154,7 @@ export default function PublishDetailDrawer({
                     disabled={busyKey !== null}
                     onClick={() => void runAction(`retry:${item.platform}`, () => onRetryPlatforms(record, [item.platform]))}
                   >
-                    {busyKey === `retry:${item.platform}` ? t('处理中') : t('publish.calendar.retry_one')}
+                    {busyKey === `retry:${item.platform}` ? t('처리 중') : t('publish.calendar.retry_one')}
                   </button>
                 ) : null}
               </div>
@@ -185,7 +185,7 @@ export default function PublishDetailDrawer({
               )
             }
           >
-            {busyKey === 'retry:failed' ? t('处理中') : t('publish.calendar.retry_failed')}
+            {busyKey === 'retry:failed' ? t('처리 중') : t('publish.calendar.retry_failed')}
           </button>
         )}
         {(canCancel || canDelete) && (
@@ -196,7 +196,7 @@ export default function PublishDetailDrawer({
             onClick={() => void runAction('cancel', () => onCancelRecord(record))}
           >
             {busyKey === 'cancel'
-              ? t('处理中')
+              ? t('처리 중')
               : canCancel
                 ? t('publish.calendar.cancel_schedule')
                 : t('publish.calendar.delete_record')}

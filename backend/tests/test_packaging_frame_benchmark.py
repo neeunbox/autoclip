@@ -80,7 +80,7 @@ def test_comparison_table_scales_reuse_and_keeps_capture_plus_encode():
     assert combined["capture_s"] == 12 and combined["encode_s"] == 25
     assert combined["total_s"] == combined["capture_s"] + combined["encode_s"]
     table = bench.markdown_table(list(rows.values()))
-    assert "基线·单条" in table and "抓帧数" in table
+    assert "基线·单条" in table and "캡처 프레임 수" in table
 
 
 def test_ffconcat_holds_each_unique_frame_for_its_span(tmp_path):

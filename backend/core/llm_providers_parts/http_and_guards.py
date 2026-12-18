@@ -17,30 +17,30 @@ def _lp():
 
 
 OPENAI_OFFICIAL_BASE_URL = "https://api.openai.com/v1"
-# 本地/自建 OpenAI 兼容服务（Ollama、vLLM、LM Studio 等）通常不校验 key，但 SDK 要求非空
+# 로컬/자체 구축 OpenAI 호환 서비스(Ollama, vLLM, LM Studio 등)는 보통 key를 검증하지 않지만 SDK는 비어 있지 않은 값을 요구한다
 OPENAI_COMPATIBLE_PLACEHOLDER_KEY = "EMPTY"
-# 通义千问 OpenAI 兼容接口：中国站 / 国际站（alibabacloud.com 开通的 key 只能打国际站，#45）
+# 통의천문 OpenAI 호환 인터페이스: 중국 사이트 / 국제 사이트 (alibabacloud.com에서 발급한 key는 국제 사이트에만 쓸 수 있다, #45)
 DASHSCOPE_CN_COMPATIBLE_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 DASHSCOPE_INTL_COMPATIBLE_BASE_URL = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
 
-# OpenAI SDK 默认读超时 600 秒、自动重试 2 次（超时也重试）。挑片外面还有一次「带原因重试」，
-# 大纲走 call_with_retry 的 3 次，叠起来一个窗口最坏能等一个小时。这里写明超时，并把 SDK 自身的重试降到 1 次
-# （保留对 429 / 5xx / 断线的一次退避重试），其余交给外层按业务语义重试。
+# OpenAI SDK는 기본 읽기 타임아웃이 600초이고 자동 재시도가 2회(타임아웃도 재시도)다. 클립 선별 바깥에 「사유를 붙인 재시도」가 한 번 더 있고,
+# 개요는 call_with_retry의 3회를 거치므로 겹치면 한 구간에서 최악의 경우 한 시간을 기다릴 수 있다. 여기서 타임아웃을 명시하고 SDK 자체 재시도를 1회로 낮춘다
+# (429 / 5xx / 연결 끊김에 대한 한 번의 백오프 재시도는 유지), 나머지는 바깥 계층이 업무 의미에 따라 재시도하도록 맡긴다.
 LLM_READ_TIMEOUT_SEC = 600.0
 LLM_CONNECT_TIMEOUT_SEC = 15.0
 LLM_SDK_MAX_RETRIES = 1
 
 
 def normalize_base_url(base_url: Optional[str]) -> str:
-    """去掉空白与结尾的 `/`，空值返回空串（表示使用官方地址）"""
+    """공백과 끝의 `/`를 제거하고, 빈 값은 빈 문자열을 반환한다(공식 주소 사용을 뜻함)"""
     return (base_url or "").strip().rstrip("/")
 
 
 def is_local_url(url: Optional[str]) -> bool:
-    """是否指向本机 / 局域网（Ollama、LM Studio、vLLM 常见部署位置）。
+    """본인 PC / 로컬 네트워크를 가리키는지 여부(Ollama, LM Studio, vLLM의 일반적인 배포 위치).
 
-    这类地址绝不该走系统代理：macOS 上 httpx 会读系统代理设置（Clash / Surge 等），
-    把 localhost 请求也送进代理，结果就是 502 / 超时，用户完全摸不着头脑。
+    이런 주소는 절대 시스템 프록시를 거치면 안 된다. macOS에서 httpx는 시스템 프록시 설정(Clash / Surge 등)을 읽어
+    localhost 요청까지 프록시로 보내 버리고, 그 결과 502 / 타임아웃이 나서 사용자는 원인을 전혀 알 수 없다.
     """
     if not url:
         return False
@@ -132,7 +132,7 @@ def _should_retry_direct_without_proxy(error: BaseException, base_url: Optional[
 
 
 def make_openai_http_client(base_url: Optional[str]):
-    """本地地址 → 不信任环境 / 系统代理的 HTTP 客户端；其它返回 None（用 SDK 默认）。"""
+    """로컬 주소 → 환경 / 시스템 프록시를 신뢰하지 않는 HTTP 클라이언트. 그 외는 None을 반환(SDK 기본값 사용)."""
     if not is_local_url(base_url):
         return None
     try:
@@ -141,8 +141,8 @@ def make_openai_http_client(base_url: Optional[str]):
         return None
 
 
-# DeepSeek 思考模式默认开启（effort 为 high），推理 token 按输出计费，单次输出上限 384K。
-# 切片分析只要结构化结果。不关的话，几小时字幕、分块多步调用，账单会明显高于可见回答。
+# DeepSeek은 사고 모드가 기본으로 켜져 있고(effort가 high), 추론 token은 출력으로 과금되며 1회 출력 상한은 384K다.
+# 클립 분석에는 구조화된 결과만 필요하다. 끄지 않으면 몇 시간 분량의 자막을 여러 블록으로 나눠 여러 단계로 호출하므로 청구액이 눈에 보이는 답변보다 훨씬 커진다.
 DEEPSEEK_COMPLETION_TOKEN_CAP = 16384
 
 
@@ -151,10 +151,10 @@ def is_deepseek_endpoint(base_url: Optional[str]) -> bool:
 
 
 def deepseek_chat_kwargs(base_url: Optional[str], request: Dict[str, Any]) -> Dict[str, Any]:
-    """关掉官方 DeepSeek 的默认思考模式，并给未指定的输出加上限。
+    """공식 DeepSeek의 기본 사고 모드를 끄고, 지정되지 않은 출력에는 상한을 건다.
 
-    调用方已经传入的 max_tokens（例如连接测试的 1）保持不变。
-    非 api.deepseek.com 的兼容接口不改请求体，避免把 thinking 字段发给不认识它的服务。
+    호출자가 이미 넘긴 max_tokens(예: 연결 테스트의 1)는 그대로 둔다.
+    api.deepseek.com이 아닌 호환 인터페이스는 요청 본문을 바꾸지 않아, thinking 필드를 이를 모르는 서비스에 보내지 않게 한다.
     """
     if not is_deepseek_endpoint(base_url):
         return request
@@ -167,15 +167,15 @@ def deepseek_chat_kwargs(base_url: Optional[str], request: Dict[str, Any]) -> Di
     return guarded
 
 
-# 百炼（DashScope）上的 Qwen3.5–3.8 混合思考模型默认开启思考，推理 token 按输出计费，而且很慢：
-# RC156 Win QA #18 里 qwen3.8-flash 一次挑片调用 43,055 个输出 token 只换来 255 个字的回答，用了 578 秒。
-# 切片 / 边界 / 包装都只要结构化结果，所以和 DeepSeek 一样按请求关掉思考（enable_thinking=false）。
+# 바이롄(DashScope)의 Qwen3.5–3.8 하이브리드 사고 모델은 사고가 기본으로 켜져 있고, 추론 token이 출력으로 과금되며 매우 느리다:
+# RC156 Win QA #18에서 qwen3.8-flash는 클립 선별 호출 한 번에 출력 token 43,055개를 쓰고도 255자짜리 답변만 얻었으며 578초가 걸렸다.
+# 클립 / 경계 / 패키징 모두 구조화된 결과만 필요하므로 DeepSeek처럼 요청 단위로 사고를 끈다(enable_thinking=false).
 QWEN_HYBRID_THINKING_MODELS = frozenset({
     # Qwen4
     "qwen4-max",
     # Qwen3.8
     "qwen3.8-max", "qwen3.8-max-0902", "qwen3.8-flash", "qwen3.8-27b",
-    # Qwen3.7（qwen3.7-max-preview / qwen3.7-max-2026-05-17 仅思考，不在这里）
+    # Qwen3.7 (qwen3.7-max-preview / qwen3.7-max-2026-05-17은 사고 전용이므로 여기에 포함하지 않음)
     "qwen3.7-max", "qwen3.7-max-2026-05-20", "qwen3.7-max-2026-06-08",
     "qwen3.7-plus", "qwen3.7-plus-2026-05-26", "qwen3.7-flash", "qwen3.7-flash-2026-07-15",
     # Qwen3.6
@@ -187,9 +187,9 @@ QWEN_HYBRID_THINKING_MODELS = frozenset({
 
 
 def is_dashscope_endpoint(base_url: Optional[str]) -> bool:
-    """百炼官方地址：dashscope[-intl/-us…].aliyuncs.com 与业务空间专属的 *.maas.aliyuncs.com。
+    """바이롄 공식 주소: dashscope[-intl/-us…].aliyuncs.com 및 업무 공간 전용 *.maas.aliyuncs.com.
 
-    空地址不算（OpenAIProvider 的空地址是 OpenAI 官方）；中转、代理、本地服务都不算。
+    빈 주소는 해당하지 않는다(OpenAIProvider의 빈 주소는 OpenAI 공식). 중계, 프록시, 로컬 서비스도 해당하지 않는다.
     """
     from urllib.parse import urlparse
 
@@ -203,12 +203,12 @@ def is_dashscope_endpoint(base_url: Optional[str]) -> bool:
 
 
 def disables_qwen_thinking(model: Optional[str], base_url: Optional[str]) -> bool:
-    """这次请求要不要带 enable_thinking=false：清单里的 Qwen 混合思考模型 + 百炼地址。"""
+    """이번 요청에 enable_thinking=false를 붙일지 여부: 목록에 있는 Qwen 하이브리드 사고 모델 + 바이롄 주소."""
     return (model or "").strip().lower() in QWEN_HYBRID_THINKING_MODELS and is_dashscope_endpoint(base_url)
 
 
 def dashscope_chat_kwargs(base_url: Optional[str], request: Dict[str, Any]) -> Dict[str, Any]:
-    """OpenAI SDK 请求：清单内模型在 extra_body 里关掉思考；调用方自己给了 enable_thinking 就不改。"""
+    """OpenAI SDK 요청: 목록에 있는 모델은 extra_body에서 사고를 끈다. 호출자가 직접 enable_thinking을 줬다면 바꾸지 않는다."""
     if not disables_qwen_thinking(request.get("model"), base_url):
         return request
     guarded = dict(request)
@@ -372,7 +372,7 @@ def _rejects_response_format_400(error: Any) -> bool:
 
 
 def guarded_chat_kwargs(base_url: Optional[str], request: Dict[str, Any]) -> Dict[str, Any]:
-    """所有 OpenAI 兼容文字请求都经过这里：DeepSeek、百炼 Qwen 与已知预设中转站思考开关。"""
+    """모든 OpenAI 호환 텍스트 요청이 여기를 거친다: DeepSeek, 바이롄 Qwen 및 알려진 프리셋 중계 사이트의 사고 스위치."""
     return relay_thinking_chat_kwargs(base_url, dashscope_chat_kwargs(base_url, deepseek_chat_kwargs(base_url, request)))
 
 
@@ -409,10 +409,10 @@ def _native_llm_response(resp: Any, model: str) -> LLMResponse:
                 model=model,
                 finish_reason=getattr(output, "finish_reason", None),
             )
-        logger.warning("API请求成功，但输出为空。")
+        logger.warning("API 요청은 성공했지만 출력이 비어 있습니다.")
         return LLMResponse(content="")
     code = getattr(resp, "code", "N/A")
-    message = getattr(resp, "message", "未知API错误")
+    message = getattr(resp, "message", "알 수 없는 API 오류")
     error = RuntimeError(str(message))
     error.status_code = getattr(resp, "status_code", None)
     error.body = {"code": code, "message": message}
@@ -429,9 +429,9 @@ def _budget_request_timeout(default_read: float):
     return _openai_timeout(read, connect=min(LLM_CONNECT_TIMEOUT_SEC, read))
 
 
-# OpenAI 官方的推理型号（o 系列、gpt-5 及以后）不认 max_tokens，返回 400 要求改用
-# max_completion_tokens（#333）。官方地址上的已知型号直接改名；其它情况（中转、Azure 等）
-# 等服务端 400 点名这个参数时再改名重试一次。DeepSeek / 百炼 / Ollama 等兼容接口请求体不变。
+# OpenAI 공식 추론 모델(o 시리즈, gpt-5 이후)은 max_tokens를 인식하지 못하고 400을 반환하며
+# max_completion_tokens로 바꾸라고 요구한다(#333). 공식 주소의 알려진 모델은 바로 이름을 바꾸고, 그 외의 경우(중계, Azure 등)는
+# 서버가 400으로 이 파라미터를 지목할 때 이름을 바꿔 한 번 재시도한다. DeepSeek / 바이롄 / Ollama 등 호환 인터페이스는 요청 본문을 바꾸지 않는다.
 _COMPLETION_TOKEN_MODEL = re.compile(r"^(?:o\d+|gpt-(?:[5-9]|\d{2,}))(?:[.\-]|$)")
 
 
@@ -446,7 +446,7 @@ def uses_max_completion_tokens(model: Optional[str], base_url: Optional[str]) ->
 
 
 def to_max_completion_tokens(request: Dict[str, Any]) -> Dict[str, Any]:
-    """把请求里的 max_tokens 改名为 max_completion_tokens；没有 max_tokens 时原样返回。"""
+    """요청의 max_tokens를 max_completion_tokens로 이름을 바꾼다. max_tokens가 없으면 그대로 반환한다."""
     if request.get("max_tokens") is None:
         return request
     renamed = dict(request)
@@ -456,7 +456,7 @@ def to_max_completion_tokens(request: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def asks_for_max_completion_tokens(message: Any) -> bool:
-    """400 的错误信息是否在说：不支持 max_tokens，请用 max_completion_tokens。"""
+    """400 오류 메시지가 "max_tokens를 지원하지 않으니 max_completion_tokens를 쓰라"는 뜻인지 여부."""
     text = str(message or "")
     return "max_tokens" in text and "max_completion_tokens" in text
 

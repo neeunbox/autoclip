@@ -36,7 +36,7 @@ def test_bilibili_verify_cookie_converts_ssl_and_network_errors_to_502():
     with pytest.raises(bili.BilibiliError) as conn_exc:
         bili.verify_cookie(VALID_COOKIE, session=_ConnFailSession())
     assert conn_exc.value.status_code == 502
-    assert "网络" in str(conn_exc.value) or "代理" in str(conn_exc.value)
+    assert "네트워크" in str(conn_exc.value) or "프록시" in str(conn_exc.value)
 
 
 def test_whisper_model_download_network_error_is_posthog_only_and_not_sent_to_sentry(monkeypatch, tmp_path):

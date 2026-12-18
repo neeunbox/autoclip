@@ -1,6 +1,6 @@
-/* M0 测速夹具，不是要上线的杂志风模板。
-   renderFrame(t) 是纯函数：画面只由 t 决定，哈希只在词、钩子、脚注、数字档位变化时改变。
-   与 scripts/packaging_frame_benchmark.py 的 state_at 用同一套帧序号规则。 */
+/* M0 속도 측정용 픽스처이며, 실제로 출시할 매거진풍 템플릿이 아닙니다.
+   renderFrame(t)는 순수 함수입니다. 화면은 t로만 결정되고, 해시는 단어·훅·각주·숫자 구간이 바뀔 때만 달라집니다.
+   scripts/packaging_frame_benchmark.py의 state_at과 같은 프레임 번호 규칙을 씁니다. */
 (function () {
   var data = null;
 

@@ -43,9 +43,9 @@ WHERE timestamp >= now() - INTERVAL 7 DAY
   AND event = 'studio_generation_finished'
   AND properties.outcome = 'error';
 
--- 1.5.7 成功率埋点：失败必带阶段；按服务商拆分用 run 级 provider，不用设置页最后保存值。
--- R27 #415 I422：按 attribution_source 拆。local = 非模型归因，统计责任仍按错误码判断（如 source_blocked 照旧剔除）；local 时 provider 置空，
--- 只表示"用过这个连接"，不算这个服务商失败；request/phase 才按服务商看。
+-- 1.5.7 성공률 이벤트: 실패에는 반드시 단계가 붙음. 제공자별 분리는 설정 화면 마지막 저장값이 아니라 run 단위 provider 를 씀.
+-- R27 #415 I422: attribution_source 로 나눔. local = 모델 외 원인이며 책임은 여전히 오류 코드로 판단(예: source_blocked 는 그대로 제외). local 이면 provider 를 비움.
+-- "이 연결을 썼다"는 뜻일 뿐 그 제공자 실패로 치지 않음. request/phase 에서만 제공자별로 봄.
 SELECT event, properties.attribution_source AS attribution_source,
        if(toString(properties.attribution_source) = 'local', NULL, properties.provider) AS provider,
        properties.upstream_error_type AS upstream_error_type,

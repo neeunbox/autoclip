@@ -196,7 +196,7 @@ export function useModelSettings(placement: Placement = 'settings_model', requir
     const merged = patch ? { ...source, ...patch } : source
     const savedEditVersion = editVersion.current
     if (merged.connections.some(row => row._request_scope_conflict)) {
-      setError(t('设置已在另一处修改，请重新载入后再保存。'))
+      setError(t('다른 창에서 설정을 변경했습니다. 다시 불러와 확인하세요.'))
       return { ok: false }
     }
     const currentLists = checked ? { ...lists, [checked.connectionId]: checked.list } : lists
@@ -208,7 +208,7 @@ export function useModelSettings(placement: Placement = 'settings_model', requir
     if (!checked && (patch || base || current !== merged)) setSettings(current)
     const finish = beginExperience('provider_configuration_save', summary(current))
     if (current.connections.some(c => requestOptionsIssue(c))) {
-      const text = t('自定义请求设置无效，请检查 JSON 和保留字段。')
+      const text = t('요청 설정이 잘못되었습니다. JSON과 예약 필드를 확인하세요.')
       finish('blocked', { error_code: 'validation' }); setError(text); acToast.error({ key: MODEL_SETTINGS_SAVE_TOAST_KEY, content: text })
       return { ok: false }
     }
@@ -319,7 +319,7 @@ export function useModelSettings(placement: Placement = 'settings_model', requir
       if (toast.kind === 'invalid') acToast.error({ key: MODEL_SETTINGS_SAVE_TOAST_KEY, content: `${t('settings.key_guide.invalid_saved')} ${validationCopy(toast.errorType)}`.trim() })
       else if (toast.kind === 'failed') acToast.error({ key: MODEL_SETTINGS_SAVE_TOAST_KEY, content: validationCopy(toast.errorType) || t('settings.key_guide.invalid_saved') })
       else if (toast.kind === 'unverified') acToast.warning({ key: MODEL_SETTINGS_SAVE_TOAST_KEY, content: t('settings.key_guide.unverified') })
-      else if (!checked) acToast.success({ key: MODEL_SETTINGS_SAVE_TOAST_KEY, content: t('已保存') })
+      else if (!checked) acToast.success({ key: MODEL_SETTINGS_SAVE_TOAST_KEY, content: t('저장됨') })
       const failed = logic.hasFailedSelection(value)
       const visionFailed = logic.visionFollowLacksCapability(next, currentLists) || logic.visionFollowLacksCapability(value, currentLists)
       if (visionFailed && !failed) setError(t(VISION_HINT_KEY))
@@ -333,7 +333,7 @@ export function useModelSettings(placement: Placement = 'settings_model', requir
       finish('failed', {}, e)
       const conflict = (e as { response?: { status?: number } })?.response?.status === 409
       setConflicted(conflict)
-      setError(conflict ? t('设置已在另一处修改，请重新载入后再保存。') : errorText(e))
+      setError(conflict ? t('다른 창에서 설정을 변경했습니다. 다시 불러와 확인하세요.') : errorText(e))
       return { ok: false }
     } finally { setSaving(false) }
   }
@@ -391,7 +391,7 @@ export function useModelSettings(placement: Placement = 'settings_model', requir
         const normalized = { ...connection, base_url: value.normalized_base_url || connection.base_url }
         if (role === 'analysis' || role === 'vision') connectionActions.backfillModels(normalized, value)
         else void discover(normalized, true, 'manual')
-        acToast.success({ key: MODEL_SETTINGS_TEST_TOAST_KEY, content: t('连接正常') })
+        acToast.success({ key: MODEL_SETTINGS_TEST_TOAST_KEY, content: t('연결 성공') })
         connectionActions.acceptWarning(connection.id, value)
         setError('')
       } else {
@@ -426,7 +426,7 @@ export function useModelSettings(placement: Placement = 'settings_model', requir
   const unsavedConnectionIds = computeUnsavedConnectionIds(settings, savedRef.current)
   const scopeHeld = !!settings?.connections.some(row => row._request_scope_conflict)
   return {
-    settings, lists, busy, listErrors, loadSession: loadSession.current, dirty, dirtyRef, conflicted: conflicted || scopeHeld, saving: saving || matching, testing, error: scopeHeld ? t('设置已在另一处修改，请重新载入后再保存。') : error,
+    settings, lists, busy, listErrors, loadSession: loadSession.current, dirty, dirtyRef, conflicted: conflicted || scopeHeld, saving: saving || matching, testing, error: scopeHeld ? t('다른 창에서 설정을 변경했습니다. 다시 불러와 확인하세요.') : error,
     configureProvider: catalogActions.configureProvider,
     switchPrimaryProvider: (connection: Connection) => catalogActions.configureProvider(connection, settingsRef.current, { makePrimary: true }),
     testWarning, setError, suggestedModelFix,

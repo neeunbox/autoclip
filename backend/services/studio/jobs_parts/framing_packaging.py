@@ -364,7 +364,7 @@ def request_ai_cover(
     def claim(data):
         variant = next((item for item in data["output_variants"] if item["id"] == variant_id), None)
         if variant is None:
-            raise FileNotFoundError("成片版本不存在")
+            raise FileNotFoundError("완성 영상 버전이 없습니다")
         if render_job_id and variant.get("render_job_id") != render_job_id:
             return None
         active = variant.get("cover_job")
@@ -412,7 +412,7 @@ def request_ai_cover(
                 )
                 logger.warning("AI cover dispatch failed: %s", type(error).__name__)
                 _j._update_cover_job(
-                    project_id, variant_id, job_id, status="failed", error="AI 封面任务未能启动，请重试"
+                    project_id, variant_id, job_id, status="failed", error="AI 커버 작업을 시작하지 못했습니다. 다시 시도해 주세요"
                 )
         return _j.ai_cover_status(project_id, variant_id)
 
@@ -421,7 +421,7 @@ def ai_cover_status(project_id, variant_id):
     _j = jobs_facade()
     variant = next((item for item in _j.store.read(project_id)['output_variants'] if item['id'] == variant_id), None)
     if variant is None or not variant.get('cover_job'):
-        raise FileNotFoundError('封面任务不存在')
+        raise FileNotFoundError('커버 작업이 없습니다')
     return {
         key: value
         for key, value in variant['cover_job'].items()
@@ -459,7 +459,7 @@ def _ai_cover_job(project_id, variant_id, job_id, *, mode="ai"):
         render_id = task.get("render_job_id", variant.get("render_job_id"))
         strategy_id = variant.get("strategy_id")
         if not render_id or not strategy_id or render_id != variant.get("render_job_id"):
-            _j._update_cover_job(project_id, variant_id, job_id, status="failed", error="成片版本缺少可用的渲染记录")
+            _j._update_cover_job(project_id, variant_id, job_id, status="failed", error="완성 영상 버전에 사용할 수 있는 렌더링 기록이 없습니다")
             return
         args = (project_id, render_id, strategy_id)
         from backend.services import cover_brief as cb
@@ -492,7 +492,7 @@ def _ai_cover_job(project_id, variant_id, job_id, *, mode="ai"):
         variant_id,
         job_id,
         cover_kind=cover_kind,
-        **({"status": "completed"} if made else {"status": "failed", "error": "AI 封面未生成，已保留原封面"}),
+        **({"status": "completed"} if made else {"status": "failed", "error": "AI 커버가 생성되지 않아 기존 커버를 유지했습니다"}),
     )
 
 
@@ -504,7 +504,7 @@ def update_post(project_id, variant_id, post):
     state = _j.store.read(project_id)
     variant = next((item for item in state.get('output_variants', []) if item['id'] == variant_id), None)
     if not variant:
-        raise FileNotFoundError('成片版本不存在')
+        raise FileNotFoundError('완성 영상 버전이 없습니다')
     rules = post_copy.RULES.get(variant['strategy_id'], post_copy.RULES['original'])
     clean = PostCopy(title=post_copy._fit(post_copy._clean(post.title), rules.title_max) or variant.get('post', {}).get('title', ''),
                      description=post_copy._fit(post_copy._clean(post.description), rules.description_max),

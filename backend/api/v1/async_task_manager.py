@@ -61,7 +61,7 @@ class AsyncTaskManager:
                     "failed_at": datetime.now().isoformat(),
                 }
                 self.task_results[task_id] = info
-                logger.error("任务失败: %s, 错误: %s", task_id, exc)
+                logger.error("작업 실패: %s, 오류: %s", task_id, exc)
                 return info
 
         task = asyncio.create_task(safe_wrapper())
@@ -89,7 +89,7 @@ def fetch_thumbnail_data_uri(thumbnail_url: str) -> Optional[str]:
         if resp.status_code == 200:
             return f"data:image/jpeg;base64,{base64.b64encode(resp.content).decode('utf-8')}"
     except Exception as exc:
-        logger.warning("处理缩略图失败: %s", exc)
+        logger.warning("썸네일 처리 실패: %s", exc)
     return None
 
 
@@ -116,7 +116,7 @@ def save_project_download_progress(
         finally:
             db.close()
     except Exception as exc:
-        logger.error("更新项目下载进度失败: %s", exc)
+        logger.error("프로젝트 다운로드 진행률 업데이트 실패: %s", exc)
 
 
 async def create_download_project(
@@ -142,7 +142,7 @@ async def create_download_project(
         project = ProjectService(db).create_project(
             ProjectCreate(
                 name=request.project_name,
-                description=f"从{source_label}下载: {info_payload.get('title', 'Unknown')}",
+                description=f"{source_label}에서 다운로드: {info_payload.get('title', 'Unknown')}",
                 project_type=ProjectType(request.video_category or "default"),
                 status=ProjectStatus.PENDING,
                 source_url=request.url,
@@ -179,7 +179,7 @@ async def create_download_project(
             "project_id": project_id,
             "task_id": task_id,
             "status": "created",
-            "message": "项目已创建，正在下载中...",
+            "message": "프로젝트가 생성되었습니다. 다운로드 중...",
         }
     finally:
         db.close()
@@ -212,8 +212,8 @@ async def finalize_downloaded_project(
     try:
         project = ProjectService(db).get(project_id)
         if not project:
-            raise RuntimeError(f"项目 {project_id} 不存在")
-        project.description = f"从{source_label}下载: {title_label}"
+            raise RuntimeError(f"프로젝트 {project_id}이(가) 존재하지 않습니다")
+        project.description = f"{source_label}에서 다운로드: {title_label}"
         save_processing_config(
             project,
             {
@@ -235,7 +235,7 @@ async def finalize_downloaded_project(
             save_processing_config(project, {"subtitle_path": str(dst_s)})
         db.commit()
         if not (raw_dir / "input.srt").exists():
-            err_msg = subtitle_error or "字幕文件不存在且Whisper生成失败"
+            err_msg = subtitle_error or "자막 파일이 존재하지 않고 Whisper 생성에도 실패했습니다"
             project.status = ProjectStatus.FAILED
             save_processing_config(project, {"error_message": err_msg})
             db.commit()
@@ -247,9 +247,9 @@ async def finalize_downloaded_project(
                 str(project.id),
             )
             task.updated_at = datetime.now().isoformat()
-            await progress_cb(project_id, 0.0, "下载失败：字幕文件不存在")
+            await progress_cb(project_id, 0.0, "다운로드 실패: 자막 파일이 존재하지 않습니다")
             return
-        await progress_cb(project_id, 100.0, "下载完成，准备开始处理")
+        await progress_cb(project_id, 100.0, "다운로드 완료, 처리 시작 준비 중")
         task = tasks_store[task_id]
         task.status, task.progress, task.project_id = (
             "completed",
@@ -261,7 +261,7 @@ async def finalize_downloaded_project(
         db.commit()
         saved_project_id = str(project.id)
     except Exception as exc:
-        logger.error("更新下载项目状态失败: %s", exc)
+        logger.error("다운로드 프로젝트 상태 업데이트 실패: %s", exc)
         if not swallow_db_error:
             raise
     finally:
@@ -270,4 +270,4 @@ async def finalize_downloaded_project(
         try:
             await auto_pipeline_service.auto_start_pipeline(saved_project_id)
         except Exception as exc:
-            logger.error("启动项目 %s 自动化流水线失败: %s", saved_project_id, exc)
+            logger.error("프로젝트 %s 자동화 파이프라인 시작 실패: %s", saved_project_id, exc)

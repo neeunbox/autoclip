@@ -239,7 +239,7 @@ serial('failed save rolls back optimistic state, preserves flag origin, and show
 
   assert.equal(switchByLabel(view.host, 'settings.labs.style_clone.title').getAttribute('aria-checked'), 'false')
   assert.deepEqual(state.flagOverrides, [])
-  assert.deepEqual(state.errors, ['保存失败，请稍后重试'])
+  assert.deepEqual(state.errors, ['저장하지 못했습니다. 다시 시도해 주세요'])
   await view.unmount()
 })
 
@@ -247,7 +247,7 @@ serial('failed initial read offers retry and recovers when backend responds', as
   state.failReads = true
   const view = await mountLabs()
   assert.equal(view.host.querySelector('[role="switch"]'), null)
-  const retryButtons = [...view.host.querySelectorAll('button')].filter(b => b.textContent === '重试')
+  const retryButtons = [...view.host.querySelectorAll('button')].filter(b => b.textContent === '재시도')
   assert.equal(retryButtons.length, 2)
 
   state.failReads = false

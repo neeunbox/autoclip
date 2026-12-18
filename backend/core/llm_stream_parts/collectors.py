@@ -242,7 +242,7 @@ def post_chat_completion(
 
     if not consume_chunk_call():
         raise rejected
-    logger.info("上游不接受 stream，改回整包响应再试一次")
+    logger.info("업스트림이 stream을 받지 않아 전체 응답 방식으로 되돌려 한 번 더 시도합니다")
     fallback = dict(body)
     fallback["stream"] = False
     again = send(url, headers=headers, json=fallback, timeout=refresh_timeout(), stream=False)
@@ -291,7 +291,7 @@ def create_openai_chat(client: Any, payload: dict[str, Any], timeout: Any, refre
 
         if not consume_chunk_call():
             raise
-        logger.info("上游不接受 stream，改回整包响应再试一次")
+        logger.info("업스트림이 stream을 받지 않아 전체 응답 방식으로 되돌려 한 번 더 시도합니다")
         fallback = dict(payload)
         fallback["stream"] = False
         return once(fallback, refresh_timeout())

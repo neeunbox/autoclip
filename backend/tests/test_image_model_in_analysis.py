@@ -43,4 +43,4 @@ def test_readiness_blocks_image_model_in_analysis(tmp_path, monkeypatch):
     assert report['checks']['analysis']['code'] == 'image_model_in_analysis'
     with pytest.raises(Exception) as raised:
         readiness.ensure_analysis_usable()
-    assert '生图模型' in str(raised.value)
+    assert "이미지 모델" in str(raised.value)

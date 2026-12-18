@@ -38,7 +38,7 @@ pub fn is_held() -> bool {
 /// frontend's grace delay, so it must not say production is running.
 pub fn keep_awake_tooltip(held: bool) -> &'static str {
     if held {
-        "AutoClip — 已阻止休眠"
+        "AutoClip — 절전 차단 중"
     } else {
         "AutoClip"
     }
@@ -241,8 +241,8 @@ mod tests {
     #[test]
     fn tooltip_names_the_lock_and_not_production() {
         let on = keep_awake_tooltip(true);
-        assert!(!on.contains("制作中"), "{on}");
-        assert!(on.contains("阻止休眠"), "{on}");
+        assert!(!on.contains("제작 중"), "{on}");
+        assert!(on.contains("절전 차단"), "{on}");
         assert_eq!(keep_awake_tooltip(false), "AutoClip");
     }
 

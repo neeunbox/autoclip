@@ -133,7 +133,7 @@ export default function ChannelReplays({ provider, selected, onSelect, disabled 
     {loading && <p role="status">{t('replays.loading')}</p>}
     {attempt && <div><p role="status">{t('channels.authorize')} <b>{attempt.code}</b></p>
       <div className="studio-actions"><Btn size="sm" onClick={() => void openExternalLink(attempt.url)}>{t('channels.browser')}</Btn>
-        <Btn size="sm" onClick={() => setAttempt(undefined)}>{t('取消')}</Btn></div></div>}
+        <Btn size="sm" onClick={() => setAttempt(undefined)}>{t('취소')}</Btn></div></div>}
     {page && <>
       {!page.items.length && <p>{t(page.live_streaming_disabled ? 'channels.liveDisabled' : 'channels.empty')}</p>}
       <div className="replay-channel-list">{page.items.map(row => {
@@ -154,12 +154,12 @@ export default function ChannelReplays({ provider, selected, onSelect, disabled 
               {duration && <span className="studio-sr">{duration}</span>}
               {row.processing && <small>{t('channels.processing')}</small>}</span>
           </span>
-          <span className="replay-row-action">{t(row.project_id ? 'obs.review' : chosen ? '已选择' : 'channels.select')}</span>
+          <span className="replay-row-action">{t(row.project_id ? 'obs.review' : chosen ? '선택됨' : 'channels.select')}</span>
         </button>
       })}</div>
-      {selected && <Btn size="sm" disabled={loading} onClick={() => void choose()}>{t('取消')}</Btn>}
+      {selected && <Btn size="sm" disabled={loading} onClick={() => void choose()}>{t('취소')}</Btn>}
       {page.next && <Btn size="sm" disabled={loading} onClick={() => void more()}>{t('channels.more')}</Btn>}
     </>}
-    {error && <div role="alert"><p>{t(error)}</p><Btn size="sm" disabled={loading} onClick={() => setRevision(r => r + 1)}>{t('重试')}</Btn></div>}
+    {error && <div role="alert"><p>{t(error)}</p><Btn size="sm" disabled={loading} onClick={() => setRevision(r => r + 1)}>{t('재시도')}</Btn></div>}
   </section>
 }

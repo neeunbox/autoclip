@@ -1,16 +1,16 @@
-"""把 projects.status / projects.project_type 里的旧值改成当前枚举名。
+"""projects.status / projects.project_type의 이전 값을 현재 열거형 이름으로 바꾼다.
 
-启动时运行，幂等。桌面端和 Docker 都没有单独的 Alembic 迁移步骤，
-``create_all`` 也不会改已有 SQLite 行，所以清洗放在建表之后。
+시작 시 실행되며 멱등이다. 데스크톱 앱과 Docker 모두 별도의 Alembic 마이그레이션 단계가 없고,
+``create_all``도 기존 SQLite 행을 바꾸지 않으므로, 정리 작업은 테이블 생성 뒤에 둔다.
 
-规则（只改这两个字段，不删除项目）：
+규칙(이 두 필드만 바꾸고 프로젝트는 삭제하지 않는다):
 
-- 已经是成员名（``PENDING``）的保持不动
-- 成员 value（``pending``）改成对应的名字（``PENDING``）
-- 无法识别的 status（含已删除的 ``cancelled`` / ``CANCELLED``）改成 ``FAILED``
-- 无法识别的 project_type 改成 ``DEFAULT``
+- 이미 멤버 이름(``PENDING``)인 것은 그대로 둔다
+- 멤버 value(``pending``)는 대응하는 이름(``PENDING``)으로 바꾼다
+- 식별할 수 없는 status(삭제된 ``cancelled`` / ``CANCELLED`` 포함)는 ``FAILED``로 바꾼다
+- 식별할 수 없는 project_type은 ``DEFAULT``로 바꾼다
 
-手工查看（升级前可选）::
+수동 확인(업그레이드 전, 선택 사항)::
 
     SELECT status, COUNT(*) FROM projects GROUP BY status;
     SELECT project_type, COUNT(*) FROM projects GROUP BY project_type;
@@ -35,7 +35,7 @@ _COLUMNS = (
 
 
 def normalize_legacy_project_enums(engine: Engine) -> int:
-    """改写无法被当前枚举直接读出的项目行。返回更新的行数。"""
+    """현재 열거형으로 바로 읽을 수 없는 프로젝트 행을 고쳐 쓴다. 갱신된 행 수를 반환한다."""
     inspector = inspect(engine)
     if not inspector.has_table("projects"):
         return 0
@@ -65,5 +65,5 @@ def _rewrite_column(conn, column: str, enum_cls, fallback) -> int:
         )
         count = result.rowcount or 0
         changed += count
-        logger.info("项目 %s：%r → %s（%s 行）", column, raw, target, count)
+        logger.info("프로젝트 %s: %r → %s (%s행)", column, raw, target, count)
     return changed

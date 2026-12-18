@@ -69,7 +69,7 @@ def test_cookie_requires_the_three_fields():
     assert parsed["SESSDATA"] == "a" and parsed["bili_jct"] == "b"
     with pytest.raises(BilibiliError, match="SESSDATA"):
         parse_cookie("bili_jct=b; DedeUserID=9")
-    with pytest.raises(BilibiliError, match="格式"):
+    with pytest.raises(BilibiliError, match="형식"):
         parse_cookie("SESSDATA=a\nb; bili_jct=b; DedeUserID=9")
 
 
@@ -111,7 +111,7 @@ def test_submit_body_is_private_by_default_and_truncates_title():
     assert "is_only_self" not in public and public["dtime"] == 1_900_000_000
     from datetime import datetime, timezone
     target = datetime(2026, 9, 22, 6, 0, tzinfo=timezone.utc)
-    with pytest.raises(Exception, match="两小时"):
+    with pytest.raises(Exception, match="두 시간"):
         schedule_unix("2026-09-22T06:00:00", "UTC", now=target.timestamp() - 60)
     assert schedule_unix("2026-09-22T06:00:00", "UTC", now=target.timestamp() - 3 * 3600) == int(target.timestamp())
 
@@ -245,7 +245,7 @@ def test_publish_rejects_non_bilibili_variant(data_dir, monkeypatch):
                         lambda _p, _v: {"strategy_id": "douyin", "video_path": "/tmp/x.mp4"})
     monkeypatch.setattr("backend.services.publish_export.export_clip",
                         lambda req: pytest.fail("variant publish must not re-export"))
-    with pytest.raises(bili.BilibiliError, match="B站横版"):
+    with pytest.raises(bili.BilibiliError, match="Bilibili 가로형"):
         bili.publish_clip(bili.BilibiliPublishRequest(project_id="p1", clip_id="studio-x", output_variant_id="v1"),
                           session=_Session([]))
 
@@ -288,7 +288,7 @@ def test_qr_login_lifecycle_pending_scanned_confirmed_and_one_time(data_dir):
         assert mode == 0o600
 
     # Session is consumed once confirmed
-    with pytest.raises(bili.BilibiliError, match="过期") as exc:
+    with pytest.raises(bili.BilibiliError, match="만료") as exc:
         bili.poll_qr_login(started["session_id"], session=session)
     assert exc.value.status_code == 404
 
@@ -388,7 +388,7 @@ def test_upload_upos_multi_line_fallback_and_fail_fast_on_risk(data_dir, tmp_pat
 
     # Auth 401 on preupload (even with empty/non-JSON body) must fail fast without trying remaining lines
     auth_session = _Session([_Resp(401, None, text="")])
-    with pytest.raises(BilibiliError, match="登录|过期") as auth_exc:
+    with pytest.raises(BilibiliError, match="로그인|만료") as auth_exc:
         upload_video(COOKIE, video, title="失效测试", description="", private=True, dtime=None, session=auth_session)
     assert auth_exc.value.status_code == 401
     assert len(auth_session.calls) == 1
@@ -399,7 +399,7 @@ def test_upload_upos_multi_line_fallback_and_fail_fast_on_risk(data_dir, tmp_pat
         _Resp(200, {"OK": 1, "upload_id": "up-r2"}),
         _Resp(403, None, text="Forbidden"),
     ])
-    with pytest.raises(BilibiliError, match="风控|验证") as chunk_exc:
+    with pytest.raises(BilibiliError, match="Geetest|인증") as chunk_exc:
         upload_video(COOKIE, video, title="分片风控", description="", private=True, dtime=None, session=chunk_risk_session)
     assert chunk_exc.value.status_code == 403
     assert len([c for c in chunk_risk_session.calls if "preupload" in c[1]]) == 1
@@ -411,7 +411,7 @@ def test_publish_rejects_invalid_tid_before_export(data_dir, monkeypatch):
     bili.save_config(COOKIE, "测试UP", "42")
     monkeypatch.setattr("backend.services.publish_export.export_clip",
                         lambda req: pytest.fail("invalid tid must fail before export"))
-    with pytest.raises(bili.BilibiliError, match="分区"):
+    with pytest.raises(bili.BilibiliError, match="분류"):
         bili.publish_clip(bili.BilibiliPublishRequest(project_id="p1", clip_id="2", tid=0), session=_Session([]))
 
 

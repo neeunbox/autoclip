@@ -497,11 +497,11 @@ def claim_manual_for_home(cid: str, prefs: ImportOptions, name: str = ''):
             ):
                 row.status = 'file_error'
                 db.commit()
-                raise HTTPException(422, '录像文件已变更或不存在，请重新选择')
+                raise HTTPException(422, '녹화 파일이 변경되었거나 존재하지 않습니다. 다시 선택해 주세요')
         except OSError:
             row.status = 'file_error'
             db.commit()
-            raise HTTPException(422, '录像文件已变更或不存在，请重新选择') from None
+            raise HTTPException(422, '녹화 파일이 변경되었거나 존재하지 않습니다. 다시 선택해 주세요') from None
 
         pid = str(uuid.uuid4())
         project_name = (name or '').strip() or ('OBS · ' + datetime.fromtimestamp(row.created).strftime('%Y-%m-%d %H.%M'))
@@ -580,13 +580,13 @@ def prepare_manual_recording(project_id: str, obs_replay: dict, *, checkpoint=No
         raise
     except SetupRequired:
         mark(cid, 'dispatching', 'setup_required')
-        raise UserFacingError('请检查模型和语音转写设置后重试。') from None
+        raise UserFacingError('모델과 음성 전사 설정을 확인한 뒤 다시 시도해 주세요.') from None
     except (ValueError, subprocess.CalledProcessError, preflight.SourceRejected) as exc:
         mark(cid, 'dispatching', 'file_error')
-        raise UserFacingError(str(exc) or 'OBS 录像校验未通过，请手动导入查看原因。') from None
+        raise UserFacingError(str(exc) or 'OBS 녹화 검증을 통과하지 못했습니다. 직접 가져와 원인을 확인해 주세요.') from None
     except (OSError, subprocess.TimeoutExpired):
         mark(cid, 'dispatching', 'file_error')
-        raise UserFacingError('读取或复制 OBS 录像失败，请确认磁盘空间充足且文件未被占用后重试。') from None
+        raise UserFacingError('OBS 녹화 읽기 또는 복사에 실패했습니다. 디스크 공간이 충분하고 파일이 사용 중이 아닌지 확인한 뒤 다시 시도해 주세요.') from None
 
     with session_scope() as db:
         current = db.get(ObsCapture, cid)
@@ -665,10 +665,10 @@ def import_manual_with_options(cid: str, prefs: ImportOptions, name: str = '', *
         raise
     except SetupRequired:
         mark(cid, 'manual_importing', 'setup_required')
-        raise HTTPException(422, '请检查模型和语音转写设置后重试') from None
+        raise HTTPException(422, '모델과 음성 전사 설정을 확인한 뒤 다시 시도해 주세요') from None
     except (ValueError, subprocess.CalledProcessError, preflight.SourceRejected) as exc:
         mark(cid, 'manual_importing', 'file_error')
-        raise HTTPException(422, str(exc) or '录像或导入预检未通过') from None
+        raise HTTPException(422, str(exc) or '녹화 또는 가져오기 사전 점검을 통과하지 못함') from None
     except (OSError, subprocess.TimeoutExpired):
         # Transient I/O issue: restore previous selectable status so the user can retry.
         mark(cid, 'manual_importing', prev_status)

@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
-autoclip — 命令行出片（Facade；核心子命令按职责拆至 cli_parts/）。
+autoclip — 명령줄 영상 제작(Facade, 핵심 하위 명령은 역할별로 cli_parts/에 분리).
 
-    autoclip run video.mp4                         # 用桌面应用里配好的模型
-    autoclip run video.mp4 --provider ollama       # 本地 Ollama（默认 qwen2.5:7b，无需 key）
+    autoclip run video.mp4                         # 데스크톱 앱에 설정된 모델 사용
+    autoclip run video.mp4 --provider ollama       # 로컬 Ollama(기본값 qwen2.5:7b, key 불필요)
     autoclip run video.mp4 --provider lmstudio --model qwen2.5-7b-instruct
     AUTOCLIP_API_KEY=sk-... autoclip run video.mp4 --provider openai --base-url https://api.deepseek.com/v1 --model deepseek-chat
     autoclip run video.mp4 --srt video.srt --min-score 0.6 --json
     autoclip list / show <project_id> / providers / doctor
-    autoclip publish <project_id> --clip 2 --platform tiktok --platform youtube   # 经 Upload-Post 发到海外平台
-    autoclip mcp install opencode                  # 把 AutoClip 写进 opencode 的 MCP 配置（默认全局）
+    autoclip publish <project_id> --clip 2 --platform tiktok --platform youtube   # Upload-Post를 통해 해외 플랫폼에 게시
+    autoclip mcp install opencode                  # AutoClip을 opencode의 MCP 설정에 기록(기본값은 전역)
 
-产物与桌面应用共用同一个数据目录（mac: ~/Library/Application Support/AutoClip），
-跑完在桌面应用首页就能看到。用 --data-dir 或 AUTOCLIP_DATA_DIR 可以换目录。
+결과물은 데스크톱 앱과 같은 데이터 디렉터리를 공유한다(mac: ~/Library/Application Support/AutoClip).
+실행이 끝나면 데스크톱 앱 홈 화면에서 바로 볼 수 있다. --data-dir 또는 AUTOCLIP_DATA_DIR로 디렉터리를 바꿀 수 있다.
 
-不装包也能用：`python -m backend.cli ...`；`pip install -e .` 之后有 `autoclip` 命令。
+패키지를 설치하지 않아도 사용할 수 있다: `python -m backend.cli ...`. `pip install -e .` 이후에는 `autoclip` 명령을 쓸 수 있다.
 """
 from __future__ import annotations
 
@@ -63,12 +63,12 @@ from backend.services.local_runner import (
 )
 
 STAGE_NAMES = {
-    "INGEST": "准备",
-    "SUBTITLE": "字幕",
-    "ANALYZE": "分析",
-    "HIGHLIGHT": "选段",
-    "EXPORT": "导出",
-    "DONE": "完成",
+    "INGEST": "준비",
+    "SUBTITLE": "자막",
+    "ANALYZE": "분석",
+    "HIGHLIGHT": "구간 선택",
+    "EXPORT": "내보내기",
+    "DONE": "완료",
 }
 _TTY = sys.stderr.isatty()
 
@@ -92,7 +92,7 @@ def _err(msg: str) -> None:
 def _llm_override(args: argparse.Namespace) -> LLMOverride:
     supplied = getattr(args, "api_key", None)
     if supplied:
-        print("警告：--api-key 已弃用，请改用环境变量 AUTOCLIP_API_KEY。", file=sys.stderr)
+        print("경고: --api-key는 더 이상 사용되지 않습니다. 환경 변수 AUTOCLIP_API_KEY를 사용하세요.", file=sys.stderr)
     return LLMOverride(
         provider=getattr(args, "provider", None),
         model=getattr(args, "model", None),
@@ -110,7 +110,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         return int(args.func(args) or 0)
     except KeyboardInterrupt:
         print(file=sys.stderr)
-        _err("已中断")
+        _err("중단됨")
         return 130
 
 

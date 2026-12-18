@@ -62,9 +62,9 @@ def test_legacy_presets_keep_existing_keys_and_render_specs():
 def test_platform_selection_rejects_empty_or_unknown_values():
     import pytest
 
-    with pytest.raises(ValueError, match="至少要选择"):
+    with pytest.raises(ValueError, match="하나 이상 선택해야"):
         normalize_platform_ids([])
-    with pytest.raises(ValueError, match="未知平台策略"):
+    with pytest.raises(ValueError, match="알 수 없는 플랫폼 전략"):
         normalize_platform_ids(["not-a-platform"])
 
 

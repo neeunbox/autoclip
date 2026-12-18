@@ -721,9 +721,9 @@ jobs:
         shell: bash
         run: rm -rf src-tauri/target/release/bundle build/signpath-signed-app build/signpath-signed-installer
 
-  # 没有 Windows 真机时的替代冒烟：在干净的 windows-latest 上装上一个正式版，
-  # 模拟旧版后端残留锁住 _asyncio.pyd，再静默覆盖安装本次构建，然后用安装目录里的 Python
-  # 跑后端 / ffmpeg / 来源守卫。界面和真实链接下载仍需人工或用户验证，见 RELEASE_CHECKLIST.md。
+  # Windows 실기기가 없을 때의 대체 스모크: 깨끗한 windows-latest에 정식 버전을 설치하고,
+  # 구버전 백엔드 잔존 프로세스가 _asyncio.pyd를 잠근 상황을 흉내 낸 뒤 이번 빌드를 무인 설치로 덮어쓰고, 설치 폴더의 Python으로
+  # 백엔드 / ffmpeg / 출처 가드를 실행합니다. UI와 실제 링크 다운로드는 여전히 사람이나 사용자가 검증해야 하며, RELEASE_CHECKLIST.md를 참고하세요.
   smoke-windows-x64:
     needs: build-windows-x64
     if: needs.build-windows-x64.result == 'success'
@@ -820,7 +820,7 @@ jobs:
           python scripts/build_python_release.py dist/autoclip_mcp-*-py3-none-any.whl --out "dist/autoclip-${GITHUB_REF_NAME#v}-cli-mcp.zip"
           (cd dist && sha256sum *.whl *-cli-mcp.zip > python-release-sha256.txt)
 
-      # Release 正文 = docs/CHANGELOG.md 里该版本的段落 + 平台安装说明（scripts/release_notes.py，仅标准库）
+      # Release 본문 = docs/CHANGELOG.md의 해당 버전 단락 + 플랫폼별 설치 안내(scripts/release_notes.py, 표준 라이브러리만 사용)
       - name: Render release notes from CHANGELOG
         run: python3 scripts/release_notes.py "${{ github.ref_name }}" -o release_body.md && cat release_body.md
       - name: Verify updater signatures against the shipped public key
@@ -840,9 +840,9 @@ jobs:
           python3 scripts/write_updater_manifest.py "${ARGS[@]}"
           ls -la dist/latest.json 2>/dev/null || echo "NOTE: latest.json not written (no signed artifacts)"
 
-      # 先以 Pre-release 发出：应用内更新读的是 releases/latest/download/latest.json，
-      # Pre-release 不算 latest，所以这时只有手动下载的人拿得到。
-      # 真机冒烟 + 观察期通过后，跑 promote-release.yml 转正，才推给所有用户。见 RELEASE_CHECKLIST.md。
+      # 먼저 Pre-release로 내보냅니다. 앱 내 업데이트는 releases/latest/download/latest.json을 읽는데,
+      # Pre-release는 latest로 치지 않으므로 이 시점에는 직접 내려받는 사람만 받을 수 있습니다.
+      # 실기기 스모크와 관찰 기간을 통과한 뒤 promote-release.yml을 실행해 정식 전환해야 모든 사용자에게 배포됩니다. RELEASE_CHECKLIST.md를 참고하세요.
       - name: Bind final release assets to this source and build run
         run: |
           python3 scripts/release_acceptance.py provenance --tag "$GITHUB_REF_NAME" \

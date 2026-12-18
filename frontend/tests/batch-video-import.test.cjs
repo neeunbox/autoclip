@@ -93,7 +93,7 @@ async function fixture(options = {}) {
   return { host, calls, routes, events, queue: batch.batchSession, queueCalls, durable: () => durable,
     setReport: value => { report = value }, probes: () => requested,
     file: (name, data = name, type = 'video/mp4') => new window.File([data], name, { type }),
-    pick: async files => { const input = host.querySelector('input[aria-label="视频文件"]'); assert.equal(input.multiple, true); Object.defineProperty(input, 'files', { configurable: true, value: files }); await act(async () => input.dispatchEvent(new window.Event('change', { bubbles: true }))); await flush() },
+    pick: async files => { const input = host.querySelector('input[aria-label="동영상 파일"]'); assert.equal(input.multiple, true); Object.defineProperty(input, 'files', { configurable: true, value: files }); await act(async () => input.dispatchEvent(new window.Event('change', { bubbles: true }))); await flush() },
     drop: async files => { const zone = host.querySelector('.ac-dropzone'); const event = new window.Event('drop', { bubbles: true, cancelable: true }); Object.defineProperty(event, 'dataTransfer', { value: { files, getData: () => '' } }); await act(async () => zone.dispatchEvent(event)); await flush() },
     remount: async () => { await act(async () => root.render(null)); await act(async () => render()); await flush() },
     close: async () => { await act(async () => root.unmount()); host.remove(); window.happyDOM.abort(); window.close(); for (const [key, descriptor] of Object.entries(originals)) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key] } },
@@ -130,7 +130,7 @@ test('one production instruction applies to every queued video', async () => {
   const view = await fixture()
   try {
     await view.pick([view.file('a.mp4'), view.file('b.mp4')])
-    const input = view.host.querySelector('textarea[aria-label="制作要求"]')
+    const input = view.host.querySelector('textarea[aria-label="제작 요청"]')
     assert.ok(input)
     await act(async () => {
       Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set.call(input, '保留完整观点')

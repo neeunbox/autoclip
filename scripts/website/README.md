@@ -1,51 +1,51 @@
-# 官网（autoclip_intro）随正式版自动更新
+# 공식 사이트(autoclip_intro)를 정식 버전에 맞춰 자동 갱신
 
-官网仓库是 [zhouxiaoka/autoclip_intro](https://github.com/zhouxiaoka/autoclip_intro)，GitHub Pages 发布在 <https://zhouxiaoka.github.io/autoclip_intro/>。页面不在本仓库。这里保存同步脚本，避免本仓库的旧副本以后覆盖官网。
+공식 사이트 저장소는 [zhouxiaoka/autoclip_intro](https://github.com/zhouxiaoka/autoclip_intro)이고, GitHub Pages로 <https://zhouxiaoka.github.io/autoclip_intro/>에 게시됩니다. 페이지는 이 저장소에 없습니다. 여기에는 동기화 스크립트를 두어, 이 저장소의 예전 사본이 나중에 공식 사이트를 덮어쓰지 않게 합니다.
 
 ```
-git tag vX.Y.Z ─▶ desktop-build.yml ─▶ Pre-release（官网不动）
-                              … 真机冒烟 + 观察期 …
-promote-release.yml promote ─▶ 转正为 GitHub Latest
+git tag vX.Y.Z ─▶ desktop-build.yml ─▶ Pre-release(공식 사이트 그대로)
+                              … 실기기 스모크 테스트 + 관찰 기간 …
+promote-release.yml promote ─▶ GitHub Latest로 정식 전환
                         │
                         └─▶ repository_dispatch(autoclip-release, {tag})
                                       │
                                       ▼
                          autoclip_intro/sync-release.yml
-                           读 Release API，拒绝 draft / prerelease
-                           写入 data/release.json 和当前版本槽位
-                           提交 main，再请求 Pages 构建
+                           Release API를 읽고 draft / prerelease는 거부
+                           data/release.json과 현재 버전 칸에 기록
+                           main에 커밋한 뒤 Pages 빌드 요청
 ```
 
-halt 时通知使用 fallback 正式版。没配 `WEBSITE_DISPATCH_TOKEN` 时跳过通知，不影响转正；官网每天 03:17 UTC 读取 GitHub Latest。API 失败、预发布或缺少 macOS / Windows 安装包时，官网脚本失败且不提交，页面保持上一份正式版。
+halt 때 알림은 fallback 정식 버전을 씁니다. `WEBSITE_DISPATCH_TOKEN`이 없으면 알림을 건너뛰며 정식 전환에는 영향이 없습니다. 공식 사이트는 매일 03:17 UTC에 GitHub Latest를 읽습니다. API 실패, 사전 배포판, macOS / Windows 설치 파일 누락이면 공식 사이트 스크립트가 실패하고 커밋하지 않으며, 페이지는 직전 정식 버전을 유지합니다.
 
-手动更正：在官网 Actions 里运行 Sync release info，tag 留空取 Latest，或填写一个已经转正的 tag。
+수동 정정: 공식 사이트 Actions에서 Sync release info를 실행합니다. tag를 비우면 Latest를 쓰고, 이미 정식 전환된 tag를 넣을 수도 있습니다.
 
-## 安装到官网仓库
+## 공식 사이트 저장소에 설치
 
 ```bash
 bash scripts/website/install.sh ../autoclip_intro
 ```
 
-默认只更新同步脚本和 workflow，并按当前正式版重写发布槽位。不会覆盖已经独立维护的 `guides/publish/index.html`。
+기본적으로 동기화 스크립트와 workflow만 갱신하고, 현재 정식 버전에 맞춰 배포 칸을 다시 씁니다. 따로 관리하고 있는 `guides/publish/index.html`은 덮어쓰지 않습니다.
 
-发布教程页的旧模板仍在 `scripts/website/guides/publish/`。只有确认要用这份旧模板替换官网页面时，才设置 `WITH_PUBLISH_GUIDE=1`。
+게시 안내 페이지의 예전 템플릿은 아직 `scripts/website/guides/publish/`에 있습니다. 이 예전 템플릿으로 공식 사이트 페이지를 바꾸기로 확정했을 때만 `WITH_PUBLISH_GUIDE=1`을 설정합니다.
 
-## 发版即时触发
+## 배포 즉시 실행
 
-1. Fine-grained token：Repository access 只选 `autoclip_intro`，Contents 为 Read and write。
-2. 本仓库 Actions secret：`WEBSITE_DISPATCH_TOKEN`。
-3. token 只出现在 secret 里。官网提交使用它自己的 `GITHUB_TOKEN`。
+1. Fine-grained token: Repository access는 `autoclip_intro`만 고르고, Contents는 Read and write.
+2. 이 저장소 Actions secret: `WEBSITE_DISPATCH_TOKEN`.
+3. token은 secret에만 둡니다. 공식 사이트 커밋은 그쪽의 `GITHUB_TOKEN`을 씁니다.
 
-打 tag 只出 Pre-release，`promote-release.yml` 发现目标仍是 draft / prerelease 时不发送通知。
+tag를 찍으면 Pre-release만 나오며, `promote-release.yml`은 대상이 아직 draft / prerelease이면 알림을 보내지 않습니다.
 
-## 文件
+## 파일
 
-| 文件 | 去处 | 作用 |
+| 파일 | 위치 | 역할 |
 |---|---|---|
-| `sync_release.py` | `autoclip_intro/scripts/` | 读正式 Release，改当前版本槽位 |
-| `sync-release.yml` | `autoclip_intro/.github/workflows/` | dispatch / cron / 手动；失败不提交 |
-| `guides/publish/index.html` | 仅在 `WITH_PUBLISH_GUIDE=1` 时覆盖 | 旧的八语发布教程模板 |
-| `install_publish_guide.py` | 留在这里 | 重装教程页并补首页入口 |
-| `install.sh` | 留在这里 | 复制同步脚本 |
+| `sync_release.py` | `autoclip_intro/scripts/` | 정식 Release를 읽고 현재 버전 칸을 고침 |
+| `sync-release.yml` | `autoclip_intro/.github/workflows/` | dispatch / cron / 수동. 실패하면 커밋 안 함 |
+| `guides/publish/index.html` | `WITH_PUBLISH_GUIDE=1`일 때만 덮어씀 | 예전 8개 언어 게시 안내 템플릿 |
+| `install_publish_guide.py` | 여기에 둠 | 안내 페이지를 다시 설치하고 첫 화면 진입점 추가 |
+| `install.sh` | 여기에 둠 | 동기화 스크립트 복사 |
 
-通知步骤在 `.github/workflows/promote-release.yml`，不在 `desktop-build.yml`。
+알림 단계는 `.github/workflows/promote-release.yml`에 있으며 `desktop-build.yml`에는 없습니다.

@@ -91,7 +91,7 @@ def test_sampling_skips_single_corrupt_frame_instead_of_crashing_task(tmp_path, 
     assert len(text_parts) == 5
     assert len(image_parts) == 4
     assert '1.00' in text_parts[0]['text']
-    assert '3.00' in text_parts[1]['text'] and '已跳过' in text_parts[1]['text']
+    assert '3.00' in text_parts[1]['text'] and "건너뜀" in text_parts[1]['text']
     assert '5.00' in text_parts[2]['text']
 
 
@@ -167,7 +167,7 @@ def test_publish_export_disk_space_precheck_fails_fast(tmp_path, monkeypatch):
         with pytest.raises(UserFacingError) as exc_info:
             publish_export._check_export_disk_space(tmp_path, duration_sec=60.0)
     assert exc_info.value.code == 'disk'
-    assert '磁盘可用空间不足' in str(exc_info.value)
+    assert '디스크 여유 공간이 부족합니다' in str(exc_info.value)
 
 
 def test_gemini_404_respects_user_locked_model_source(monkeypatch):
@@ -235,7 +235,7 @@ def test_sampling_aborts_after_consecutive_timeouts_and_checks_cancellation(tmp_
         raise subprocess.TimeoutExpired(cmd, 30)
 
     monkeypatch.setattr(intel.subprocess, 'run', _timeout_run)
-    with pytest.raises(intel.FrameExtractError, match='超时'):
+    with pytest.raises(intel.FrameExtractError, match='시간이 초과'):
         intel.sample(video, [float(i) for i in range(20)], tmp_path / 'frames')
     assert calls == 3
 

@@ -17,9 +17,9 @@ const fallback: PlatformStrategySummary[] = PLATFORM_STRATEGIES_FALLBACK
 
 function summary(strategy: PlatformStrategySummary): string {
   if (strategy.id === 'original') return t('保留原画幅')
-  if (strategy.duration_policy === 'long') return t('完整横版内容')
-  if (strategy.duration_policy === 'short') return t('短视频')
-  return t('自适应成片')
+  if (strategy.duration_policy === 'long') return t('가로형 전체 영상')
+  if (strategy.duration_policy === 'short') return t('숏폼 영상')
+  return t('길이 자동 조절')
 }
 
 export default function PlatformPicker({
@@ -100,8 +100,8 @@ export default function PlatformPicker({
     <>
       <fieldset className="studio-platform-picker" aria-labelledby={legendId}>
         <div className={`studio-platform-head${hideLegend ? ' is-no-legend' : ''}`}>
-          <span id={legendId} className={hideLegend ? 'studio-sr' : 'studio-platform-legend'}>{legend || t('准备发布到哪里？')}</span>
-          {hideLegend && <p className="studio-muted" style={{ margin: 0 }}>{hint || t('默认选一个平台；多选时会复用同一次内容分析。')}</p>}
+          <span id={legendId} className={hideLegend ? 'studio-sr' : 'studio-platform-legend'}>{legend || t('어디에 올리시나요?')}</span>
+          {hideLegend && <p className="studio-muted" style={{ margin: 0 }}>{hint || t('기본으로 한 플랫폼이 선택됩니다. 여러 개를 고르면 같은 내용 분석을 재사용합니다.')}</p>}
           {showConnectors && (
             <button
               type="button"
@@ -117,7 +117,7 @@ export default function PlatformPicker({
             </button>
           )}
         </div>
-        {!hideLegend && <p className="studio-muted">{hint || t('默认选一个平台；多选时会复用同一次内容分析。')}</p>}
+        {!hideLegend && <p className="studio-muted">{hint || t('기본으로 한 플랫폼이 선택됩니다. 여러 개를 고르면 같은 내용 분석을 재사용합니다.')}</p>}
         <div className="studio-platform-options">
           {visibleStrategies.map(strategy => {
             const selected = value.includes(strategy.id)
@@ -143,7 +143,7 @@ export default function PlatformPicker({
                   {strategy.id !== 'original' && <PlatformLogo platform={strategy.id} size={18} />}
                   <b>{platformLabel(strategy.id)}</b>
                 </div>
-                <span>{generated ? `${summary(strategy)} · ${t('已生成')}` : summary(strategy)}</span>
+                <span>{generated ? `${summary(strategy)} · ${t('생성됨')}` : summary(strategy)}</span>
               </button>
             )
           })}

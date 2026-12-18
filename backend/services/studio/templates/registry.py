@@ -92,62 +92,62 @@ def _read_yaml(path: Path) -> dict:
     try:
         loaded = yaml.safe_load(path.read_text(encoding='utf-8'))
     except (OSError, yaml.YAMLError) as error:
-        raise TemplateRegistryError(f'{path.parent.name}: 无法读取 template.yaml') from error
+        raise TemplateRegistryError(f'{path.parent.name}: template.yaml을 읽을 수 없습니다') from error
     if not isinstance(loaded, dict):
-        raise TemplateRegistryError(f'{path.parent.name}: template.yaml 必须是映射')
+        raise TemplateRegistryError(f'{path.parent.name}: template.yaml은 매핑이어야 합니다')
     return loaded
 
 
 def _page_contract(folder: Path) -> None:
     missing = [name for name in PAGE_FILES if not (folder / name).is_file()]
     if missing:
-        raise TemplateRegistryError(f'{folder.name}: 缺少 {", ".join(missing)}')
+        raise TemplateRegistryError(f'{folder.name}: 누락: {", ".join(missing)}')
     html = (folder / 'index.html').read_text(encoding='utf-8')
     script = (folder / 'template.js').read_text(encoding='utf-8')
     style = (folder / 'style.css').read_text(encoding='utf-8')
     if 'template.js' not in html or 'style.css' not in html:
-        raise TemplateRegistryError(f'{folder.name}: index.html 必须引用 template.js 和 style.css')
+        raise TemplateRegistryError(f'{folder.name}: index.html은 template.js와 style.css를 참조해야 합니다')
     absent = [hook for hook in PAGE_HOOKS if hook not in script]
     if absent:
-        raise TemplateRegistryError(f'{folder.name}: template.js 缺少 {", ".join(absent)}')
+        raise TemplateRegistryError(f'{folder.name}: template.js에 누락: {", ".join(absent)}')
     if 'Date.now' in script or 'performance.now' in script or '@keyframes' in style or 'animation:' in style:
-        raise TemplateRegistryError(f'{folder.name}: 画面不能依赖真实时钟或 CSS 动画')
+        raise TemplateRegistryError(f'{folder.name}: 화면은 실제 시계나 CSS 애니메이션에 의존할 수 없습니다')
     for token in _FORBIDDEN_SCRIPT_TOKENS:
         if token in script:
-            raise TemplateRegistryError(f'{folder.name}: template.js 包含禁止的调用 {token}')
+            raise TemplateRegistryError(f'{folder.name}: template.js에 금지된 호출이 있습니다 {token}')
     for filename, content in (('index.html', html), ('template.js', script), ('style.css', style)):
         if _EXTERNAL_URL_RE.search(_strip_allowed_xmlns(content)):
-            raise TemplateRegistryError(f'{folder.name}: {filename} 不能引用外部网络资源')
+            raise TemplateRegistryError(f'{folder.name}: {filename}은(는) 외부 네트워크 리소스를 참조할 수 없습니다')
 
 
 def load_folder(folder: Path) -> TemplateSpec:
     """Validate one template directory. A failure never returns a partial spec."""
     if not is_valid_template_slug(folder.name):
-        raise TemplateRegistryError(f'{folder.name}: 目录名不是合法的模板 slug')
+        raise TemplateRegistryError(f'{folder.name}: 폴더 이름이 올바른 템플릿 slug가 아닙니다')
     spec_path = folder / 'template.yaml'
     if not spec_path.is_file():
-        raise TemplateRegistryError(f'{folder.name}: 缺少 template.yaml')
+        raise TemplateRegistryError(f'{folder.name}: template.yaml이 없습니다')
     _page_contract(folder)
     try:
         spec = TemplateSpec.model_validate(_read_yaml(spec_path))
     except ValidationError as error:
-        raise TemplateRegistryError(f'{folder.name}: 模板配置未通过校验') from error
+        raise TemplateRegistryError(f'{folder.name}: 템플릿 설정이 검증을 통과하지 못했습니다') from error
     if spec.id != folder.name:
-        raise TemplateRegistryError(f'{folder.name}: id 与目录名不一致')
+        raise TemplateRegistryError(f'{folder.name}: id가 폴더 이름과 일치하지 않습니다')
     return spec
 
 
 def load_directory(root: Path, *, require_builtins: bool = False) -> dict[str, TemplateSpec]:
     """Validate every template folder under ``root``. The first failure aborts the load."""
     if not root.is_dir():
-        raise TemplateRegistryError(f'模板目录不存在: {root.name}')
+        raise TemplateRegistryError(f'템플릿 폴더가 없습니다: {root.name}')
     found: dict[str, TemplateSpec] = {}
     for folder in sorted(path for path in root.iterdir() if path.is_dir() and not path.name.startswith(('.', '_'))):
         spec = load_folder(folder)
         found[spec.id] = spec
     if require_builtins and not set(HTML_TEMPLATE_IDS).issubset(found):
         missing = [name for name in HTML_TEMPLATE_IDS if name not in found]
-        raise TemplateRegistryError('缺少内置模板目录: ' + '、'.join(missing))
+        raise TemplateRegistryError('내장 템플릿 폴더가 없습니다: ' + ', '.join(missing))
     return found
 
 
@@ -259,7 +259,7 @@ def get_loaded(template_id: str, *, user_root: Path | None = None) -> LoadedTemp
     try:
         return entries[template_id]
     except KeyError as error:
-        raise TemplateRegistryError(f'未知 HTML 模板: {template_id}') from error
+        raise TemplateRegistryError(f'알 수 없는 HTML 템플릿: {template_id}') from error
 
 
 def get(template_id: str, *, user_root: Path | None = None) -> TemplateSpec:

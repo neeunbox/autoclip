@@ -1,6 +1,6 @@
 """
-桌面模式主启动文件
-使用统一的 app_factory 创建应用，支持端口自动分配
+데스크톱 모드 메인 시작 파일
+통합 app_factory로 앱을 생성하며, 포트 자동 할당을 지원한다
 """
 import asyncio
 import os
@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Optional, Dict, Any
 from fastapi import FastAPI
 
-# 添加项目根目录到Python路径
+# 프로젝트 루트 디렉터리를 Python 경로에 추가한다
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
@@ -83,7 +83,7 @@ def _run_uvicorn_with_loop_fallback(server, sockets, logger) -> None:
 
 
 class DesktopServiceManager:
-    """桌面服务管理器。Studio 在本进程线程池执行，不再拉起 Celery。"""
+    """데스크톱 서비스 관리자. Studio는 이 프로세스의 스레드 풀에서 실행되며 더 이상 Celery를 띄우지 않는다."""
     
     def __init__(self):
         self.config = get_desktop_config()
@@ -95,15 +95,15 @@ class DesktopServiceManager:
         self.server: Optional[uvicorn.Server] = None
         self.parent_watch: Optional[threading.Thread] = None
         
-        # 确保目录存在
+        # 디렉터리가 존재하도록 보장한다
         if not ensure_desktop_directories():
-            raise RuntimeError("创建桌面目录失败")
+            raise RuntimeError("데스크톱 디렉터리 생성 실패")
 
-        # 设置日志
+        # 로그를 설정한다
         self._setup_logging()
     
     def _setup_logging(self):
-        """设置日志配置"""
+        """로그 설정을 구성한다"""
         logging.basicConfig(
             level=getattr(logging, self.config.log_level.upper()),
             format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
@@ -117,14 +117,14 @@ class DesktopServiceManager:
         self.logger = logging.getLogger(__name__)
     
     def _create_fastapi_app(self) -> FastAPI:
-        """创建FastAPI应用"""
-        # 使用统一的 app_factory
+        """FastAPI 앱을 생성한다"""
+        # 통합 app_factory를 사용한다
         app = create_app(mode="desktop")
         
-        # 添加桌面专用路由
+        # 데스크톱 전용 라우트를 추가한다
         @app.get("/desktop/info")
         async def desktop_info():
-            """桌面应用信息"""
+            """데스크톱 앱 정보"""
             return {
                 "app_name": self.config.app_name,
                 "app_version": self.config.app_version,
@@ -134,9 +134,9 @@ class DesktopServiceManager:
         
         return app
 
-    # 桌面模式不启动 Celery；Studio 任务在本进程线程池执行
+    # 데스크톱 모드는 Celery를 시작하지 않으며, Studio 작업은 이 프로세스의 스레드 풀에서 실행된다
     def _start_fastapi_server(self):
-        """启动FastAPI服务器"""
+        """FastAPI 서버를 시작한다"""
         try:
             server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -158,80 +158,80 @@ class DesktopServiceManager:
             server = uvicorn.Server(config)
             self.server = server
 
-            # 输出端口信息到 stdout（供 Rust 读取）
+            # 포트 정보를 stdout으로 출력한다(Rust가 읽음)
             print(f"PORT={self.actual_port}", flush=True)
             print(f"BACKEND_URL=http://{self.config.host}:{self.actual_port}", flush=True)
             
-            # 将端口写入文件（备用方案；Windows 数据盘瞬时锁死或满盘时绝不阻断已监听的服务）
+            # 포트를 파일에 기록한다(보조 방안. Windows 데이터 디스크가 일시적으로 잠기거나 가득 차도 이미 수신 중인 서비스는 절대 막지 않는다)
             port_file = self.config.paths.data_dir / "backend.port"
             try:
                 port_file.parent.mkdir(parents=True, exist_ok=True)
                 port_file.write_text(str(self.actual_port), encoding="utf-8")
             except OSError as port_err:
-                self.logger.warning(f"写入备用端口文件失败（不影响主服务启动）: {port_err}")
+                self.logger.warning(f"보조 포트 파일 기록 실패(주 서비스 시작에는 영향 없음): {port_err}")
             
-            self.logger.info(f"🚀 后端服务启动在端口: {self.actual_port}")
+            self.logger.info(f"🚀 백엔드 서비스가 포트에서 시작되었습니다: {self.actual_port}")
             
-            # 运行服务器（Windows 本机 VPN/防火墙拦截 loopback self-pipe 时自动回退重试）
+            # 서버를 실행한다(Windows 로컬 VPN/방화벽이 loopback self-pipe를 막으면 자동으로 폴백하여 재시도)
             _run_uvicorn_with_loop_fallback(server, [server_socket], self.logger)
             
         except Exception as e:
-            self.logger.error(f"❌ FastAPI 服务器启动失败: {e}")
+            self.logger.error(f"❌ FastAPI 서버 시작 실패: {e}")
             print(f"BACKEND_ERROR={e}", flush=True)
             self.is_running = False
             raise
     
     def start(self):
-        """启动所有服务"""
+        """모든 서비스를 시작한다"""
         if self.is_running:
-            self.logger.warning("服务已在运行中")
+            self.logger.warning("서비스가 이미 실행 중입니다")
             return
         
         try:
             self.start_time = time.time()
             
-            # 创建FastAPI应用
+            # FastAPI 앱을 생성한다
             self.app = self._create_fastapi_app()
 
             # Studio renders in-process. Do not start a desktop Celery worker.
             self.is_running = True
 
-            # 启动FastAPI服务器
+            # FastAPI 서버를 시작한다
             self.server_thread = threading.Thread(
                 target=self._start_fastapi_server,
                 daemon=True
             )
             self.server_thread.start()
             
-            self.logger.info(f"🚀 AutoClip Desktop 服务启动成功")
-            self.logger.info(f"🌐 API地址: http://{self.config.host}:<dynamic>")
+            self.logger.info(f"🚀 AutoClip Desktop 서비스가 시작되었습니다")
+            self.logger.info(f"🌐 API 주소: http://{self.config.host}:<dynamic>")
             
         except Exception as e:
-            self.logger.error(f"❌ 服务启动失败: {e}")
+            self.logger.error(f"❌ 서비스 시작 실패: {e}")
             self.stop()
             raise
     
     def stop(self):
-        """停止所有服务"""
+        """모든 서비스를 중지한다"""
         if not self.is_running:
             return
         
         try:
-            self.logger.info("🛑 正在停止服务...")
+            self.logger.info("🛑 서비스를 중지하는 중...")
 
-            # 停止FastAPI服务器 - 使用优雅关闭而不是发送信号
+            # FastAPI 서버를 중지한다 - 신호를 보내는 대신 정상 종료를 사용한다
             if self.server_thread and self.server_thread.is_alive():
-                # 等待服务器线程自然结束
+                # 서버 스레드가 자연스럽게 끝나기를 기다린다
                 self.server_thread.join(timeout=5)
                 if self.server_thread.is_alive():
-                    self.logger.warning("服务器线程未能在5秒内结束")
+                    self.logger.warning("서버 스레드가 5초 안에 종료되지 않았습니다")
             
             self.is_running = False
             self.start_time = None
-            self.logger.info("✅ 服务已停止")
+            self.logger.info("✅ 서비스가 중지되었습니다")
             
         except Exception as e:
-            self.logger.error(f"❌ 停止服务失败: {e}")
+            self.logger.error(f"❌ 서비스 중지 실패: {e}")
     
     def shutdown_for_lost_parent(self, parent_pid: int, *, exit=os._exit, grace: float = 5.0) -> None:
         """The desktop app died without stopping us (kill -9, crash; RC156 #20): exit cleanly.
@@ -246,13 +246,13 @@ class DesktopServiceManager:
         from backend.core import parent_watch
         from backend.core import project_cancellation
         project_cancellation.begin_shutdown()
-        self.logger.warning('🛑 桌面应用 (pid %s) 已退出，后端随之关闭', parent_pid)
+        self.logger.warning('🛑 데스크톱 앱 (pid %s)이 종료되어 백엔드도 함께 종료합니다', parent_pid)
         try:
             killed = parent_watch.terminate_children()
             if killed:
-                self.logger.info('已结束 %d 个子进程', killed)
+                self.logger.info('자식 프로세스 %d개를 종료했습니다', killed)
         except Exception as error:  # noqa: BLE001 - keep going: exiting matters more
-            self.logger.warning('结束子进程失败: %s', type(error).__name__)
+            self.logger.warning('자식 프로세스 종료 실패: %s', type(error).__name__)
         if self.server is not None:
             self.server.should_exit = True
         if self.server_thread and self.server_thread.is_alive():
@@ -261,13 +261,13 @@ class DesktopServiceManager:
             from backend.core.database import engine
             engine.dispose()
         except Exception as error:  # noqa: BLE001
-            self.logger.warning('关闭数据库连接失败: %s', type(error).__name__)
+            self.logger.warning('데이터베이스 연결 닫기 실패: %s', type(error).__name__)
         self.is_running = False
         logging.shutdown()
         exit(0)
 
     def get_status(self) -> Dict[str, Any]:
-        """获取服务状态"""
+        """서비스 상태를 가져온다"""
         return {
             "is_running": self.is_running,
             "start_time": self.start_time,
@@ -281,7 +281,7 @@ class DesktopServiceManager:
         }
     
     def health_check(self) -> Dict[str, Any]:
-        """健康检查"""
+        """상태 점검"""
         try:
             import requests
             port = self.actual_port or self.config.port
@@ -310,38 +310,38 @@ class DesktopServiceManager:
                 "port": self.actual_port or self.config.port
             }
 
-# 全局服务管理器实例
+# 전역 서비스 관리자 인스턴스
 service_manager = None
 
 def get_service_manager() -> DesktopServiceManager:
-    """获取服务管理器实例"""
+    """서비스 관리자 인스턴스를 가져온다"""
     global service_manager
     if service_manager is None:
         service_manager = DesktopServiceManager()
     return service_manager
 
 def main():
-    """主函数"""
-    # 设置桌面模式环境变量
+    """메인 함수"""
+    # 데스크톱 모드 환경 변수를 설정한다
     os.environ["AUTOCLIP_DESKTOP_MODE"] = "true"
     os.environ["AUTOCLIP_MODE"] = "desktop"
     
-    # 检查桌面模式
+    # 데스크톱 모드를 확인한다
     if not is_desktop_mode():
-        print("❌ 此应用仅在桌面模式下运行")
+        print("❌ 이 앱은 데스크톱 모드에서만 실행됩니다")
         sys.exit(1)
     
-    # 获取服务管理器
+    # 서비스 관리자를 가져온다
     manager = get_service_manager()
     config = manager.config
     
-    print(f"🚀 启动 AutoClip Desktop v{config.app_version}")
-    print(f"📁 数据目录: {config.paths.data_dir}")
-    print(f"🌐 服务地址: http://{config.host}:0 (自动分配端口)")
+    print(f"🚀 AutoClip Desktop 시작 v{config.app_version}")
+    print(f"📁 데이터 디렉터리: {config.paths.data_dir}")
+    print(f"🌐 서비스 주소: http://{config.host}:0 (포트 자동 할당)")
     
-    # 设置信号处理
+    # 시그널 처리를 설정한다
     def signal_handler(signum, frame):
-        print(f"\n🛑 收到停止信号 ({signum})，正在关闭服务...")
+        print(f"\n🛑 중지 신호를 받았습니다 ({signum}), 서비스를 종료하는 중...")
         if manager.is_running:
             manager.stop()
         sys.exit(0)
@@ -366,21 +366,21 @@ def main():
         pass
 
     try:
-        # 启动服务
+        # 서비스를 시작한다
         manager.start()
         # Launched by the desktop shell: exit with it even after kill -9 / a crash (RC156 #20).
         from backend.core import parent_watch
         manager.parent_watch = parent_watch.start(manager.shutdown_for_lost_parent)
         
-        # 保持主线程运行
+        # 메인 스레드를 계속 실행한다
         while manager.is_running:
             time.sleep(1)
             
     except KeyboardInterrupt:
-        print("\n🛑 收到中断信号，正在关闭服务...")
+        print("\n🛑 중단 신호를 받았습니다, 서비스를 종료하는 중...")
         manager.stop()
     except Exception as e:
-        print(f"❌ 服务运行失败: {e}")
+        print(f"❌ 서비스 실행 실패: {e}")
         manager.stop()
         sys.exit(1)
 

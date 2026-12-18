@@ -73,7 +73,7 @@ def test_saved_document_is_ready_without_a_provider_call(monkeypatch):
     assert result['ready'] is True
     assert_check(result['checks']['analysis'], ok=True, code='configured', repair='none', label='qwen2.5:7b', trial_ok=None)
     assert_check(result['checks']['transcription'], ok=True, code='whisper_installed', repair='none', label='本地 base')
-    assert_check(result['checks']['visual'], ok=True, code='optional', repair='none', label='未启用')
+    assert_check(result['checks']['visual'], ok=True, code='optional', repair='none', label='사용 안 함')
     assert_check(result['checks']['ffmpeg'], ok=True, code='available', repair='none', label='FFmpeg')
     assert 'sk-test-key' not in json.dumps(result)
 
@@ -126,7 +126,7 @@ def test_cloud_connection_without_a_key_is_not_ready(monkeypatch):
         transcription=Transcription(provider='cloud', model='whisper-1', connection_id='asr'),
     ))
     assert result['checks']['analysis']['ok'] is True
-    assert_check(result['checks']['transcription'], ok=False, code='cloud_not_configured', repair='settings_transcription', label='云端 whisper-1')
+    assert_check(result['checks']['transcription'], ok=False, code='cloud_not_configured', repair='settings_transcription', label='클라우드 whisper-1')
 
 
 def test_configured_cloud_asr_skips_local_whisper(monkeypatch):
@@ -137,7 +137,7 @@ def test_configured_cloud_asr_skips_local_whisper(monkeypatch):
         connections=[analysis, speech],
         transcription=Transcription(provider='cloud', model='whisper-1', connection_id='asr'),
     ))
-    assert_check(result['checks']['transcription'], ok=True, code='cloud_configured', repair='none', label='云端 whisper-1')
+    assert_check(result['checks']['transcription'], ok=True, code='cloud_configured', repair='none', label='클라우드 whisper-1')
 
 
 def test_sensevoice_ready_skips_whisper_install(monkeypatch):
@@ -146,7 +146,7 @@ def test_sensevoice_ready_skips_whisper_install(monkeypatch):
     result = report_for(monkeypatch, document(
         transcription=Transcription(provider='sensevoice_local', model='SenseVoiceSmall'),
     ))
-    assert_check(result['checks']['transcription'], ok=True, code='sensevoice_ready', repair='none', label='本地 SenseVoice')
+    assert_check(result['checks']['transcription'], ok=True, code='sensevoice_ready', repair='none', label='로컬 SenseVoice')
 
 
 def test_missing_whisper_offers_install(monkeypatch):
@@ -196,15 +196,15 @@ def test_visual_mode_requires_a_multimodal_model_and_auto_does_not(monkeypatch):
     assert_check(allowed['checks']['visual'], ok=True, code='configured', repair='none', label='gpt-4o')
     auto_text = report_for(monkeypatch, document(analysis_mode='auto'))
     # D7: auto + known text must stay optional so S5 can fall back to subtitles
-    assert_check(auto_text['checks']['visual'], ok=True, code='optional', repair='none', label='未启用')
+    assert_check(auto_text['checks']['visual'], ok=True, code='optional', repair='none', label='사용 안 함')
     assert auto_text['ready'] is True
     auto_unresolved = report_for(monkeypatch, document(
         analysis=Assignment(connection_id='ai', model='o3-mini', capability='auto'),
         analysis_mode='auto',
     ))
-    assert_check(auto_unresolved['checks']['visual'], ok=True, code='optional', repair='none', label='未启用')
+    assert_check(auto_unresolved['checks']['visual'], ok=True, code='optional', repair='none', label='사용 안 함')
     subtitles = report_for(monkeypatch, document(analysis_mode='subtitle', allow_visual_screening=False))
-    assert_check(subtitles['checks']['visual'], ok=True, code='not_required', repair='none', label='未启用')
+    assert_check(subtitles['checks']['visual'], ok=True, code='not_required', repair='none', label='사용 안 함')
 
 
 def test_missing_ffmpeg_has_no_repair_action(monkeypatch):
@@ -376,13 +376,13 @@ def test_separate_vision_validation_gates_readiness_and_runtime(mode, status):
     if blocked:
         assert_check(result['checks']['visual'], ok=False, code='validation_failed', repair='settings_vision', label='gpt-4o')
         for read in (readiness.ensure_analysis_usable, lambda: ai.require_analysis(ai.load()), vision_settings.effective):
-            with pytest.raises(ValueError, match='未通过校验'):
+            with pytest.raises(ValueError, match='검증을 통과하지 못했습니다'):
                 read()
     else:
         readiness.ensure_analysis_usable()
     if status == 'failed':
         # A confirmation can explicitly request vision even when the saved mode is subtitle.
-        with pytest.raises(ValueError, match='未通过校验'):
+        with pytest.raises(ValueError, match='검증을 통과하지 못했습니다'):
             vision_settings.effective()
     assert ai.path().read_bytes() == original
 

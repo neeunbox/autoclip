@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 MAX_PUBLISH_WORKERS = 3
 INTERRUPTED_STATUS = "interrupted"
-INTERRUPTED_MESSAGE = "发布任务因应用重启而中断，可在发布日历详情抽屉中一键重试。"
+INTERRUPTED_MESSAGE = "앱 재시작으로 발행 작업이 중단되었습니다. 발행 캘린더 상세 패널에서 한 번에 재시도할 수 있습니다."
 
 
 class PublishJobRunner:

@@ -17,7 +17,7 @@ export function OutputCaptionsSwitch({ label, hint }: { label: string; hint: str
 
 export default function OutputCaptionsSetting() {
   return <OutputCaptionsSwitch
-    label={t('自动成片压字幕')}
-    hint={t('默认开启。关闭后，新建的自动成片不压字幕。标题只在封面上，不会烧进视频。已有项目不受影响，单条成片可以在编辑里重新打开字幕。')}
+    label={t('자동 완성본에 자막 넣기')}
+    hint={t('기본값은 켜짐입니다. 끄면 새로 만드는 자동 완성본에는 자막을 넣지 않습니다. 제목은 표지에만 남고 영상에는 넣지 않습니다. 기존 프로젝트는 그대로이며, 한 클립은 편집에서 자막을 다시 켤 수 있습니다.')}
   />
 }

@@ -129,9 +129,9 @@ class DesktopConfig:
             try:
                 directory.mkdir(parents=True, exist_ok=True)
             except Exception as exc:
-                errors.append(f"目录不可用: {directory} ({exc})")
+                errors.append(f"디렉터리를 사용할 수 없음: {directory} ({exc})")
         if not self.settings.api_dashscope_api_key:
-            warnings.append("未配置 DashScope API Key")
+            warnings.append("DashScope API Key가 설정되지 않음")
         return {"valid": not errors, "errors": errors, "warnings": warnings}
 
     def dict(self):
@@ -156,7 +156,7 @@ class DesktopConfig:
 
     @property
     def app_version(self) -> str:
-        # 桌面壳（Rust）启动后端时注入 CARGO_PKG_VERSION；直接跑源码时回退到当前版本号
+        # 데스크톱 셸(Rust)이 백엔드를 시작할 때 CARGO_PKG_VERSION을 주입한다. 소스를 직접 실행하면 현재 버전 번호로 되돌아간다
         return os.getenv("AUTOCLIP_APP_VERSION", "1.7.8")
 
     @property

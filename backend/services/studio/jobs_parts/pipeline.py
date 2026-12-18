@@ -38,13 +38,13 @@ def inspect_project(project_id, options, url=None, browser=None, *, producer=Non
                 return again.get('run_id')
             parent = _j._retry_parent(previous, retry.get('parent_attempt_id'))
         if (previous.get('analysis') or {}).get('status') == 'running':
-            raise UserFacingError('当前任务正在运行，请稍后再试')
+            raise UserFacingError('현재 작업이 실행 중입니다. 잠시 후 다시 시도해 주세요')
         if retry and retry.get('scope') == 'project':
             analysis = previous.get('analysis') or {}
             generation = previous.get('generation') or {}
             plan = previous.get('plan') or {}
             if (analysis or generation) and analysis.get('status') != 'failed' and generation.get('status') not in ('failed', 'partial'):
-                raise _j.store.ConflictError('只有失败或部分完成的制作可以重试')
+                raise _j.store.ConflictError('실패했거나 일부만 완료된 제작만 다시 시도할 수 있습니다')
             if (not options.auto_start and not generation.get('auto_start')
                     and analysis.get('phase') == 'production' and plan.get('confirmed_at')
                     and plan.get('selected_goals') and plan.get('confirmed_preferences')
@@ -89,7 +89,7 @@ def inspect_project(project_id, options, url=None, browser=None, *, producer=Non
         )
         screening = phase_identity('screening')
         preparing_media = bool(url or getattr(options, 'replay_source', None) in ('twitch_archive', 'obs'))
-        state['analysis'] = {**screening, **({SCREENING_KEY: frozen(screening)} if screening else {}), 'status':'running', 'phase':'screening', 'run_id':uuid.uuid4().hex, 'message':'准备素材' if preparing_media else '快速判断适合的制作类型', 'instance':_j.store.INSTANCE, 'created_at':_j.store.now(), **({'fresh': True} if (retry or {}).get('fresh') else {})}
+        state['analysis'] = {**screening, **({SCREENING_KEY: frozen(screening)} if screening else {}), 'status':'running', 'phase':'screening', 'run_id':uuid.uuid4().hex, 'message':"미디어 준비 중" if preparing_media else "적합한 제작 유형 확인 중", 'instance':_j.store.INSTANCE, 'created_at':_j.store.now(), **({'fresh': True} if (retry or {}).get('fresh') else {})}
         state['generation'].update(_j.store.attempt_identity(state['analysis']), **carry_phase(state['analysis']), **({SCREENING_KEY: frozen(screening)} if screening else {}))
         # #419: automatic output is one generation attempt from this run; a manual retry opens the production
         # attempt now (bound at confirmation) so its retry_of survives the screening step.
@@ -130,7 +130,7 @@ def inspect_project(project_id, options, url=None, browser=None, *, producer=Non
             _j.store.remember_submission_rejection(project_id, ('analysis', state['analysis']['run_id'], 'screening'), error_code=studio_error_code(error))
             logger.warning('Studio screening dispatch failed: %s', type(error).__name__)
             _j.capture_studio_exception(error, 'dispatch')
-            message = '导入任务未能启动，请重试；原素材与已有成片已保留'
+            message = "가져오기를 시작하지 못했습니다. 다시 시도해 주세요. 원본과 기존 내보내기는 보존됩니다."
             if not previous.get('analysis'):
                 previous['analysis'] = {'status':'failed', 'phase':'screening', 'error':message}
             # This unaccepted reservation must not enter terminal history before rollback.
@@ -169,7 +169,7 @@ def _download_twitch_replay(project_id, twitch_replay, import_options=None):
     folder = _j.store.directory(project_id) / 'raw'
     folder.mkdir(parents=True, exist_ok=True)
     progress = _j.download_progress_hook(project_id)
-    _j.store.change(project_id, lambda data: data['analysis'].update(message='正在下载 Twitch 回放'))
+    _j.store.change(project_id, lambda data: data['analysis'].update(message='Twitch 다시보기를 다운로드하는 중'))
     try:
         video = twitch_replay_media.download_for_project(
             twitch_replay['video_id'],
@@ -181,12 +181,12 @@ def _download_twitch_replay(project_id, twitch_replay, import_options=None):
     except (project_cancellation.ProjectDeleted, project_cancellation.JobStopped):
         raise
     except Exception:
-        raise UserFacingError('暂时无法下载所选 Twitch 回放。请稍后重试，或从 Twitch 后台下载录像后手动导入。') from None
+        raise UserFacingError('선택한 Twitch 다시보기를 지금은 다운로드할 수 없습니다. 잠시 후 다시 시도하거나, Twitch 관리 화면에서 녹화본을 내려받아 직접 가져와 주세요.') from None
     _j._classify_landed_source(video, import_options)
     with SessionLocal() as db:
         p = db.query(Project).filter(Project.id == project_id).first()
         if not p:
-            raise FileNotFoundError('项目已删除')
+            raise FileNotFoundError('프로젝트가 삭제되었습니다')
         try:
             thumbnail = generate_project_thumbnail(project_id, video)
         except Exception:
@@ -220,7 +220,7 @@ def _prepare_obs_replay(project_id, obs_replay):
     from backend.core import project_cancellation
     from backend.services.obs import worker as obs_worker
 
-    _j.store.change(project_id, lambda data: data['analysis'].update(message='正在准备 OBS 录像'))
+    _j.store.change(project_id, lambda data: data['analysis'].update(message='OBS 녹화본을 준비하는 중'))
     obs_worker.prepare_manual_recording(
         project_id,
         obs_replay,
@@ -258,7 +258,7 @@ def _inspect(project_id, options, url, browser):
         elif (obs_replay := _j._pending_obs_replay(project_id)):
             with llm_usage.timed('download'):
                 _j._prepare_obs_replay(project_id, obs_replay)
-        _j.store.change(project_id, lambda data:(data['analysis'].pop('percent', None), data['analysis'].update(message='快速判断适合的制作类型')))
+        _j.store.change(project_id, lambda data:(data['analysis'].pop('percent', None), data['analysis'].update(message="적합한 제작 유형 확인 중")))
         plan = recommend(_j.source(project_id), options)
         try:
             _j.ensure_project_thumbnail(project_id)
@@ -333,11 +333,11 @@ def _inspect(project_id, options, url, browser):
 def _check_production_route(project_id, route, goals):
     _j = jobs_facade()
     if route == 'visual' and goals == ['content']:
-        raise UserFacingError('内容切片当前使用字幕分析，请选择字幕模式后确认')
+        raise UserFacingError('콘텐츠 분할은 현재 자막 분석을 사용합니다. 자막 모드를 선택한 뒤 확인해 주세요')
     if route == 'visual':
         from backend.services.studio import intelligence
         if not intelligence.ready():
-            raise UserFacingError('视觉模型不可用，请配置后重新确认；原素材已保留')
+            raise UserFacingError('비전 모델을 사용할 수 없습니다. 설정한 뒤 다시 확인해 주세요. 원본 소스는 보존되었습니다')
     if route == 'subtitle' or 'content' in goals:
         # Too short / no audio and no SRT: refuse before production spends any model call (RC156 #10/#11).
         # The one preflight on the confirmed subtitle route (#418 rewrite): source first, then the install
@@ -355,7 +355,7 @@ def confirm_project(project_id, body):
         state = _j.store.recover(project_id)
         plan = state.get('plan') or {}
         if plan.get('id') != body.plan_id or (state.get('analysis') or {}).get('status') != 'awaiting_confirmation':
-            raise _j.store.ConflictError('方案已变化或任务已开始，请刷新后确认')
+            raise _j.store.ConflictError('방안이 바뀌었거나 작업이 이미 시작되었습니다. 새로 고친 뒤 확인해 주세요')
         route = body.analysis_mode or plan.get('recommended_analysis', 'subtitle')
     # Run external preflight / ffprobe checks outside the global store lock so other projects stay responsive.
     _j._check_production_route(project_id, route, body.goals)
@@ -363,7 +363,7 @@ def confirm_project(project_id, body):
         state = _j.store.recover(project_id)
         plan = state.get('plan') or {}
         if plan.get('id') != body.plan_id or (state.get('analysis') or {}).get('status') != 'awaiting_confirmation':
-            raise _j.store.ConflictError('方案已变化或任务已开始，请刷新后确认')
+            raise _j.store.ConflictError('방안이 바뀌었거나 작업이 이미 시작되었습니다. 새로 고친 뒤 확인해 주세요')
         route = body.analysis_mode or plan.get('recommended_analysis', 'subtitle')
         previous = deepcopy(state)
         plan['confirmed_analysis'] = route
@@ -406,7 +406,7 @@ def _dispatch_confirmed_plan(project_id, state, previous, retry=None, parent=Non
     _j = jobs_facade()
     plan = state['plan']
     from backend.services.studio.failure_identity import phase_identity
-    state['analysis'] = {**phase_identity('production', plan, plan['selected_goals']), 'status':'running', 'phase':'production', 'run_id':uuid.uuid4().hex, 'message':'开始制作所选内容', 'instance':_j.store.INSTANCE, 'created_at':_j.store.now()}
+    state['analysis'] = {**phase_identity('production', plan, plan['selected_goals']), 'status':'running', 'phase':'production', 'run_id':uuid.uuid4().hex, 'message':"선택한 콘텐츠 제작 시작", 'instance':_j.store.INSTANCE, 'created_at':_j.store.now()}
     if isinstance(state.get('generation'), dict) and not state['generation'].get('auto_start') and state['generation'].get('status') == 'awaiting_confirmation':
         state['generation']['status'] = 'production'
     # #419: the production attempt is the backend's. A retry command left an unbound one: bind it, else open one.
@@ -430,7 +430,7 @@ def _dispatch_confirmed_plan(project_id, state, previous, retry=None, parent=Non
         # No worker accepted this confirmation. Preserve the exact plan and
         # staging state so an explicit retry can use the same plan ID.
         _j.store.write(project_id, previous, restore=True)  # rollback is not a transition
-        raise UserFacingError('制作任务未能启动，请重试确认；原素材与已有成片已保留') from None
+        raise UserFacingError("제작을 시작하지 못했습니다. 다시 확인해 주세요. 원본과 기존 영상은 보존되었습니다.") from None
 
     return state['analysis']['run_id']
 
@@ -494,7 +494,7 @@ def _produce_selected(project_id, plan, *, restore_source=None):
     started = _j.monotonic()
     succeeded_goals, failed_goals, reported = [], [], []
     result_count = 0
-    labels = {'content':'内容切片','highlight':'精彩高光','promo':'推广成片'}
+    labels = {'content':"콘텐츠 클립",'highlight':"하이라이트",'promo':"홍보 영상"}
     errors = []
     error_codes = []
     goal_errors = []
@@ -628,7 +628,7 @@ def _produce_selected(project_id, plan, *, restore_source=None):
 
                             _j.store.change(project_id, _save_content_drafts)
                         if not drafts and has_timed_clips:
-                            raise ContentPipelineFailure('ANALYZE', '没有提取到可用片段，请重试或调整片段范围。', code='timeline_empty')
+                            raise ContentPipelineFailure('ANALYZE', '사용 가능한 구간을 추출하지 못했습니다. 다시 시도하거나 구간 범위를 조정해 주세요.', code='timeline_empty')
                     if goal == 'highlight':
                         from backend.services.studio.subtitle_highlights import (
                             make_highlights,
@@ -650,9 +650,9 @@ def _produce_selected(project_id, plan, *, restore_source=None):
                     succeeded_goals.append(goal)
                     continue
                 if plan.get('confirmed_analysis', 'subtitle') != 'visual':
-                    raise UserFacingError('此确认未授权视觉分析；请重新选择处理方式')
+                    raise UserFacingError('이 확인은 비전 분석을 승인하지 않았습니다. 처리 방식을 다시 선택해 주세요')
                 if not intelligence.ready():
-                    raise UserFacingError('请先在设置中配置视觉理解模型')
+                    raise UserFacingError('먼저 설정에서 시각적 이해 모델을 구성해 주세요')
                 if visual_error is not None:
                     raise visual_error
                 if visual_degraded_to_subtitle:
@@ -695,7 +695,7 @@ def _produce_selected(project_id, plan, *, restore_source=None):
                                 project_id,
                                 type(error).__name__,
                             )
-                            stage('画面分析异常，自动切回字幕分析')
+                            stage('화면 분석에 이상이 있어 자막 분석으로 자동 전환합니다')
                             if subtitle_clips is None:
                                 subtitle_clips = _j.run_content(project_id, video)
                             visual_degraded_to_subtitle = True

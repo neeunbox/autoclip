@@ -45,7 +45,7 @@ def _scan_speakers_in_process(
     """Run cut detection and YuNet face sampling in the current process."""
     f = _framing()
     if not f.is_installed():
-        raise RuntimeError("人物识别组件未安装")
+        raise RuntimeError("인물 인식 구성 요소가 설치되지 않았습니다")
 
     def _run_in(folder: Path) -> list[dict[str, Any]]:
         scans = []
@@ -100,7 +100,7 @@ def _scan_speakers_subprocess(video: Path, scenes) -> list[dict[str, Any]]:
 
     f = _framing()
     if not f.is_installed():
-        raise RuntimeError("人物识别组件未安装")
+        raise RuntimeError("인물 인식 구성 요소가 설치되지 않았습니다")
     scene_list = list(scenes)
     total_sec = sum(max(0.0, float(s.end) - float(s.start)) for s in scene_list)
     timeout_sec = max(180.0, total_sec * 5.0 + 90.0)
@@ -131,7 +131,7 @@ def _scan_speakers_subprocess(video: Path, scenes) -> list[dict[str, Any]]:
         except subprocess.TimeoutExpired:
             raise
         if completed.returncode != 0 or not out_path.is_file():
-            raise RuntimeError(f"人物取景子进程异常退出（exit={completed.returncode}）")
+            raise RuntimeError(f"인물 프레이밍 하위 프로세스가 비정상 종료되었습니다(exit={completed.returncode})")
         raw_scans = json.loads(out_path.read_text(encoding="utf-8"))
     restored: list[dict[str, Any]] = []
     for scan in raw_scans:

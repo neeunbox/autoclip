@@ -24,21 +24,21 @@ import {
 } from './customProvider'
 
 const TYPE_LABEL: Record<ModelType, string> = {
-  language: '语言',
-  asr: '语音识别',
-  tts: '语音合成',
-  image: '图像生成',
-  music: '音乐',
-  video: '视频',
+  language: '언어',
+  asr: '음성 인식',
+  tts: '음성 합성',
+  image: '이미지 생성',
+  music: '음악',
+  video: '영상',
 }
 
 const ISSUE_COPY = {
-  name: '请填写服务商名称',
-  url: '请填写接口地址',
-  models: '请至少启用一个模型',
-  model_id: '请输入模型 ID',
-  duplicate: '该模型 ID 已在列表中。',
-  request_options: '自定义请求设置无效，请检查 JSON 和保留字段。',
+  name: '서비스 이름을 입력하세요',
+  url: 'API 엔드포인트를 입력하세요',
+  models: '모델을 하나 이상 켜세요',
+  model_id: '모델 ID를 입력하세요',
+  duplicate: '그 모델 ID는 이미 목록에 있습니다.',
+  request_options: '요청 설정이 잘못되었습니다. JSON과 예약 필드를 확인하세요.',
 } as const
 
 /**
@@ -156,58 +156,58 @@ export default function AddCustomProviderDialog({
         ...draft, name: draft.name.trim() || new URL(normalizedDraftUrl(draft.base_url)).hostname, models: [],
       })
       if (result.ok) reset()
-      else setNote(result.error || t('保存失败，请重试'))
+      else setNote(result.error || t('저장하지 못했습니다. 다시 시도하세요.'))
     } finally { matchingRef.current = false; setMatching(false) }
   }
 
   const models = visibleModels(draft, search)
   const issue = draftIssue(draft)
 
-  return <Dialog open={open} onClose={close} title={t('添加自定义服务商')}
-    description={t('自动匹配剪辑、画面理解、转写和封面模型。有云端转写时，音频会发送给这家服务商。')}
+  return <Dialog open={open} onClose={close} title={t('사용자 지정 서비스 추가')}
+    description={t('이 제공업체가 지원하는 편집, 화면 분석, 음성 인식, 표지 모델을 설정합니다. 클라우드 음성 인식 시 오디오가 이 제공업체로 전송됩니다.')}
     footer={<div className="ac-setup-foot">
-      <Btn size="sm" onClick={close}>{t('取消')}</Btn>
-      <Btn variant="cta" size="sm" disabled={!!draftUrlIssue(draft.base_url) || fetching} loading={matching} onClick={() => void auto()}>{t('一键配置模型')}</Btn>
+      <Btn size="sm" onClick={close}>{t('취소')}</Btn>
+      <Btn variant="cta" size="sm" disabled={!!draftUrlIssue(draft.base_url) || fetching} loading={matching} onClick={() => void auto()}>{t('모델 자동 설정')}</Btn>
     </div>}>
     <fieldset className="ac-model-fields ac-custom-dialog ac-rows" disabled={matching}>
-      <Row wide stack label={t('接口地址')} hint={t('OpenAI 兼容')}>
-        <input className="ac-input" aria-label={t('接口地址')} value={draft.base_url}
+      <Row wide stack label={t('API 엔드포인트')} hint={t('OpenAI 호환')}>
+        <input className="ac-input" aria-label={t('API 엔드포인트')} value={draft.base_url}
           placeholder="https://example.com/v1"
           onChange={e => editCredentials({ base_url: e.target.value })}
           onBlur={() => editCredentials({ base_url: normalizedDraftUrl(draft.base_url) || draft.base_url })} />
       </Row>
-      <Row wide stack label={t('服务密钥（API Key）')} hint={t('API 密钥仅保存在本机')}>
+      <Row wide stack label={t('서비스 키(API Key)')} hint={t('API 키는 이 기기에만 저장됩니다')}>
         <Input.Password aria-label="API Key" autoComplete="new-password" value={draft.api_key}
-          placeholder={t('sk-…（自建服务可留空）')}
+          placeholder={t('sk-… (자체 호스팅은 선택)')}
           onChange={e => editCredentials({ api_key: e.target.value })}
           onBlur={e => editCredentials({ api_key: e.target.value.trim() })} />
       </Row>
       <CustomRequestOptions value={draft} onEdit={editCredentials} />
-      <Row wide stack label={t('服务商名称')}>
-        <input className="ac-input" aria-label={t('服务商名称')} value={draft.name}
-          placeholder={t('可选')}
+      <Row wide stack label={t('서비스 이름')}>
+        <input className="ac-input" aria-label={t('서비스 이름')} value={draft.name}
+          placeholder={t('선택 사항')}
           onChange={e => setDraft({ ...draft, name: e.target.value })} />
       </Row>
-      <details className="studio-details"><summary>{t('手动选择模型')}</summary>
+      <details className="studio-details"><summary>{t('모델 직접 선택')}</summary>
       <div className="ac-custom-toolbar">
-        <Btn size="sm" loading={fetching} disabled={fetching} onClick={() => void fetchModels()}>{t('获取模型列表')}</Btn>
-        <input className="ac-input" aria-label={t('搜索模型')} value={search} placeholder={t('搜索模型')}
+        <Btn size="sm" loading={fetching} disabled={fetching} onClick={() => void fetchModels()}>{t('모델 목록 가져오기')}</Btn>
+        <input className="ac-input" aria-label={t('모델 검색')} value={search} placeholder={t('모델 검색')}
           onChange={e => setSearch(e.target.value)} />
       </div>
       <div className="ac-custom-manual">
-        <input className="ac-input" aria-label={t('模型 ID')} value={manualId} placeholder={t('模型 ID')}
+        <input className="ac-input" aria-label={t('모델 ID')} value={manualId} placeholder={t('모델 ID')}
           onChange={e => setManualId(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addManual() } }} />
-        <Btn size="sm" onClick={addManual}>{t('手动添加模型')}</Btn>
+        <Btn size="sm" onClick={addManual}>{t('모델 ID 추가')}</Btn>
       </div>
-      {fetchFailed && <div className="ac-empty"><b>{t('未能获取模型列表。可检查地址和密钥后重试，或手动添加模型 ID。')}</b></div>}
-      {!fetchFailed && !models.length && <div className="ac-empty"><b>{fetched || draft.models.length ? t('没有匹配的模型。') : t('还没有模型。先获取列表，或手动添加模型 ID。')}</b></div>}
+      {fetchFailed && <div className="ac-empty"><b>{t('모델 목록을 가져오지 못했습니다. 엔드포인트와 키를 확인한 뒤 다시 시도하거나 모델 ID를 직접 추가하세요.')}</b></div>}
+      {!fetchFailed && !models.length && <div className="ac-empty"><b>{fetched || draft.models.length ? t('맞는 모델이 없습니다.') : t('아직 모델이 없습니다. 목록을 가져오거나 모델 ID를 직접 추가하세요.')}</b></div>}
       {!!models.length && <ul className="ac-custom-models">
         {models.map(model => <ModelRow key={model.id} model={model}
           onToggle={enabled => setDraft(current => toggleModel(current, model.id, enabled))}
           onEdit={patch => setDraft(current => editModel(current, model.id, patch))} />)}
       </ul>}
-      <Btn size="sm" disabled={!!issue || fetching} onClick={submit}>{t('添加服务商')}</Btn>
+      <Btn size="sm" disabled={!!issue || fetching} onClick={submit}>{t('서비스 추가')}</Btn>
       </details>
       {note && <p className="ac-note" role="alert">{note}</p>}
     </fieldset>
@@ -229,12 +229,12 @@ function ModelRow({ model, onToggle, onEdit }: {
       </span>
     </label>
     {model.enabled && <div className="ac-custom-model-edit">
-      <Row wide label={t('显示名称')}>
-        <input className="ac-input" aria-label={t('显示名称')} value={model.display_name}
+      <Row wide label={t('표시 이름')}>
+        <input className="ac-input" aria-label={t('표시 이름')} value={model.display_name}
           placeholder={model.id} onChange={e => onEdit({ display_name: e.target.value })} />
       </Row>
-      <Row wide label={t('模型类型')}>
-        <div className="ac-choice-list ac-choice-list--wrap" role="radiogroup" aria-label={t('模型类型')}>
+      <Row wide label={t('모델 유형')}>
+        <div className="ac-choice-list ac-choice-list--wrap" role="radiogroup" aria-label={t('모델 유형')}>
           {MODEL_TYPES.map(value => (
             <button key={value} type="button" role="radio" className="ac-choice ac-choice--sm"
               aria-checked={type === value} onClick={() => onEdit({ types: [value] })}>
@@ -243,7 +243,7 @@ function ModelRow({ model, onToggle, onEdit }: {
           ))}
         </div>
       </Row>
-      <Row label={t('多模态视觉')} hint={type === 'language' ? undefined : t('仅语言模型可开启视觉。')}>
+      <Row label={t('멀티모달 시각')} hint={type === 'language' ? undefined : t('시각은 언어 모델에서만 켤 수 있습니다.')}>
         <Switch checked={model.vision} disabled={type !== 'language'} onChange={vision => onEdit({ vision })} />
       </Row>
     </div>}

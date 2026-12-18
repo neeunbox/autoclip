@@ -29,7 +29,7 @@ function loadPicker() {
 }
 function findTypeSelect(node) {
   if (!node || typeof node !== 'object') return null
-  if (node.type === 'Select' && node.props['aria-label'] === '自定义模型类型') return node
+  if (node.type === 'Select' && node.props['aria-label'] === '사용자 지정 모델 유형') return node
   const children = node.props?.children
   for (const child of Array.isArray(children) ? children.flat(5) : [children]) {
     const found = findTypeSelect(child)

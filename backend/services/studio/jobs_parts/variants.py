@@ -25,7 +25,7 @@ AUTO_RENDER_LIMIT = 10  # clips rendered automatically per import; the rest wait
 LONG_ONLY_KEY = '_long_only'
 
 
-LONG_SKIP_REASON = '素材没有足够完整的长内容'
+LONG_SKIP_REASON = "원본에 충분히 긴 완결된 구간이 없습니다"
 
 
 def _known_source_duration(video):
@@ -301,7 +301,7 @@ def _auto_generate(project_id, plan):
             if _j._is_cancelled_record(data.get('analysis')) or _j._is_cancelled_record(data.get('generation')):
                 raise project_cancellation.JobStopped(project_id)
             if not _j._still_this_run(data, attempt_id, run_id):
-                raise _j.store.ConflictError('这次制作已结束')
+                raise _j.store.ConflictError('이번 제작은 이미 종료되었습니다')
             data['drafts'].extend({**draft, 'updated_at': _j.store.now()} for draft in derived_drafts)
             if events:
                 data['events'] = events
@@ -315,7 +315,7 @@ def _auto_generate(project_id, plan):
                     _j.store.settle_attempt(
                         data,
                         kind='partial',
-                        error='只找到适合作为素材的短高光，已保存在下方片段列表中，可继续剪辑。',
+                        error="짧은 하이라이트만 찾았습니다. 아래 소스 클립 목록에서 이어서 편집할 수 있습니다.",
                         error_code='validation',
                         failure_stage='production',
                         route=_j._generation_route(data.get('plan')),
@@ -341,7 +341,7 @@ def _auto_generate(project_id, plan):
             if derived_drafts or events:
                 _j.mark_project(project_id, 'completed')
                 return
-            raise UserFacingError('只找到适合作为素材的短高光，已保存在下方片段列表中，可继续剪辑。')
+            raise UserFacingError("짧은 하이라이트만 찾았습니다. 아래 소스 클립 목록에서 이어서 편집할 수 있습니다.")
         if rescue_source:
             with suspend_clip_job_budget():
                 _j._dispatch_pending_variants(project_id)
@@ -498,7 +498,7 @@ def append_platform_variants(project_id, platforms, branding):
     freeze input, or schedule work. The route and this function are the only entry points; both stop here.
     Follow-up: 1.5.9."""
     del project_id, platforms, branding
-    raise attempts.AppendRejected('这一版还不能追加平台，请新建一个项目', 'append_platform_unavailable')
+    raise attempts.AppendRejected("이 버전에서는 플랫폼을 추가할 수 없습니다. 새 프로젝트를 만드세요.", 'append_platform_unavailable')
 
 
 def _submit_production(project_id, run_id, plan, *, attempt_id=None):
@@ -538,7 +538,7 @@ def _submit_production(project_id, run_id, plan, *, attempt_id=None):
         if type(error).__name__ == 'QuotaExhausted':
             message = _sentence('insufficient_quota')
         else:
-            message = '自动制作任务未能启动，请重试；原素材已保留'
+            message = '자동 제작 작업을 시작하지 못했습니다. 다시 시도해 주세요. 원본 소스는 보존되었습니다'
         def fail_automatic(data):
             return _j.store.settle_attempt(
                 data, kind='fail', error=message, error_code=code, failure_stage='dispatch',
@@ -569,7 +569,7 @@ def _dispatch_pending_variants(project_id):
             continue
         raw = drafts.get(variant['draft_id'])
         if not raw:
-            _j.store.change(project_id, lambda data: _j.store.settle_attempt(data, kind='reject', variant_id=expected[0], expected=expected, error='来源草稿不存在', error_code='missing_resource'))
+            _j.store.change(project_id, lambda data: _j.store.settle_attempt(data, kind='reject', variant_id=expected[0], expected=expected, error='원본 초안이 없습니다', error_code='missing_resource'))
             continue
         try:
             job = _j.export(
@@ -581,7 +581,7 @@ def _dispatch_pending_variants(project_id):
             _j.store.raise_owned_read_error(error)
             _j.capture_studio_exception(error, 'dispatch')
             code = studio_error_code(error)
-            _j.store.change(project_id, lambda data: _j.store.settle_attempt(data, kind='reject', variant_id=expected[0], expected=expected, error='这条成片任务未能启动，请重试；已有成片已保留', error_code=code))
+            _j.store.change(project_id, lambda data: _j.store.settle_attempt(data, kind='reject', variant_id=expected[0], expected=expected, error='이 완성 영상 작업을 시작하지 못했습니다. 다시 시도해 주세요. 기존 완성 영상은 보존되었습니다', error_code=code))
             continue
         _j.store.remember_render_link(project_id, expected, job['job_id'])
         _j.store.change(project_id, lambda data, expected=expected, job_id=job['job_id']: _j.store.bind_render(data, expected, job_id))
@@ -597,11 +597,11 @@ def produce_variant(project_id, variant_id):
     def start(data):
         item = next((value for value in data.get('output_variants', []) if value['id'] == variant_id), None)
         if not item:
-            raise FileNotFoundError('成片版本不存在')
+            raise FileNotFoundError('완성 영상 버전이 없습니다')
         if item.get('status') != 'on_demand':
-            raise UserFacingError('这条成片已经在生成或已完成')
+            raise UserFacingError('이 완성 영상은 이미 생성 중이거나 완료되었습니다')
         if not any(draft['id'] == item['draft_id'] for draft in data.get('drafts', [])):
-            raise FileNotFoundError('来源草稿不存在')
+            raise FileNotFoundError('원본 초안이 없습니다')
         return _j._start_preparing(data, item)
     # One locked change checks and claims: a double click must not prepare (and pay for) it twice.
     attempt_id = _j.store.change(project_id, start)
@@ -627,7 +627,7 @@ def _submit_on_demand(project_id, variant_id, attempt_id):
     except Exception as error:
         _j.store.remember_submission_rejection(project_id, ('preparation', variant_id, attempt_id), error_code=studio_error_code(error))
         _j.capture_studio_exception(error, 'dispatch')
-        message = '这条成片任务未能启动，请重试；已有成片已保留'
+        message = '이 완성 영상 작업을 시작하지 못했습니다. 다시 시도해 주세요. 기존 완성 영상은 보존되었습니다'
         code = studio_error_code(error)
         def failed(data):
             target = next(item for item in data['output_variants'] if item['id'] == variant_id)
@@ -731,7 +731,7 @@ def _produce_on_demand(project_id, variant_id):
             logger.warning('On-demand variant failed: %s', type(error).__name__)
             _j.capture_studio_exception(error, 'production')
             code = studio_error_code(error)
-            message = str(error) if isinstance(error, JobDurationExceeded) else '这条成片准备失败，请重试'
+            message = str(error) if isinstance(error, JobDurationExceeded) else '이 완성 영상 준비에 실패했습니다. 다시 시도해 주세요'
 
             def failed(data):
                 target = next((item for item in data.get('output_variants', []) if item['id'] == variant_id), None)
@@ -758,7 +758,7 @@ def _retry_parent(data, parent_attempt_id):
         latest = max(settled, key=lambda a: a.get('sequence', 0), default=None)
         parent_attempt_id = latest['attempt_id'] if latest and latest['state'] in attempts.RETRYABLE_PARENT else None
     if attempts.current(data) and not attempts.unbound(attempts.current(data)):
-        raise attempts.RetryRejected('上一次重试还没结束，请稍后再试')
+        raise attempts.RetryRejected('지난 재시도가 아직 끝나지 않았습니다. 잠시 후 다시 시도해 주세요')
     return attempts.check_parent(data, parent_attempt_id)
 
 
@@ -818,14 +818,14 @@ def retry_failed_variants(project_id, retry=None):
             return again.get('run_id'), [item for item in state.get('output_variants', []) if item.get('redone_by_attempt') == again.get('attempt_id')]
     candidates = _j.resumable_failed_variants(state)
     if not candidates:
-        raise UserFacingError('没有可继续渲染的未完成版本')
+        raise UserFacingError('이어서 렌더링할 미완료 버전이 없습니다')
     candidate_ids = [item['id'] for item in candidates]
 
     def update(data):
         draft_ids = {d.get('id') for d in (data.get('drafts') or []) if isinstance(d, dict) and d.get('id')}
         targets = [item for item in data.get('output_variants', []) if item.get('id') in candidate_ids and item.get('status') in ('failed', 'cancelled') and item.get('draft_id') in draft_ids]
         if not targets:
-            raise UserFacingError('没有可继续渲染的未完成版本')
+            raise UserFacingError('이어서 렌더링할 미완료 버전이 없습니다')
         receipt = _j._variant_attempt(data, retry, targets[0])
         for extra in targets[1:]:
             attempts.inherit_plan(receipt, data, extra)
@@ -851,7 +851,7 @@ def retry_failed_variants(project_id, retry=None):
             'status': 'running',
             'phase': 'rendering',
             'run_id': receipt['run_id'],
-            'message': '正在继续渲染未完成的成片',
+            'message': '미완료 완성 영상을 이어서 렌더링하는 중',
             'instance': _j.store.INSTANCE,
             'created_at': _j.store.now(),
         }
@@ -873,17 +873,17 @@ def retry_variant(project_id, variant_id, retry=None):
         return next(item for item in state['output_variants'] if item['id'] == variant_id)
     variant = next((item for item in state.get('output_variants', []) if item['id'] == variant_id), None)
     if not variant:
-        raise FileNotFoundError('成片版本不存在')
+        raise FileNotFoundError('완성 영상 버전이 없습니다')
     if variant.get('status') not in ('failed', 'cancelled'):
-        raise UserFacingError('只有失败的成片版本可以重试')
+        raise UserFacingError('실패한 완성 영상 버전만 다시 시도할 수 있습니다')
     raw = next((item for item in state.get('drafts', []) if item['id'] == variant['draft_id']), None)
     if not raw:
-        raise FileNotFoundError('来源草稿不存在')
+        raise FileNotFoundError('원본 초안이 없습니다')
     if variant.get('needs_prepare'):
         def prepare(data):
             item = next(value for value in data['output_variants'] if value['id'] == variant_id)
             if item.get('status') not in ('failed', 'cancelled'):
-                raise UserFacingError('只有失败的成片版本可以重试')
+                raise UserFacingError('실패한 완성 영상 버전만 다시 시도할 수 있습니다')
             receipt = _j._variant_attempt(data, retry, item)
             data['analysis'] = {**_j.store.attempt_identity(data.get('analysis'), data.get('generation')), **_j._carried_progress(data.get('analysis')), 'status': 'running', 'phase': 'rendering', 'run_id': receipt['run_id'], 'message': _j.RETRYING_VARIANT_MESSAGE, 'instance': _j.store.INSTANCE, 'created_at': _j.store.now()}
             return _j._start_preparing(data, item)
@@ -893,7 +893,7 @@ def retry_variant(project_id, variant_id, retry=None):
     def update(data):
         item = next(value for value in data['output_variants'] if value['id'] == variant_id)
         if item.get('status') not in ('failed', 'cancelled'):
-            raise UserFacingError('只有失败的成片版本可以重试')
+            raise UserFacingError('실패한 완성 영상 버전만 다시 시도할 수 있습니다')
         item.update(status='queued', render_attempt_id=uuid.uuid4().hex)
         item.pop('render_dispatch_claimed', None)
         item.pop('render_dispatch_instance', None)

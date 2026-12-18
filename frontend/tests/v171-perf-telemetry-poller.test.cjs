@@ -403,7 +403,7 @@ test('SettingsPage keeps AIModelSettings mounted in hidden div across tab switch
 
     // Switch to App tab -> AIModelSettings stays mounted (hidden=true) and receives active=false
     const navButtons = [...host.querySelectorAll('.ac-settings-nav button')]
-    const appTabBtn = navButtons.find((b) => b.textContent === '应用')
+    const appTabBtn = navButtons.find((b) => b.textContent === '앱')
     const aiTabBtn = navButtons.find((b) => b.textContent === 'settings.providers.nav')
     assert.ok(appTabBtn && aiTabBtn)
     await act(async () => {

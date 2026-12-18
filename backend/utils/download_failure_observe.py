@@ -14,8 +14,8 @@ FILE_LOCKED_CODE = 'file_locked'
 # Shown for a download-stage ``connection`` (timeout, DNS, reset). Not the model-service
 # sentence: that one stays on failure_messages['connection'] for model calls. This string
 # is also the i18n key in all eight frontend locales.
-INGEST_CONNECTION_MESSAGE = '下载视频时网络超时或中断。请检查网络后重试，或换一个视频链接。'
-# 4120 不是 412：状态码后面必须是词边界。
+INGEST_CONNECTION_MESSAGE = "동영상 다운로드가 시간 초과되었거나 네트워크가 끊겼습니다. 네트워크를 확인한 뒤 다시 시도하거나 다른 동영상 링크로 바꾸세요."
+# 4120은 412가 아닙니다: 상태 코드 뒤에는 반드시 단어 경계가 와야 합니다.
 _BLOCKED_HTTP_ERROR = re.compile(r'\bhttp error (403|412|429)\b')
 _ACCESS_BLOCKED = re.compile(
     r"sign in to confirm you.?re not a bot"

@@ -323,7 +323,7 @@ def test_new_upstream_hints_translated_in_all_20_locales():
         catalog = json.loads((locales_dir / f"{lang}.json").read_text(encoding="utf-8"))
         for key in (upstream_errors.LOCAL_OOM_HINT, upstream_errors.GEO_BLOCKED_HINT):
             assert key in catalog and isinstance(catalog[key], str) and catalog[key].strip(), (lang, key)
-            if lang != "zh":
+            if lang not in ("zh", "ko"):
                 assert catalog[key] != key, f"{lang} left {key!r} untranslated"
 
 
@@ -344,7 +344,7 @@ def test_upstream_errors_failover_and_user_hints(monkeypatch, tmp_path):
     geo = upstream_errors.classify_upstream_error(400, geo_body)
     assert geo.error_type is upstream_errors.UpstreamErrorType.PERMISSION_DENIED
     assert geo.retryable is False
-    assert "地区" in geo.hint_key
+    assert "지역" in geo.hint_key
 
     # 3. Gemini 400 API key not valid -> INVALID_KEY.
     bad_key = upstream_errors.classify_upstream_error(
@@ -358,7 +358,7 @@ def test_upstream_errors_failover_and_user_hints(monkeypatch, tmp_path):
     oom_body = {"error": {"message": "model requires more system memory (9.3 GiB) than is available (5.1 GiB)"}}
     oom = upstream_errors.classify_upstream_error(500, oom_body)
     assert oom.retryable is False
-    assert "内存" in oom.hint_key
+    assert "메모리" in oom.hint_key
 
     doc = ai.ModelSettings(
         connections=[

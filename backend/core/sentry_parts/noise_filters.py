@@ -56,7 +56,7 @@ def _sentry():
 
 
 def _import_monitoring_fields(event: dict, hint: Optional[dict]) -> tuple[Optional[str], Optional[list[str]]]:
-    """缺字幕 / 缺密钥要单独归组。"""
+    """자막 누락 / 키 누락은 따로 분류해야 한다."""
     try:
         from backend.pipeline.import_errors import (
             fingerprint_for_import_kind,
@@ -64,7 +64,7 @@ def _import_monitoring_fields(event: dict, hint: Optional[dict]) -> tuple[Option
             kind_of_exception,
         )
     except Exception:
-        logger.debug("导入失败分类不可用", exc_info=True)
+        logger.debug("가져오기 실패 분류를 사용할 수 없습니다", exc_info=True)
         return None, None
 
     kind = None

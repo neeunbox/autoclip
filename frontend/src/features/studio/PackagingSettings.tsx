@@ -9,8 +9,8 @@ const TITLE_MAX: Partial<Record<Packaging['audience_language'], number>> = {
   zh: 12, 'zh-Hant': 12, en: 36, ja: 16, fa: 36, ko: 20, th: 28, hi: 32,
 }
 const STYLES: Record<Packaging['template'], { value: NonNullable<Packaging['style']>; label: string }[]> = {
-  interview_zh: [{ value: 'classic', label: '经典' }, { value: 'boxed', label: '字幕条' }, { value: 'spotlight', label: '聚焦' }],
-  podcast_en: [{ value: 'pop', label: '跳字' }, { value: 'boxed', label: '字幕条' }, { value: 'cinematic', label: '电影感' }],
+  interview_zh: [{ value: 'classic', label: '클래식' }, { value: 'boxed', label: '자막 바' }, { value: 'spotlight', label: '포커스' }],
+  podcast_en: [{ value: 'pop', label: '단어 팝' }, { value: 'boxed', label: '자막 바' }, { value: 'cinematic', label: '시네마틱' }],
 }
 
 /**
@@ -45,29 +45,29 @@ export default function PackagingSettings({ draft, patch }: { draft: Draft; patc
   }
   const styleOptions = STYLES[packaging.template as keyof typeof STYLES]
   return <>
-    <Row stack label={t('模板')} hint={t('字幕、名牌和版式由模板按发布平台自动生成。')}>
+    <Row stack label={t('模板')} hint={t('자막, 이름표, 레이아웃은 선택한 플랫폼에 맞춰 템플릿이 자동으로 만듭니다.')}>
       <span className="studio-muted">{packagingLabel(packaging)}{fallbackHint ? ` · ${fallbackHint}` : ''}</span>
     </Row>
-    {styleOptions && styleOptions.length > 0 && <Row stack label={t('样式')} hint={t('改变字幕与动效的风格，版式和配色保持一致。')}>
-      <Segmented size="sm" ariaLabel={t('样式')} value={packaging.style ?? styleOptions[0].value}
+    {styleOptions && styleOptions.length > 0 && <Row stack label={t('스타일')} hint={t('자막과 모션의 느낌을 바꿉니다. 레이아웃과 색상은 그대로입니다.')}>
+      <Segmented size="sm" ariaLabel={t('스타일')} value={packaging.style ?? styleOptions[0].value}
         options={styleOptions.map(option => ({ value: option.value, label: t(option.label) }))}
         onChange={value => update({ style: value as Packaging['style'] })} />
     </Row>}
-    <Row stack label={t('标题')} hint={packaging.template === 'interview_zh' ? t('整条视频顶部显示，第二行为强调色。') : t('开头约 3 秒显示。')}>
-      {lines.map((line, index) => <input key={index} className="ac-input" aria-label={t('标题第 {{n}} 行', { n: index + 1 })} maxLength={max}
-        value={line} placeholder={index === 0 ? t('第一行') : t('第二行（可选）')} onChange={e => setLine(index, e.target.value)} />)}
+    <Row stack label={t('标题')} hint={packaging.template === 'interview_zh' ? t('영상 내내 위쪽에 표시되며 두 번째 줄은 강조색입니다.') : t('처음 약 3초 동안 표시됩니다.')}>
+      {lines.map((line, index) => <input key={index} className="ac-input" aria-label={t('제목 {{n}}번째 줄', { n: index + 1 })} maxLength={max}
+        value={line} placeholder={index === 0 ? t('첫째 줄') : t('둘째 줄 (선택)')} onChange={e => setLine(index, e.target.value)} />)}
     </Row>
-    <Row label={t('字幕')} hint={t('关闭后成片不压字幕，标题和名牌保留。')}>
-      <Switch size="small" checked={packaging.captions_enabled !== false} onChange={checked => update({ captions_enabled: checked })} aria-label={t('字幕')} />
+    <Row label={t('자막')} hint={t('끄면 자막을 입히지 않습니다. 제목과 이름표는 유지됩니다.')}>
+      <Switch size="small" checked={packaging.captions_enabled !== false} onChange={checked => update({ captions_enabled: checked })} aria-label={t('자막')} />
     </Row>
-    <Row label={t('画面标题/片头')} hint={t('关闭后隐藏画面中的片头标题卡与顶部大标题。')}>
-      <Switch size="small" checked={packaging.title_enabled !== false} onChange={checked => update({ title_enabled: checked })} aria-label={t('画面标题/片头')} />
+    <Row label={t('화면 제목 / 오프닝')} hint={t('끄면 영상의 오프닝 타이틀 카드와 상단 제목을 숨깁니다.')}>
+      <Switch size="small" checked={packaging.title_enabled !== false} onChange={checked => update({ title_enabled: checked })} aria-label={t('화면 제목 / 오프닝')} />
     </Row>
-    {(Boolean(packaging.issue) || packaging.issue_enabled === false || (packaging.template as string) === 'editorial') && <Row label={t('原频道/出处')} hint={t('关闭后隐藏画面中的原频道名与出处标注。')}>
-      <Switch size="small" checked={packaging.issue_enabled !== false} onChange={checked => update({ issue_enabled: checked })} aria-label={t('原频道/出处')} />
+    {(Boolean(packaging.issue) || packaging.issue_enabled === false || (packaging.template as string) === 'editorial') && <Row label={t('원본 채널/출처')} hint={t('끄면 영상 내 원본 채널 이름과 출처 표기를 숨깁니다.')}>
+      <Switch size="small" checked={packaging.issue_enabled !== false} onChange={checked => update({ issue_enabled: checked })} aria-label={t('원본 채널/출처')} />
     </Row>}
-    {packaging.template === 'interview_zh' && <Row label={t('评论标签')} hint={t('在关键句出现的编辑点评。')}>
-      <Switch size="small" checked={packaging.tags_enabled} disabled={!packaging.tags.length} onChange={checked => update({ tags_enabled: checked })} aria-label={t('评论标签')} />
+    {packaging.template === 'interview_zh' && <Row label={t('코멘트 태그')} hint={t('핵심 문장에 뜨는 짧은 편집 코멘트입니다.')}>
+      <Switch size="small" checked={packaging.tags_enabled} disabled={!packaging.tags.length} onChange={checked => update({ tags_enabled: checked })} aria-label={t('코멘트 태그')} />
     </Row>}
   </>
 }

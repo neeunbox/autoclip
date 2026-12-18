@@ -95,7 +95,7 @@ test('AIModelSettings hides global savebar in ProviderDetail/zero-config, priori
     'utf8',
   )
   assert.doesNotMatch(firstRunSrc, /choice === 'other' && <p className="ac-note"><button[^>]*goSettings/)
-  assert.match(firstRunSrc, /onClick=\{goSettings\}>\{t\('去设置选择其他服务商'\)\}/)
+  assert.match(firstRunSrc, /onClick=\{goSettings\}>\{t\('설정에서 다른 서비스 선택'\)\}/)
 
   const localesDir = path.join(__dirname, '../src/i18n/locales')
   const localeFiles = fs.readdirSync(localesDir).filter(f => f.endsWith('.json'))

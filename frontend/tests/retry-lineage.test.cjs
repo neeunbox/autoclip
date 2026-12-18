@@ -55,13 +55,13 @@ test('1.5.7 retry_of only from the Retry button and only when the previous attem
 test('1.5.7 failed-state action per code: user-cause codes get 「去设置」, whisper gates open install, everything else keeps Retry', () => {
   const fs = require('node:fs')
   const fa = loadTs(path.resolve(__dirname, '../src/features/studio/failureAction.ts'))
-  const settings = { authentication: 'API Key 无效或已过期，请到设置里更新后再试', llm_auth_invalid: 'API Key 无效或已过期，请到设置里更新后再试', invalid_key: 'API Key 无效或已过期，请到设置里更新后再试', insufficient_quota: '余额或令牌额度不足，请充值或更换令牌后再试。', llm_not_configured: '还没有配置可用的模型，请先到设置里添加' }
+  const settings = { authentication: 'API 키가 잘못되었거나 만료되었습니다. 설정에서 업데이트한 뒤 다시 시도하세요.', llm_auth_invalid: 'API 키가 잘못되었거나 만료되었습니다. 설정에서 업데이트한 뒤 다시 시도하세요.', invalid_key: 'API 키가 잘못되었거나 만료되었습니다. 설정에서 업데이트한 뒤 다시 시도하세요.', insufficient_quota: '잔액 또는 토큰 한도가 부족합니다. 충전하거나 토큰을 교체한 뒤 다시 시도하세요.', llm_not_configured: '사용 가능한 모델이 아직 설정되지 않았습니다. 먼저 설정에서 추가하세요.' }
   for (const [code, reason] of Object.entries(settings)) {
     // 1.5.9 3B: insufficient_quota locks bare retry → settings CTA labelled 核对余额并测试连接
     if (code === 'insufficient_quota') {
       assert.deepEqual(
         { ...fa.failureAction(code) },
-        { kind: 'settings', reason, destination: '/settings?section=analysis', label: '核对余额并测试连接' },
+        { kind: 'settings', reason, destination: '/settings?section=analysis', label: '잔액 확인 및 연결 테스트' },
         code,
       )
       continue
@@ -93,7 +93,7 @@ test('1.5.7 failed-state action per code: user-cause codes get 「去设置」, 
   // reasons + button copy in all 8 locales
   for (const lang of ['zh', 'zh-TW', 'en', 'ja', 'ko', 'es', 'pt', 'ru', 'fr', 'id', 'tr', 'vi', 'de', 'it', 'pl', 'th', 'nl', 'uk', 'hi', 'ar']) {
     const data = JSON.parse(fs.readFileSync(path.resolve(__dirname, `../src/i18n/locales/${lang}.json`), 'utf8'))
-    for (const key of ['去设置', '继续制作', '安装转写', ...new Set([...Object.values(settings), '当前令牌没有该模型的权限，请到服务商控制台勾选模型或更换分组。'])]) assert.ok(data[key], `${lang}: ${key}`)
+    for (const key of ['去设置', '계속 만들기', '전사 설치', ...new Set([...Object.values(settings), '이 토큰에는 해당 모델 권한이 없습니다. 제공업체 콘솔에서 모델을 선택하거나 그룹을 바꾸세요.'])]) assert.ok(data[key], `${lang}: ${key}`)
   }
   // UI wiring: rendered behaviour (FailureActions) is covered in studio-results-status
 })

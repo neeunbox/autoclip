@@ -23,19 +23,19 @@ PROBE_TIMEOUT = 20.0
 LOCAL_PROBE_TIMEOUT = 45.0
 
 # E6: local model server (Ollama / LM Studio) not running -> connection refused on a local URL.
-LOCAL_SERVICE_DOWN_HINT_KEY = '连不上本机模型服务。请先启动 Ollama（或 LM Studio），确认地址和端口正确后再点测试。'
+LOCAL_SERVICE_DOWN_HINT_KEY = "로컬 모델 서비스에 연결할 수 없습니다. 먼저 Ollama(또는 LM Studio)를 실행하고 주소와 포트를 확인한 뒤 다시 테스트를 누르세요."
 # D2: selected name absent from a successful /models list. Non-blocking; also the i18n key.
-MODEL_NOT_LISTED_WARNING = '这个模型名不在服务器的模型列表里。请改选列表中已有的模型，否则后面生成时可能会失败。'
-VISION_BLOCK_MESSAGE = '画面理解使用的模型不能看图。请到「设置 → 服务商与模型」换一个能看图的模型后再生成。'
+MODEL_NOT_LISTED_WARNING = "이 모델 이름은 서버의 모델 목록에 없습니다. 목록에 있는 모델을 고르세요. 그렇지 않으면 이후 생성에 실패할 수 있습니다."
+VISION_BLOCK_MESSAGE = "화면 이해에 쓰는 모델은 이미지를 볼 수 없습니다. ‘설정 → 서비스 제공자 및 모델’에서 이미지를 볼 수 있는 모델로 바꾼 뒤 생성하세요."
 
 # Local capability miss: an image/T2I id bound to the analysis (or vision) slot.
 IMAGE_MODEL_IN_ANALYSIS = 'image_model_in_analysis'
 # Fixed twenty-locale i18n key — never embed a model id (that would break non-zh locales).
-IMAGE_MODEL_IN_ANALYSIS_HINT = '该模型是生图模型，只能用于封面，不能做分析。'
+IMAGE_MODEL_IN_ANALYSIS_HINT = "이 모델은 표지용 이미지 모델이며 분석에는 쓸 수 없습니다."
 
 # Local capability miss: model answered HTTP 200 but could not return valid structured JSON.
 JSON_INCOMPATIBLE = 'json_incompatible'
-JSON_INCOMPATIBLE_HINT = '当前模型未能稳定返回结构化 JSON，建议一键切换为推荐模型后再生成。'
+JSON_INCOMPATIBLE_HINT = "이 모델은 구조화된 JSON을 안정적으로 반환하지 못했습니다. 생성 전에 추천 모델로 전환해 주세요."
 PROBE_JSON_PROMPT = 'Reply with ONLY valid JSON: {"ok":true}'
 
 

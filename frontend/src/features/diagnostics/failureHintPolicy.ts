@@ -9,8 +9,8 @@ export type TaskOrigin = 'file' | 'link' | 'unknown'
 export type HintKind = 'on' | 'off'
 
 export const HINT_COPY: Record<HintKind, string> = {
-  on: '我们会收集本次错误信息，帮助改善体验，可在设置中关闭。',
-  off: '这次不会自动发送内容。可以在设置中打开。',
+  on: '이번 오류 정보를 모아 경험을 개선합니다. 설정에서 끌 수 있습니다.',
+  off: '이번에는 자동으로 보내지 않습니다. 설정에서 켤 수 있습니다.',
 }
 
 type ConsentLike = { diagnostics?: boolean; media?: boolean; unreadable?: boolean }

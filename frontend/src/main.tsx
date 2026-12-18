@@ -19,17 +19,17 @@ import { installDomTranslationGuard } from './utils/domTranslationGuard'
 import { initSentry, setAnonymousUser } from './desktop/sentry'
 import './index.css'
 
-// 必须在 React 挂载前装好：浏览器网页翻译会移动文本节点，否则 React 更新时整页崩（#100）
+// React 마운트 전에 설치해야 함: 브라우저 웹페이지 번역이 텍스트 노드를 옮겨서, 그러지 않으면 React 업데이트 시 페이지 전체가 깨짐(#100)
 installDomTranslationGuard()
 
 initSentry()
 registerSentryUserSync(setAnonymousUser)
-// 初始化产品分析 / 埋点（无 key 时自动 no-op，不发任何网络请求）
+// 제품 분석 / 이벤트 추적 초기화(키가 없으면 자동 no-op, 네트워크 요청을 보내지 않음)
 initAnalytics()
-// 注册全局属性 + 上报启动/安装/更新事件
+// 전역 속성 등록 + 시작/설치/업데이트 이벤트 보고
 void trackLaunch()
 
-// 配置dayjs插件
+// dayjs 플러그인 설정
 dayjs.extend(relativeTime)
 dayjs.extend(timezone)
 dayjs.extend(utc)
@@ -118,7 +118,7 @@ i18n.on('languageChanged', () => {
 })
 
 function Root() {
-  // 统一在根节点接入错误边界，避免运行时异常导致白屏
+  // 루트 노드에서 오류 경계를 통합 적용해, 런타임 예외로 흰 화면이 되는 것을 방지
   return (
     <ErrorBoundary showDetails={import.meta.env.DEV}>
       <App />

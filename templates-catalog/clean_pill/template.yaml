@@ -1,6 +1,6 @@
 id: clean_pill
 version: 2
-name: { zh: "白瓷胶囊", en: "Porcelain Pill" }
+name: { zh: "白瓷胶囊", en: "Porcelain Pill", locales: {ko: "화이트 캡슐"}}
 fit:
   formats: {vlog: 1.0, sit_down_interview: 0.9, podcast_studio: 0.9, keynote_stage: 0.8}
   needs_face: true
@@ -38,7 +38,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: "极简白底黑字胶囊字幕 + 零干扰干净画幅，适合科技、效率与创始人深度口播", en: "Minimal crisp white pill captions with zero visual clutter for tech, founder & productivity shorts"}
+  desc: {zh: "极简白底黑字胶囊字幕 + 零干扰干净画幅，适合科技、效率与创始人深度口播", en: "Minimal crisp white pill captions with zero visual clutter for tech, founder & productivity shorts", locales: {ko: "미니멀한 흰 바탕 검정 글씨 캡슐 자막 + 방해 요소 없는 깔끔한 화면으로, 테크·생산성·창업자 심층 말하기 영상에 알맞습니다"}}
   tags: [knowledge, minimal, productivity, interview, viral]
   category: knowledge
   order: 46
@@ -49,10 +49,10 @@ variables:
   - key: accent_color
     kind: color
     default: "#FFFFFF"
-    label: {zh: "主色", en: "Accent"}
+    label: {zh: "主色", en: "Accent", locales: {ko: "강조색"}}
   - key: font_scale
     kind: select
     default: "M"
     options: ["S", "M", "L"]
-    label: {zh: "字号", en: "Size"}
+    label: {zh: "字号", en: "Size", locales: {ko: "글자 크기"}}
 qa: {}

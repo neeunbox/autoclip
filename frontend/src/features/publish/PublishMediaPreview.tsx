@@ -22,13 +22,13 @@ export default function PublishMediaPreview({
   onDownload,
 }: PublishMediaPreviewProps) {
   return (
-    <section className="publish-media" aria-label={t('视频预览')}>
+    <section className="publish-media" aria-label={t('동영상 미리보기')}>
       <video
         key={clipId}
         controls
         playsInline
         preload="metadata"
-        aria-label={clipTitle || t('视频预览')}
+        aria-label={clipTitle || t('동영상 미리보기')}
         src={projectApi.getClipVideoUrl(projectId, clipId)}
         poster={coverImage || undefined}
       />

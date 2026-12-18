@@ -20,13 +20,13 @@ WHISPER_POLL_SEC = 0.25
 WHISPER_WORKER_STARTUP_TIMEOUT_SEC = 180.0
 
 WHISPER_TIMEOUT_MESSAGE = (
-    "本地语音转写已超过时间上限，已停止。"
-    "请缩短视频，或到「设置 → 默认模型 → 语音转字幕」改用更小的模型后重试。"
+    "로컬 음성 전사가 시간 제한을 넘어 중지되었습니다. "
+    "영상을 줄이거나 「설정 → 기본 모델 → 음성을 자막으로」에서 더 작은 모델로 바꾼 뒤 다시 시도하세요."
 )
 
 WHISPER_WORKER_CRASH_MESSAGE = (
-    "本地 Whisper 转写进程意外退出（可能因内存不足或底层组件异常）。"
-    "请到「设置 → 默认模型 → 语音转字幕」改用更小的模型（如 tiny/base）重试，或切换到本地 SenseVoice / 云端转写。"
+    "로컬 Whisper 전사 프로세스가 예기치 않게 종료되었습니다(메모리 부족이나 하위 구성 요소 오류일 수 있습니다). "
+    "「설정 → 기본 모델 → 음성을 자막으로」에서 더 작은 모델(예: tiny/base)로 바꿔 다시 시도하거나 로컬 SenseVoice / 클라우드 전사로 전환하세요."
 )
 
 _WHISPER_WORKER_SCRIPT = Path(__file__).resolve().parents[2] / "services" / "whisper_worker.py"
@@ -247,7 +247,7 @@ def _fail_whisper_clock(clock: _WhisperClock) -> None:
         clock.announced = True
         clock.cancelled = True
     if first:
-        logger.warning("本地 Whisper 转写超过时间上限（%.0f 秒），已停止", clock.seconds)
+        logger.warning("로컬 Whisper 전사가 시간 상한(%.0f초)을 넘어 중지했습니다", clock.seconds)
     raise SpeechRecognitionError(WHISPER_TIMEOUT_MESSAGE)
 
 

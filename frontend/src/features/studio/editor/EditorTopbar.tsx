@@ -123,13 +123,13 @@ export default function EditorTopbar({
       <div className="studio-wb-topbar-left">
         <button type="button" className="studio-wb-back" onClick={onBackOverview}>
           <Icon.Back size={14} />
-          <span>{t('项目')}</span>
+          <span>{t('프로젝트')}</span>
         </button>
         <span className="studio-wb-divider" aria-hidden="true" />
         {editingTitle ? (
           <input
             className="studio-wb-title-input"
-            aria-label={t('成片名称')}
+            aria-label={t('영상 이름')}
             maxLength={200}
             autoFocus
             value={titleDraft}
@@ -144,7 +144,7 @@ export default function EditorTopbar({
           <button
             type="button"
             className="studio-wb-title-btn"
-            title={t('成片名称')}
+            title={t('영상 이름')}
             onClick={() => setEditingTitle(true)}
           >
             <span className="studio-wb-project-title">{draft.title}</span>
@@ -154,7 +154,7 @@ export default function EditorTopbar({
         <button
           type="button"
           className="studio-wb-save-btn"
-          title={saveStatus === 'dirty' || saveStatus === 'error' ? t('保存草稿') : undefined}
+          title={saveStatus === 'dirty' || saveStatus === 'error' ? t('초안 저장') : undefined}
           onClick={() => { if (saveStatus === 'dirty' || saveStatus === 'error') onSaveNow() }}
         >
           <span className="studio-wb-save-pill">
@@ -188,8 +188,8 @@ export default function EditorTopbar({
         <button
           type="button"
           className="studio-wb-icon-btn"
-          aria-label={theme === 'dark' ? t('切换为浅色外观') : t('切换为深色外观')}
-          title={theme === 'dark' ? t('浅色') : t('深色')}
+          aria-label={theme === 'dark' ? t('밝은 테마로 전환') : t('어두운 테마로 전환')}
+          title={theme === 'dark' ? t('밝게') : t('어둡게')}
           onClick={toggleTheme}
         >
           {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
@@ -216,13 +216,13 @@ export default function EditorTopbar({
               onExportMp4()
             }}
           >
-            {exportBusy ? t('正在导出…') : t('导出 MP4')}
+            {exportBusy ? t('내보내는 중…') : t('MP4 내보내기')}
           </button>
           {(nleEnabled || onExportCleanSource) && (
             <button
               type="button"
               className="ac-btn ac-btn--sm ac-btn--cta studio-wb-export-caret"
-              aria-label={t('更多导出方式')}
+              aria-label={t('다른 내보내기 방식')}
               aria-expanded={menuOpen}
               disabled={!!busy || exportBusy}
               onClick={() => setMenuOpen(v => !v)}
@@ -238,8 +238,8 @@ export default function EditorTopbar({
                 className="studio-wb-export-item"
                 onClick={() => { setMenuOpen(false); onExportMp4() }}
               >
-                <b>{t('导出并保存 MP4')}</b>
-                <span>{t('渲染最新修改并直接保存到本地')}</span>
+                <b>{t('MP4 내보내고 저장')}</b>
+                <span>{t('최신 수정 내용을 렌더링해 바로 로컬에 저장합니다')}</span>
               </button>
               {onExportCleanSource && (
                 <>
@@ -265,7 +265,7 @@ export default function EditorTopbar({
                     onClick={() => { setMenuOpen(false); onExportNle() }}
                   >
                     <b>{t('studio.nle.modeNle')}</b>
-                    <span>{t('剪映 / CapCut / Final Cut / Premiere / DaVinci')}</span>
+                    <span>{t('Jianying / CapCut / Final Cut / Premiere / DaVinci')}</span>
                   </button>
                 </>
               )}

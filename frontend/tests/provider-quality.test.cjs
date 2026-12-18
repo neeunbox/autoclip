@@ -81,9 +81,9 @@ test('quality labels and caveats exist in all eight locales', () => {
     'settings.providers.quality.latency.over_20m',
     'settings.providers.caveat.gemini_free_rpm',
     'settings.providers.caveat.openai_network',
-    '建议先连接 {{name}}',
-    '连接 {{name}}',
-    '把 API 密钥粘贴到下方即可。',
+    '{{name}}부터 연결해 보세요',
+    '{{name}} 연결',
+    '아래에 API 키를 붙여 넣으세요.',
   ]
   for (const lang of langs) {
     const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../src/i18n/locales', `${lang}.json`), 'utf8'))

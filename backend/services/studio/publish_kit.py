@@ -150,7 +150,7 @@ def _title_ok(image: bytes, lines: list[str]) -> bool | None:
         from backend.services.studio.vision_settings import effective
         with llm_usage.stage('cover_check'):
             answer = intelligence.vision_call([
-                {'type': 'text', 'text': '读出这张封面上的全部显示文案，保留标点、重复和额外文字，原样返回，只返回 JSON：{"text":"..."}'},
+                {'type': 'text', 'text': '이 커버에 표시된 모든 문구를 읽어, 문장부호와 반복·추가된 글자까지 그대로 반환하세요. JSON만 반환하세요: {"text":"..."}'},
                 {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + base64.b64encode(image).decode()}}],
                 {**effective(), 'quick_screening': True}) or {}
     except Exception:  # noqa: BLE001
@@ -250,7 +250,7 @@ def _redesign(
     prior = "" if reuse else old.get("design", {}).get("composition_intent", "")
     ctx = cover_planner.context(proposed, strategy_id, size, opts, locked=locked, previous=prior)
     if source.get("allow_alternate_frame") is False and (opts.change_frame or opts.frame_time is not None):
-        raise ValueError("本次封面已锁定参考帧")
+        raise ValueError("이번 커버는 기준 프레임이 고정되어 있습니다")
     if opts.frame_time is not None:
         from backend.services.publish_export import find_source_video
 
@@ -263,7 +263,7 @@ def _redesign(
                 kind="saved_frame",
                 asset_id="legacy",
                 source_timestamp_sec=None,
-                selection_reason="现有发布包参考帧",
+                selection_reason="기존 게시 패키지 참고 프레임",
             )
     else:
         source = {}
@@ -282,7 +282,7 @@ def _redesign(
                 kind="export_frame",
                 asset_id=job_id,
                 source_timestamp_sec=at,
-                selection_reason="从已导出的当前成片截取",
+                selection_reason="이미 내보낸 현재 완성본에서 캡처",
             )
     brief = cb.plan(
         frame,

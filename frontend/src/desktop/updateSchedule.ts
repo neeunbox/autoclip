@@ -1,4 +1,4 @@
-/** 自动检查的节流、提醒限频，以及下载进度、更新说明摘要。不依赖 Tauri。 */
+/** 자동 확인의 스로틀링, 알림 빈도 제한, 그리고 다운로드 진행률과 업데이트 설명 요약. Tauri에 의존하지 않는다. */
 
 export const UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000
 export const LAST_CHECK_KEY = 'autoclip.updater.lastCheckAt'
@@ -21,7 +21,7 @@ export function writeRemindersEnabled(storage: Writer, enabled: boolean): void {
   storage.setItem(REMINDERS_ENABLED_KEY, enabled ? 'true' : 'false')
 }
 
-/** 同一个新版本 24 小时内最多提醒一次；不同版本可以当天再提醒。关闭开关后不再提醒。 */
+/** 같은 새 버전은 24시간 안에 한 번만 알리고, 다른 버전은 같은 날 다시 알릴 수 있다. 스위치를 끄면 더 이상 알리지 않는다. */
 export function shouldRemind(
   storage: Reader,
   version: string,
@@ -41,7 +41,7 @@ export function rememberReminder(storage: Writer, version: string, now: number):
   storage.setItem(LAST_REMINDED_AT_KEY, String(now))
 }
 
-/** 有项目正在制作/渲染时延后弹出更新提醒与重启安装，避免中途重启后端造成中断。 */
+/** 프로젝트를 제작/렌더링 중이면 업데이트 알림과 재시작 설치를 미뤄, 도중에 백엔드를 재시작해 중단되는 일을 막는다. */
 export function shouldDeferUpdatePrompt(activeRuns: number): boolean {
   return activeRuns > 0
 }
@@ -78,7 +78,7 @@ export function applyDownloadEvent(
   return snap
 }
 
-/** 更新说明只留一两句可读的正文，给右下角提示用。 */
+/** 업데이트 설명은 읽기 쉬운 본문 한두 문장만 남겨 우측 하단 알림에 쓴다. */
 export function previewNotes(body: string | null | undefined, max = 180): string {
   if (!body) return ''
   const text = body

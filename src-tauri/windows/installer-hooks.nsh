@@ -1,33 +1,33 @@
-; AutoClip NSIS 钩子（tauri.windows.conf.json → bundle.windows.nsis.installerHooks）
+; AutoClip NSIS 훅 (tauri.windows.conf.json → bundle.windows.nsis.installerHooks)
 ;
-; 覆盖安装 / 卸载前，结束安装目录里残留的 python.exe、ffmpeg.exe、ffprobe.exe。
-; 1.4.0 及更早的版本没有 Job Object，主程序退出后后端进程树可能还活着，
-; 占着 resources\python\*.pyd，安装器就会报「无法打开要写入的文件 _asyncio.pyd」（#224）。
-; 新版的 Job Object 只对新版本运行时生效，执行升级的是用户手上的旧版，所以要在安装器里兜底。
+; 덮어쓰기 설치 / 제거 전에 설치 폴더에 남아 있는 python.exe, ffmpeg.exe, ffprobe.exe를 종료합니다.
+; 1.4.0 및 이전 버전에는 Job Object가 없어서, 메인 프로그램이 종료된 뒤에도 백엔드 프로세스 트리가 살아 있을 수 있습니다.
+; 이 프로세스가 resources\python\*.pyd를 붙잡고 있으면 설치 프로그램이 「_asyncio.pyd 파일을 쓰기 위해 열 수 없습니다」 오류를 냅니다 (#224).
+; 새 버전의 Job Object는 새 버전 런타임에서만 동작하고, 업그레이드를 실행하는 쪽은 사용자 손에 있는 이전 버전이므로 설치 프로그램에서 보완해야 합니다.
 ;
-; 只按可执行文件路径匹配安装目录，不会误杀用户自己的 Python / ffmpeg。
-; 安装目录通过环境变量传给 PowerShell，避免路径里的特殊字符被 PowerShell 解析。
-; NSIS 字符串用反引号包裹；$$ 在 NSIS 里是字面量 $。
+; 설치 폴더의 실행 파일 경로만 대조하므로 사용자가 따로 쓰는 Python / ffmpeg는 잘못 종료하지 않습니다.
+; 설치 폴더는 환경 변수로 PowerShell에 넘겨, 경로의 특수 문자가 PowerShell에 의해 해석되는 일을 막습니다.
+; NSIS 문자열은 백틱으로 감쌉니다. $$는 NSIS에서 리터럴 $입니다.
 
 !macro AUTOCLIP_KILL_BUNDLED_PROCESSES
   System::Call 'Kernel32::SetEnvironmentVariable(t "AUTOCLIP_INSTDIR", t "$INSTDIR")i'
   nsExec::ExecToLog `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$$root = [IO.Path]::GetFullPath($$env:AUTOCLIP_INSTDIR).TrimEnd([char]92) + [char]92; Get-CimInstance Win32_Process | Where-Object { $$_.ExecutablePath -and $$_.ExecutablePath.StartsWith($$root, [StringComparison]::OrdinalIgnoreCase) -and @('python.exe','pythonw.exe','ffmpeg.exe','ffprobe.exe') -contains $$_.Name.ToLower() } | ForEach-Object { Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue }"`
   Pop $0
-  ; 给系统一点时间释放文件句柄
+  ; 시스템이 파일 핸들을 해제할 시간을 조금 줍니다
   Sleep 800
 !macroend
 
-; Tauri 模板先调 PREINSTALL / PREUNINSTALL 钩子，再查主程序是否在运行（CheckIfAppIsRunning）。
-; 钩子如果先杀后端，主程序又结束不了（用户在弹窗点取消，或静默安装时 Restart Manager
-; 结束不了另一个会话里的主程序 → Abort），就会留下「界面还在、后端已死」的应用（RC156 Win QA #4）。
-; 所以钩子里先确认主程序已退出，再清理残留进程。模板随后那次检查找不到进程，不起作用。
-; CheckIfAppIsRunning 来自模板的 utils.nsh（已在钩子之前 include），标签按插入行号区分，可重复插入。
+; Tauri 템플릿은 PREINSTALL / PREUNINSTALL 훅을 먼저 호출한 뒤 메인 프로그램 실행 여부(CheckIfAppIsRunning)를 확인합니다.
+; 훅이 백엔드를 먼저 종료했는데 메인 프로그램이 종료되지 않으면(사용자가 팝업에서 취소하거나, 무인 설치에서 Restart Manager가
+; 다른 세션의 메인 프로그램을 종료하지 못해 Abort되는 경우) 「UI는 남아 있고 백엔드는 죽은」 앱이 남습니다 (RC156 Win QA #4).
+; 그래서 훅에서 메인 프로그램이 종료되었는지 먼저 확인한 뒤 잔류 프로세스를 정리합니다. 이어지는 템플릿의 검사는 프로세스를 찾지 못하므로 아무 일도 하지 않습니다.
+; CheckIfAppIsRunning은 템플릿의 utils.nsh에서 오며(훅보다 먼저 include됨), 레이블은 삽입 줄 번호로 구분되므로 여러 번 삽입해도 됩니다.
 
-; 覆盖安装只会写入本版的文件，从不清理目录：旧版有、新版删掉的后端源码和 Python 依赖会一直留在
-; resources\backend 与 resources\python\Lib\site-packages 里，可能被 import 或造成版本错配
-; （RC156 Win QA #2）。确认主程序已退出、残留进程已结束后，清理这两个目录，随后由模板写入本版文件。
-; 只删安装目录下的后端源码与打包依赖：用户数据（项目、设置、日志、Whisper 运行时和模型）在
-; %APPDATA%\AutoClip，不受影响；保留 resources\python 根目录本身避免 #224 的核心 DLL/pyd 占用风险。
+; 덮어쓰기 설치는 이번 버전의 파일만 쓰고 폴더를 정리하지 않습니다. 이전 버전에는 있고 새 버전에서 삭제된 백엔드 소스와 Python 의존성이
+; resources\backend와 resources\python\Lib\site-packages에 계속 남아 import되거나 버전 불일치를 일으킬 수 있습니다
+; (RC156 Win QA #2). 메인 프로그램이 종료되고 잔류 프로세스가 정리된 것을 확인한 뒤 이 두 폴더를 정리하고, 이어서 템플릿이 이번 버전의 파일을 씁니다.
+; 설치 폴더 아래의 백엔드 소스와 번들 의존성만 삭제합니다. 사용자 데이터(프로젝트, 설정, 로그, Whisper 런타임과 모델)는
+; %APPDATA%\AutoClip에 있어 영향이 없습니다. resources\python 루트 폴더 자체는 #224의 핵심 DLL/pyd 점유 위험을 피하려고 남겨 둡니다.
 !macro AUTOCLIP_REMOVE_OLD_BACKEND
   ${If} "$INSTDIR" != ""
   ${AndIf} ${FileExists} "$INSTDIR\resources\backend\*.*"
@@ -50,18 +50,18 @@
   !insertmacro AUTOCLIP_KILL_BUNDLED_PROCESSES
 !macroend
 
-; 卸载时删除用户数据（RC156 Win QA #15）。模板的「删除应用数据」勾选框只删
-; $APPDATA\com.autoclip.desktop 和 $LOCALAPPDATA\com.autoclip.desktop（WebView 数据），
-; 项目、设置、API 密钥所在的 %APPDATA%\AutoClip 一直留着，与隐私说明不符。
-; 静默 /DELETEAPPDATA 不经过模板的勾选框分支，过去只删 %APPDATA%\AutoClip，WebView 数据留着
-; （RC156 Win QA #24）。所以这里删除与图形界面勾选时相同的三个目录；勾选时模板已删过的两个
-; 目录在这里已不存在，FileExists 不成立，什么也不做。
-; 破坏性操作，条件全部满足才删，而且只删这三个固定目录（不用通配符，不碰上级目录）：
-;   - 不是更新：模板的 /UPDATE（$UpdateMode = 1）一律不删；
-;   - 不是安装器发起的「安装前卸载」：用户自己运行的卸载程序会先把自己复制到 %TEMP% 再运行，
-;     安装器则带 _?= 原地运行（$EXEDIR = $INSTDIR），这种升级卸载一律不删；
-;   - 图形界面：只看用户是否勾选（默认不勾选，不勾选就保留数据）；
-;   - 静默（/S）或被动（/P）卸载：勾选框不出现，只有显式传入 /DELETEAPPDATA 才删。
+; 제거할 때 사용자 데이터를 삭제합니다 (RC156 Win QA #15). 템플릿의 「앱 데이터 삭제」 체크박스는
+; $APPDATA\com.autoclip.desktop 과 $LOCALAPPDATA\com.autoclip.desktop (WebView 데이터)만 지우고,
+; 프로젝트, 설정, API 키가 있는 %APPDATA%\AutoClip은 계속 남아 개인정보 안내와 맞지 않았습니다.
+; 무인 /DELETEAPPDATA는 템플릿의 체크박스 분기를 거치지 않아 지금까지 %APPDATA%\AutoClip만 지우고 WebView 데이터는 남겼습니다
+; (RC156 Win QA #24). 그래서 여기서는 그래픽 화면에서 체크했을 때와 같은 세 폴더를 삭제합니다. 체크했을 때 템플릿이 이미 지운 두 폴더는
+; 여기서는 이미 없으므로 FileExists가 성립하지 않아 아무 일도 하지 않습니다.
+; 파괴적인 동작이므로 모든 조건이 충족될 때만 삭제하며, 고정된 세 폴더만 지웁니다 (와일드카드를 쓰지 않고 상위 폴더도 건드리지 않음):
+;   - 업데이트가 아닐 것: 템플릿의 /UPDATE ($UpdateMode = 1)는 항상 삭제하지 않습니다.
+;   - 설치 프로그램이 시작한 「설치 전 제거」가 아닐 것: 사용자가 직접 실행한 제거 프로그램은 먼저 자신을 %TEMP%로 복사한 뒤 실행하고,
+;     설치 프로그램은 _?= 로 제자리에서 실행하므로($EXEDIR = $INSTDIR) 이런 업그레이드 제거는 항상 삭제하지 않습니다.
+;   - 그래픽 화면: 사용자가 체크했는지만 봅니다 (기본은 체크 해제이며, 체크하지 않으면 데이터를 보존).
+;   - 무인(/S) 또는 수동(/P) 제거: 체크박스가 나타나지 않으므로 /DELETEAPPDATA를 명시적으로 전달해야만 삭제합니다.
 !macro AUTOCLIP_DELETE_USER_DATA
   Push $R8
   Push $R9
@@ -100,15 +100,15 @@
   Pop $R8
 !macroend
 
-; 卸载后安装目录删不干净（RC156 Win QA #23）：内置 Python 运行时写出的字节码（例如
-; resources\python\Lib\encodings\__pycache__\gbk.cpython-313.pyc）不在安装清单里，模板只按清单
-; Delete 文件、再对每级目录做非递归 RMDir，于是整条 resources\python\... 目录链和安装目录都留下。
-; 模板删完清单里的文件之后，这三个目录里剩下的只可能是运行时生成的文件，整目录删除；
-; 随后只对 resources 和安装目录本身做非递归 RMDir（里面有别的东西就保留）。
-;   - 只动 $INSTDIR\resources 下的三个打包目录（与 tauri.windows.conf.json 的 resources 一致），
-;     不用通配符，不碰 %APPDATA% / %LOCALAPPDATA%；
-;   - 更新（/UPDATE）和安装器发起的「安装前卸载」（$EXEDIR = $INSTDIR）不做：随后就要原地装新版，
-;     resources\python 有 #224 的文件占用风险，PREINSTALL 只清 resources\backend。
+; 제거 후 설치 폴더가 깨끗이 지워지지 않는 문제 (RC156 Win QA #23): 내장 Python 런타임이 만든 바이트코드(예:
+; resources\python\Lib\encodings\__pycache__\gbk.cpython-313.pyc)는 설치 목록에 없어, 템플릿은 목록의 파일만
+; Delete하고 각 단계 폴더에 비재귀 RMDir만 하므로 resources\python\... 폴더 체인과 설치 폴더가 남습니다.
+; 템플릿이 목록의 파일을 지운 뒤 이 세 폴더에 남는 것은 런타임이 만든 파일뿐이므로 폴더째 삭제하고,
+; 이어서 resources와 설치 폴더 자체에만 비재귀 RMDir를 실행합니다 (안에 다른 것이 있으면 보존).
+;   - $INSTDIR\resources 아래의 번들 폴더 세 개만 건드립니다 (tauri.windows.conf.json의 resources와 일치).
+;     와일드카드를 쓰지 않고 %APPDATA% / %LOCALAPPDATA%도 건드리지 않습니다.
+;   - 업데이트(/UPDATE)와 설치 프로그램이 시작한 「설치 전 제거」($EXEDIR = $INSTDIR)에서는 하지 않습니다. 곧바로 제자리에 새 버전을 설치하며,
+;     resources\python에는 #224의 파일 점유 위험이 있으므로 PREINSTALL은 resources\backend만 정리합니다.
 !macro AUTOCLIP_REMOVE_INSTALL_LEFTOVERS
   ${If} $UpdateMode <> 1
   ${AndIf} "$EXEDIR" != "$INSTDIR"
@@ -127,6 +127,6 @@
   !insertmacro AUTOCLIP_REMOVE_INSTALL_LEFTOVERS
 !macroend
 
-; 卸载确认页顶部说明：默认保留数据，勾选才会永久删除（文字在 windows/lang/*.nsh）。
-; 钩子在模板的页面定义之前被 include，MUI_UNPAGE_CONFIRM 插入时读取并清除这个定义。
+; 제거 확인 페이지 상단 설명: 기본은 데이터 보존이며, 체크해야 영구 삭제됩니다 (문구는 windows/lang/*.nsh).
+; 훅은 템플릿의 페이지 정의보다 먼저 include되며, MUI_UNPAGE_CONFIRM이 삽입될 때 이 정의를 읽고 지웁니다.
 !define MUI_UNCONFIRMPAGE_TEXT_TOP "$(autoclipUninstallNote)"

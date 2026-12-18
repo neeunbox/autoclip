@@ -113,7 +113,7 @@ def test_tier1_concat_called_process_error_recovers_via_tier2_with_valid_mp4(tmp
     assert v_streams[0]['pix_fmt'] == 'yuv420p'
     assert float(probe['format']['duration']) >= 1.5
     assert any('Render fallback ladder tier=2 succeeded' in rec.message for rec in caplog.records)
-    assert '复杂渲染失败，已自动降级为兼容模式成片' in result['warnings']
+    assert '복잡한 렌더링에 실패하여 호환 모드 완성 영상으로 자동 전환했습니다' in result['warnings']
 
 
 def test_disk_full_and_cancellation_never_enter_tier2(tmp_path, monkeypatch):

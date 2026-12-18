@@ -72,7 +72,7 @@ def test_hints_are_translated_in_all_eight_locales(key):
     for file in files:
         value = json.loads(file.read_text(encoding='utf-8')).get(key)
         assert value, f'{file.name} lacks {key}'
-        if file.stem != 'zh':
+        if file.stem != 'ko':
             assert value != key, file.name
 
 

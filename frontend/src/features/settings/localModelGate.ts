@@ -43,7 +43,7 @@ export function localModelSizeLabel(
     const rounded = Number.isInteger(params) ? String(params) : String(params)
     parts.push(`${rounded}B`)
   } else if (provider === 'lmstudio') {
-    parts.push('未知')
+    parts.push('알 수 없음')
   }
   if (typeof model.context_tokens === 'number') {
     const k = model.context_tokens >= 1024
@@ -59,9 +59,9 @@ export function localModelSizeLabel(
 }
 
 export function localAnalysisWarnCopy(): string {
-  return '大概率解析失败，不建议做分析'
+  return '파싱 실패 가능성이 높아 분석에 권장하지 않습니다'
 }
 
 export function localRecommendCopy(): string {
-  return '推荐 qwen2.5:7b / 14b（中文）或 llama3.1:8b'
+  return '권장: qwen2.5:7b / 14b(중국어) 또는 llama3.1:8b'
 }

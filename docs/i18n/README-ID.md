@@ -55,7 +55,7 @@ Klik tangkapan layar atau “Putar” untuk menonton klip lengkapnya. Label baha
 <table width="100%">
 <tr>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/gates-ezra/01.mp4?v=2026-10-01g"><img src="../images/demos/gates-ezra-01.jpg" width="180" alt="Bill Gates — AI测试时竟会装傻？"></a><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/gates-ezra/01.mp4?v=2026-10-01g"><img src="../images/demos/gates-ezra-01.jpg" width="180" alt="Bill Gates — AI pura-pura bodoh saat diuji?"></a><br>
 <strong>Bill Gates</strong><br>
 Wawancara · Douyin · Mandarin<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/gates-ezra/01.mp4?v=2026-10-01g">▶ Putar 1:01</a> · <a href="https://www.youtube.com/watch?v=A_156w0aYtU">Sumber</a>
@@ -67,7 +67,7 @@ Wawancara · Shorts · Inggris<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/ai-labs-debate/01.mp4?v=2026-10-01g">▶ Putar 1:25</a> · <a href="https://www.youtube.com/watch?v=OhOmLqR5nN4">Sumber</a>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/robbins-36months/01.mp4?v=2026-10-01g"><img src="../images/demos/robbins-36months-01.jpg" width="180" alt="Tony Robbins — 风险极小，回报极大？"></a><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/robbins-36months/01.mp4?v=2026-10-01g"><img src="../images/demos/robbins-36months-01.jpg" width="180" alt="Tony Robbins — Risiko sangat kecil, imbal hasil sangat besar?"></a><br>
 <strong>Tony Robbins</strong><br>
 Podcast layar penuh · Douyin · Mandarin<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/robbins-36months/01.mp4?v=2026-10-01g">▶ Putar 1:45</a> · <a href="https://www.youtube.com/watch?v=DuRcrbP3kag">Sumber</a>
@@ -86,13 +86,13 @@ Podcast layar penuh · Shorts · Inggris<br>
 <table width="100%">
 <tr>
 <td align="center" valign="top" width="50%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-tongliya/01.mp4?v=2026-10-01g"><img src="../images/demos/luyu-tongliya-01.jpg" width="360" alt="佟丽娅 × 鲁豫 — 舞蹈是我骨子里的东西"></a><br>
-<strong>佟丽娅 × 鲁豫</strong><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-tongliya/01.mp4?v=2026-10-01g"><img src="../images/demos/luyu-tongliya-01.jpg" width="360" alt="Tong Liya × Lu Yu — Menari sudah mendarah daging dalam diri saya"></a><br>
+<strong>Tong Liya × Lu Yu</strong><br>
 Pembingkaian asli · Bilibili · Mandarin<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-tongliya/01.mp4?v=2026-10-01g">▶ Putar 1:41</a> · <a href="https://www.bilibili.com/video/BV1qheu6kEFV/">Sumber</a>
 </td>
 <td align="center" valign="top" width="50%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/altman-uses-ai/01.mp4?v=2026-10-01g"><img src="../images/demos/altman-uses-ai-01.jpg" width="360" alt="Sam Altman — AI是文艺复兴，还是工业革命？"></a><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/altman-uses-ai/01.mp4?v=2026-10-01g"><img src="../images/demos/altman-uses-ai-01.jpg" width="360" alt="Sam Altman — AI: Renaisans atau Revolusi Industri?"></a><br>
 <strong>Sam Altman</strong><br>
 Pembingkaian asli · Bilibili · Mandarin<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/altman-uses-ai/01.mp4?v=2026-10-01g">▶ Putar 2:02</a> · <a href="https://www.youtube.com/watch?v=jZh55CQwSh8">Sumber</a>
@@ -112,14 +112,14 @@ Podcast layar penuh · TikTok · Inggris<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/neumann-doac/01.mp4?v=2026-10-01g">▶ Putar 0:59</a> · <a href="https://www.youtube.com/watch?v=IQ4JVWdj4Q0">Sumber</a>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-xiaoqi/02.mp4?v=2026-10-01g"><img src="../images/demos/luyu-xiaoqi-02.jpg" width="180" alt="小奇 × 鲁豫 — 想证明自己，又怕被注视"></a><br>
-<strong>小奇 × 鲁豫</strong><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-xiaoqi/02.mp4?v=2026-10-01g"><img src="../images/demos/luyu-xiaoqi-02.jpg" width="180" alt="Xiao Qi × Lu Yu — Ingin membuktikan diri, tetapi takut diperhatikan"></a><br>
+<strong>Xiao Qi × Lu Yu</strong><br>
 Wawancara · Douyin · Mandarin<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-xiaoqi/02.mp4?v=2026-10-01g">▶ Putar 0:50</a> · <a href="https://www.bilibili.com/video/BV1ighy6AEPz/">Sumber</a>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-guokeyu/01.mp4?v=2026-10-01g"><img src="../images/demos/luyu-guokeyu-01.jpg" width="180" alt="郭柯宇 × 鲁豫 — 演员的快感在创作过程 不在结果"></a><br>
-<strong>郭柯宇 × 鲁豫</strong><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-guokeyu/01.mp4?v=2026-10-01g"><img src="../images/demos/luyu-guokeyu-01.jpg" width="180" alt="Guo Keyu × Lu Yu — Kenikmatan aktor ada pada proses berkarya, bukan hasilnya"></a><br>
+<strong>Guo Keyu × Lu Yu</strong><br>
 Wawancara · Douyin · Mandarin<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-guokeyu/01.mp4?v=2026-10-01g">▶ Putar 1:11</a> · <a href="https://www.bilibili.com/video/BV1LDYV6HEXR/">Sumber</a>
 </td>
@@ -132,25 +132,25 @@ Podcast layar penuh · TikTok · Inggris<br>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/tim-luoyonghao/01.mp4?v=2026-10-01g"><img src="../images/demos/tim-luoyonghao-01.jpg" width="180" alt="TIM × 罗永浩 — 红得快的网红 糊得更快"></a><br>
-<strong>TIM × 罗永浩</strong><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/tim-luoyonghao/01.mp4?v=2026-10-01g"><img src="../images/demos/tim-luoyonghao-01.jpg" width="180" alt="TIM × Luo Yonghao — Influencer yang cepat viral, lebih cepat lagi meredup"></a><br>
+<strong>TIM × Luo Yonghao</strong><br>
 Wawancara · Douyin · Mandarin<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/tim-luoyonghao/01.mp4?v=2026-10-01g">▶ Putar 1:05</a> · <a href="https://www.bilibili.com/video/BV1B5xkzPEhx/">Sumber</a>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/jensen-dwarkesh/01.mp4?v=2026-10-01g"><img src="../images/demos/jensen-dwarkesh-01.jpg" width="180" alt="Jensen Huang — AI是五层蛋糕 能源才是底层"></a><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/jensen-dwarkesh/01.mp4?v=2026-10-01g"><img src="../images/demos/jensen-dwarkesh-01.jpg" width="180" alt="Jensen Huang — AI adalah kue lima lapis, energi adalah lapisan dasarnya"></a><br>
 <strong>Jensen Huang</strong><br>
 Wawancara · Xiaohongshu · Mandarin<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/jensen-dwarkesh/01.mp4?v=2026-10-01g">▶ Putar 1:17</a> · <a href="https://www.youtube.com/watch?v=Hrbq66XqtCo">Sumber</a>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/karpathy-dwarkesh/01.mp4?v=2026-10-01g"><img src="../images/demos/karpathy-dwarkesh-01.jpg" width="180" alt="Andrej Karpathy — AI还不能当实习生用 因认知能力严重不足"></a><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/karpathy-dwarkesh/01.mp4?v=2026-10-01g"><img src="../images/demos/karpathy-dwarkesh-01.jpg" width="180" alt="Andrej Karpathy — AI belum bisa dipakai sebagai pekerja magang karena kemampuan kognitifnya sangat kurang"></a><br>
 <strong>Andrej Karpathy</strong><br>
 Wawancara · Douyin · Mandarin<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/karpathy-dwarkesh/01.mp4?v=2026-10-01g">▶ Putar 0:43</a> · <a href="https://www.youtube.com/watch?v=lXUZvyajciY">Sumber</a>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/apple-a20/01.mp4?v=2026-10-01g"><img src="../images/demos/apple-a20-01.jpg" width="180" alt="A20 Pro — 苹果芯片不是拼乐高"></a><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/apple-a20/01.mp4?v=2026-10-01g"><img src="../images/demos/apple-a20-01.jpg" width="180" alt="A20 Pro — Chip Apple bukan sekadar merakit LEGO"></a><br>
 <strong>A20 Pro</strong><br>
 Wawancara · Xiaohongshu · Mandarin<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/apple-a20/01.mp4?v=2026-10-01g">▶ Putar 2:00</a> · <a href="https://www.bilibili.com/video/BV1e4Y96FEaJ/">Sumber</a>
@@ -158,7 +158,7 @@ Wawancara · Xiaohongshu · Mandarin<br>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/stallone-nyt/01.mp4?v=2026-10-01g"><img src="../images/demos/stallone-nyt-01.jpg" width="180" alt="Sylvester Stallone — 60岁写《洛奇》 是向衰老宣战"></a><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/stallone-nyt/01.mp4?v=2026-10-01g"><img src="../images/demos/stallone-nyt-01.jpg" width="180" alt="Sylvester Stallone — Menulis "Rocky" di usia 60 adalah deklarasi perang melawan penuaan"></a><br>
 <strong>Sylvester Stallone</strong><br>
 Wawancara · Douyin · Mandarin<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/stallone-nyt/01.mp4?v=2026-10-01g">▶ Putar 1:39</a> · <a href="https://www.youtube.com/watch?v=ccs-B_nTfZs">Sumber</a>
@@ -229,7 +229,7 @@ Pemotongan dan rendering berjalan di komputer Anda. Analisis cloud mengirimkan t
 
 1. **Instal.** Unduh dari [Releases](https://github.com/zhouxiaoka/autoclip/releases/latest). macOS Apple Silicon: `.dmg` (sudah ditandatangani Apple Developer ID & dinotarisasi Apple — seret ke Applications lalu klik dua kali untuk membuka langsung). Windows 10 / 11 x64: `-setup.exe` (jika Windows SmartScreen muncul, pilih More info → Run anyway). Python dan FFmpeg sudah disertakan di dalam paket.
 2. **Konfigurasi model.** Pilih penyedia dan masukkan kunci API-nya, pilih model analisis yang tersedia, uji koneksi, lalu simpan. Untuk model lokal, jalankan Ollama / LM Studio dan muat model terlebih dahulu.
-3. **Lihat contoh, lalu gunakan video Anda sendiri.** Saat layar utama belum memiliki proyek, klik “用示例项目看看效果” (Lihat proyek contoh). Ini tidak memerlukan kunci API; contohnya sudah ada di dalam pemasang. Setelah itu, gunakan wawancara atau podcast Anda sendiri dan pilih tata letak vertikal. Jika sumber tidak memiliki takarir, atau Whisper lokal gagal terinstal atau terlalu lambat, buka Settings → Default models → “Speech to subtitles” lalu alihkan ke transkripsi cloud Bailian (`qwen-audio-3.1-asr-flash`, sekitar 0,1 yuan per jam audio; biaya sebenarnya sesuai tagihan Alibaba Cloud). Audio akan diunggah ke cloud. Jika impor terblokir, klik “Use cloud transcription instead”. Instalasi lokal pertama mengunduh sekitar 220 MB, sekitar 15 menit pada jaringan yang lambat.
+3. **Lihat contoh, lalu gunakan video Anda sendiri.** Saat layar utama belum memiliki proyek, klik “Lihat proyek contoh” (“用示例项目看看效果”). Ini tidak memerlukan kunci API; contohnya sudah ada di dalam pemasang. Setelah itu, gunakan wawancara atau podcast Anda sendiri dan pilih tata letak vertikal. Jika sumber tidak memiliki takarir, atau Whisper lokal gagal terinstal atau terlalu lambat, buka Settings → Default models → “Speech to subtitles” lalu alihkan ke transkripsi cloud Bailian (`qwen-audio-3.1-asr-flash`, sekitar 0,1 yuan per jam audio; biaya sebenarnya sesuai tagihan Alibaba Cloud). Audio akan diunggah ke cloud. Jika impor terblokir, klik “Use cloud transcription instead”. Instalasi lokal pertama mengunduh sekitar 220 MB, sekitar 15 menit pada jaringan yang lambat.
 4. **Tinjau dan unduh.** Periksa takarir, pembingkaian, dan kelengkapan konten, lalu simpan paket publikasi atau hubungkan akun untuk memublikasikan. Hasilkan alternatif sesuai permintaan saat Anda membutuhkan lebih banyak klip.
 
 Tidak tersedia build desktop untuk Intel Mac. Intel Mac dan Linux menggunakan Docker atau CLI. Build macOS (Apple Silicon) telah ditandatangani Apple Developer ID & dinotarisasi Apple; pemasang Windows x64 saat ini belum ditandatangani (penandatanganan kode Windows dilacak di [#119](https://github.com/zhouxiaoka/autoclip/issues/119)), sehingga Windows SmartScreen atau heuristik antivirus dapat menampilkan peringatan pada build Windows baru. Setiap paket dibangun secara publik di GitHub Actions (`Desktop Build`) dan disertai `build-provenance.json` agar Anda dapat memverifikasi hash SHA-256 sebelum dijalankan (lihat [Code Signing](../CODE_SIGNING.md)). Lihat [panduan instalasi](../USER_INSTALLATION_GUIDE.en.md) dan [Rilis terbaru](https://github.com/zhouxiaoka/autoclip/releases/latest).

@@ -61,18 +61,18 @@ test('X1 diagnose panel shows four readiness rows, the failure, one suggestion a
   const html = renderToStaticMarkup(React.createElement(panel.default, {
     open: true,
     onClose() {},
-    info: { error_code: 'timeout', failure_stage: 'analyze', error: '模型响应超时，请检查服务和网络后重试；本地模型请确认服务仍在运行。' },
+    info: { error_code: 'timeout', failure_stage: 'analyze', error: '모델 응답 시간이 초과되었습니다. 서비스와 네트워크를 확인한 뒤 다시 시도하세요. 로컬 모델은 서비스가 계속 실행 중인지 확인하세요.' },
     onSettings: destination => settings.push(destination),
     readiness: { analysis_mode: 'auto', ready: false, checks: { analysis: { ok: false, code: 'not_configured', repair: 'settings_ai' } } },
   }))
-  assert.match(html, /看看哪里不对/)
-  assert.match(html, /分析模型 · 还没准备好/)
-  assert.match(html, /转写 · 还在确认/)
-  assert.match(html, /画面理解 · 还在确认/)
-  assert.match(html, /视频处理 · 还在确认/)
+  assert.match(html, /어디가 잘못됐는지 보기/)
+  assert.match(html, /분석 모델 · 아직 준비되지 않음/)
+  assert.match(html, /转写 · 확인 중/)
+  assert.match(html, /화면 이해 · 확인 중/)
+  assert.match(html, /영상 처리 · 확인 중/)
   assert.match(html, /分析：/)
-  assert.match(html, /换模型重试/)
-  assert.match(html, /用示例视频试一次/)
+  assert.match(html, /다른 모델로 다시 시도/)
+  assert.match(html, /예시 영상으로 한 번 해 보기/)
   assert.match(html, /同一类错误已经连续出现/)
   assert.equal(html.includes('studio-error-raw'), false)
   const vendor = 'Traceback (most recent call last):\n' + 'provider internal '.repeat(30)
@@ -80,14 +80,14 @@ test('X1 diagnose panel shows four readiness rows, the failure, one suggestion a
     open: true,
     onClose() {},
     info: { error_code: 'timeout', failure_stage: 'analyze', error: vendor },
-    reason: '模型响应超时，请检查服务和网络后重试；本地模型请确认服务仍在运行。',
+    reason: '모델 응답 시간이 초과되었습니다. 서비스와 네트워크를 확인한 뒤 다시 시도하세요. 로컬 모델은 서비스가 계속 실행 중인지 확인하세요.',
     onSettings() {},
     readiness: null,
   }))
   assert.match(detailed, /分析：模型响应超时/)
   assert.match(detailed, /studio-error-raw">Traceback \(most recent call last\):/)
   assert.equal((detailed.match(/provider internal/g) || []).length, 30)
-  assert.equal(panel.detailBeyond('模型响应超时，请检查服务和网络后重试；本地模型请确认服务仍在运行。', vendor).includes('Traceback'), true)
+  assert.equal(panel.detailBeyond('모델 응답 시간이 초과되었습니다. 서비스와 네트워크를 확인한 뒤 다시 시도하세요. 로컬 모델은 서비스가 계속 실행 중인지 확인하세요.', vendor).includes('Traceback'), true)
   assert.equal(panel.detailBeyond(vendor, vendor), '')
   const source = fs.readFileSync(path.resolve(__dirname, '../src/features/studio/DiagnosePanel.tsx'), 'utf8')
   assert.match(source, /openExample/)

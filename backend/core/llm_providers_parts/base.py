@@ -13,18 +13,18 @@ def _lp():
 
 
 class ProviderType(Enum):
-    """模型提供商类型"""
+    """모델 제공자 유형"""
 
-    DASHSCOPE = "dashscope"  # 阿里通义千问
+    DASHSCOPE = "dashscope"  # 알리바바 통의천문
     OPENAI = "openai"  # OpenAI
-    CHATGPT_SUBSCRIPTION = "chatgpt_subscription"  # Sign in with ChatGPT 订阅
+    CHATGPT_SUBSCRIPTION = "chatgpt_subscription"  # Sign in with ChatGPT 구독
     GEMINI = "gemini"  # Google Gemini
-    SILICONFLOW = "siliconflow"  # 硅基流动
+    SILICONFLOW = "siliconflow"  # SiliconFlow(硅基流动)
 
 
 @dataclass
 class ModelInfo:
-    """模型信息"""
+    """모델 정보"""
 
     name: str
     display_name: str
@@ -36,7 +36,7 @@ class ModelInfo:
 
 @dataclass
 class LLMResponse:
-    """LLM响应"""
+    """LLM 응답"""
 
     content: str
     usage: Optional[Dict[str, Any]] = None
@@ -45,7 +45,7 @@ class LLMResponse:
 
 
 def _catalog_model_infos(provider_type: ProviderType) -> List[ModelInfo]:
-    """从 model_catalog 的内置名单生成 ModelInfo，避免各 provider 再手写一份过期列表。"""
+    """model_catalog의 내장 목록에서 ModelInfo를 생성하여, 각 provider가 오래된 목록을 따로 손으로 쓰지 않게 한다."""
     from backend.core.model_catalog import curated_models
 
     return [
@@ -55,7 +55,7 @@ def _catalog_model_infos(provider_type: ProviderType) -> List[ModelInfo]:
 
 
 class LLMProvider(ABC):
-    """LLM提供商抽象基类"""
+    """LLM 제공자 추상 기반 클래스"""
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -120,17 +120,17 @@ class LLMProvider(ABC):
 
     @abstractmethod
     def call(self, prompt: str, input_data: Any = None, **kwargs) -> LLMResponse:
-        """调用模型API"""
+        """모델 API를 호출한다"""
         pass
 
     @abstractmethod
     def test_connection(self) -> bool:
-        """测试API连接"""
+        """API 연결을 테스트한다"""
         pass
 
     @abstractmethod
     def get_available_models(self) -> List[ModelInfo]:
-        """获取可用模型列表"""
+        """사용 가능한 모델 목록을 가져온다"""
         pass
 
     def close(self) -> None:
@@ -138,7 +138,7 @@ class LLMProvider(ABC):
         return None
 
     def _build_full_input(self, prompt: str, input_data: Any = None) -> str:
-        """构建完整的输入"""
+        """전체 입력을 구성한다"""
         if input_data:
             if isinstance(input_data, (dict, list, tuple)):
                 # Compact JSON: indentation adds ~10 tokens per subtitle row for no gain.

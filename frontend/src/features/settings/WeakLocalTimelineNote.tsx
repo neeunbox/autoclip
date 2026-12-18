@@ -4,7 +4,7 @@ import { t } from '../../i18n'
 export default function WeakLocalTimelineNote() {
   return (
     <p className="ac-note" role="status">
-      {t('这个本地模型往往剪不出片段，建议换更大的或云端模型')}
+      {t('이 로컬 모델은 클립을 만들지 못하는 경우가 많습니다. 더 큰 모델이나 클라우드 모델을 쓰세요.')}
     </p>
   )
 }

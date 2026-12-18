@@ -7,7 +7,7 @@ test('E3 settings let the user pick the Whisper model download source',()=>{
  const api=read('src/services/api.ts'), ui=read('src/components/SpeechRecognitionConfig.tsx')
  assert.match(api,/export type WhisperModelSource = 'auto' \| 'huggingface' \| 'hf-mirror'/)
  assert.match(api,/api\.put\('\/whisper\/model-source', \{ source \}\)/)
- assert.match(ui,/aria-label=\{t\('模型下载源'\)\}/)
+ assert.match(ui,/aria-label=\{t\('모델 다운로드 소스'\)\}/)
  assert.match(ui,/value: 'auto'.*value: 'huggingface'.*value: 'hf-mirror'/s)
  assert.match(ui,/speechApi\.setModelSource\(source\)/)
 })

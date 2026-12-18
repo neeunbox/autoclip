@@ -72,7 +72,7 @@ export default function FailureHint({ active, project }: { active: boolean; proj
         type="button"
         className="ac-failure-hint-link"
         onClick={() => navigate('/settings?section=diagnostics')}
-      >{t('设置')}</button>
+      >{t('설정')}</button>
     </div>
   )
 }

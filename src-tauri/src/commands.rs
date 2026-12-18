@@ -12,10 +12,10 @@ pub async fn start_backend_service(app_handle: AppHandle) -> Result<String, Stri
         let backend_manager = app_handle.state::<crate::BackendManager>();
         backend_manager
             .start(app_handle.clone())
-            .map(|_| "后端服务启动成功".to_string())
+            .map(|_| "백엔드 서비스 시작 성공".to_string())
     })
     .await
-    .map_err(|e| format!("后端任务调度失败: {e}"))?
+    .map_err(|e| format!("백엔드 작업 스케줄링 실패: {e}"))?
 }
 
 #[tauri::command]
@@ -33,10 +33,10 @@ pub async fn stop_backend_service(
         let backend_manager = app_handle.state::<crate::BackendManager>();
         backend_manager
             .stop_with_intent(intent)
-            .map(|_| "后端服务停止成功".to_string())
+            .map(|_| "백엔드 서비스 중지 성공".to_string())
     })
     .await
-    .map_err(|e| format!("后端任务调度失败: {e}"))?
+    .map_err(|e| format!("백엔드 작업 스케줄링 실패: {e}"))?
 }
 
 #[tauri::command]
@@ -45,10 +45,10 @@ pub async fn restart_backend_service(app_handle: AppHandle) -> Result<String, St
         let backend_manager = app_handle.state::<crate::BackendManager>();
         backend_manager
             .restart(app_handle.clone())
-            .map(|_| "后端服务重启成功".to_string())
+            .map(|_| "백엔드 서비스 재시작 성공".to_string())
     })
     .await
-    .map_err(|e| format!("后端任务调度失败: {e}"))?
+    .map_err(|e| format!("백엔드 작업 스케줄링 실패: {e}"))?
 }
 
 #[tauri::command]
@@ -64,13 +64,13 @@ pub async fn show_main_window(app_handle: AppHandle) -> Result<(), String> {
         window.set_focus().map_err(|e| e.to_string())?;
         Ok(())
     } else {
-        Err("主窗口不存在".to_string())
+        Err("메인 창이 없습니다".to_string())
     }
 }
 
 #[tauri::command]
 pub async fn quit_app(app_handle: AppHandle) -> Result<(), String> {
-    // 停止后端服务（在阻塞线程池执行，避免阻塞 Tokio worker）
+    // 백엔드 서비스 중지(블로킹 스레드 풀에서 실행해 Tokio worker가 막히지 않게 함)
     let stop_handle = app_handle.clone();
     let _ = tokio::task::spawn_blocking(move || {
         let backend_manager = stop_handle.state::<crate::BackendManager>();
@@ -78,7 +78,7 @@ pub async fn quit_app(app_handle: AppHandle) -> Result<(), String> {
     })
     .await;
 
-    // 退出应用
+    // 앱 종료
     app_handle.exit(0);
     Ok(())
 }
@@ -87,7 +87,7 @@ pub async fn quit_app(app_handle: AppHandle) -> Result<(), String> {
 pub async fn enable_autostart(manager: State<'_, AutoLaunchManager>) -> Result<bool, String> {
     match manager.enable() {
         Ok(_) => Ok(true),
-        Err(e) => Err(format!("启用自动启动失败: {}", e)),
+        Err(e) => Err(format!("자동 시작 활성화 실패: {}", e)),
     }
 }
 
@@ -95,7 +95,7 @@ pub async fn enable_autostart(manager: State<'_, AutoLaunchManager>) -> Result<b
 pub async fn disable_autostart(manager: State<'_, AutoLaunchManager>) -> Result<bool, String> {
     match manager.disable() {
         Ok(_) => Ok(false),
-        Err(e) => Err(format!("禁用自动启动失败: {}", e)),
+        Err(e) => Err(format!("자동 시작 비활성화 실패: {}", e)),
     }
 }
 
@@ -103,7 +103,7 @@ pub async fn disable_autostart(manager: State<'_, AutoLaunchManager>) -> Result<
 pub async fn is_autostart_enabled(manager: State<'_, AutoLaunchManager>) -> Result<bool, String> {
     match manager.is_enabled() {
         Ok(enabled) => Ok(enabled),
-        Err(e) => Err(format!("检查自动启动状态失败: {}", e)),
+        Err(e) => Err(format!("자동 시작 상태 확인 실패: {}", e)),
     }
 }
 
@@ -114,8 +114,8 @@ pub struct SavedDownload {
     size_bytes: u64,
 }
 
-/// macOS 打包后的页面在 `tauri://localhost`。`<a download>` 会被 WKWebView 取消，
-/// 因为没有注册下载回调。这里只允许把本机后端的文件写到原生设置选择的目录（默认「下载」）。
+/// macOS에서 패키징된 페이지는 `tauri://localhost`에 있다. `<a download>`는 WKWebView가 취소하는데,
+/// 다운로드 콜백이 등록되어 있지 않기 때문이다. 여기서는 로컬 백엔드의 파일을 네이티브 설정에서 고른 디렉터리(기본값 「다운로드」)에만 쓰도록 허용한다.
 
 #[tauri::command]
 pub async fn hide_to_tray(app_handle: AppHandle) -> Result<(), String> {
@@ -123,7 +123,7 @@ pub async fn hide_to_tray(app_handle: AppHandle) -> Result<(), String> {
         window.hide().map_err(|e| e.to_string())?;
         Ok(())
     } else {
-        Err("主窗口不存在".to_string())
+        Err("메인 창이 없습니다".to_string())
     }
 }
 
@@ -164,7 +164,7 @@ pub async fn reveal_in_folder(app: AppHandle, path: String) -> Result<(), String
         Ok(())
     })
     .await
-    .map_err(|e| format!("打开文件夹失败: {e}"))?
+    .map_err(|e| format!("폴더 열기 실패: {e}"))?
 }
 
 fn allowed_reveal_roots(app: &AppHandle) -> Vec<PathBuf> {
@@ -197,21 +197,21 @@ fn strip_windows_verbatim_prefix(path: &Path) -> PathBuf {
 fn validate_reveal_path(raw: &str) -> Result<std::path::PathBuf, String> {
     let trimmed = raw.trim();
     if trimmed.is_empty() || trimmed.contains('\0') {
-        return Err("文件路径为空或包含非法字符".to_string());
+        return Err("파일 경로가 비어 있거나 잘못된 문자가 있습니다".to_string());
     }
     let path = std::path::PathBuf::from(trimmed);
     if !path.is_absolute() {
-        return Err("文件不存在或路径无效".to_string());
+        return Err("파일이 없거나 경로가 올바르지 않습니다".to_string());
     }
     if path
         .components()
         .any(|component| matches!(component, std::path::Component::ParentDir))
     {
-        return Err("不允许包含上级目录跳转路径".to_string());
+        return Err("상위 디렉터리로 이동하는 경로는 허용되지 않습니다".to_string());
     }
-    let canonical = std::fs::canonicalize(&path).map_err(|_| "文件不存在或路径无效".to_string())?;
+    let canonical = std::fs::canonicalize(&path).map_err(|_| "파일이 없거나 경로가 올바르지 않습니다".to_string())?;
     if !canonical.is_file() {
-        return Err("只能定位已存在的常规文件".to_string());
+        return Err("이미 있는 일반 파일만 찾을 수 있습니다".to_string());
     }
     Ok(canonical)
 }
@@ -225,7 +225,7 @@ fn validate_reveal_path_in_roots(raw: &str, allowed_roots: &[PathBuf]) -> Result
     if !canonical_roots.is_empty()
         && !canonical_roots.iter().any(|root| canonical.starts_with(root))
     {
-        return Err("文件路径不在允许的导出或应用目录内".to_string());
+        return Err("파일 경로가 허용된 내보내기 또는 앱 디렉터리 안에 있지 않습니다".to_string());
     }
     Ok(canonical)
 }
@@ -279,7 +279,7 @@ pub fn reset_export_directory(app: AppHandle) -> Result<ExportDirectoryState, St
 pub async fn save_local_download(app: AppHandle, url: String) -> Result<SavedDownload, String> {
     let status = app.state::<crate::BackendManager>().get_status();
     if !status.is_running || status.port == 0 {
-        return Err("后端服务未运行".to_string());
+        return Err("백엔드 서비스가 실행 중이 아닙니다".to_string());
     }
     let parsed = pinned_backend_url(&url, status.port)?;
     let dir = crate::export_directory::destination(&export_preferences_path(&app)?, || {

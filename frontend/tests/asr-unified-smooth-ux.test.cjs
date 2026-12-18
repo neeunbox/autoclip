@@ -12,18 +12,18 @@ const EXPECTED_LANGS = [
   'nl', 'pl', 'pt', 'ru', 'th', 'tr', 'uk', 'vi', 'zh-TW', 'zh',
 ]
 const REQUIRED_KEYS = [
-  '选择字幕转写方式',
-  '当前素材不含字幕，选一种转写方式即可继续',
-  '云端转写（免安装 · 推荐）',
-  '免下载大模型，连接支持语音转写的服务商即可直用',
-  '立即启用',
-  '本机转写（免费 · 离线）',
-  '一键安装本地 Whisper（base 约 145 MB），音频不上传',
-  '已有 SRT？直接上传',
-  '无语音 / 游戏纯画面？跳过转写（不含字幕）',
-  '云端转写 · 免安装推荐',
-  '本机转写 · 免费离线',
-  '视频自带平台字幕时自动直用；无字幕时按此处配置转写。',
+  '자막 전사 방식 선택',
+  '자막이 없는 영상입니다. 전사 방식을 선택해 계속하세요.',
+  '클라우드 전사 (설치 불필요 · 추천)',
+  '모델 다운로드 없이 음성 전사 지원 공급자를 연결해 바로 사용하세요',
+  '지금 사용',
+  '로컬 전사 (무료 · 오프라인)',
+  '로컬 Whisper(base 약 145 MB) 원클릭 설치, 오디오는 업로드되지 않습니다',
+  'SRT 자막이 있나요? 바로 업로드',
+  '음성 없음 / 게임 화면만? 전사 건너뛰기(자막 없음)',
+  '클라우드 전사 · 추천',
+  '로컬 전사 · 무료 오프라인',
+  '플랫폼 자막이 있으면 자동 사용하며, 없을 때 이 설정으로 전사합니다.',
 ]
 
 function flatten(node) {
@@ -74,10 +74,10 @@ test('empty Home hides premature Whisper issue while subtitle-less file surfaces
 test('CalmAsrChoiceCard uses soft hairline borders (never heavy black) and renders visual-first secondary link', () => {
   const src = fs.readFileSync(path.join(ROOT, 'src/features/studio/CalmAsrChoiceCard.tsx'), 'utf8')
   assert.equal(/#18181[bB]|1\.5px\s+solid\s+black|solid\s+#000/i.test(src), false, 'Must never use heavy solid black borders')
-  assert.ok(src.includes('云端转写（免安装 · 推荐）'))
-  assert.ok(src.includes('本机转写（免费 · 离线）'))
-  assert.ok(src.includes('已有 SRT？直接上传'))
-  assert.ok(src.includes('无语音 / 游戏纯画面？跳过转写（不含字幕）'))
+  assert.ok(src.includes('클라우드 전사 (설치 불필요 · 추천)'))
+  assert.ok(src.includes('로컬 전사 (무료 · 오프라인)'))
+  assert.ok(src.includes('SRT 자막이 있나요? 바로 업로드'))
+  assert.ok(src.includes('음성 없음 / 게임 화면만? 전사 건너뛰기(자막 없음)'))
 })
 
 test('DefaultModels groups Cloud ASR above Local Whisper, consumes dynamic large-v3-turbo/recommended metadata, and hides uninstalled SenseVoice', () => {
@@ -129,17 +129,17 @@ test('DefaultModels groups Cloud ASR above Local Whisper, consumes dynamic large
     onChange() {},
   })
 
-  const select = flatten(tree).find(node => node.type === Select && node.props['aria-label'] === '语音转字幕')
+  const select = flatten(tree).find(node => node.type === Select && node.props['aria-label'] === '음성을 자막으로')
   assert.ok(select, 'Transcription Select must render')
   const groups = select.props.options
   assert.equal(groups.length, 2)
-  assert.equal(groups[0].label, '云端转写 · 免安装推荐')
-  assert.equal(groups[1].label, '本机转写 · 免费离线')
+  assert.equal(groups[0].label, '클라우드 전사 · 추천')
+  assert.equal(groups[1].label, '로컬 전사 · 무료 오프라인')
   assert.ok(groups[0].options.some(o => o.label.includes('whisper-1')))
 
   const turboOpt = groups[1].options.find(o => o.value === 'large-v3-turbo')
   assert.ok(turboOpt, 'Dynamic whisperModels must populate large-v3-turbo')
-  assert.ok(turboOpt.hint.includes('~1.6 GB') && turboOpt.hint.includes('本机推荐'))
+  assert.ok(turboOpt.hint.includes('~1.6 GB') && turboOpt.hint.includes('이 기기에 추천'))
   assert.equal(groups[1].options.some(o => o.value === 'sensevoice'), false, 'Uninstalled SenseVoice must be hidden')
 })
 

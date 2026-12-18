@@ -1,14 +1,14 @@
-"""视觉理解模型配置。
+"""시각적 이해 모델 설정입니다.
 
-默认复用文本模型（mode=text_model）：同一个提供商、key、模型直接发图片消息，用户只配一次。
-模型是否多模态由 model_catalog.supports_vision 判断；仅文字的模型视为「不能看画面」，
-视觉分析与视觉初筛自动不启用，只用字幕。旧版独立视觉接口（mode=custom）仍然兼容。
+기본값은 텍스트 모델(mode=text_model)을 재사용합니다. 같은 제공자·key·모델로 이미지 메시지를 바로 보내므로 사용자는 한 번만 설정하면 됩니다.
+모델이 멀티모달인지는 model_catalog.supports_vision으로 판단합니다. 텍스트 전용 모델은 「화면을 볼 수 없음」으로 간주하여
+비전 분석과 비전 1차 선별을 자동으로 사용하지 않고 자막만 씁니다. 이전 독립 비전 인터페이스(mode=custom)도 계속 호환됩니다.
 
-兼容旧数据：已有 vision-settings.json 但没有 mode 字段的，视为 custom；
-没保存过、但 .env 里配了 AUTOCLIP_VISION_BASE_URL 的（Docker），也按 custom 用环境变量。
+이전 데이터 호환: vision-settings.json이 있지만 mode 필드가 없으면 custom으로 봅니다.
+저장한 적은 없지만 .env에 AUTOCLIP_VISION_BASE_URL이 설정된 경우(Docker)에도 custom으로 보고 환경 변수를 씁니다.
 
-能不能看图不靠猜：「测试图片理解」通过后记下 base_url + 模型，配置变了就回到未验证。
-付费视觉调用仍由 analysis_preferences 的显式同意控制，这里只提供端点。
+이미지를 볼 수 있는지는 추측하지 않습니다. 「이미지 이해 테스트」를 통과하면 base_url + 모델을 기록하고, 설정이 바뀌면 미검증 상태로 돌아갑니다.
+유료 비전 호출은 여전히 analysis_preferences의 명시적 동의로 제어하며, 여기서는 엔드포인트만 제공합니다.
 """
 from backend.core.failure_codes import UserFacingError
 import contextvars
@@ -46,7 +46,7 @@ class VisionSettingsInput(CustomRequestOptions):
             return value
         parsed = urlparse(value)
         if parsed.scheme not in ('http', 'https') or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
-            raise UserFacingError('请填写完整的 HTTP(S) 接口根地址，不包含密钥或查询参数')
+            raise UserFacingError('키나 쿼리 매개변수를 제외한 전체 HTTP(S) API 루트 주소를 입력해 주세요')
         return value
 
     @model_validator(mode='after')
@@ -54,9 +54,9 @@ class VisionSettingsInput(CustomRequestOptions):
         self.model = self.model.strip()
         if self.mode == 'custom':
             if not self.base_url:
-                raise UserFacingError('请填写完整的 HTTP(S) 接口根地址，不包含密钥或查询参数')
+                raise UserFacingError('키나 쿼리 매개변수를 제외한 전체 HTTP(S) API 루트 주소를 입력해 주세요')
             if not self.model:
-                raise UserFacingError('请填写模型名称')
+                raise UserFacingError('모델 이름을 입력해 주세요')
         return self
 
 
@@ -85,11 +85,11 @@ def _environment():
 
 
 def text_model_endpoint():
-    """文本模型的 OpenAI 兼容端点；本地 / 未配置时返回 None。"""
+    """텍스트 모델의 OpenAI 호환 엔드포인트입니다. 로컬이거나 설정되지 않았으면 None을 반환합니다."""
     try:
         from backend.core.llm_manager import get_llm_manager
         return get_llm_manager().openai_compatible_endpoint()
-    except Exception:  # noqa: BLE001 - 读设置失败时视为未配置，不影响字幕分析
+    except Exception:  # noqa: BLE001 - 설정을 읽지 못하면 미구성으로 보며 자막 분석에는 영향을 주지 않음
         return None
 
 
@@ -98,7 +98,7 @@ def _with_text_model(stored):
     endpoint = text_model_endpoint() or {'base_url': '', 'api_key': '', 'model': ''}
     text_model = endpoint.get('model', '')
     if not supports_vision(text_model, endpoint.get('base_url', '')):
-        # 仅文字模型：不当成视觉端点，避免把图片发给不支持的模型
+        # 텍스트 전용 모델: 비전 엔드포인트로 쓰지 않아 지원하지 않는 모델에 이미지를 보내지 않도록 함
         endpoint = {'base_url': '', 'api_key': '', 'model': ''}
     return {**endpoint, 'mode': 'text_model', 'text_model': text_model, 'timeout': stored.get('timeout', 180),
             'verified': stored.get('verified')}
@@ -109,7 +109,7 @@ def effective():
     try:
         settings = ai.load()
     except Exception:
-        raise UserFacingError('已保存的模型配置需要修复，请到「设置 → 服务商与模型」修复并保存后再生成。') from None
+        raise UserFacingError('저장된 모델 설정을 고쳐야 합니다. 「설정 → 서비스 제공자 및 모델」에서 고치고 저장한 뒤 생성해 주세요.') from None
     if settings:
         endpoint = ai.vision_endpoint(settings)
         binding = settings.vision or settings.analysis
@@ -147,9 +147,9 @@ def public(config=None):
         'source': value.get('source', ''),
         'has_key': bool(value.get('api_key')),
         'configured': bool(value.get('base_url') and value.get('model')),
-        # 跟随文本模型但它只能处理文字
+        # 텍스트 모델을 따르지만 텍스트만 처리할 수 있음
         'text_only': value.get('mode') == 'text_model' and bool(value.get('text_model')) and not value.get('model'),
-        # 当前端点测试通过过才算「能看图」；换了模型或地址就失效
+        # 현재 엔드포인트가 테스트를 통과해야 「이미지를 볼 수 있음」으로 인정하며, 모델이나 주소가 바뀌면 무효가 됨
         'verified': bool(verified) and verified.get('fingerprint') == _fingerprint(value),
         'verified_at': verified.get('at') if verified.get('fingerprint') == _fingerprint(value) else None,
     }
@@ -168,10 +168,10 @@ def merge(body: VisionSettingsInput):
     previous_base = (previous.get('base_url') or '').strip().rstrip('/').removesuffix('/chat/completions')
     changed_address = old_custom and previous_base != body.base_url
     if changed_address and old_key and body.api_key is None and not body.clear_key:
-        raise UserFacingError('服务地址已改变，请重新填写 API Key')
+        raise UserFacingError("엔드포인트가 변경되었습니다. API 키를 다시 입력하세요.")
     if body.http_headers is None and old_headers:
         if changed_address:
-            raise UserFacingError('服务地址已改变，请重新填写 HTTP Headers')
+            raise UserFacingError('서비스 주소가 바뀌었습니다. HTTP Headers를 다시 입력해 주세요')
         value['http_headers'] = dict(old_headers)
     value['api_key'] = '' if body.clear_key else body.api_key if body.api_key is not None else old_key
     value['verified'] = previous.get('verified')
@@ -198,12 +198,12 @@ def save(body):
 
 
 def _resolve(body):
-    """测试用的完整端点：text_model 用当前已保存的文本模型，custom 用表单里的值。"""
+    """테스트용 전체 엔드포인트입니다. text_model은 현재 저장된 텍스트 모델을, custom은 양식에 입력한 값을 씁니다."""
     stored = merge(body)
     if body.mode == 'text_model':
         resolved = _with_text_model(stored)
         if not resolved['base_url'] or not resolved['model']:
-            raise UserFacingError('当前文本模型不支持图片接口测试，请先保存 AI 模型设置，或另选视觉模型')
+            raise UserFacingError('현재 텍스트 모델은 이미지 인터페이스 테스트를 지원하지 않습니다. 먼저 AI 모델 설정을 저장하거나 다른 비전 모델을 선택해 주세요')
         return resolved
     return stored
 
@@ -237,11 +237,11 @@ def test(body, *, auth_mode: str = '', connection_id: str = ''):
     with bypass_llm_concurrency():
         result = vision_call([{'type': 'text', 'text': 'Identify the dominant color of this test image. Return only JSON: {"color":"red|green|blue|other"}.'}, {'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,' + base64.b64encode(image).decode()}}], config=config)
     if result.get('color', '').lower() != 'red':
-        raise UserFacingError('接口已响应，但图像识别测试未通过；请确认所选模型支持图片输入')
-    # 记下通过验证的端点。只有已保存的配置才更新标记，未保存的表单值测试通过不落盘。
+        raise UserFacingError('인터페이스는 응답했지만 이미지 인식 테스트를 통과하지 못했습니다. 선택한 모델이 이미지 입력을 지원하는지 확인해 주세요')
+    # 검증을 통과한 엔드포인트를 기록합니다. 저장된 설정만 표시를 갱신하며, 저장되지 않은 양식 값의 테스트 통과는 디스크에 쓰지 않습니다.
     with _lock:
         saved = _saved()
         if saved is not None and _fingerprint(_with_text_model(saved) if saved['mode'] == 'text_model' else saved) == _fingerprint(config):
             saved['verified'] = {'fingerprint': _fingerprint(config), 'at': datetime.now(timezone.utc).isoformat()}
             _write(saved)
-    return {'ok': True, 'message': '连接与图片理解测试通过', 'model': config.get('model', '')}
+    return {'ok': True, 'message': '연결 및 이미지 이해 테스트 통과', 'model': config.get('model', '')}

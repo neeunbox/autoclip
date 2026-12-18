@@ -55,7 +55,7 @@ const PublishListPage: React.FC = () => {
       const res = await uploadPostApi.records(projectId)
       setRecords(res.records || [])
     } catch (err) {
-      setError(readApiDetail(err, t("发布失败")))
+      setError(readApiDetail(err, t("게시에 실패했습니다")))
     } finally {
       setLoading(false)
     }
@@ -75,7 +75,7 @@ const PublishListPage: React.FC = () => {
       await uploadPostApi.cancel(projectId, requestId)
       setRecords((cur) => cur.map((record) => record.request_id === requestId ? { ...record, status: 'cancelled' } : record))
     } catch (err) {
-      setError(readApiDetail(err, t("发布失败")))
+      setError(readApiDetail(err, t("게시에 실패했습니다")))
     } finally {
       setCancelling(null)
     }
@@ -108,29 +108,29 @@ const PublishListPage: React.FC = () => {
     <div className="ac-page ac-page--narrow">
       <header>
         <button className="ac-back" onClick={() => navigate(`/project/${projectId}`)}>
-          <Icon.Back />{t("项目")}
+          <Icon.Back />{t("프로젝트")}
         </button>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginTop: 10, flexWrap: 'wrap' }}>
           <h1 className="ac-title" style={{ marginTop: 0 }}>{t("发布")}</h1>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <Btn size="sm" onClick={() => setBatchOpen(true)}>{t("排这一周")}</Btn>
+            <Btn size="sm" onClick={() => setBatchOpen(true)}>{t("이번 주 배치")}</Btn>
             <Btn size="sm" variant="text" onClick={() => navigate(`/calendar?project_id=${encodeURIComponent(projectId)}`)}>{t('publish.calendar.title')}</Btn>
             <Segmented
               size="sm"
               ariaLabel={t("发布")}
               value={view}
               onChange={setView}
-              options={[{ value: 'list', label: t("列表") }, { value: 'calendar', label: t("月历") }]}
+              options={[{ value: 'list', label: t("목록") }, { value: 'calendar', label: t("월간") }]}
             />
           </div>
         </div>
       </header>
 
-      {loading && <div style={{ marginTop: 28 }}><StatusDot tone="accent" label={t("还在处理中")} /></div>}
+      {loading && <div style={{ marginTop: 28 }}><StatusDot tone="accent" label={t("처리 중입니다")} /></div>}
       {!loading && view === 'list' && !records.length && !error && (
         <div className="ac-empty" style={{ marginTop: 28 }}>
-          <b>{t("还没有发布记录。")}</b>
-          <span>{t("从成片上打开发布。")}</span>
+          <b>{t("아직 게시 기록이 없습니다.")}</b>
+          <span>{t("완성 영상에서 게시를 여세요.")}</span>
         </div>
       )}
       {!loading && view === 'list' && records.length > 0 && (
@@ -138,7 +138,7 @@ const PublishListPage: React.FC = () => {
           {records.map((record) => (
             <div className="ac-row" key={record.request_id}>
               <div className="ac-row-label">
-                <b>{record.title || t("成片")}</b>
+                <b>{record.title || t("완성 영상")}</b>
                 <small>
                   <StatusDot tone={recordTone(record.status)} label={t(recordStatusKey(record.status))} />
                   {formatWhen(record) ? <span className="ac-mono"> · {formatWhen(record)}</span> : null}
@@ -147,7 +147,7 @@ const PublishListPage: React.FC = () => {
               </div>
               {record.status === 'scheduled' && (
                 <div className="ac-row-control">
-                  <Btn size="sm" variant="text" loading={cancelling === record.request_id} onClick={() => void cancel(record.request_id)}>{t("取消排期")}</Btn>
+                  <Btn size="sm" variant="text" loading={cancelling === record.request_id} onClick={() => void cancel(record.request_id)}>{t("예약 취소")}</Btn>
                 </div>
               )}
             </div>
@@ -157,9 +157,9 @@ const PublishListPage: React.FC = () => {
       {!loading && view === 'calendar' && cursor && (
         <div className="ac-cal">
           <div className="ac-cal-nav">
-            <Btn size="sm" aria-label={t("上个月")} onClick={() => setCursor(shiftMonth(cursor, -1))}>‹</Btn>
+            <Btn size="sm" aria-label={t("이전 달")} onClick={() => setCursor(shiftMonth(cursor, -1))}>‹</Btn>
             <div className="ac-cal-title">{monthTitle(cursor.year, cursor.month)}</div>
-            <Btn size="sm" aria-label={t("下个月")} onClick={() => setCursor(shiftMonth(cursor, 1))}>›</Btn>
+            <Btn size="sm" aria-label={t("다음 달")} onClick={() => setCursor(shiftMonth(cursor, 1))}>›</Btn>
           </div>
           <div className="ac-cal-dow">
             {weekdayLabels().map((label, index) => <span key={index}>{label}</span>)}
@@ -177,7 +177,7 @@ const PublishListPage: React.FC = () => {
                   {items.map((record) => (
                     <div className="ac-cal-item" key={record.request_id} title={record.title || t("切片")}>
                       <i className={`ac-dot ac-dot--${recordTone(record.status)}`} aria-hidden />
-                      <b>{record.title || t("成片")}</b>
+                      <b>{record.title || t("완성 영상")}</b>
                     </div>
                   ))}
                 </div>

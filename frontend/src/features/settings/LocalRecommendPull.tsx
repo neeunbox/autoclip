@@ -28,12 +28,12 @@ export default function LocalRecommendPull({
     const controller = new AbortController()
     abortRef.current = controller
     setPulling(model)
-    setProgress(t('正在拉取…'))
+    setProgress(t('받는 중…'))
     setError('')
     try {
       const response = await modelSettingsApi.ollamaPull(model, baseUrl || 'http://127.0.0.1:11434/v1', controller.signal)
       if (!response.ok || !response.body) {
-        setError(t('拉取失败，请确认本机 Ollama 已启动。'))
+        setError(t('받기에 실패했습니다. 로컬 Ollama가 실행 중인지 확인하세요.'))
         return
       }
       const reader = response.body.getReader()
@@ -52,17 +52,17 @@ export default function LocalRecommendPull({
           let payload: { status?: string; completed?: number; total?: number; done?: boolean; error?: string } = {}
           try { payload = JSON.parse(line.slice(6)) } catch { continue }
           if (payload.error) {
-            setError(t('拉取失败，请确认本机 Ollama 已启动。'))
+            setError(t('받기에 실패했습니다. 로컬 Ollama가 실행 중인지 확인하세요.'))
             return
           }
           if (typeof payload.completed === 'number' && typeof payload.total === 'number' && payload.total > 0) {
             const pct = Math.min(100, Math.round((payload.completed / payload.total) * 100))
-            setProgress(t('正在拉取 {{model}}… {{pct}}%', { model, pct }))
+            setProgress(t('{{model}} 받는 중… {{pct}}%', { model, pct }))
           } else if (payload.status) {
             setProgress(`${payload.status}`)
           }
           if (payload.done) {
-            setProgress(t('已拉取 {{model}}', { model }))
+            setProgress(t('{{model}} 받음', { model }))
             onPulled?.(model)
             return
           }
@@ -70,7 +70,7 @@ export default function LocalRecommendPull({
       }
     } catch (e) {
       if ((e as { name?: string })?.name === 'AbortError') return
-      setError(t('拉取失败，请确认本机 Ollama 已启动。'))
+      setError(t('받기에 실패했습니다. 로컬 Ollama가 실행 중인지 확인하세요.'))
     } finally {
       if (abortRef.current === controller) abortRef.current = null
       setPulling(null)
@@ -90,11 +90,11 @@ export default function LocalRecommendPull({
             disabled={!!pulling && pulling !== item.id}
             onClick={() => void pull(item.id)}
           >
-            {t('一键拉取')} {item.label}
+            {t('받기')} {item.label}
           </Btn>
         ))}
         {pulling && (
-          <Btn size="sm" variant="text" onClick={() => abortRef.current?.abort()}>{t('取消')}</Btn>
+          <Btn size="sm" variant="text" onClick={() => abortRef.current?.abort()}>{t('취소')}</Btn>
         )}
       </div>
       {progress && <p className="ac-note" role="status" data-testid="ollama-pull-progress">{progress}</p>}

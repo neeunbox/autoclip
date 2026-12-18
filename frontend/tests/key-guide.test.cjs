@@ -220,7 +220,7 @@ test('key guide dialog rows keep labels outside a full-width control', () => {
   const prompt = fs.readFileSync(path.join(__dirname, '../src/features/settings/KeyGuidePrompt.tsx'), 'utf8')
   const css = fs.readFileSync(path.join(__dirname, '../src/ui/ac.css'), 'utf8')
   assert.match(prompt, /className="ac-rows ac-key-guide-fields"/)
-  for (const label of ['settings.key_guide.pick', 'settings.key_guide.endpoint', '模型 ID']) {
+  for (const label of ['settings.key_guide.pick', 'settings.key_guide.endpoint', '모델 ID']) {
     assert.ok(prompt.includes(`<Row stack wide label={t('${label}')}`), label)
   }
   assert.equal(prompt.includes('className="ac-row"'), false)

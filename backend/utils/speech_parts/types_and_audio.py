@@ -29,67 +29,67 @@ def _sr():
 
 
 class SpeechRecognitionMethod(str, Enum):
-    """语音识别方法枚举"""
+    """음성 인식 방법 열거형"""
 
     WHISPER_LOCAL = "whisper_local"
     OPENAI_API = "openai_api"
     AZURE_SPEECH = "azure_speech"
     GOOGLE_SPEECH = "google_speech"
     ALIYUN_SPEECH = "aliyun_speech"
-    # 预留其他服务扩展
+    # 다른 서비스 확장을 위해 예약
     CUSTOM_API = "custom_api"
 
 
 class LanguageCode(str, Enum):
-    """支持的语言代码"""
+    """지원하는 언어 코드"""
 
-    # 中文
+    # 중국어
     CHINESE_SIMPLIFIED = "zh"
     CHINESE_TRADITIONAL = "zh-TW"
-    # 英文
+    # 영어
     ENGLISH = "en"
     ENGLISH_US = "en-US"
     ENGLISH_UK = "en-GB"
-    # 日文
+    # 일본어
     JAPANESE = "ja"
-    # 韩文
+    # 한국어
     KOREAN = "ko"
-    # 法文
+    # 프랑스어
     FRENCH = "fr"
-    # 德文
+    # 독일어
     GERMAN = "de"
-    # 西班牙文
+    # 스페인어
     SPANISH = "es"
-    # 俄文
+    # 러시아어
     RUSSIAN = "ru"
-    # 阿拉伯文
+    # 아랍어
     ARABIC = "ar"
-    # 波斯文
+    # 페르시아어
     PERSIAN = "fa"
-    # 葡萄牙文
+    # 포르투갈어
     PORTUGUESE = "pt"
-    # 意大利文
+    # 이탈리아어
     ITALIAN = "it"
-    # 自动检测
+    # 자동 감지
     AUTO = "auto"
 
 
 @dataclass
 class SpeechRecognitionConfig:
-    """语音识别配置"""
+    """음성 인식 설정"""
 
     method: SpeechRecognitionMethod = SpeechRecognitionMethod.WHISPER_LOCAL
     language: LanguageCode = LanguageCode.AUTO
-    model: str = "base"  # Whisper模型大小
-    timeout: int = 0  # 秒。0：本地 Whisper 按音长封顶（local_whisper_budget_seconds）；其它识别路径不额外限制
-    output_format: str = "srt"  # 输出格式
-    enable_timestamps: bool = True  # 是否启用时间戳
-    enable_punctuation: bool = True  # 是否启用标点符号
-    enable_speaker_diarization: bool = False  # 是否启用说话人分离
-    enable_fallback: bool = True  # 是否启用回退机制
-    fallback_method: SpeechRecognitionMethod = SpeechRecognitionMethod.WHISPER_LOCAL  # 回退方法
+    model: str = "base"  # Whisper 모델 크기
+    timeout: int = 0  # 초. 0: 로컬 Whisper는 오디오 길이에 따라 상한을 둡니다(local_whisper_budget_seconds). 다른 인식 경로는 추가 제한이 없습니다
+    output_format: str = "srt"  # 출력 형식
+    enable_timestamps: bool = True  # 타임스탬프 사용 여부
+    enable_punctuation: bool = True  # 문장부호 사용 여부
+    enable_speaker_diarization: bool = False  # 화자 분리 사용 여부
+    enable_fallback: bool = True  # 폴백 메커니즘 사용 여부
+    fallback_method: SpeechRecognitionMethod = SpeechRecognitionMethod.WHISPER_LOCAL  # 폴백 방법
 
-    # API配置
+    # API 설정
     openai_api_key: Optional[str] = None
     azure_speech_key: Optional[str] = None
     azure_speech_region: Optional[str] = None
@@ -100,46 +100,46 @@ class SpeechRecognitionConfig:
     custom_api_key: Optional[str] = None
 
     def __post_init__(self):
-        """验证配置参数"""
+        """설정 매개변수를 검증합니다"""
         if not isinstance(self.method, SpeechRecognitionMethod):
             try:
                 self.method = SpeechRecognitionMethod(self.method)
             except ValueError:
-                raise ValueError(f"不支持的语音识别方法: {self.method}")
+                raise ValueError(f"지원하지 않는 음성 인식 방식: {self.method}")
 
         if not isinstance(self.language, LanguageCode):
             try:
                 self.language = LanguageCode(self.language)
             except ValueError:
-                raise ValueError(f"不支持的语言代码: {self.language}")
+                raise ValueError(f"지원하지 않는 언어 코드: {self.language}")
 
-        # 验证模型（从统一动态 ASR 目录加载，兼容 large / turbo 别名）
+        # 모델 검증(통합 동적 ASR 카탈로그에서 로드하며, large / turbo 별칭과 호환)
         from backend.core.asr_catalog import valid_whisper_model_names
 
         valid_models = valid_whisper_model_names()
         if self.model not in valid_models:
-            raise ValueError(f"不支持的Whisper模型: {self.model}")
+            raise ValueError(f"지원하지 않는 Whisper 모델: {self.model}")
 
         if self.timeout < 0:
-            raise ValueError("超时时间不能为负数")
+            raise ValueError("타임아웃은 음수일 수 없습니다")
 
         valid_formats = ["srt", "vtt", "txt", "json"]
         if self.output_format not in valid_formats:
-            raise ValueError(f"不支持的输出格式: {self.output_format}")
+            raise ValueError(f"지원하지 않는 출력 형식: {self.output_format}")
 
 
 class SpeechRecognitionError(Exception):
-    """语音识别错误"""
+    """음성 인식 오류"""
 
     pass
 
 
 def resolve_local_whisper_backend(device: Optional[str] = None) -> Tuple[str, str]:
-    """返回 (device, compute_type)。
+    """(device, compute_type)를 반환합니다.
 
-    默认 CPU + int8。``device="auto"`` 会在探测到 GPU 时改走 CUDA，再叠加
-    ``compute_type="int8"`` 时，faster-whisper 1.2.1 的第一次 ``encode`` /
-    ``generate`` 会抛 RuntimeError。桌面安装不依赖本机 CUDA，因此默认不走这条路径。
+    기본값은 CPU + int8입니다. ``device="auto"``는 GPU가 감지되면 CUDA로 바뀌고, 여기에
+    ``compute_type="int8"``이 겹치면 faster-whisper 1.2.1의 첫 ``encode`` /
+    ``generate``가 RuntimeError를 던집니다. 데스크톱 설치본은 로컬 CUDA에 의존하지 않으므로 기본적으로 이 경로를 타지 않습니다.
     """
     if device is None:
         device = os.getenv("AUTOCLIP_WHISPER_DEVICE", "cpu")
@@ -152,7 +152,7 @@ def resolve_local_whisper_backend(device: Optional[str] = None) -> Tuple[str, st
 
 
 def vad_backend_failed(exc: BaseException) -> bool:
-    """Silero VAD / onnxruntime 在转写前失败。encode 路径的 RuntimeError 不算。"""
+    """Silero VAD / onnxruntime이 전사 전에 실패했습니다. encode 경로의 RuntimeError는 포함하지 않습니다."""
     if type(exc).__name__ in {"Fail", "InvalidArgument", "NoSuchFile"}:
         return True
     blob = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
@@ -226,11 +226,11 @@ def _decode_audio_via_ffmpeg(video_path: Path, clock, cause: BaseException):
             sr._fail_whisper_clock(clock)
         if wav_path.is_file() and wav_path.stat().st_size >= max_pcm_bytes:
             raise SpeechRecognitionError(
-                "视频音轨过长，无法使用备用解码器加载。请分段导入，或直接附带 SRT 字幕。"
+                "영상의 오디오 트랙이 너무 길어 대체 디코더로 불러올 수 없습니다. 나누어 가져오거나 SRT 자막을 함께 첨부하세요."
             ) from cause
         if decoded.returncode or not wav_path.is_file() or wav_path.stat().st_size <= 44:
             raise SpeechRecognitionError(
-                "Whisper 无法解码视频音轨。请确认视频有可播放的人声，或导入 SRT 字幕。"
+                "Whisper가 영상의 오디오 트랙을 디코딩하지 못했습니다. 재생 가능한 음성이 있는지 확인하거나 SRT 자막을 가져오세요."
             ) from cause
         try:
             with wave.open(str(wav_path), "rb") as wf:
@@ -239,31 +239,31 @@ def _decode_audio_via_ffmpeg(video_path: Path, clock, cause: BaseException):
                 nframes = wf.getnframes()
                 if channels != 1 or sampwidth != 2:
                     raise SpeechRecognitionError(
-                        "Whisper 无法解码视频音轨。请确认视频有可播放的人声，或导入 SRT 字幕。"
+                        "Whisper가 영상의 오디오 트랙을 디코딩하지 못했습니다. 재생 가능한 음성이 있는지 확인하거나 SRT 자막을 가져오세요."
                     ) from cause
                 if nframes * channels * sampwidth >= max_pcm_bytes:
                     raise SpeechRecognitionError(
-                        "视频音轨过长，无法使用备用解码器加载。请分段导入，或直接附带 SRT 字幕。"
+                        "영상의 오디오 트랙이 너무 길어 대체 디코더로 불러올 수 없습니다. 나누어 가져오거나 SRT 자막을 함께 첨부하세요."
                     ) from cause
                 raw_pcm = wf.readframes(nframes)
         except (wave.Error, OSError, MemoryError) as wav_err:
             raise SpeechRecognitionError(
-                "Whisper 无法解码视频音轨。请确认视频有可播放的人声，或导入 SRT 字幕。"
+                "Whisper가 영상의 오디오 트랙을 디코딩하지 못했습니다. 재생 가능한 음성이 있는지 확인하거나 SRT 자막을 가져오세요."
             ) from wav_err
     if not raw_pcm:
         raise SpeechRecognitionError(
-            "Whisper 无法解码视频音轨。请确认视频有可播放的人声，或导入 SRT 字幕。"
+            "Whisper가 영상의 오디오 트랙을 디코딩하지 못했습니다. 재생 가능한 음성이 있는지 확인하거나 SRT 자막을 가져오세요."
         ) from cause
     try:
         return np.frombuffer(raw_pcm, np.int16).astype(np.float32) / 32768.0
     except MemoryError as mem_err:
         raise SpeechRecognitionError(
-            "Whisper 转写时内存不足。请分段导入，或改用更小模型后重试。"
+            "Whisper 전사 중 메모리가 부족합니다. 나누어 가져오거나 더 작은 모델로 바꿔 다시 시도하세요."
         ) from mem_err
 
 
 def extract_audio_from_video(video_path: Path, output_dir: Path) -> Path:
-    """从视频文件中提取 16kHz 单声道 WAV 音频。"""
+    """영상 파일에서 16kHz 모노 WAV 오디오를 추출합니다."""
     sr = _sr()
     try:
         ffmpeg_bin = sr.get_ffmpeg_path()
@@ -276,16 +276,16 @@ def extract_audio_from_video(video_path: Path, output_dir: Path) -> Path:
             timeout=10,
         )
         if result.returncode != 0:
-            raise SpeechRecognitionError("ffmpeg不可用，请安装ffmpeg")
+            raise SpeechRecognitionError("ffmpeg를 사용할 수 없습니다. ffmpeg를 설치해 주세요")
 
         audio_filename = f"{video_path.stem}_audio.wav"
         audio_path = output_dir / audio_filename
 
         if audio_path.exists():
-            logger.info(f"音频文件已存在: {audio_path}")
+            logger.info(f"오디오 파일이 이미 있습니다: {audio_path}")
             return audio_path
 
-        logger.info(f"正在从视频提取音频: {video_path} -> {audio_path}")
+        logger.info(f"영상에서 오디오를 추출하는 중: {video_path} -> {audio_path}")
         cmd = [
             ffmpeg_bin,
             "-i", str(video_path),
@@ -298,17 +298,17 @@ def extract_audio_from_video(video_path: Path, output_dir: Path) -> Path:
         ]
         result = sr.subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="ignore", timeout=300)
         if result.returncode != 0:
-            raise SpeechRecognitionError(f"音频提取失败: {result.stderr}")
+            raise SpeechRecognitionError(f"오디오 추출 실패: {result.stderr}")
         if not audio_path.exists():
-            raise SpeechRecognitionError("音频提取失败，输出文件不存在")
-        logger.info(f"音频提取成功: {audio_path}")
+            raise SpeechRecognitionError("오디오 추출에 실패했습니다. 출력 파일이 없습니다")
+        logger.info(f"오디오 추출 성공: {audio_path}")
         return audio_path
     except subprocess.TimeoutExpired:
-        raise SpeechRecognitionError("音频提取超时")
+        raise SpeechRecognitionError("오디오 추출 시간 초과")
     except SpeechRecognitionError:
         raise
     except Exception as e:
-        raise SpeechRecognitionError(f"音频提取失败: {e}")
+        raise SpeechRecognitionError(f"오디오 추출 실패: {e}")
 
 
 def format_srt_timestamp(seconds: float) -> str:
@@ -334,7 +334,7 @@ def segments_to_srt(segments: List[Dict[str, Any]]) -> str:
 
 
 def srt_body_has_cue_text(raw: str) -> bool:
-    """至少有一条字幕正文。序号行和时间轴行不算。"""
+    """자막 본문이 최소 한 줄 있어야 합니다. 번호 줄과 타임라인 줄은 세지 않습니다."""
     for line in (raw or "").splitlines():
         stripped = line.strip()
         if not stripped or stripped.isdigit() or _SRT_TIMESTAMP.match(stripped):
@@ -352,37 +352,37 @@ def srt_has_cue_text(path: Path) -> bool:
 
 
 def describe_whisper_failure(exc: BaseException) -> str:
-    """给客户端的一句说明，不带本地路径。"""
+    """클라이언트에 전달할 한 줄 설명. 로컬 경로는 포함하지 않습니다."""
     low = f"{type(exc).__name__} {exc}".lower()
     if isinstance(exc, ImportError) or "dll load failed" in low or "winerror 126" in low:
         return (
-            "Whisper 运行时依赖加载失败。请到「设置 → 默认模型 → 语音转字幕」卸载后重新安装 Whisper，"
-            "然后重启 AutoClip；Windows 用户还需检查 Microsoft Visual C++ 运行库。"
+            "Whisper 런타임 의존성을 불러오지 못했습니다. 「설정 → 기본 모델 → 음성을 자막으로」에서 제거한 뒤 Whisper를 다시 설치하고, "
+            "AutoClip을 재시작하세요. Windows 사용자는 Microsoft Visual C++ 런타임도 확인해야 합니다."
         )
     if isinstance(exc, MemoryError) or any(token in low for token in ("out of memory", "bad_alloc", "cannot allocate memory")):
-        return "Whisper 转写时内存不足。请到「设置 → 默认模型 → 语音转字幕」改用 tiny 或 base 模型，关闭其他占用内存的程序后重试。"
+        return "Whisper 전사 중 메모리가 부족합니다. 「설정 → 기본 모델 → 음성을 자막으로」에서 tiny 또는 base 모델로 바꾸고, 메모리를 차지하는 다른 프로그램을 닫은 뒤 다시 시도하세요."
     if isinstance(exc, PermissionError):
-        return "Whisper 无法读写视频、模型或字幕文件。请检查文件访问权限，并确认文件没有被其他程序占用。"
+        return "Whisper가 영상, 모델 또는 자막 파일을 읽거나 쓸 수 없습니다. 파일 접근 권한을 확인하고 다른 프로그램이 파일을 사용 중이 아닌지 확인하세요."
     if any(token in low for token in ("connectionerror", "connecterror", "timeout", "certificate_verify_failed")):
-        return "Whisper 模型下载连接失败。请检查网络，并到「设置 → 默认模型 → 语音转字幕」完成所选模型下载后重试。"
+        return "Whisper 모델 다운로드 연결에 실패했습니다. 네트워크를 확인하고 「설정 → 기본 모델 → 음성을 자막으로」에서 선택한 모델의 다운로드를 마친 뒤 다시 시도하세요."
     if any(token in low for token in ("model.bin", "tokenizer.json", "config.json", "localentrynotfounderror")):
-        return "Whisper 模型文件缺失或不完整。请到「设置 → 默认模型 → 语音转字幕」删除所选模型并重新下载后重试。"
+        return "Whisper 모델 파일이 없거나 불완전합니다. 「설정 → 기본 모델 → 음성을 자막으로」에서 선택한 모델을 삭제하고 다시 내려받은 뒤 시도하세요."
     if any(token in low for token in ("invaliddataerror", "invalid data found", "does not have any audio", "no audio stream")):
-        return "Whisper 无法解码视频音轨。请确认视频包含可播放的音频，或重新导入视频并附带 SRT 字幕。"
+        return "Whisper가 영상의 오디오 트랙을 디코딩하지 못했습니다. 재생 가능한 오디오가 있는지 확인하거나 영상을 다시 가져오면서 SRT 자막을 첨부하세요."
     if type(exc).__name__ in {"Fail", "InvalidArgument", "NoSuchFile"} or "onnxruntime" in low:
         return (
-            "本地语音活动检测没有跑起来，字幕转写已中断。"
-            "请确认视频里有人声；若刚安装过 Whisper，到「设置 → 默认模型 → 语音转字幕」重新安装后再试。"
+            "로컬 음성 활동 감지가 실행되지 않아 자막 전사가 중단되었습니다. "
+            "영상에 음성이 있는지 확인하세요. Whisper를 방금 설치했다면 「설정 → 기본 모델 → 음성을 자막으로」에서 다시 설치한 뒤 시도하세요."
         )
     if any(token in low for token in ("cuda", "cublas", "cudnn")):
         return (
-            "本地 Whisper 在显卡上转写失败。"
-            "请重试；若仍失败，去掉 AUTOCLIP_WHISPER_DEVICE 让它走 CPU 后再试。"
+            "로컬 Whisper가 GPU에서 전사하지 못했습니다. "
+            "다시 시도하세요. 계속 실패하면 AUTOCLIP_WHISPER_DEVICE를 제거해 CPU로 실행한 뒤 시도하세요."
         )
     if "n_fft" in low or "no speech" in low or ("audio" in low and "empty" in low):
-        return "没有从这段视频里识别到可用语音。请确认视频包含清晰人声，或直接导入 SRT 字幕。"
+        return "이 영상에서 사용 가능한 음성을 인식하지 못했습니다. 영상에 또렷한 음성이 있는지 확인하거나 SRT 자막을 직접 가져오세요."
     return (
-        "本地 Whisper 生成字幕失败。"
-        "请到「设置 → 默认模型 → 语音转字幕」确认模型已下载，并检查视频有可播放的音轨；"
-        "若仍失败，请通过反馈附上本次错误和脱敏日志。"
+        "로컬 Whisper가 자막을 생성하지 못했습니다. "
+        "「설정 → 기본 모델 → 음성을 자막으로」에서 모델이 다운로드되었는지 확인하고 영상에 재생 가능한 오디오 트랙이 있는지 확인하세요. "
+        "계속 실패하면 피드백에 이번 오류와 개인정보를 가린 로그를 첨부하세요."
     )

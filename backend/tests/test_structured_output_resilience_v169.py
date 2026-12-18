@@ -44,9 +44,9 @@ def test_game_chapters_coerces_frame_strings_skips_bad_rows_and_falls_back_when_
             }
         # Reviewer rejects every candidate as routine and omits standalone / uses string frame
         ids = [
-            p["text"].split()[1].split("，")[0]
+            p["text"].split()[2].split(",")[0]
             for p in parts
-            if p.get("type") == "text" and p["text"].startswith("候选编号 ")
+            if p.get("type") == "text" and p["text"].startswith("후보 번호 ")
         ]
         return {
             "reviews": [
@@ -102,7 +102,7 @@ def test_review_outcomes_salvages_partial_group_and_subtitle_drafts_falls_back_t
         lambda _phase, parts: {
             "reviews": [
                 {
-                    "id": p["text"].split()[1].split("，")[0],
+                    "id": p["text"].split()[2].split(",")[0],
                     "outcome": "play",
                     "impact": "routine",
                     "before_frame": "2",
@@ -112,7 +112,7 @@ def test_review_outcomes_salvages_partial_group_and_subtitle_drafts_falls_back_t
                     "subject": "Gameplay",
                 }
                 for p in parts
-                if p.get("type") == "text" and p["text"].startswith("候选编号 ")
+                if p.get("type") == "text" and p["text"].startswith("후보 번호 ")
             ]
         },
     )

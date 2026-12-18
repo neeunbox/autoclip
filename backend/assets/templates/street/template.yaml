@@ -1,6 +1,6 @@
 id: street
 version: 1
-name: {zh: 街头快剪, en: Street}
+name: {zh: 街头快剪, en: Street, locales: {ko: "스트리트 퀵컷"}}
 fit:
   formats: {street_interview: 1.0, vlog: 0.55, sit_down_interview: 0.25, podcast_studio: 0.15}
   needs_face: true
@@ -40,7 +40,7 @@ caption_layout:
   strip_speaker_prefix: true
   en_key_propagates: true
 meta:
-  desc: {zh: 高对比快节奏大字幕，适合街采与短平快金句, en: High-contrast punchy captions for fast-paced clips}
+  desc: {zh: 高对比快节奏大字幕，适合街采与短平快金句, en: High-contrast punchy captions for fast-paced clips, locales: {ko: "고대비 빠른 리듬의 큰 자막으로, 길거리 인터뷰와 짧고 강한 명언 클립에 알맞습니다"}}
   tags: [street, fast, short]
   category: street
   order: 20

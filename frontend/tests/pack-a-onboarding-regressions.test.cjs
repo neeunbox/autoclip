@@ -4,8 +4,8 @@ const { loadTs } = require('./load-ts.cjs')
 
 const providers = {
   PROVIDERS: {
-    dashscope: { name: '阿里云百炼' }, openai: { name: 'OpenAI' }, deepseek: { name: 'DeepSeek' },
-    kimi: { name: 'Kimi' }, compatible: { name: '自定义' },
+    dashscope: { name: '알리바바 클라우드 바이롄' }, openai: { name: 'OpenAI' }, deepseek: { name: 'DeepSeek' },
+    kimi: { name: 'Kimi' }, compatible: { name: '사용자 지정' },
   },
 }
 const i18n = { t: (x, v) => (v && v.name ? x.replace('{{name}}', v.name) : x) }

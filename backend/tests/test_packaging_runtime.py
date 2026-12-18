@@ -188,11 +188,11 @@ def test_a_probe_failure_still_returns_classic(monkeypatch):
 def test_status_reports_not_installed_and_remembers_a_failure(tmp_path, monkeypatch):
     monkeypatch.setattr(runtime, "is_installed", lambda: False)
     assert runtime.get_status()["status"] == "not_installed"
-    runtime._write_install_error("安装失败（pip 退出码 1）")
+    runtime._write_install_error("설치 실패(pip 종료 코드 1)")
     runtime._set_state(status="unknown", progress=0, message="", log_tail="")
     status = runtime.get_status()
     assert status["status"] == "error"
-    assert "退出码" in status["message"]
+    assert "종료 코드" in status["message"]
     assert status["fallback_template"] == "classic"
     assert status["blocks_output"] is False
     assert status["install_dir"].endswith("packaging-runtime")
@@ -206,7 +206,7 @@ def test_installing_status_is_not_overwritten(monkeypatch):
 
 def test_start_install_refuses_a_second_concurrent_install():
     runtime._set_state(status="installing", progress=10, message="正在安装", log_tail="")
-    assert runtime.start_install() == {"started": False, "message": "正在安装中"}
+    assert runtime.start_install() == {"started": False, "message": "설치 중입니다"}
 
 
 def test_start_install_does_nothing_when_already_ready(monkeypatch):
@@ -349,7 +349,7 @@ def test_pypi_mode_does_not_fall_back_after_a_timeout(monkeypatch):
     })
     runtime._do_install(None)
     assert seen == [runtime.OFFICIAL_PIP_INDEX]
-    assert "超时" in runtime.get_status()["message"]
+    assert "시간 초과" in runtime.get_status()["message"]
 
 
 def test_mirror_mode_skips_the_official_index(monkeypatch):
@@ -375,7 +375,7 @@ def test_both_pip_sources_failing_stays_generic(monkeypatch, tmp_path):
     runtime._do_install(None)
     message = runtime.get_status()["message"]
     assert runtime.get_status()["status"] == "error"
-    assert "国内镜像" in message
+    assert "국내 미러" in message
     assert str(tmp_path) not in message
 
 
@@ -418,7 +418,7 @@ def test_explicit_playwright_host_is_not_retried(monkeypatch):
     })
     runtime._do_install(None)
     assert seen == ["https://mirror.example/pw"]
-    assert "超时" in runtime.get_status()["message"]
+    assert "시간 초과" in runtime.get_status()["message"]
 
 
 def test_playwright_download_source_mirror_uses_npmmirror_only(monkeypatch):

@@ -1,14 +1,14 @@
-# Issue 收件箱自动打理：
-# 1. 新 issue 自动回一条说明（预期节奏 + 去哪看状态），维护者不用手动回。
-# 2. 打了 needs-info 却 14 天没人补信息 → 标 stale，再 7 天关闭。
-# 3. 其他 issue 60 天无活动 → 标 stale，再 14 天关闭。feature / pinned 永不自动关。
+# Issue 수신함 자동 정리:
+# 1. 새 issue에 안내(예상 처리 속도 + 상태 확인 위치)를 자동으로 달아 유지관리자가 직접 답하지 않아도 됩니다.
+# 2. needs-info가 붙었는데 14일간 정보 보완이 없으면 → stale 표시, 7일 뒤 닫습니다.
+# 3. 그 밖의 issue는 60일간 활동이 없으면 → stale 표시, 14일 뒤 닫습니다. feature / pinned는 자동으로 닫지 않습니다.
 name: Issue hygiene
 
 on:
   issues:
     types: [opened]
   schedule:
-    - cron: "0 2 * * *"   # 每天 10:00 北京时间
+    - cron: "0 2 * * *"   # 매일 10:00 베이징 시간
   workflow_dispatch:
 
 permissions:
@@ -26,11 +26,11 @@ jobs:
             const labels = (context.payload.issue.labels || []).map((label) => label.name || label)
             if (labels.includes('from-app')) return
             const body = [
-              '收到，感谢反馈。这是一个业余时间维护的开源项目，issue 通常在 **一周内** 统一 triage，不会逐条即时回复。',
+              '접수했습니다. 제보해 주셔서 감사합니다. 이 프로젝트는 여가 시간에 유지하는 오픈소스라 issue는 보통 **일주일 안에** 한꺼번에 triage하며, 건건이 즉시 답하지는 않습니다.',
               '',
-              '- 当前状态与已知问题：#96',
-              '- Issue 只收能复现的故障，以及维护者确认后放进路线图的需求。希望支持什么、你的用法、想要哪个模型，请发到 [Discussions](https://github.com/zhouxiaoka/autoclip/discussions)。',
-              '- bug 缺少 **版本 / 平台 / 模型** 时会被打上 `needs-info`，14 天内没人补充会先标记为 stale，再过 7 天仍无回复才自动关闭；补充后由维护者确认是否重开。',
+              '- 현재 상태와 알려진 문제: #96',
+              '- Issue는 재현되는 장애와, 유지관리자가 확인해 로드맵에 넣은 요구만 받습니다. 지원을 원하는 기능, 사용법, 원하는 모델은 [Discussions](https://github.com/zhouxiaoka/autoclip/discussions)에 올려 주세요.',
+              '- bug에 **버전 / 플랫폼 / 모델** 이 빠져 있으면 `needs-info`가 붙고, 14일 안에 보완이 없으면 먼저 stale로 표시하며, 그로부터 7일이 지나도 답이 없을 때만 자동으로 닫습니다. 보완한 뒤에는 유지관리자가 재오픈 여부를 확인합니다.',
               '',
               '_Issues are for reproducible bugs and accepted roadmap items. Ideas belong in Discussions. Bugs missing version / platform / model get `needs-info`, are marked stale after 14 days without a reply, then close after 7 more days._'
             ].join('\n');
@@ -53,8 +53,8 @@ jobs:
           days-before-pr-stale: -1
           days-before-pr-close: -1
           stale-issue-label: stale
-          stale-issue-message: "还缺少复现所需的信息（版本 / 平台 / 模型 / 日志），7 天内没有补充会自动关闭。补充后由维护者确认是否重开。"
-          close-issue-message: "因长期缺少复现信息已关闭。可在此回复补充信息，由维护者确认是否重开。"
+          stale-issue-message: "재현에 필요한 정보(버전 / 플랫폼 / 모델 / 로그)가 아직 부족합니다. 7일 안에 보완이 없으면 자동으로 닫히며, 보완한 뒤에는 유지관리자가 재오픈 여부를 확인합니다."
+          close-issue-message: "재현 정보가 오랫동안 부족해 닫았습니다. 여기에 답글로 정보를 보완해 주시면 유지관리자가 재오픈 여부를 확인합니다."
           remove-stale-when-updated: true
           operations-per-run: 100
 
@@ -72,9 +72,9 @@ jobs:
           days-before-pr-close: 14
           stale-issue-label: stale
           stale-pr-label: stale
-          stale-issue-message: "60 天没有新动态，先标记为 stale；如果问题仍然存在请回复一下，否则 14 天后自动关闭。"
-          stale-pr-message: "45 天没有新动态，先标记为 stale；如仍在推进请回复，否则 14 天后自动关闭。"
-          close-issue-message: "因长期无活动自动关闭。问题仍存在的话欢迎重开或新开 issue。"
-          close-pr-message: "因长期无活动自动关闭。"
+          stale-issue-message: "60일간 새 활동이 없어 먼저 stale로 표시합니다. 문제가 아직 있다면 답글을 남겨 주세요. 그렇지 않으면 14일 뒤 자동으로 닫힙니다."
+          stale-pr-message: "45일간 새 활동이 없어 먼저 stale로 표시합니다. 계속 진행 중이라면 답글을 남겨 주세요. 그렇지 않으면 14일 뒤 자동으로 닫힙니다."
+          close-issue-message: "오랫동안 활동이 없어 자동으로 닫았습니다. 문제가 아직 있다면 재오픈하거나 새 issue를 열어 주세요."
+          close-pr-message: "오랫동안 활동이 없어 자동으로 닫았습니다."
           remove-stale-when-updated: true
           operations-per-run: 100

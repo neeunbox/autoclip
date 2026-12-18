@@ -32,7 +32,7 @@ test('compatible URLs gain /v1, drop chat completions, and flag console hosts', 
   const consoleHost = access.normalizeCompatibleUrl('https://platform.openai.com/api-keys')
   assert.ok(consoleHost.warnings.includes('console_host'))
   assert.equal(consoleHost.url, 'https://platform.openai.com/api-keys')
-  // Presets keep an editable「接口地址」(default prefilled); Azure/Cloudflare style empty URLs too.
+  // Presets keep an editable「API 엔드포인트」(default prefilled); Azure/Cloudflare style empty URLs too.
   assert.ok(access.canEditAddress('api88'))
   assert.ok(access.canEditAddress('openai'))
   assert.ok(access.canEditAddress('dashscope'))
@@ -69,7 +69,7 @@ test('wrong-provider keys are hinted, never treated as a switch, and hosts stay 
   assert.equal(access.passed({ success: false, error_type: 'invalid_key' }), false)
   assert.equal(access.passed({ success: true }), true)
   assert.equal(access.VISION_UNSUPPORTED, 'vision_unsupported')
-  assert.match(access.validationCopy('vision_unsupported'), /不能看图/)
+  assert.match(access.validationCopy('vision_unsupported'), /화면 이해에 쓰는 모델은 이미지를 볼 수 없습니다\. 설정은 저장되지만 생성 시작 전에 막힙니다\. ‘설정 → 서비스 제공자 및 모델’에서 이미지를 볼 수 있는 모델로 바꾸세요\./)
 })
 
 test('settings URL wrapper shares Gemini chat-root normalization', () => {

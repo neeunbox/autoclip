@@ -551,10 +551,10 @@ def render_clone_preview(
                 reason = str(tr.get('downgrade_reason') or tr.get('failure_reason') or '')
             if reason == 'missing_runtime' or 'missing_runtime' in str(tr or ''):
                 raise UserFacingError(
-                    '本机缺少 HTML 模板试渲染运行环境（Chromium），请先在设置中安装或修复预览组件后重试',
+                    '이 PC에 HTML 템플릿 시험 렌더링 실행 환경(Chromium)이 없습니다. 설정에서 미리보기 구성 요소를 설치하거나 복구한 뒤 다시 시도해 주세요',
                     code='preview_missing_runtime',
                 )
-            raise UserFacingError(f'试渲染未命中目标模板（{tr}）', code='preview_downgraded')
+            raise UserFacingError(f'시험 렌더링이 대상 템플릿에 적용되지 않았습니다({tr})', code='preview_downgraded')
         rendered = pdir / 'output' / 'studio' / f'{template_id}_{lang}.mp4'
 
     prev_dir = template_dir / 'preview'
@@ -582,7 +582,7 @@ def render_clone_preview(
             )
             cl._replace_with_retry(mp4_tmp, mp4)
         except (cl.subprocess.CalledProcessError, OSError) as exc:
-            raise UserFacingError('预览视频编码失败，请检查本机 ffmpeg 环境后重试', code='preview_encode_failed') from exc
+            raise UserFacingError('미리보기 영상 인코딩에 실패했습니다. 이 PC의 ffmpeg 환경을 확인한 뒤 다시 시도해 주세요', code='preview_encode_failed') from exc
 
         try:
             cl.subprocess.run(
@@ -680,10 +680,10 @@ def export_template_zip(template_id: str, *, user_root: Path | None = None) -> t
     cl = _cl()
     loaded = cl.registry.get_loaded(template_id, user_root=user_root)
     if loaded is None:
-        raise UserFacingError(f'未找到模板: {template_id}')
+        raise UserFacingError(f'템플릿을 찾을 수 없습니다: {template_id}')
     ver = loaded.spec.effective_meta().package_version
     try:
         raw = cl.pack_template_archive(loaded.root, prefix=template_id, skip_en_previews=True)
     except ValueError as exc:
-        raise UserFacingError(f'模板资源冲突，无法导出: {exc}') from exc
+        raise UserFacingError(f'템플릿 리소스가 충돌하여 내보낼 수 없습니다: {exc}') from exc
     return f'{template_id}-{ver}.zip', raw

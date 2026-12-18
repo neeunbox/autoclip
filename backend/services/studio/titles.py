@@ -41,7 +41,7 @@ def title_layout(text, style, w, h):
         if len(lines) <= 3: break
         size -= 2
         if size < minimum:
-            raise UserFacingError('开头文字太长，请缩短后再导出（标题最多三行）')
+            raise UserFacingError('오프닝 문구가 너무 깁니다. 줄인 뒤 내보내 주세요(제목은 최대 3줄)')
     return lines, size
 
 

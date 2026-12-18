@@ -165,7 +165,7 @@ def _text_from_dashscope_ocr(data: dict[str, Any]) -> str:
 def _text_from_chat_ocr(data: dict[str, Any]) -> str:
     choices = data.get("choices") if isinstance(data.get("choices"), list) else []
     if not choices or not isinstance(choices[0], dict):
-        raise ImageError("没有读出画面上的字")
+        raise ImageError("화면의 글자를 읽어내지 못했습니다")
     message = choices[0].get("message") if isinstance(choices[0].get("message"), dict) else {}
     return str(message.get("content") or "").strip()
 
@@ -181,11 +181,11 @@ def read_image_text(
     session: requests.Session | None = None,
     http=None,
 ) -> str:
-    """让多模态模型只读图上的字。失败抛 ImageError，调用方视为跳过校对。"""
+    """멀티모달 모델이 이미지 속 글자만 읽게 한다. 실패하면 ImageError를 던지며, 호출자는 교정을 건너뛴 것으로 처리한다."""
     ip = _ip()
     kind = (provider or "openai").strip().lower()
     data_uri = _reference_data_uri(image)
-    instruction = "只输出画面上的文字，保持原有换行。不要解释，不要补充画面里没有的字。"
+    instruction = "화면에 있는 글자만 출력하고 원래 줄바꿈을 유지하세요. 설명하지 말고, 화면에 없는 글자를 보태지 마세요."
     saved = (model or "").strip()
     catalog, models_base = _ocr_catalog_endpoint(kind, base_url)
     from backend.core.model_recovery import (
@@ -267,7 +267,7 @@ def read_image_text(
             data = gemini_transport.completion(data)
         except (ValueError, KeyError, TypeError):
             raise ip._cover_failure(
-                "封面服务返回格式无效，请检查模型设置后重试",
+                "표지 서비스 응답 형식이 올바르지 않습니다. 모델 설정을 확인한 뒤 다시 시도하세요",
                 ModelResponseInvalid("GeminiCompletion"),
             ) from None
     if saved and current != saved:

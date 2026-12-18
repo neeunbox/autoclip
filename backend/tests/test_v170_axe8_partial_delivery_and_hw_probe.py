@@ -123,7 +123,7 @@ def test_render_degrades_complex_clip_to_plain_safe_cut_instead_of_failing(tmp_p
     job = after['jobs'][0]
     assert job['status'] == 'completed'
     assert job['result']['degraded_plain_render'] is True
-    assert any('纯净成片' in w for w in job['result']['warnings'])
+    assert any('깨끗한 완성 영상' in w for w in job['result']['warnings'])
     assert after['output_variants'][0]['status'] == 'completed'
     assert after['generation']['status'] == 'completed'
 

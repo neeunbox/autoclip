@@ -1,6 +1,6 @@
 id: red_list_hook
 version: 2
-name: { zh: "红榜盘点", en: "Red Rank" }
+name: { zh: "红榜盘点", en: "Red Rank", locales: {ko: "레드 랭킹"}}
 fit:
   formats: {vlog: 1.0, sit_down_interview: 0.95, podcast_studio: 0.9, keynote_stage: 0.9}
   needs_face: false
@@ -38,7 +38,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: "对标 110 万播放 Better Date Questions：顶部固定白标题 + 避脸区大号红字 #1/#2/#3 编号与白字清单", en: "Faithful to 1.1M-view Date Questions: persistent top white headline + bold crimson #1/#2/#3 numbered takeaways"}
+  desc: {zh: "对标 110 万播放 Better Date Questions：顶部固定白标题 + 避脸区大号红字 #1/#2/#3 编号与白字清单", en: "Faithful to 1.1M-view Date Questions: persistent top white headline + bold crimson #1/#2/#3 numbered takeaways", locales: {ko: "조회수 110만 Better Date Questions 벤치마크: 상단 고정 흰색 제목 + 얼굴을 피한 영역의 큰 빨강 #1/#2/#3 번호와 흰 글씨 목록"}}
   tags: [list, hook, crimson, tips, animated]
   category: knowledge
   order: 63

@@ -1,6 +1,6 @@
--- 请求级耗时诊断；这是请求数，不是出片 attempt 分母。
--- 必须固定版本和 UTC 窗口。安装验收将 environment 设置为 validation，不能混入 production。
--- 旧版本的 other / render 不回填；无 attempt ID 时，不按设备+时间窗口推断精确任务归属。
+-- 요청 단위 소요 시간 진단. 요청 수이며 출력 attempt 분모가 아님.
+-- 버전과 UTC 구간을 반드시 고정함. 설치 검수는 environment 를 validation 으로 두며 production 에 섞이면 안 됨.
+-- 옛 버전의 other / render 는 소급해 채우지 않음. attempt ID 가 없으면 기기+시간 구간으로 정확한 작업 소속을 추정하지 않음.
 SELECT
   toString(properties.app_version) AS app_version,
   toString(properties.provider) AS provider,

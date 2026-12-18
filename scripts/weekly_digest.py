@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
 """
-AutoClip 每周反馈周报：GitHub 新 issue + Discussions + PostHog 应用内反馈。
+AutoClip 주간 피드백 리포트: GitHub 신규 issue + Discussions + PostHog 앱 내 피드백.
 
-设计给 Cursor Automation（云端 cron）跑，也能在本机手动跑。只依赖 Python 3 标准库。
-不再读取飞书多维表格。八语界面之后，表格表单无法跟着界面语言走。
+Cursor Automation(클라우드 cron)에서 돌리도록 설계했으며 로컬에서 수동으로 돌려도 된다. Python 3 표준 라이브러리에만 의존한다.
+더 이상 Feishu 다차원 표를 읽지 않는다. UI가 8개 언어가 된 뒤로 표 양식이 UI 언어를 따라갈 수 없기 때문이다.
 
-数据源（缺哪个就跳过哪个，并在周报里标注）
-  GitHub   : `gh` CLI（优先）或 GH_TOKEN + REST。含 Discussions。
-  PostHog  : POSTHOG_PERSONAL_API_KEY + POSTHOG_PROJECT_ID（HogQL 查询
-             `feedback_submitted` / `survey sent` 事件）。
+데이터 소스(없는 것은 건너뛰고 리포트에 표시)
+  GitHub   : `gh` CLI(우선) 또는 GH_TOKEN + REST. Discussions 포함.
+  PostHog  : POSTHOG_PERSONAL_API_KEY + POSTHOG_PROJECT_ID(HogQL 쿼리
+             `feedback_submitted` / `survey sent` 이벤트).
 
-发送
-  FEISHU_WEBHOOK_URL（群自定义机器人 webhook，可选 FEISHU_WEBHOOK_SECRET 签名）。
-  没配 webhook 时只打印到 stdout。
+전송
+  FEISHU_WEBHOOK_URL(그룹 커스텀 봇 webhook, 선택적으로 FEISHU_WEBHOOK_SECRET 서명).
+  webhook이 없으면 stdout에만 출력한다.
 
-用法
-  python3 scripts/weekly_digest.py                # 打印 markdown 周报
-  python3 scripts/weekly_digest.py --json         # 打印原始数据（给 agent 做主题归纳）
-  python3 scripts/weekly_digest.py --post         # 生成并发送到飞书
-  python3 scripts/weekly_digest.py --post --message-file digest.md   # 发送 agent 改写后的文本
-  python3 scripts/weekly_digest.py --days 14      # 自定义时间窗
+사용법
+  python3 scripts/weekly_digest.py                # markdown 리포트 출력
+  python3 scripts/weekly_digest.py --json         # 원시 데이터 출력(agent가 주제를 정리하도록)
+  python3 scripts/weekly_digest.py --post         # 생성해서 Feishu로 전송
+  python3 scripts/weekly_digest.py --post --message-file digest.md   # agent가 고쳐 쓴 텍스트를 전송
+  python3 scripts/weekly_digest.py --days 14      # 기간 직접 지정
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ from typing import Any
 REPO = os.environ.get("AUTOCLIP_REPO", "zhouxiaoka/autoclip")
 POSTHOG_HOST = os.environ.get("POSTHOG_HOST", "https://us.posthog.com").rstrip("/")
 
-CATEGORY_LABEL = {"bug": "出问题了", "idea": "想要功能", "feature": "想要功能", "other": "其他"}
+CATEGORY_LABEL = {"bug": "문제 발생", "idea": "원하는 기능", "feature": "원하는 기능", "other": "기타"}
 
 
 # ---------------------------------------------------------------- helpers ---
@@ -96,12 +96,12 @@ def fetch_github(since: dt.datetime) -> dict[str, Any]:
                                "--search", f"closed:>={day}", "--json", fields])
             closed = json.loads(so or "[]") if rc == 0 else []
         except Exception as e:  # noqa: BLE001
-            out["note"] = f"gh 失败：{e}"
+            out["note"] = f"gh 실패: {e}"
             return out
     else:
         token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
         if not token:
-            out["note"] = "没有 gh，也没有 GH_TOKEN"
+            out["note"] = "gh도 GH_TOKEN도 없습니다"
             return out
         hdr = {"Authorization": f"Bearer {token}", "X-GitHub-Api-Version": "2022-11-28"}
         try:
@@ -112,7 +112,7 @@ def fetch_github(since: dt.datetime) -> dict[str, Any]:
             r = _http_json(f"https://api.github.com/search/issues?q={urllib.parse.quote(q)}&per_page=100", headers=hdr)
             closed = [_gh_norm(i) for i in r.get("items", [])]
         except Exception as e:  # noqa: BLE001
-            out["note"] = f"GitHub API 失败：{e}"
+            out["note"] = f"GitHub API 실패: {e}"
             return out
 
     def norm(i: dict[str, Any]) -> dict[str, Any]:
@@ -143,7 +143,7 @@ def fetch_posthog(since: dt.datetime, days: int) -> dict[str, Any]:
     out: dict[str, Any] = {"ok": False, "items": [], "survey_responses": 0, "note": ""}
     key, pid = os.environ.get("POSTHOG_PERSONAL_API_KEY"), os.environ.get("POSTHOG_PROJECT_ID")
     if not (key and pid):
-        out["note"] = "没有 POSTHOG_PERSONAL_API_KEY / POSTHOG_PROJECT_ID"
+        out["note"] = "POSTHOG_PERSONAL_API_KEY / POSTHOG_PROJECT_ID가 없습니다"
         return out
     hdr = {"Authorization": f"Bearer {key}"}
     q = f"""
@@ -171,7 +171,7 @@ def fetch_posthog(since: dt.datetime, days: int) -> dict[str, Any]:
     except urllib.error.HTTPError as e:
         out["note"] = f"PostHog HTTP {e.code}: {e.read().decode('utf-8', 'ignore')[:200]}"
     except Exception as e:  # noqa: BLE001
-        out["note"] = f"PostHog 失败：{e}"
+        out["note"] = f"PostHog 실패: {e}"
     return out
 
 
@@ -179,7 +179,7 @@ def fetch_discussions(since: dt.datetime) -> dict[str, Any]:
     try:
         from community_board import fetch_discussions as load
     except ImportError as exc:
-        return {"ok": False, "items": [], "note": f"无法读取讨论：{exc}"}
+        return {"ok": False, "items": [], "note": f"토론을 읽을 수 없습니다: {exc}"}
     data = load()
     if not data.get("ok"):
         return data
@@ -196,75 +196,75 @@ def render_markdown(data: dict[str, Any]) -> str:
     since, until = data["window"]["since"], data["window"]["until"]
     gh, talks, ph = data["github"], data["discussions"], data["posthog"]
     L: list[str] = []
-    L.append(f"**AutoClip 反馈周报** · {since[:10]} → {until[:10]}")
+    L.append(f"**AutoClip 피드백 주간 리포트** · {since[:10]} → {until[:10]}")
     L.append("")
 
-    # 概览
+    # 개요
     n_gh = len(gh["opened"]) if gh["ok"] else "—"
     n_talks = len(talks["items"]) if talks["ok"] else "—"
     n_ph = len(ph["items"]) if ph["ok"] else "—"
-    L.append(f"GitHub 新 issue **{n_gh}**（关闭 {len(gh['closed']) if gh['ok'] else '—'}） · Discussions **{n_talks}** · 应用内反馈 **{n_ph}**")
+    L.append(f"GitHub 신규 issue **{n_gh}**(종료 {len(gh['closed']) if gh['ok'] else '—'}) · Discussions **{n_talks}** · 앱 내 피드백 **{n_ph}**")
     L.append("")
 
     # GitHub
     L.append(f"**GitHub**（[{REPO}](https://github.com/{REPO}/issues)）")
     if not gh["ok"]:
-        L.append(f"- 未读取：{gh['note']}")
+        L.append(f"- 읽지 못함:{gh['note']}")
     elif not gh["opened"]:
-        L.append("- 本周没有新 issue。")
+        L.append("- 이번 주에는 새 issue가 없습니다.")
     else:
         for i in gh["opened"][:15]:
             tag = f"[{', '.join(i['labels'])}] " if i["labels"] else ""
-            st = "" if i["state"] == "open" else " ✓已关"
+            st = "" if i["state"] == "open" else " ✓종료됨"
             L.append(f"- [#{i['number']}]({i['url']}) {tag}{_trunc(i['title'], 70)}{st}")
         if len(gh["opened"]) > 15:
-            L.append(f"- … 另有 {len(gh['opened']) - 15} 条")
+            L.append(f"- … 그 외 {len(gh['opened']) - 15}건")
     L.append("")
 
-    L.append(f"**Discussions**（[打开](https://github.com/{REPO}/discussions)）")
+    L.append(f"**Discussions**([열기](https://github.com/{REPO}/discussions))")
     if not talks["ok"]:
-        L.append(f"- 未读取：{talks['note']}")
+        L.append(f"- 읽지 못함:{talks['note']}")
     elif not talks["items"]:
-        L.append("- 本窗口没有讨论。功能想法以这里为准，不要从应用内反馈直接开路线图卡片。")
+        L.append("- 이 기간에는 토론이 없습니다. 기능 아이디어는 여기를 기준으로 하며, 앱 내 피드백에서 곧바로 로드맵 카드를 만들지 마세요.")
     else:
         for item in talks["items"][:15]:
             L.append(f"- [{item.get('category') or '—'}] [{_trunc(item['title'], 70)}]({item['url']}) ↑{item.get('upvotes') or 0}")
         if len(talks["items"]) > 15:
-            L.append(f"- … 另有 {len(talks['items']) - 15} 条")
+            L.append(f"- … 그 외 {len(talks['items']) - 15}건")
     L.append("")
 
     # PostHog
-    L.append("**应用内反馈**（PostHog）")
+    L.append("**앱 내 피드백**(PostHog)")
     if not ph["ok"]:
-        L.append(f"- 未读取：{ph['note']}")
+        L.append(f"- 읽지 못함:{ph['note']}")
     elif not ph["items"]:
-        L.append("- 本周没有应用内反馈。")
+        L.append("- 이번 주에는 앱 내 피드백이 없습니다.")
     else:
         by_cat: dict[str, int] = {}
         by_src: dict[str, int] = {}
         for it in ph["items"]:
             by_cat[CATEGORY_LABEL.get(str(it.get("category")), str(it.get("category")))] = by_cat.get(CATEGORY_LABEL.get(str(it.get("category")), str(it.get("category"))), 0) + 1
             by_src[str(it.get("source") or "—")] = by_src.get(str(it.get("source") or "—"), 0) + 1
-        L.append("- 分类：" + " · ".join(f"{k} {v}" for k, v in sorted(by_cat.items(), key=lambda kv: -kv[1])) +
-                 "；来源：" + " · ".join(f"{k} {v}" for k, v in sorted(by_src.items(), key=lambda kv: -kv[1])) +
-                 (f"；Survey 响应 {ph['survey_responses']}" if ph["survey_responses"] else ""))
+        L.append("- 분류:" + " · ".join(f"{k} {v}" for k, v in sorted(by_cat.items(), key=lambda kv: -kv[1])) +
+                 "; 출처: " + " · ".join(f"{k} {v}" for k, v in sorted(by_src.items(), key=lambda kv: -kv[1])) +
+                 (f"; Survey 응답 {ph['survey_responses']}" if ph["survey_responses"] else ""))
         for it in ph["items"][:12]:
             meta = " · ".join(str(x) for x in [CATEGORY_LABEL.get(str(it.get("category")), it.get("category")), it.get("app_version"), it.get("os"),
                                               (f"{it.get('llm_provider')}/{it.get('llm_model')}" if it.get("llm_provider") else None)] if x)
             err = f"  `{_trunc(str(it['error_message']), 60)}`" if it.get("error_message") else ""
             L.append(f"- [{meta}] {_trunc(str(it.get('text') or ''), 90)}{err}")
         if len(ph["items"]) > 12:
-            L.append(f"- … 另有 {len(ph['items']) - 12} 条")
+            L.append(f"- … 그 외 {len(ph['items']) - 12}건")
     L.append("")
-    L.append("_主题归纳与建议由周报 agent 追加在下方。_")
+    L.append("_주제 정리와 제안은 리포트 agent가 아래에 추가합니다._")
     return "\n".join(L)
 
 
 # ---------------------------------------------------------------- send ---
-def post_feishu(markdown: str, title: str = "AutoClip 反馈周报") -> None:
+def post_feishu(markdown: str, title: str = "AutoClip 피드백 주간 리포트") -> None:
     url = os.environ.get("FEISHU_WEBHOOK_URL")
     if not url:
-        raise SystemExit("未配置 FEISHU_WEBHOOK_URL，无法发送。")
+        raise SystemExit("FEISHU_WEBHOOK_URL이 설정되지 않아 전송할 수 없습니다.")
     body: dict[str, Any] = {
         "msg_type": "interactive",
         "card": {
@@ -281,18 +281,18 @@ def post_feishu(markdown: str, title: str = "AutoClip 反馈周报") -> None:
         body["timestamp"], body["sign"] = ts, sign
     r = _http_json(url, method="POST", body=body)
     if r.get("code") not in (0, None) or (r.get("StatusCode") not in (0, None)):
-        raise SystemExit(f"飞书 webhook 返回错误：{r}")
-    print("已发送到飞书。", file=sys.stderr)
+        raise SystemExit(f"Feishu webhook이 오류를 반환했습니다: {r}")
+    print("Feishu로 전송했습니다.", file=sys.stderr)
 
 
 # ---------------------------------------------------------------- main ---
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--days", type=int, default=7, help="时间窗（天），默认 7")
-    ap.add_argument("--json", action="store_true", help="输出原始数据 JSON 而不是 markdown")
-    ap.add_argument("--post", action="store_true", help="发送到飞书（需要 FEISHU_WEBHOOK_URL）")
-    ap.add_argument("--message-file", help="发送这个文件里的 markdown（通常是 agent 归纳过的版本），而不是自动生成的")
-    ap.add_argument("--title", default="AutoClip 反馈周报")
+    ap.add_argument("--days", type=int, default=7, help="기간(일), 기본값 7")
+    ap.add_argument("--json", action="store_true", help="markdown 대신 원시 데이터 JSON을 출력")
+    ap.add_argument("--post", action="store_true", help="Feishu로 전송(FEISHU_WEBHOOK_URL 필요)")
+    ap.add_argument("--message-file", help="자동 생성본 대신 이 파일의 markdown을 전송(보통 agent가 정리한 버전)")
+    ap.add_argument("--title", default="AutoClip 피드백 주간 리포트")
     args = ap.parse_args()
 
     if args.post and args.message_file:

@@ -133,7 +133,7 @@ class Connection(CustomRequestOptions):
     def provider_supported(cls, value):
         from backend.core.cloud_presets import CLOUD_PRESETS
         if value not in {'dashscope', 'openai', 'chatgpt_subscription', 'compatible', 'gemini', 'siliconflow', 'ollama', 'lmstudio', *CLOUD_PRESETS}:
-            raise ValueError('请选择支持的服务类型；自定义服务请选择 OpenAI 兼容')
+            raise ValueError('지원되는 서비스 유형을 선택해 주세요. 사용자 지정 서비스는 OpenAI 호환을 선택해 주세요')
         return value
 
     @model_validator(mode='after')
@@ -142,7 +142,7 @@ class Connection(CustomRequestOptions):
             from backend.core.provider_presets import get_provider
             preset = get_provider(self.catalog_provider_id)
             if not preset or preset.base_url or preset.protocol == 'local' or self.provider != 'compatible':
-                raise ValueError('请选择需要自定义接口地址的服务商')
+                raise ValueError('사용자 지정 API 주소가 필요한 서비스 제공업체를 선택해 주세요')
         return self
 
     @field_validator('image_api', mode='before')
@@ -162,7 +162,7 @@ class Connection(CustomRequestOptions):
     @model_validator(mode='after')
     def custom_requires_url(self):
         if self.provider == 'compatible' and not self.base_url:
-            raise ValueError('请填写自定义服务的接口地址')
+            raise ValueError('사용자 지정 서비스의 API 주소를 입력해 주세요')
         return self
 
     @field_validator('base_url', 'image_base_url')
@@ -174,7 +174,7 @@ class Connection(CustomRequestOptions):
         if value:
             parsed = urlparse(value)
             if parsed.scheme not in ('http', 'https') or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
-                raise ValueError('请填写不含密钥或查询参数的 HTTP(S) 接口地址')
+                raise ValueError('키나 쿼리 파라미터가 없는 HTTP(S) API 주소를 입력해 주세요')
             if is_console_host(parsed.hostname):
                 raise ValueError('这是控制台或官网地址，不是模型接口')
         return value
@@ -195,7 +195,7 @@ class Connection(CustomRequestOptions):
     @classmethod
     def nonblank(cls, value):
         if not value.strip():
-            raise ValueError('名称不能为空')
+            raise ValueError('이름은 비워 둘 수 없습니다')
         return value.strip()
 
     @field_validator('validation_error_type')
@@ -230,7 +230,7 @@ class Assignment(BaseModel):
     @classmethod
     def model_not_blank(cls, value):
         if not value.strip():
-            raise ValueError('请选择或输入模型 ID')
+            raise ValueError('모델 ID를 선택하거나 입력해 주세요')
         return value.strip()
 
     @model_validator(mode='after')
@@ -250,19 +250,19 @@ class Transcription(BaseModel):
     def valid_selection(self):
         self.model = self.model.strip()
         if not self.model:
-            raise ValueError('请选择转写模型')
+            raise ValueError('전사 모델을 선택해 주세요')
         if self.provider == 'whisper_local':
             from backend.core.asr_catalog import valid_whisper_model_names
 
             if self.model not in valid_whisper_model_names():
-                raise ValueError('请选择本地 Whisper 模型')
+                raise ValueError('로컬 Whisper 모델을 선택해 주세요')
             self.connection_id = None
         elif self.provider == 'sensevoice_local':
             if self.model != 'SenseVoiceSmall':
-                raise ValueError('请选择本地 SenseVoiceSmall 模型')
+                raise ValueError('로컬 SenseVoiceSmall 모델을 선택해 주세요')
             self.connection_id = None
         elif not self.connection_id:
-            raise ValueError('请选择转写供应商')
+            raise ValueError('전사 공급자를 선택해 주세요')
         return self
 
 
@@ -324,20 +324,20 @@ class ModelSettings(BaseModel):
     def consistent(self):
         ids = [c.id for c in self.connections]
         if len(ids) != len(set(ids)):
-            raise ValueError('服务连接 ID 不能重复')
+            raise ValueError('서비스 연결 ID는 중복될 수 없습니다')
         for binding in (self.analysis, self.vision, self.cover):
             if binding and binding.connection_id not in ids:
-                raise ValueError('模型引用的服务已被移除，请先重新选择模型')
+                raise ValueError('모델이 참조하는 서비스가 제거되었습니다. 먼저 모델을 다시 선택해 주세요')
         if self.transcription and self.transcription.provider == 'cloud':
             connection = next((c for c in self.connections if c.id == self.transcription.connection_id), None)
             if not connection:
-                raise ValueError('转写模型引用的服务已被移除')
+                raise ValueError('전사 모델이 참조하는 서비스가 제거되었습니다')
         if self.cover_follows_analysis is None:
             self.cover_follows_analysis = bool(
                 self.cover and self.analysis and self.cover.connection_id == self.analysis.connection_id)
         if (self.cover_follows_analysis and self.cover and self.analysis
                 and self.cover.connection_id != self.analysis.connection_id):
-            raise ValueError('跟随分析的封面必须使用分析服务连接')
+            raise ValueError('분석을 따르는 표지는 분석 서비스 연결을 사용해야 합니다')
         if 'cover_enabled' not in self.model_fields_set and self.cover and not self.prefer_local_cover:
             self.cover_enabled = True
         if not self.cover:
@@ -509,9 +509,9 @@ def endpoint_provider_ready(connection: Connection) -> bool:
 def connection_for(settings: ModelSettings, assignment: Assignment) -> Connection:
     connection = next((c for c in settings.connections if c.id == assignment.connection_id), None)
     if connection is None:
-        raise ValueError('模型引用的服务连接已缺失，请到「设置 → 服务商与模型」重新选择并保存，完成修复后再生成。')
+        raise ValueError('모델이 참조하는 서비스 연결이 없습니다. 「설정 → 서비스 제공자 및 모델」에서 다시 선택하고 저장해 복구한 뒤 생성해 주세요.')
     if not endpoint_provider_ready(connection):
-        raise ValueError('请填写服务商接口地址并通过连接验证后再生成。')
+        raise ValueError('서비스 제공업체 API 주소를 입력하고 연결 검증을 통과한 뒤 생성해 주세요.')
     return connection
 
 
@@ -541,7 +541,7 @@ def transcription_needs_repair(settings: ModelSettings) -> bool:
 def ensure_runtime_bindings(settings: ModelSettings, *, require_vision: bool = False) -> None:
     """A lost explicit assignment is never consent to borrow another provider."""
     if {'analysis_configuration_invalid', 'vision_configuration_invalid'} & set(settings._migration_warnings):
-        raise ValueError('分析或视觉模型引用的服务连接已缺失或配置无效，请到「设置 → 服务商与模型」修复并保存后再生成。')
+        raise ValueError('분석 또는 비전 모델이 참조하는 서비스 연결이 없거나 설정이 올바르지 않습니다. 「설정 → 서비스 제공자 및 모델」에서 복구하고 저장한 뒤 생성해 주세요.')
     for purpose, binding in (('analysis', settings.analysis), ('vision', vision_follow_binding(settings))):
         if not binding:
             continue
@@ -550,15 +550,15 @@ def ensure_runtime_bindings(settings: ModelSettings, *, require_vision: bool = F
         if required:
             failure = failure_scope(connection, purpose, binding.model)
             if failure == 'model_validation_failed':
-                raise ValueError(f'型号 {binding.model} 未通过校验，请更换型号或重新测试。')
+                raise ValueError(f'모델 {binding.model} 이 검증을 통과하지 못했으니 다른 모델로 바꾸거나 다시 테스트하세요.')
             if failure:
-                raise ValueError('当前模型连接未通过校验。请到「设置 → 服务商与模型」检查密钥或接口地址。')
+                raise ValueError('현재 모델 연결이 검증을 통과하지 못했습니다. 「설정 → 서비스 제공자 및 모델」에서 키 또는 API 주소를 확인해 주세요.')
 
 
 def require_analysis(settings: ModelSettings) -> Assignment:
     ensure_runtime_bindings(settings)
     if settings.analysis is None:
-        raise ValueError('分析模型配置需要修复，请到「设置 → 服务商与模型」选择服务连接和模型并保存后再生成。')
+        raise ValueError('분석 모델 설정을 복구해야 합니다. 「설정 → 서비스 제공자 및 모델」에서 서비스 연결과 모델을 선택하고 저장한 뒤 생성해 주세요.')
     return settings.analysis
 
 
@@ -591,7 +591,7 @@ def chat_endpoint(connection: Connection, model: str) -> dict:
         else:
             base = official_chat_url(connection.provider)
             if not base:
-                raise ValueError('请填写服务商接口地址')
+                raise ValueError('서비스 제공업체 API 주소를 입력해 주세요')
     return {'base_url': base, 'api_key': connection.api_key or '', 'model': model, **request_options(connection)}
 
 
@@ -652,7 +652,7 @@ def vision_follow_binding(settings: ModelSettings) -> Assignment | None:
 def vision_follow_lacks_capability(settings: ModelSettings) -> bool:
     """True when explicit visual mode needs vision the followed model cannot provide.
 
-    D7 / Kris「自动退字幕」: ``analysis_mode=auto`` with a known text-only model
+    D7 / Kris「자동 자막 해제」: ``analysis_mode=auto`` with a known text-only model
     must NOT block readiness — the pipeline falls back to subtitles. Only an
     explicit ``visual`` mode raises ``vision_unsupported``. Unresolved ``auto``
     capability likewise stays open in smart mode.
@@ -770,9 +770,9 @@ def resolve_secret(connection: Connection, previous: ModelSettings | None = None
     old = next((c for c in previous.connections if c.id == connection.id), None) if previous else None
     changed = old and (old.provider, old.base_url, old.image_base_url) != (connection.provider, connection.base_url, connection.image_base_url)
     if connection.api_key is None and old and old.api_key and changed:
-        raise ValueError('服务地址已改变，请重新填写 API Key')
+        raise ValueError("엔드포인트가 변경되었습니다. API 키를 다시 입력하세요.")
     if connection.http_headers is None and old and old.http_headers and changed:
-        raise ValueError('服务地址已改变，请重新填写 HTTP Headers')
+        raise ValueError('서비스 주소가 바뀌었으니 HTTP Headers 를 다시 입력하세요')
     return connection.model_copy(update={
         'api_key': connection.api_key if connection.api_key is not None else old.api_key if old else '',
         'http_headers': connection.http_headers if connection.http_headers is not None else old.http_headers if old else {},
@@ -793,11 +793,11 @@ def save(settings: ModelSettings, *, edited_fields: set[str] | None = None) -> d
         previous = for_editing()
         incoming = settings.model_dump()
         if edited_fields is not None and not edited_fields <= _EDITABLE_FIELDS:
-            raise ValueError('设置字段无效')
+            raise ValueError('설정 필드가 올바르지 않습니다')
         if 'revision' in settings.model_fields_set and settings.revision != previous.revision:
             if (settings.revision > previous.revision or edited_fields is None
                     or any(previous.field_revisions.get(field, 0) > settings.revision for field in edited_fields)):
-                raise SettingsConflict('设置已在另一处修改，请重新载入后再保存。')
+                raise SettingsConflict("다른 창에서 설정을 변경했습니다. 다시 불러와 확인하세요.")
             incoming = {**previous.model_dump(), **{field: incoming[field] for field in edited_fields}}
         settings = ModelSettings.model_validate(incoming)
         incoming_key_omitted = {
@@ -816,11 +816,11 @@ def save(settings: ModelSettings, *, edited_fields: set[str] | None = None) -> d
         if resolved.transcription and resolved.transcription.provider == 'cloud' and resolved.transcription.connection_id:
             asr_conn = conn_by_id.get(resolved.transcription.connection_id)
             if asr_conn and asr_conn.provider == 'chatgpt_subscription':
-                raise ValueError('ChatGPT 订阅不支持云端语音转写，请使用本地 Whisper / SenseVoice 或选择其他服务商')
+                raise ValueError('ChatGPT 구독은 클라우드 음성 전사를 지원하지 않습니다. 로컬 Whisper / SenseVoice를 사용하거나 다른 서비스 제공업체를 선택해 주세요')
         if transcription_needs_repair(resolved) and (resolved.transcription != previous.transcription or not transcription_needs_repair(previous)):
-            raise ValueError('该 ASR 模型的字幕时间戳接口尚未适配，请选择其他转写模型')
+            raise ValueError('이 ASR 모델의 자막 타임스탬프 API 는 아직 지원하지 않으니 다른 전사 모델을 고르세요')
         if not resolved.analysis and not resolved.connections and not previous.connections:
-            raise ValueError('请选择高光分析模型')
+            raise ValueError('하이라이트 분석 모델을 선택해 주세요')
         from backend.core.model_catalog import is_image_model
         from backend.services.provider_validation import IMAGE_MODEL_IN_ANALYSIS_HINT
         for binding in (resolved.analysis, resolved.vision):
@@ -829,7 +829,7 @@ def save(settings: ModelSettings, *, edited_fields: set[str] | None = None) -> d
         if resolved.cover and resolved.cover_enabled:
             cover_conn = conn_by_id.get(resolved.cover.connection_id)
             if cover_conn and cover_conn.provider == 'chatgpt_subscription':
-                raise ValueError('ChatGPT 订阅不支持 AI 生图封面，请使用默认本地封面或选择其他支持生图的服务商')
+                raise ValueError('ChatGPT 구독은 AI 이미지 생성 표지를 지원하지 않습니다. 기본 로컬 표지를 사용하거나 이미지 생성을 지원하는 다른 서비스 제공업체를 선택해 주세요')
         for c in resolved.connections:
             if c.provider == 'chatgpt_subscription':
                 c.api_key = ''

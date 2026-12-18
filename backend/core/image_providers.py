@@ -1,6 +1,6 @@
 """
-生图提供商（Facade；核心实现按职责拆至 image_providers_parts/）。
-和对话模型分开：封面只走这里。
+이미지 생성 제공자(Facade; 핵심 구현은 역할별로 image_providers_parts/에 분리).
+대화 모델과 분리: 커버는 여기만 거친다.
 """
 from __future__ import annotations
 

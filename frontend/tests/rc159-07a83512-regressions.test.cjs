@@ -24,7 +24,7 @@ test('ExportCover shows reference-frame opt-out notice even when design_mode is 
   // Mac case: model enabled & configured, allow_send_frame=false, crop_grade_text_only -> view.warning is null
   assert.equal(
     mod.coverWarningMessage(null, { enabled: true, configured: true, allow_send_frame: false }),
-    '已关闭上传参考帧，当前使用本地排版封面',
+    '참고 프레임 전송이 꺼져 있어 로컬 레이아웃 커버를 사용 중입니다.',
   )
   // Opt-in enabled -> no warning
   assert.equal(
@@ -39,7 +39,7 @@ test('ExportCover shows reference-frame opt-out notice even when design_mode is 
   // Real failure still wins over opt-out config
   assert.equal(
     mod.coverWarningMessage('image_service_unavailable', { enabled: true, configured: true, allow_send_frame: false }),
-    '生图失败，已改成本地排版或截帧',
+    '이미지 생성에 실패해 로컬 레이아웃이나 영상 프레임으로 바꿨습니다.',
   )
   const src = read('src/features/studio/ExportCover.tsx')
   assert.match(src, /setWarning\(coverWarningMessage\(view\?\.warning, cfg\)\)/)
@@ -155,7 +155,7 @@ test('StudioResults opens in-place remake dialog for both local-file and link pr
     source_file: 'qa684-20s.mp4',
     settings: { smart_import: { goal: 'content' } },
   })
-  const localBtn = local.buttons.find(b => b.children === '重做')
+  const localBtn = local.buttons.find(b => b.children === '다시 만들기')
   assert.ok(localBtn, 'local completed automatic project should expose 重做')
   localBtn.onClick()
   assert.equal(local.setRemakingCalls.length, 1)
@@ -170,7 +170,7 @@ test('StudioResults opens in-place remake dialog for both local-file and link pr
     source_url: 'https://www.youtube.com/watch?v=abc123',
     settings: { smart_import: { goal: 'content' } },
   })
-  const linkBtn = link.buttons.find(b => b.children === '重做')
+  const linkBtn = link.buttons.find(b => b.children === '다시 만들기')
   assert.ok(linkBtn, 'URL completed automatic project should expose 重做')
   linkBtn.onClick()
   assert.equal(link.setRemakingCalls.length, 1)
@@ -181,7 +181,7 @@ test('StudioResults opens in-place remake dialog for both local-file and link pr
   const resultsSrc = read('src/features/studio/StudioResults.tsx')
   assert.match(
     resultsSrc,
-    /disabled=\{loading \|\| workspace\.analysis\?\.status === 'running'\} onClick=\{\(\) => openRemake\([^\n]+\)\}>\{t\('重做'\)\}/,
+    /disabled=\{loading \|\| workspace\.analysis\?\.status === 'running'\} onClick=\{\(\) => openRemake\([^\n]+\)\}>\{t\('다시 만들기'\)\}/,
   )
 })
 

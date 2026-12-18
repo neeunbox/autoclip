@@ -66,8 +66,8 @@ function TimelineTransport({ time, duration, playing, muted, onTogglePlay, onTog
         <button
           type="button"
           className="studio-wb-play-btn"
-          aria-label={playing ? t('暂停') : t('播放')}
-          title={`${playing ? t('暂停') : t('播放')} (Space)`}
+          aria-label={playing ? t('일시정지') : t('재생')}
+          title={`${playing ? t('일시정지') : t('재생')} (Space)`}
           onClick={onTogglePlay}
         >
           {playing ? <PauseSvg /> : <PlaySvg />}
@@ -94,7 +94,7 @@ function TimelineTransport({ time, duration, playing, muted, onTogglePlay, onTog
         <button
           type="button"
           className="studio-wb-icon-btn"
-          aria-label={muted ? t('取消静音') : t('静音')}
+          aria-label={muted ? t('음소거 해제') : t('음소거')}
           aria-pressed={muted}
           onClick={onToggleMute}
         >
@@ -117,7 +117,7 @@ export function ExportTimelineStrip(props: PlaybackControls) {
       <input
         type="range"
         className="studio-wb-export-track"
-        aria-label={t('播放进度')}
+        aria-label={t('재생 위치')}
         aria-valuetext={fmtTenths(value)}
         min={0}
         max={duration}
@@ -324,8 +324,8 @@ export default function TimelineStrip({
             <button
               type="button"
               className="studio-wb-icon-btn studio-wb-icon-btn--danger"
-              aria-label={t('删除选中段')}
-              title={t('删除选中段')}
+              aria-label={t('선택 구간 삭제')}
+              title={t('선택 구간 삭제')}
               onClick={() => onDeleteScene(selectedScene)}
             >
               <TrashSvg />
@@ -349,7 +349,7 @@ export default function TimelineStrip({
           <button
             type="button"
             className="studio-wb-source-buf studio-wb-source-buf--left"
-            title={t('点击往前多放 2 秒原片，或拖动金色手柄自由延展')}
+            title={t('클릭하면 원본을 2초 앞에서 더 재생하고, 금색 핸들을 끌어 자유롭게 늘릴 수 있습니다')}
             onClick={() => nudgeEdge('start', -2)}
           >
             ← +2s
@@ -422,7 +422,7 @@ export default function TimelineStrip({
               className="studio-wb-playhead"
               style={{ left: `${playheadPct}%` }}
               role="slider"
-              aria-label={t('播放进度')}
+              aria-label={t('재생 위치')}
               aria-valuemin={0}
               aria-valuemax={Number(displayTotal.toFixed(1))}
               aria-valuenow={Number(clampedTime.toFixed(1))}
@@ -436,7 +436,7 @@ export default function TimelineStrip({
           <button
             type="button"
             className="studio-wb-source-buf studio-wb-source-buf--right"
-            title={t('点击往后多放 2 秒原片，或拖动金色手柄自由延展')}
+            title={t('클릭하면 원본을 2초 뒤까지 더 재생하고, 금색 핸들을 끌어 자유롭게 늘릴 수 있습니다')}
             onClick={() => nudgeEdge('end', 2)}
           >
             +2s →

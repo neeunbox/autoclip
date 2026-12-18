@@ -113,14 +113,14 @@ def gemini_fallback_candidates(
 
 
 class GeminiProvider(LLMProvider):
-    """Google Gemini提供商"""
+    """Google Gemini 제공자"""
 
     def __init__(self, api_key: str, model_name: str = _GEMINI_DEFAULT_MODEL, **kwargs):
         super().__init__(api_key, model_name, **kwargs)
         self.base_url = kwargs.get("base_url") or "https://generativelanguage.googleapis.com/v1beta"
 
     def call(self, prompt: str, input_data: Any = None, **kwargs) -> LLMResponse:
-        """调用Gemini API"""
+        """Gemini API를 호출한다"""
         import requests
 
         lp = _lp()
@@ -193,7 +193,7 @@ class GeminiProvider(LLMProvider):
                 except requests.exceptions.RequestException as first_exc:
                     if not lp._should_retry_direct_without_proxy(first_exc, self.base_url):
                         raise
-                    logger.info("Gemini 系统代理连接失败，尝试直连重试一次 (%s)", sanitize_model(target_model))
+                    logger.info("Gemini 시스템 프록시 연결 실패, 직접 연결로 한 번 재시도합니다 (%s)", sanitize_model(target_model))
                     with requests.Session() as direct_session:
                         direct_session.trust_env = False
                         try:
@@ -227,7 +227,7 @@ class GeminiProvider(LLMProvider):
                     if live_alt and live_alt not in tried:
                         tried.append(live_alt)
                         logger.info(
-                            "Gemini 模型 %s 返回 404，已从账号实时 /models 发现可用模型 %s 并自动重试",
+                            "Gemini 모델 %s가 404를 반환하여, 계정의 실시간 /models에서 사용 가능한 모델 %s을(를) 찾아 자동 재시도합니다",
                             sanitize_model(model),
                             sanitize_model(live_alt),
                         )
@@ -253,7 +253,7 @@ class GeminiProvider(LLMProvider):
                             continue
                         tried.append(candidate)
                         logger.info(
-                            "Gemini 模型 %s 返回 HTTP %s，自动回退至 %s 重试",
+                            "Gemini 모델 %s가 HTTP %s를 반환하여 %s(으)로 자동 폴백 후 재시도합니다",
                             sanitize_model(model),
                             status,
                             candidate,
@@ -298,20 +298,20 @@ class GeminiProvider(LLMProvider):
                 )
                 transport.retry_after = retry_after_from_error(e)
                 e = transport
-            logger.error(f"Gemini调用失败: {sanitize_exception_text(e)}")
+            logger.error(f"Gemini 호출 실패: {sanitize_exception_text(e)}")
             raise log_safe_exception(e) from None
 
     def test_connection(self) -> bool:
-        """测试Gemini连接"""
+        """Gemini 연결을 테스트한다"""
         try:
             response = self.call("测试", max_tokens=10)
             if response and str(response.content or "").strip():
                 return True
             return False
         except Exception as e:
-            logger.error(f"Gemini连接测试失败: {sanitize_exception_text(e)}")
+            logger.error(f"Gemini 연결 테스트 실패: {sanitize_exception_text(e)}")
             return False
 
     def get_available_models(self) -> List[ModelInfo]:
-        """获取Gemini可用模型（内置常用名单；设置页会再按账号实时拉取）"""
+        """Gemini 사용 가능 모델을 가져온다(내장 상용 목록. 설정 페이지에서 계정 기준으로 다시 실시간 조회한다)"""
         return _catalog_model_infos(ProviderType.GEMINI)

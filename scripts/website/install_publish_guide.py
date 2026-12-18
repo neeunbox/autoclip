@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把发布教程页装进 autoclip_intro，并在首页 FAQ / 页脚 / sitemap 留入口。可重复执行。"""
+"""게시 튜토리얼 페이지를 autoclip_intro에 설치하고, 홈 FAQ / 푸터 / sitemap에 진입점을 남긴다. 반복 실행할 수 있다."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ FAQ_HTML = """        <details>
 
 FOOTER_HTML = '      <a href="guides/publish/" data-i18n="footer.publish">发布教程</a>\n'
 
-# 插在各语 faq.6.q 之前；顺序不影响运行，只要八语键齐全。
+# 각 언어의 faq.6.q 앞에 삽입한다. 순서는 동작에 영향이 없으며 8개 언어 키만 모두 있으면 된다.
 COMPACT_FAQ = {
     "zh": "'faq.7.q':'怎么发布到 B 站和海外平台？','faq.7.a':'在设置里配 Upload-Post 密钥和 B 站 Cookie，切片页勾选平台，默认先发到「仅自己」。逐步说明见 <a class=\"link\" href=\"guides/publish/\">发布教程</a>。',",
     "en": "'faq.7.q':'How do I publish to Bilibili and overseas platforms?','faq.7.a':'Add an Upload-Post key and a Bilibili cookie in Settings, pick platforms on a clip, and keep Only me for a first try. Step-by-step: <a class=\"link\" href=\"guides/publish/\">publish guide</a>.',",
@@ -77,7 +77,7 @@ def fail(msg: str) -> None:
 def insert_before(text: str, needle: str, insertion: str) -> str:
     idx = text.find(needle)
     if idx < 0:
-        fail(f"找不到插入点：{needle[:80]}")
+        fail(f"삽입 지점을 찾을 수 없습니다:{needle[:80]}")
     return text[:idx] + insertion + text[idx:]
 
 
@@ -108,13 +108,13 @@ def patch_index(html: str) -> str:
         if blob not in html:
             html = insert_before(html, JSON_FOOTER_ANCHOR[lang], blob)
 
-    # 双引号计数含 data-i18n="faq.7.q" / footer.publish 各一处。
+    # 큰따옴표 개수에는 data-i18n="faq.7.q" / footer.publish가 각각 한 곳씩 포함된다.
     if html.count("'faq.7.q'") != 4:
-        fail(f"zh/en/ja/ko 的 faq.7.q 数量异常：{html.count(chr(39) + 'faq.7.q' + chr(39))}")
+        fail(f"zh/en/ja/ko의 faq.7.q 개수가 비정상입니다:{html.count(chr(39) + 'faq.7.q' + chr(39))}")
     if html.count('"faq.7.q"') != 5:
-        fail(f"es/pt/ru/fr 的 faq.7.q 数量异常：{html.count(chr(34) + 'faq.7.q' + chr(34))}")
+        fail(f"es/pt/ru/fr의 faq.7.q 개수가 비정상입니다:{html.count(chr(34) + 'faq.7.q' + chr(34))}")
     if html.count("'footer.publish'") != 4 or html.count('"footer.publish"') != 5:
-        fail("footer.publish 八语键数量异常")
+        fail("footer.publish 8개 언어 키의 개수가 비정상입니다")
     return html
 
 
@@ -122,7 +122,7 @@ def patch_sitemap(xml: str) -> str:
     if SITEMAP_URL in xml:
         return xml
     if "</urlset>" not in xml:
-        fail("sitemap.xml 缺少 </urlset>")
+        fail("sitemap.xml에 </urlset>이 없습니다")
     entry = (
         f"  <url>\n    <loc>{SITEMAP_URL}</loc>\n    <lastmod>2026-09-22</lastmod>\n  </url>\n"
     )
@@ -135,18 +135,18 @@ def patch_i18n_test(src: str) -> str:
     if new in src:
         return src
     if old not in src:
-        fail("scripts/i18n.test.cjs 里找不到 FAQ 链接检查列表")
+        fail("scripts/i18n.test.cjs에서 FAQ 링크 검사 목록을 찾을 수 없습니다")
     return src.replace(old, new)
 
 
 def install(target: Path) -> None:
     index = target / "index.html"
     if not index.is_file():
-        fail(f"{target} 下没有 index.html")
+        fail(f"{target} 아래에 index.html이 없습니다")
     if not GUIDE_SRC.is_file():
-        fail(f"缺少 {GUIDE_SRC}")
+        fail(f"{GUIDE_SRC}이(가) 없습니다")
 
-    # 先完成全部检查，再写文件。首页对不上时不能先覆盖已经单独维护的教程页。
+    # 먼저 모든 검사를 끝낸 뒤 파일을 쓴다. 홈 페이지가 맞지 않을 때 따로 관리되는 튜토리얼 페이지를 먼저 덮어쓰면 안 된다.
     index_text = patch_index(index.read_text(encoding="utf-8"))
     sitemap = target / "sitemap.xml"
     sitemap_text = patch_sitemap(sitemap.read_text(encoding="utf-8")) if sitemap.is_file() else None
@@ -165,11 +165,11 @@ def install(target: Path) -> None:
 
 def main() -> None:
     if len(sys.argv) != 2:
-        fail(f"用法: {sys.argv[0]} <autoclip_intro 仓库路径>")
+        fail(f"사용법: {sys.argv[0]} <autoclip_intro 저장소 경로>")
     target = Path(sys.argv[1]).resolve()
     install(target)
-    print(f"已写入 {target / 'guides' / 'publish' / 'index.html'}")
-    print("已更新 index.html、sitemap.xml（若存在）和 scripts/i18n.test.cjs（若存在）")
+    print(f"기록했습니다: {target / 'guides' / 'publish' / 'index.html'}")
+    print("index.html, sitemap.xml(있으면), scripts/i18n.test.cjs(있으면)를 업데이트했습니다")
 
 
 if __name__ == "__main__":

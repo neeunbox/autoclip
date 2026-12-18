@@ -138,7 +138,7 @@ def test_apimart_preset_is_an_openai_compatible_sponsor():
     # Catalog badges declare language / image / video. Empty image lists stay empty:
     # OpenRouter (the peer with the same three caps) does not ship a model menu either.
     assert "生成画面" not in preset.hint
-    assert "语言、图像和视频" in preset.hint
+    assert "언어, 이미지, 비디오" in preset.hint
     assert preset.cloud_hint == preset.hint
     transport, base_url, cloud = resolve_cloud_preset("apimart")
     assert transport == "openai"

@@ -77,7 +77,7 @@ def require_settings_access(request: Request) -> None:
         if not provided or not hmac.compare_digest(provided.encode("utf-8"), expected.encode("utf-8")):
             raise HTTPException(
                 status_code=401,
-                detail="未授权：请提供有效的 AUTOCLIP_API_TOKEN（Authorization: Bearer 或 X-AutoClip-Token）",
+                detail="인증되지 않음: 유효한 AUTOCLIP_API_TOKEN을 제공하세요(Authorization: Bearer 또는 X-AutoClip-Token)",
                 headers={"WWW-Authenticate": "Bearer"},
             )
         return
@@ -85,7 +85,7 @@ def require_settings_access(request: Request) -> None:
     if not _request_is_loopback(request):
         raise HTTPException(
             status_code=403,
-            detail="禁止从非本机地址访问设置接口：请在服务端设置 AUTOCLIP_API_TOKEN 环境变量后重试",
+            detail="로컬 PC가 아닌 주소에서의 설정 인터페이스 접근은 금지되어 있습니다: 서버에서 AUTOCLIP_API_TOKEN 환경 변수를 설정한 뒤 다시 시도하세요",
         )
 
 

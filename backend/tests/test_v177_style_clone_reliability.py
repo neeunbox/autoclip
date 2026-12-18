@@ -173,7 +173,7 @@ def test_infer_blueprint_raises_actionable_vision_unsupported_error(tmp_path):
         cloner.infer_blueprint(frames=frames, vision_caller=_reject_vision)
 
     assert exc_info.value.code == 'vision_unsupported'
-    assert '不支持图片/视觉' in str(exc_info.value)
+    assert '이미지/비전 분석을 지원하지 않습니다' in str(exc_info.value)
 
 
 def test_infer_blueprint_retries_stills_only_when_timing_sheet_call_fails(tmp_path, monkeypatch):

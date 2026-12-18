@@ -1,7 +1,7 @@
-/* 杂志风，1080×1920。大标题只在封面上，成片不烧杂志标题。
-   中文按短语做卡拉 OK：没说到 38%，说到变纸白并扫一条黄油下划线。
-   一个时刻最多一个倾斜的衬线金句。英文按词从暗到黄油再到纸白。
-   刊头（deck）和署名还在。renderFrame(t) 只由 t 决定。 */
+/* 매거진 스타일, 1080×1920. 큰 제목은 표지에만 쓰고, 결과물에는 매거진 제목을 입히지 않는다.
+   중국어는 구절 단위로 가라오케 효과를 낸다. 아직 말하지 않은 부분은 38%, 말하는 순간 종이 흰색으로 바뀌며 버터색 밑줄이 스치고 지나간다.
+   한 시점에 기울인 세리프 명언은 최대 하나. 영어는 단어별로 어두운 색에서 버터색, 다시 종이 흰색으로 바뀐다.
+   머리글(deck)과 서명은 그대로 둔다. renderFrame(t)는 t로만 결정된다. */
 (function () {
   var data = null;
   var seenMoment = null;
@@ -233,7 +233,8 @@
 
   function folioText() {
     var left = String(data.issue || "");
-    if (data.src_start_tc) left = left ? left + " · 原片 " + data.src_start_tc : "原片 " + data.src_start_tc;
+    var src = data.audience_language === "ko" ? "원본 " : "原片 ";
+    if (data.src_start_tc) left = left ? left + " · " + src + data.src_start_tc : src + data.src_start_tc;
     return left;
   }
 

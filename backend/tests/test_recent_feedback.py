@@ -239,7 +239,7 @@ def test_step2_call_failure_is_not_reported_as_short_content(tmp_path, monkeypat
         run_prepared_step2(obj, monkeypatch)
     assert len(calls) == 1  # The inner client already owns transport retries.
     assert exc.value.code == code
-    assert '最短时长' not in exc.value.user_message()
+    assert "최소 길이" not in exc.value.user_message()
     assert 'secret-key' not in exc.value.user_message()
     report = json.loads((tmp_path / 'quality_report.json').read_text())['step2_extraction']
     assert report['chunks'][0]['error_code'] == code
@@ -264,8 +264,8 @@ def test_step2_invalid_reply_has_current_safe_diagnostics(tmp_path, monkeypatch,
     with pytest.raises(PipelineFailure) as exc:
         run_prepared_step2(obj, monkeypatch)
     assert exc.value.code == 'invalid_response'
-    assert '尚未进入评分或最短时长筛选' in exc.value.user_message()
-    assert '创建新项目' in exc.value.hint
+    assert "아직 점수 매기기나 최소 길이 필터에 들어가지 않았습니다" in exc.value.user_message()
+    assert "새 프로젝트를 만든" in exc.value.hint
     saved = json.loads((tmp_path / 'quality_report.json').read_text())
     report = saved['step2_extraction']
     assert report['parsed'] == report['output'] == 0
@@ -284,7 +284,7 @@ def test_step2_duration_failure_reports_actual_profile(tmp_path, monkeypatch, to
     with pytest.raises(PipelineFailure) as exc:
         run_prepared_step2(obj, monkeypatch)
     assert exc.value.code == 'timeline_empty'
-    assert f'{min_sec} 秒' in exc.value.message
+    assert f'{min_sec}초' in exc.value.message
     assert '模型' not in exc.value.hint
     assert obj.extraction_report['parsed'] == 1 and obj.extraction_report['output'] == 0
 
@@ -296,7 +296,7 @@ def test_step2_missing_subtitle_block_points_to_reimport(tmp_path, monkeypatch):
     with pytest.raises(PipelineFailure) as exc:
         run_prepared_step2(obj, monkeypatch)
     assert exc.value.code == 'missing_resource'
-    assert '重新导入' in exc.value.hint
+    assert "다시 가져오" in exc.value.hint
 
 
 def test_corrupted_chunk_is_not_a_model_or_duration_failure(tmp_path, monkeypatch):
@@ -306,7 +306,7 @@ def test_corrupted_chunk_is_not_a_model_or_duration_failure(tmp_path, monkeypatc
     with pytest.raises(PipelineFailure) as exc:
         run_prepared_step2(obj, monkeypatch)
     assert exc.value.code == 'unexpected'
-    assert '数据目录' in exc.value.hint
+    assert "데이터 폴더" in exc.value.hint
 
 
 def test_live_json_repair_stays_bounded_and_returns_recovered_chunk(tmp_path):
@@ -351,9 +351,9 @@ def test_step2_refinement_error_never_exports_unvalidated_ranges(tmp_path, monke
 # #428 without a known-weak local model: the generic invalid_response sentence.
 # Ollama qwen2.5:7b uses the guidance in test_weak_local_timeline.py.
 ISSUE_428 = (
-    '时间线模型回复没有有效时间区间（82 个话题，14 个字幕块）。 '
-    '请换用能稳定返回结构化时间线的模型后重试；本地模型需支持当前字幕长度。'
-    '这一步尚未进入评分或最短时长筛选。'
+    '타임라인 모델 응답에 유효한 시간 구간이 없습니다(주제 82개, 자막 블록 14개).  '
+    '구조화된 타임라인을 안정적으로 반환하는 모델로 바꾼 뒤 다시 시도하세요. 로컬 모델은 현재 자막 길이를 지원해야 합니다.'
+    ' 이 단계는 아직 점수 매기기나 최소 길이 필터에 들어가지 않았습니다.'
 )
 
 

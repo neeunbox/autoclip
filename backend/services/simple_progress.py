@@ -1,6 +1,6 @@
 """
-简化的进度服务 - 固定阶段 + 固定权重
-基于你提出的"做笨做稳"方案
+간소화된 진행률 서비스 - 고정 단계 + 고정 가중치
+"단순하고 안정적으로 만든다"는 방안을 기반으로 함
 """
 
 import math
@@ -15,19 +15,19 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-# 固定阶段定义 - 根据你的项目实际调整
+# 고정 단계 정의 - 프로젝트 실제 상황에 맞게 조정
 STAGES: List[Tuple[str, int]] = [
-    ("INGEST", 10),        # 下载/就绪
-    ("SUBTITLE", 15),      # 字幕/对齐
-    ("ANALYZE", 20),       # 语义分析/大纲
-    ("HIGHLIGHT", 25),     # 片段定位/打分
-    ("EXPORT", 20),        # 导出/封装
-    ("DONE", 10),          # 校验/归档
+    ("INGEST", 10),        # 다운로드/준비 완료
+    ("SUBTITLE", 15),      # 자막/정렬
+    ("ANALYZE", 20),       # 의미 분석/개요
+    ("HIGHLIGHT", 25),     # 클립 위치 지정/점수 매기기
+    ("EXPORT", 20),        # 내보내기/패키징
+    ("DONE", 10),          # 검증/보관
 ]
 
-# 阶段权重映射
+# 단계별 가중치 매핑
 WEIGHTS = {name: w for name, w in STAGES}
-# 阶段顺序
+# 단계 순서
 ORDER = [name for name, _ in STAGES]
 
 # Within a stage that has no measured sub-percent (a long model call), ease toward
@@ -129,7 +129,7 @@ class SqliteProgressStore(ProgressStore):
         return results
 
 
-# 统一单内核 SQLite 进度存储（Desktop 与 Web/Docker 共用）
+# 통합 단일 코어 SQLite 진행률 저장소(Desktop과 Web/Docker가 공용)
 store: Optional[ProgressStore]
 try:
     try:
@@ -139,38 +139,38 @@ try:
         db_file = str((Path(__file__).parent.parent.parent / "data" / "progress.db").resolve())
     os.makedirs(os.path.dirname(db_file), exist_ok=True)
     store = SqliteProgressStore(db_file)
-    logger.info("使用 SQLite 进度存储: %s", db_file)
+    logger.info("SQLite 진행률 저장소 사용: %s", db_file)
 except Exception as e2:
-    logger.error("初始化进度存储失败: %s", e2)
+    logger.error("진행률 저장소 초기화 실패: %s", e2)
     store = None
 
 
 def compute_percent(stage: str, subpercent: Optional[float] = None) -> int:
     """
-    计算阶段对应的百分比
+    단계에 해당하는 백분율 계산
     
     Args:
-        stage: 当前阶段名称
-        subpercent: 子进度百分比 (0-100)，可选
+        stage: 현재 단계 이름
+        subpercent: 하위 진행률 백분율 (0-100), 선택 사항
         
     Returns:
-        总进度百分比 (0-100)
+        전체 진행률 백분율 (0-100)
     """
-    # 累加之前阶段权重
+    # 이전 단계 가중치 누적
     done = 0
     for s in ORDER:
         if s == stage:
             break
         done += WEIGHTS[s]
     
-    # 当前阶段
+    # 현재 단계
     cur = WEIGHTS.get(stage, 0)
     
     if subpercent is None:
-        # 阶段切换时，显示到当前阶段开始
+        # 단계가 바뀔 때는 현재 단계의 시작 지점까지 표시
         return min(100, done + cur) if stage == "DONE" else min(99, done)
     else:
-        # 带子进度，按权重线性换算
+        # 하위 진행률이 있으면 가중치에 따라 선형 환산
         subpercent = max(0, min(100, subpercent))
         return min(99, done + int(cur * subpercent / 100))
 
@@ -217,12 +217,12 @@ def _mirror_studio(project_id: str, stage: str, percent: int, message: str, *, a
         logger.debug("studio progress mirror skipped", exc_info=True)
 
 
-# 进程内监听器（CLI / MCP 用来实时打印进度；API 进程用不到）
+# 프로세스 내 리스너(CLI / MCP가 진행률을 실시간으로 출력하는 데 사용; API 프로세스는 사용하지 않음)
 _listeners: List[Any] = []
 
 
 def add_progress_listener(fn) -> None:
-    """注册进程内进度回调：fn(payload: dict)。payload 含 project_id / stage / percent / message / ts。"""
+    """프로세스 내 진행률 콜백을 등록합니다: fn(payload: dict). payload에는 project_id / stage / percent / message / ts가 들어 있습니다."""
     if fn not in _listeners:
         _listeners.append(fn)
 
@@ -236,13 +236,13 @@ def remove_progress_listener(fn) -> None:
 
 def emit_progress(project_id: str, stage: str, message: str = "", subpercent: Optional[float] = None):
     """
-    发送进度事件
+    진행률 이벤트 전송
     
     Args:
-        project_id: 项目ID
-        stage: 当前阶段
-        message: 进度消息
-        subpercent: 子进度百分比，可选
+        project_id: 프로젝트 ID
+        stage: 현재 단계
+        message: 진행률 메시지
+        subpercent: 하위 진행률 백분율, 선택 사항
     """
     percent = compute_percent(stage, subpercent)
     measured = subpercent is not None or stage == "DONE"
@@ -260,16 +260,16 @@ def emit_progress(project_id: str, stage: str, message: str = "", subpercent: Op
         try:
             fn(payload)
         except Exception as e:  # noqa: BLE001
-            logger.debug(f"进度监听器异常: {e}")
+            logger.debug(f"진행률 리스너 예외: {e}")
 
     if not store:
-        logger.warning("进度存储未初始化，跳过进度发送")
+        logger.warning("진행률 저장소가 초기화되지 않아 진행률 전송을 건너뜁니다")
     else:
         try:
             store.save(project_id, stage, percent, message, payload["ts"])
-            logger.info(f"进度事件已发送: {project_id} - {stage} ({percent}%) - {message}")
+            logger.info(f"진행률 이벤트 전송됨: {project_id} - {stage} ({percent}%) - {message}")
         except Exception as e:
-            logger.error(f"发送进度事件失败: {e}")
+            logger.error(f"진행률 이벤트 전송 실패: {e}")
     _mirror_studio(project_id, stage, percent, message, approximate=not measured)
 
 
@@ -289,7 +289,7 @@ def note_activity(project_id: str, message: str) -> None:
     if not current:
         return
     existing = current.get("message") or ""
-    if "失败" in existing or "错误" in existing:
+    if any(word in existing for word in ("失败", "错误", "실패", "오류")):
         return
     stage = current.get("stage") or ""
     percent = int(current.get("percent") or 0)
@@ -315,23 +315,23 @@ def note_activity(project_id: str, message: str) -> None:
         try:
             fn(payload)
         except Exception:  # noqa: BLE001
-            logger.debug("进度监听器异常", exc_info=True)
+            logger.debug("진행률 리스너 예외", exc_info=True)
     try:
         store.save(project_id, payload["stage"], shown, message, payload["ts"])
     except Exception:  # noqa: BLE001
-        logger.debug("刷新进度失败", exc_info=True)
+        logger.debug("진행률 갱신 실패", exc_info=True)
     _mirror_studio(project_id, stage, shown, message, approximate=not _measured.get(project_id, False))
 
 
 def get_progress_snapshot(project_id: str) -> Optional[Dict[str, Any]]:
     """
-    获取项目进度快照
+    프로젝트 진행률 스냅샷 가져오기
     
     Args:
-        project_id: 项目ID
+        project_id: 프로젝트 ID
         
     Returns:
-        进度快照数据，如果不存在返回None
+        진행률 스냅샷 데이터. 없으면 None을 반환
     """
     if not store:
         return None
@@ -339,35 +339,35 @@ def get_progress_snapshot(project_id: str) -> Optional[Dict[str, Any]]:
     try:
         return store.get(project_id)
     except Exception as e:
-        logger.error(f"获取进度快照失败: {e}")
+        logger.error(f"진행률 스냅샷 가져오기 실패: {e}")
         return None
 
 
 def get_multiple_progress_snapshots(project_ids: List[str]) -> List[Dict[str, Any]]:
     """
-    批量获取多个项目的进度快照
+    여러 프로젝트의 진행률 스냅샷 일괄 가져오기
     
     Args:
-        project_ids: 项目ID列表
+        project_ids: 프로젝트 ID 목록
         
     Returns:
-        进度快照列表
+        진행률 스냅샷 목록
     """
     if not store:
         return []
     try:
         return store.get_many(project_ids)
     except Exception as e:
-        logger.error(f"批量获取进度快照失败: {e}")
+        logger.error(f"진행률 스냅샷 일괄 가져오기 실패: {e}")
         return []
 
 
 def clear_progress(project_id: str):
     """
-    清除项目进度数据
+    프로젝트 진행률 데이터 지우기
     
     Args:
-        project_id: 项目ID
+        project_id: 프로젝트 ID
     """
     _ease_anchor.pop(project_id, None)
     _measured.pop(project_id, None)
@@ -375,18 +375,18 @@ def clear_progress(project_id: str):
         return
     try:
         store.delete(project_id)
-        logger.info(f"已清除项目进度数据: {project_id}")
+        logger.info(f"프로젝트 진행률 데이터 삭제됨: {project_id}")
     except Exception as e:
-        logger.error(f"清除进度数据失败: {e}")
+        logger.error(f"진행률 데이터 삭제 실패: {e}")
 
 
-# 阶段名称映射（用于显示）
+# 단계 이름 매핑(표시용)
 STAGE_NAMES = {
-    "INGEST": "素材准备",
-    "SUBTITLE": "字幕处理", 
-    "ANALYZE": "内容分析",
-    "HIGHLIGHT": "片段定位",
-    "EXPORT": "视频导出",
-    "DONE": "处理完成"
+    "INGEST": "미디어 준비",
+    "SUBTITLE": "자막 처리", 
+    "ANALYZE": "콘텐츠 분석",
+    "HIGHLIGHT": "구간 찾기",
+    "EXPORT": "동영상 내보내기",
+    "DONE": "처리 완료"
 }
 

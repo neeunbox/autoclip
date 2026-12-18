@@ -31,18 +31,17 @@ SOURCE_INPUT_CODES = frozenset({SOURCE_TOO_SHORT, SOURCE_NO_AUDIO})
 # (test_media_precheck keeps the sentence and quality.profile_for in step).
 SUBTITLE_MIN_SOURCE_SEC = SHORT_MIN_CLIP_SEC
 # These sentences are i18n keys in all eight frontend locales: keep them fixed (no interpolation).
-TOO_SHORT_MESSAGE = "视频太短：不到 10 秒，按字幕切不出完整片段。请换一段 10 秒以上的视频。"
+TOO_SHORT_MESSAGE = "영상이 너무 짧습니다. 10초 미만이라 자막으로 완결된 클립을 만들 수 없습니다. 10초 이상인 영상을 사용해 주세요."
 NO_AUDIO_MESSAGE = (
-    "这个视频没有声音，无法生成字幕。请附上 SRT 字幕后重新导入；"
-    "想按画面剪辑，请到「设置 → 服务商与模型」换一个能看图的模型。"
+    "이 영상에는 소리가 없어 자막을 만들 수 없습니다. SRT 자막을 첨부해 다시 가져오세요. 화면으로 편집하려면 ‘설정 → 서비스 제공자 및 모델’에서 이미지를 볼 수 있는 모델로 바꾸세요."
 )
 NO_AUDIO_AFTER_SCREENING_MESSAGE = (
-    "这个视频没有声音，无法生成字幕，画面判断也没有选出可按画面剪辑的内容。请附上 SRT 字幕后重新导入。"
+    "이 영상에는 소리가 없어 자막을 만들 수 없고, 화면 판단에서도 화면 기준으로 편집할 내용을 찾지 못했습니다. SRT 자막을 첨부해 다시 가져오세요."
 )
 # The visual route ran on a silent source and found nothing usable (RC156 Win QA #19): say why,
-# instead of the bare validation sentence 「没有找到可用镜头」.
+# instead of the bare validation sentence 「没有找到可用镜头」(사용 가능한 샷을 찾지 못함).
 NO_AUDIO_VISUAL_MESSAGE = (
-    "这个视频没有声音，无法生成字幕；按画面识别也没有找到可用片段。请附上 SRT 字幕后重新导入，改按字幕制作。"
+    "이 영상에는 소리가 없어 자막을 만들 수 없고, 화면 분석에서도 쓸 만한 구간을 찾지 못했습니다. SRT 자막을 첨부해 다시 가져오면 자막 기준으로 제작할 수 있습니다."
 )
 
 
@@ -112,7 +111,7 @@ def silent_visual_failure(video, srt_available: bool) -> Optional[PipelineFailur
 
 
 def is_no_audio_text(text: str) -> bool:
-    return (text or "").startswith("这个视频没有声音")
+    return (text or "").startswith(("这个视频没有声音", "이 영상에는 소리가 없"))
 
 
 # ---------------------------------------------------------------- duration (#345) ---
@@ -127,7 +126,7 @@ def unreadable_message() -> str:
 
 # i18n key in all eight frontend locales: keep it fixed (no interpolation).
 UNREADABLE_MESSAGE = unreadable_message()
-TOO_SHORT_1S_MESSAGE = "视频太短：不到 1 秒，无法制作。请换一段更长的视频。"
+TOO_SHORT_1S_MESSAGE = "동영상이 너무 짧습니다: 1초 미만이라 만들 수 없습니다. 더 긴 동영상을 사용하세요."
 
 
 def sanitize_tool_output(text: str, video=None, limit: int = 600) -> str:

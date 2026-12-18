@@ -289,7 +289,7 @@ def test_selected_twitch_archive_download_and_import(client, platform, source, m
         twitch_cfg = project.processing_config['twitch_replay']
     # Async download worker runs download_archive with progress hook + verification and lands input.mp4.
     monkeypatch.setattr(jobs, '_classify_landed_source', lambda *a, **kw: None)
-    jobs.store.write(pid, {'analysis': {'status': 'running', 'phase': 'screening', 'message': '准备素材'}, 'drafts': [], 'events': [], 'jobs': []})
+    jobs.store.write(pid, {'analysis': {'status': 'running', 'phase': 'screening', 'message': '미디어 준비 중'}, 'drafts': [], 'events': [], 'jobs': []})
     jobs._download_twitch_replay(pid, twitch_cfg)
     assert downloads == ['123']
     with session_scope() as db:

@@ -88,7 +88,7 @@ const Header: React.FC = () => {
               transition: 'all 140ms ease',
             }}
           >
-            {t('项目')}
+            {t('프로젝트')}
           </button>
           <button
             type="button"
@@ -117,8 +117,8 @@ const Header: React.FC = () => {
         {keepAwakeHeld && (
           <span
             className="ac-keep-awake-pill"
-            title={t('制作中，已阻止休眠')}
-            aria-label={t('制作中，已阻止休眠')}
+            title={t('제작 중, 절전 차단됨')}
+            aria-label={t('제작 중, 절전 차단됨')}
             style={{
               fontSize: '12px',
               color: 'var(--ac-sub)',
@@ -131,7 +131,7 @@ const Header: React.FC = () => {
               overflow: 'hidden',
               textOverflow: 'ellipsis',
             }}
-          >{t('制作中，已阻止休眠')}</span>
+          >{t('제작 중, 절전 차단됨')}</span>
         )}
         {updatePending && (
           <div className="ac-update-anchor">
@@ -139,7 +139,7 @@ const Header: React.FC = () => {
               type="button"
               className="ac-update-icon"
               aria-expanded={appUpdate.toastVisible}
-              aria-label={t('有新版本可用')}
+              aria-label={t('새 버전 사용 가능')}
               onClick={() => appUpdate.toastVisible ? appUpdate.snooze() : appUpdate.openUpdate()}
             >
               <Icon.Up size={16} />
@@ -149,13 +149,13 @@ const Header: React.FC = () => {
         )}
         <div className="ac-header-permanent">
         <LanguageSelect />
-        {/* 返回入口由各页面页头承担（见 DESIGN.md App Layer），顶栏只留全局动作 */}
+        {/* 뒤로 가기 진입점은 각 페이지 헤더가 맡고(DESIGN.md App Layer 참고), 상단 바에는 전역 동작만 둔다 */}
         <Button
           type="text"
           icon={theme === 'dark' ? <BulbOutlined /> : <MoonOutlined />}
           onClick={toggleTheme}
-          aria-label={theme === 'dark' ? t("切换到亮色模式") : t("切换到暗色模式")}
-          title={theme === 'dark' ? t("切换到亮色模式") : t("切换到暗色模式")}
+          aria-label={theme === 'dark' ? t("밝은 모드로 전환") : t("어두운 모드로 전환")}
+          title={theme === 'dark' ? t("밝은 모드로 전환") : t("어두운 모드로 전환")}
           style={{
             color: 'var(--ac-sub)',
             border: '1px solid var(--ac-line)',
@@ -179,7 +179,7 @@ const Header: React.FC = () => {
             padding: '0 16px',
             background: isSettings ? 'var(--ac-line-2)' : 'var(--ac-card)',
           }}
-        >{t("设置")}</Button>
+        >{t("설정")}</Button>
         </div>
       </div>
     </AntHeader>

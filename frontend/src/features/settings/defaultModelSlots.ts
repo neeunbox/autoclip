@@ -22,14 +22,14 @@ export type SlotKind = 'smart' | 'fixed' | 'local' | 'follow' | 'off' | 'empty'
 export type VisionWarning = 'follow' | 'selected'
 
 export const PURPOSE_SLOTS = [
-  // kindKey 与目录筛选词对齐（语言 / 语音识别 / 图像生成）；「视觉」仅为标签。
-  { id: 'analysis' as const, titleKey: '精彩片段分析', kindKey: '语言' },
-  { id: 'vision' as const, titleKey: '画面理解', kindKey: '语言 · 视觉' },
-  { id: 'transcription' as const, titleKey: '语音转字幕', kindKey: '语音识别' },
-  { id: 'cover' as const, titleKey: '封面生成', kindKey: '图像生成' },
+  // kindKey는 카탈로그 필터 단어(언어 / 음성 인식 / 이미지 생성)와 맞춘다. 「视觉」는 라벨일 뿐이다.
+  { id: 'analysis' as const, titleKey: '精彩片段分析', kindKey: '언어' },
+  { id: 'vision' as const, titleKey: '화면 이해', kindKey: '언어 · 시각' },
+  { id: 'transcription' as const, titleKey: '음성을 자막으로', kindKey: '음성 인식' },
+  { id: 'cover' as const, titleKey: '표지 생성', kindKey: '이미지 생성' },
 ]
 export const PURPOSE_IDS = PURPOSE_SLOTS.map(slot => slot.id)
-export const COMING_SOON = ['配音 · 语音合成', '配乐 · 音乐'] as const
+export const COMING_SOON = ['더빙 · 음성 합성', '배경음악 · 음악'] as const
 export const WHISPER_MODELS = ['tiny', 'base', 'small', 'medium', 'large-v3-turbo', 'large', 'large-v3'] as const
 const GROUP_RANK: Record<string, number> = { recommended: 0, popular: 1, local: 2, more: 3 }
 export type ModelOffer = {
@@ -386,9 +386,9 @@ export function analysisImageMisconfig(settings: ModelSettings): { model: string
 /** Copy for the analysis-slot image-model error. */
 export function analysisImageMisconfigCopy(model: string, recommend: string): string {
   if (recommend) {
-    return t('{{model}} 是生图模型，只能用于封面，不能做分析。分析请选 {{recommend}}。', { model, recommend })
+    return t('{{model}}은(는) 표지용 이미지 모델이며 분석에는 쓸 수 없습니다. 분석은 {{recommend}}을(를) 선택하세요.', { model, recommend })
   }
-  return t('{{model}} 是生图模型，只能用于封面，不能做分析。', { model })
+  return t('{{model}}은(는) 표지용 이미지 모델이며 분석에는 쓸 수 없습니다.', { model })
 }
 
 /**

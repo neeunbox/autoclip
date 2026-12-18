@@ -62,7 +62,7 @@ class TemplateCatalogError(UserFacingError):
 class TemplateCatalogLockedError(TemplateCatalogError):
     """Raised when a template directory is locked by another process (e.g. Windows antivirus/preview)."""
 
-    def __init__(self, message: str = '模板目录正被其他程序占用，请稍后重试'):
+    def __init__(self, message: str = '템플릿 폴더를 다른 프로그램이 사용 중입니다. 잠시 후 다시 시도해 주세요'):
         super().__init__(message, code='file_locked')
 
 
@@ -82,7 +82,7 @@ def _retry_file_op(op: Callable[[], object], *, attempts: int = 4, base_delay: f
             if not _is_file_lock_error(exc):
                 raise
             if idx + 1 >= max(1, attempts):
-                raise TemplateCatalogLockedError('模板目录正被其他程序占用，请稍后重试') from exc
+                raise TemplateCatalogLockedError('템플릿 폴더를 다른 프로그램이 사용 중입니다. 잠시 후 다시 시도해 주세요') from exc
             time.sleep(base_delay * (2 ** idx))
 
 
@@ -121,7 +121,7 @@ class CatalogEntry(BaseModel):
     @classmethod
     def valid_id(cls, value: str) -> str:
         if not is_valid_template_slug(value):
-            raise ValueError(f'无效的模板 ID: {value}')
+            raise ValueError(f'올바르지 않은 템플릿 ID: {value}')
         return value
 
     @field_validator('download_url', 'poster_url', 'preview_mp4_url', 'preview_webm_url')
@@ -130,7 +130,7 @@ class CatalogEntry(BaseModel):
         if value is None:
             return None
         if not _allowed_url(value):
-            raise ValueError('模板下载地址仅支持 HTTPS（或本地回环测试地址）')
+            raise ValueError('템플릿 다운로드 주소는 HTTPS(또는 로컬 루프백 테스트 주소)만 지원합니다')
         return value
 
 
@@ -235,7 +235,7 @@ def _open_with_proxy_fallback(req: urllib.request.Request, *, timeout: float):
 
 def _http_get(url: str, *, headers: dict[str, str] | None = None, timeout: float = CATALOG_TIMEOUT_SEC, max_bytes: int = MAX_CATALOG_BYTES) -> tuple[int, bytes, dict[str, str]]:
     if not _allowed_url(url):
-        raise TemplateCatalogError('模板目录地址不安全，仅支持 HTTPS')
+        raise TemplateCatalogError('템플릿 목록 주소가 안전하지 않습니다. HTTPS만 지원합니다')
     req = urllib.request.Request(url, headers={'User-Agent': 'AutoClip-TemplateCatalog/1.0', **(headers or {})})
     try:
         with _open_with_proxy_fallback(req, timeout=timeout) as resp:
@@ -247,16 +247,16 @@ def _http_get(url: str, *, headers: dict[str, str] | None = None, timeout: float
                     break
                 total += len(chunk)
                 if total > max_bytes:
-                    raise TemplateCatalogError('远端模板文件超过体积上限')
+                    raise TemplateCatalogError('원격 템플릿 파일이 크기 상한을 초과했습니다')
                 chunks.append(chunk)
             resp_headers = {k.lower(): v for k, v in resp.headers.items()}
             return int(resp.status), b''.join(chunks), resp_headers
     except urllib.error.HTTPError as error:
         if error.code in (304, 404):
             return int(error.code), b'', {}
-        raise TemplateCatalogError(f'拉取模板目录失败（HTTP {error.code}）') from error
+        raise TemplateCatalogError(f'템플릿 목록을 가져오지 못했습니다(HTTP {error.code})') from error
     except (urllib.error.URLError, TimeoutError, OSError) as error:
-        raise TemplateCatalogError('无法连接模板目录，请稍后重试') from error
+        raise TemplateCatalogError('템플릿 목록에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요') from error
 
 
 Fetcher = Callable[..., tuple[int, bytes, dict[str, str]]]
@@ -314,7 +314,7 @@ def sync_catalog(
             parsed = json.loads(body.decode('utf-8'))
             manifest = CatalogManifest.model_validate(parsed)
         except Exception as error:
-            last_error = TemplateCatalogError('远端模板目录格式无效')
+            last_error = TemplateCatalogError('원격 템플릿 목록의 형식이 올바르지 않습니다')
             logger.debug('Catalog mirror returned invalid payload (%s): %s', target_url, error)
             continue
         _write_cached_catalog(manifest, etag=resp_headers.get('etag', ''), user_root=user_root)
@@ -363,32 +363,32 @@ def _is_symlink(info: zipfile.ZipInfo) -> bool:
 def _safe_extract_zip(archive_bytes: bytes, staging_dir: Path) -> Path:
     """Extract a template zip safely and return the folder containing ``template.yaml``."""
     if len(archive_bytes) > MAX_ARCHIVE_BYTES:
-        raise TemplateCatalogError('模板包体积超过 15MB 上限')
+        raise TemplateCatalogError('템플릿 패키지 크기가 15MB 상한을 초과합니다')
     try:
         zf = zipfile.ZipFile(io.BytesIO(archive_bytes))
     except zipfile.BadZipFile as error:
-        raise TemplateCatalogError('模板包不是有效的 ZIP 文件') from error
+        raise TemplateCatalogError('템플릿 패키지가 올바른 ZIP 파일이 아닙니다') from error
 
     with zf:
         total_uncompressed = 0
         members: list[tuple[zipfile.ZipInfo, Path]] = []
         for info in zf.infolist():
             if _is_symlink(info):
-                raise TemplateCatalogError('模板包不允许包含符号链接')
+                raise TemplateCatalogError('템플릿 패키지에는 심볼릭 링크를 넣을 수 없습니다')
             rel = Path(info.filename)
             if rel.is_absolute() or '..' in rel.parts:
-                raise TemplateCatalogError('模板包包含非法路径')
+                raise TemplateCatalogError('템플릿 패키지에 허용되지 않는 경로가 있습니다')
             if any(part.startswith('__MACOSX') for part in rel.parts):
                 continue
             total_uncompressed += info.file_size
             if total_uncompressed > MAX_EXTRACTED_BYTES:
-                raise TemplateCatalogError('模板包解压后超过 30MB 上限')
+                raise TemplateCatalogError('템플릿 패키지의 압축 해제 후 크기가 30MB 상한을 초과합니다')
             members.append((info, rel))
 
         for info, rel in members:
             dest = (staging_dir / rel).resolve()
             if not str(dest).startswith(str(staging_dir.resolve())):
-                raise TemplateCatalogError('模板包路径越界')
+                raise TemplateCatalogError('템플릿 패키지 경로가 허용 범위를 벗어났습니다')
             try:
                 if info.is_dir():
                     dest.mkdir(parents=True, exist_ok=True)
@@ -400,15 +400,15 @@ def _safe_extract_zip(archive_bytes: bytes, staging_dir: Path) -> Path:
                 import errno as _errno
                 winerr = getattr(exc, 'winerror', None)
                 if getattr(exc, 'errno', None) in (_errno.ENOSPC, _errno.EDQUOT, _errno.EROFS) or winerr in (39, 112):
-                    raise TemplateCatalogError('磁盘空间不足或目录只读，无法安装模板，请清理磁盘空间后重试') from None
-                raise TemplateCatalogError('模板文件写入失败，请检查磁盘权限或杀毒软件设置后重试') from None
+                    raise TemplateCatalogError('디스크 공간이 부족하거나 폴더가 읽기 전용이라 템플릿을 설치할 수 없습니다. 디스크 공간을 정리한 뒤 다시 시도해 주세요') from None
+                raise TemplateCatalogError('템플릿 파일 쓰기에 실패했습니다. 디스크 권한이나 백신 프로그램 설정을 확인한 뒤 다시 시도해 주세요') from None
 
     if (staging_dir / 'template.yaml').is_file():
         return staging_dir
     subdirs = [p for p in staging_dir.iterdir() if p.is_dir() and not p.name.startswith('.')]
     if len(subdirs) == 1 and (subdirs[0] / 'template.yaml').is_file():
         return subdirs[0]
-    raise TemplateCatalogError('模板包缺少 template.yaml')
+    raise TemplateCatalogError('템플릿 패키지에 template.yaml이 없습니다')
 
 
 def install_from_archive(
@@ -422,7 +422,7 @@ def install_from_archive(
     """Verify, validate, and atomically install a template zip archive."""
     digest = hashlib.sha256(archive_bytes).hexdigest()
     if expected_sha256 and digest.lower() != expected_sha256.strip().lower():
-        raise TemplateCatalogError('模板包 SHA-256 校验失败，已中止安装')
+        raise TemplateCatalogError('템플릿 패키지의 SHA-256 검증에 실패하여 설치를 중단했습니다')
 
     base = user_root if user_root is not None else user_templates_root()
     base.mkdir(parents=True, exist_ok=True)
@@ -435,9 +435,9 @@ def install_from_archive(
         raw_yaml = registry._read_yaml(extracted / 'template.yaml')
         declared_id = str(raw_yaml.get('id') or '').strip()
         if not is_valid_template_slug(declared_id):
-            raise TemplateCatalogError(f'模板 ID 无效: {declared_id}')
+            raise TemplateCatalogError(f'템플릿 ID가 올바르지 않습니다: {declared_id}')
         if expected_id and declared_id != expected_id:
-            raise TemplateCatalogError(f'模板包 ID ({declared_id}) 与预期 ({expected_id}) 不一致')
+            raise TemplateCatalogError(f'템플릿 패키지 ID({declared_id})가 예상({expected_id})과 일치하지 않습니다')
 
         named_dir = stage_root / declared_id
         if extracted != named_dir:
@@ -454,7 +454,7 @@ def install_from_archive(
         try:
             spec = load_folder(named_dir)
         except TemplateRegistryError as error:
-            raise TemplateCatalogError(f'模板未通过安全与契约校验: {error}') from error
+            raise TemplateCatalogError(f'템플릿이 보안 및 계약 검증을 통과하지 못했습니다: {error}') from error
 
         installed_meta = {
             'id': spec.id,
@@ -526,7 +526,7 @@ def install_remote_template(
         manifest = sync_catalog(force=True, user_root=user_root, fetcher=fetcher)
         entry = next((item for item in manifest.templates if item.id == template_id), None)
     if entry is None:
-        raise TemplateCatalogError(f'模板目录中未找到模板: {template_id}')
+        raise TemplateCatalogError(f'템플릿 목록에서 템플릿을 찾지 못했습니다: {template_id}')
 
     do_fetch = fetcher or _http_get
     archive_bytes = b''
@@ -548,7 +548,7 @@ def install_remote_template(
     if not archive_bytes:
         if last_error is not None:
             raise last_error
-        raise TemplateCatalogError(f'下载模板包失败: {template_id}')
+        raise TemplateCatalogError(f'템플릿 패키지 다운로드에 실패했습니다: {template_id}')
     return install_from_archive(
         archive_bytes,
         expected_sha256=entry.sha256,
@@ -561,11 +561,11 @@ def install_remote_template(
 def uninstall_template(template_id: str, *, user_root: Path | None = None) -> bool:
     """Remove a user-installed template folder. Built-in templates cannot be deleted."""
     if not is_valid_template_slug(template_id):
-        raise TemplateCatalogError(f'无效的模板 ID: {template_id}')
+        raise TemplateCatalogError(f'올바르지 않은 템플릿 ID: {template_id}')
     base = user_root if user_root is not None else user_templates_root()
     target = base / template_id
     if not target.is_dir():
-        raise TemplateCatalogError(f'未安装可卸载的用户模板: {template_id}')
+        raise TemplateCatalogError(f'제거할 수 있는 사용자 템플릿이 설치되어 있지 않습니다: {template_id}')
     shutil.rmtree(target)
     return True
 

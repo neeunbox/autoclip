@@ -165,7 +165,7 @@ def publish_bilibili(
     from backend.services import bilibili_publisher as bili
 
     if visibility not in ("private", "public"):
-        return {"ok": False, "error": "visibility 只能是 private 或 public"}
+        return {"ok": False, "error": "visibility는 private 또는 public만 가능합니다"}
     try:
         record = bili.publish_clip(
             bili.BilibiliPublishRequest(
@@ -212,8 +212,8 @@ def list_publish_profiles() -> Dict[str, Any]:
     }
     if not cfg.configured:
         out["hint"] = (
-            "先设置 UPLOAD_POST_API_KEY 或 `autoclip publish --api-key … --user … --save`"
-            "（https://app.upload-post.com/api-keys）；B 站可用 `autoclip publish --bilibili-login` 扫码登录"
+            "먼저 UPLOAD_POST_API_KEY를 설정하거나 `autoclip publish --api-key … --user … --save`를 실행하세요"
+            "(https://app.upload-post.com/api-keys). B站(Bilibili)는 `autoclip publish --bilibili-login`으로 QR 코드 로그인할 수 있습니다"
         )
         return out
     try:
@@ -307,40 +307,40 @@ def register_publish_tools(server: Any) -> None:
     server.tool(
         name="export_clip",
         description=(
-            "把一条已切好的片段渲成可直接发布的成片：9:16（抖音/小红书/Shorts）、烧字幕、标题卡。"
+            "이미 잘라 둔 클립을 바로 게시할 수 있는 영상으로 렌더링합니다: 9:16(더우인/샤오훙수/Shorts), 자막 번인, 제목 카드. "
             "preset: douyin / xiaohongshu / shorts / bilibili / original。"
-            "返回成片路径；同参数再导会走缓存。"
+            "영상 경로를 반환하며, 같은 인자로 다시 내보내면 캐시를 사용합니다."
         ),
     )(export_clip)
     server.tool(
         name="publish_clip",
         description=(
-            "把一条切片发到 B 站（bilibili，本机 Cookie 直投）或海外平台（经 Upload-Post：tiktok / instagram / youtube / "
-            "facebook / linkedin / x / threads / pinterest / bluesky …），一次可发多个平台。内部先按预设渲成片，再提交；"
-            "海外平台返回 request_id（用 get_publish_status 查结果），B 站直投返回 bvid / url。"
-            "extra 可透传海外平台字段；tid / visibility 控制 B 站分区与可见范围；scheduled_date（ISO-8601）定时发布。"
+            "클립을 Bilibili(bilibili, 로컬 쿠키로 직접 업로드) 또는 해외 플랫폼(Upload-Post 경유: tiktok / instagram / youtube / "
+            "facebook / linkedin / x / threads / pinterest / bluesky …)에 게시하며, 한 번에 여러 플랫폼에 게시할 수 있습니다. 내부에서 먼저 프리셋대로 영상을 렌더링한 뒤 제출합니다. "
+            "해외 플랫폼은 request_id를 반환하며(get_publish_status로 결과 조회), Bilibili 직접 업로드는 bvid / url을 반환합니다. "
+            "extra로 해외 플랫폼 필드를 그대로 전달할 수 있고, tid / visibility로 Bilibili 분구와 공개 범위를 제어하며, scheduled_date(ISO-8601)로 예약 게시합니다."
         ),
     )(publish_clip)
     server.tool(
         name="publish_bilibili",
         description=(
-            "把一条切片直接投稿到 B 站（无需第三方网关，使用本机已登录的 B 站账号）。"
-            "支持 Studio 成品（clip_id='studio-...' 或传 output_variant_id）与普通切片；"
-            "UPOS 自动多线路容灾（bda2 / tx / qn）；默认 visibility='private'（仅自己可见），"
-            "tid 默认 21（生活·日常；如 188 科技、201 知识科普、17 游戏）；"
-            "scheduled_date（ISO-8601）定时发布需晚于当前时间至少 2 小时。"
-            "未配置账号时可在桌面端「设置 → 发布」扫码登录，或运行 `autoclip publish --bilibili-login`。"
+            "클립을 Bilibili에 직접 투고합니다(서드파티 게이트웨이 없이, 로컬에 로그인된 Bilibili 계정 사용). "
+            "Studio 결과물(clip_id='studio-...' 또는 output_variant_id 전달)과 일반 클립을 지원합니다. "
+            "UPOS 다중 경로 자동 장애 복구(bda2 / tx / qn)를 지원하고, 기본 visibility='private'(본인만 볼 수 있음)이며, "
+            "tid 기본값은 21(생활·일상; 예: 188 과학기술, 201 지식·교양, 17 게임)입니다. "
+            "scheduled_date(ISO-8601) 예약 게시는 현재 시각보다 최소 2시간 이후여야 합니다. "
+            "계정이 설정되지 않았다면 데스크톱 앱의 「설정 → 게시」에서 QR 코드로 로그인하거나 `autoclip publish --bilibili-login`을 실행하세요."
         ),
     )(publish_bilibili)
     server.tool(
         name="get_publish_status",
-        description="查询 publish_clip 的结果：status（pending / processing / completed / failed）与每个平台的 success / url / error。processing 时每 10 秒查一次即可。",
+        description="publish_clip의 결과를 조회합니다: status(pending / processing / completed / failed)와 플랫폼별 success / url / error. processing 상태일 때는 10초마다 한 번 조회하면 됩니다.",
     )(get_publish_status)
     server.tool(
         name="list_publish_profiles",
-        description="查看 Upload-Post profile / 已连接海外平台，以及本机 B 站账号配置状态与可用分区。",
+        description="Upload-Post profile / 연결된 해외 플랫폼, 그리고 로컬 Bilibili 계정 설정 상태와 사용 가능한 분구를 확인합니다.",
     )(list_publish_profiles)
     server.tool(
         name="check_environment",
-        description="体检：ffmpeg、Whisper 运行时、模型连接是否就绪。出片前先调一次能少踩坑。",
+        description="환경 점검: ffmpeg, Whisper 런타임, 모델 연결이 준비되었는지 확인합니다. 영상을 만들기 전에 한 번 호출해 두면 시행착오를 줄일 수 있습니다.",
     )(check_environment)

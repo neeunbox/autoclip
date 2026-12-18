@@ -275,7 +275,7 @@ def test_re_render_of_an_old_empty_fallback_recovers_source_without_mutating_dra
     recovered = render.recover_empty_packaging('project', draft, warnings)
     assert [c.text for c in recovered.packaging.cues] == ['The original source words.']
     assert draft.packaging.cues == []
-    assert warnings == ['包装未能完整生成，已使用原字幕']
+    assert warnings == ['꾸밈을 완전히 만들지 못해 원본 자막을 사용합니다']
     burned = draft.model_copy(update={'packaging': draft.packaging.model_copy(update={'burned_captions': True})})
     assert render.recover_empty_packaging('project', burned, []) is burned
 

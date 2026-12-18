@@ -1,13 +1,13 @@
--- 认证推荐配置（Certified Setup）分层成功率看板（独立并行观测，不修改官方 v4 success_rate.sql）。
--- 目标口径：大盘产品成功率 >= 85–90%，认证推荐配置（certified）95–99%。
--- 分层定义（与官方 v4 保持完全一致的 user_hard / user_x / flow 末次 attempt 口径）：
---   certified              : provider IN ('deepseek', 'dashscope', 'seed', 'apimart')（含赞助商 apimart 全口径）
---   certified_excl_apimart : provider IN ('deepseek', 'dashscope', 'seed')（不含 apimart 纯官商对照口径，独立附加行）
+-- 인증 추천 구성(Certified Setup) 계층별 성공률 대시보드(별도 병행 관측, 공식 v4 success_rate.sql 은 수정 안 함).
+-- 목표 기준: 전체 제품 성공률 >= 85–90%, 인증 추천 구성(certified) 95–99%.
+-- 계층 정의(공식 v4 와 완전히 같은 user_hard / user_x / 흐름 마지막 attempt 기준):
+--   certified              : provider IN ('deepseek', 'dashscope', 'seed', 'apimart')(후원사 apimart 포함 전체 기준)
+--   certified_excl_apimart : provider IN ('deepseek', 'dashscope', 'seed')(apimart 제외 공식 제공자만의 비교 기준, 별도 추가 행)
 --   experimental_local     : provider IN ('ollama', 'lmstudio')
---   other_cloud            : 其他已记录的云端/兼容服务商（openai / gemini / api88 / cometapi / infistar / poyo / compatible 等）
---   unattributed           : 未带 provider 属性的早期失败
+--   other_cloud            : 그 밖에 기록된 클라우드/호환 제공자(openai / gemini / api88 / cometapi / infistar / poyo / compatible 등)
+--   unattributed           : provider 속성 없는 초기 실패
 
--- 查询 1：按配置分层（setup_tier）的按次 / 按流程 / 按设备成功率
+-- 쿼리 1: 구성 계층(setup_tier)별 시도별 / 흐름별 / 기기별 성공률
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text
   UNION ALL
@@ -137,7 +137,7 @@ LEFT JOIN t_flow ON t_att.setup_tier = t_flow.setup_tier
 LEFT JOIN t_dev ON t_att.setup_tier = t_dev.setup_tier
 ORDER BY t_att.q_prod DESC, t_att.setup_tier ASC;
 
--- 查询 2：按版本（app_version）× 配置分层（setup_tier）对比大盘与认证推荐配置
+-- 쿼리 2: 버전(app_version) × 구성 계층(setup_tier)으로 전체와 인증 추천 구성 비교
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text
   UNION ALL

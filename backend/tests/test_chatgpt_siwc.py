@@ -423,7 +423,7 @@ def test_save_blocks_chatgpt_subscription_for_cover_and_cloud_asr(siwc_env):
     _complete_browser_sign_in(siwc_env)
     conn = ai_models.Connection(id="chatgpt_subscription", name="ChatGPT", provider="chatgpt_subscription")
 
-    with pytest.raises(ValueError, match="AI 生图封面"):
+    with pytest.raises(ValueError, match="AI 이미지 생성 표지"):
         ai_models.save(
             ai_models.ModelSettings(
                 connections=[conn],
@@ -433,7 +433,7 @@ def test_save_blocks_chatgpt_subscription_for_cover_and_cloud_asr(siwc_env):
             )
         )
 
-    with pytest.raises(ValueError, match="云端语音转写"):
+    with pytest.raises(ValueError, match="클라우드 음성 전사"):
         ai_models.save(
             ai_models.ModelSettings(
                 connections=[conn],

@@ -65,7 +65,7 @@ export default function PublishKit({ projectId, variant, job, post, onPostChange
         : await studioApi.updateExportPost(projectId, job.job_id, updated))
       if (draft.title !== post.title) trackAutoChoiceOverridden({ field: 'title', stage: 'results_chip' }, flagAssigned('track_overrides'))
       setEditing(false)
-      acToast.success({ key: 'publish-kit-save', content: t('文案已保存') })
+      acToast.success({ key: 'publish-kit-save', content: t('문구를 저장했습니다') })
     } catch {
       setSaveError(true)
     } finally { setSaving(false) }
@@ -82,7 +82,7 @@ export default function PublishKit({ projectId, variant, job, post, onPostChange
         setCopied(false)
       }, 1600)
     } else {
-      acToast.error({ key: 'publish-kit-copy', content: t('复制失败，请稍后重试') })
+      acToast.error({ key: 'publish-kit-copy', content: t('복사하지 못했습니다. 잠시 후 다시 시도하세요.') })
     }
   }
   const regenerateCopy = async () => {
@@ -94,10 +94,10 @@ export default function PublishKit({ projectId, variant, job, post, onPostChange
         ...(uiLocale ? { ui_locale: uiLocale } : {}),
       })
       onPostChange(next)
-      acToast.success({ key: 'publish-kit-regen', content: t('已按所选语言重新生成文案') })
+      acToast.success({ key: 'publish-kit-regen', content: t('선택한 언어로 문구를 다시 생성했습니다') })
     } catch (err) {
       const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail
-      acToast.error({ key: 'publish-kit-regen', content: (typeof detail === 'string' && detail.trim()) ? detail : t('文案生成失败，请稍后重试') })
+      acToast.error({ key: 'publish-kit-regen', content: (typeof detail === 'string' && detail.trim()) ? detail : t('문구 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.') })
     } finally {
       setRegeneratingCopy(false)
     }
@@ -105,7 +105,7 @@ export default function PublishKit({ projectId, variant, job, post, onPostChange
   const kitPath = variant ? `/studio/${projectId}/output-variants/${variant.id}/kit` : `/studio/${projectId}/jobs/${jobId}/kit`
   const saveCombined = async () => {
     if (!variant?.render_job_id || packing) return
-    if (!(await copyText(captionWithCredit(postCaption(post), variant.strategy_id)))) { acToast.error({ key: 'publish-kit-copy', content: t('复制失败，请稍后重试') }); return }
+    if (!(await copyText(captionWithCredit(postCaption(post), variant.strategy_id)))) { acToast.error({ key: 'publish-kit-copy', content: t('복사하지 못했습니다. 잠시 후 다시 시도하세요.') }); return }
     markOutputTaken(projectId)
     onCombined?.()
     setPacking(true)
@@ -128,9 +128,9 @@ export default function PublishKit({ projectId, variant, job, post, onPostChange
           link.remove()
         },
       })
-      acToast.success({ key: 'publish-kit-pack', content: t(mode === 'native' ? '文案已复制，视频和封面已保存' : '发布文案已复制') })
+      acToast.success({ key: 'publish-kit-pack', content: t(mode === 'native' ? '문구를 복사했고 영상과 커버를 저장했습니다' : '게시 문구를 복사했습니다') })
     } catch {
-      acToast.error({ key: 'publish-kit-pack', content: t('下载失败，请稍后重试') })
+      acToast.error({ key: 'publish-kit-pack', content: t('다운로드 실패. 나중에 다시 시도하세요.') })
     } finally { setPacking(false) }
   }
   const exportKit = async (event: React.MouseEvent) => {
@@ -138,7 +138,7 @@ export default function PublishKit({ projectId, variant, job, post, onPostChange
     const props = { ...analytics, strategy_id: variant?.strategy_id, artifact_type: 'publish_kit' as const }
     if (!isDesktopDownload()) { studioDownloadRequested(projectId, jobId, props); return }
     event.preventDefault()
-    try { await observeStudioDownload(() => saveLocalFile(kitPath), projectId, jobId, props); acToast.success({ key: 'publish-kit-export', content: t('发布包已保存到下载文件夹') }) } catch { acToast.error({ key: 'publish-kit-export', content: t('下载失败，请稍后重试') }) }
+    try { await observeStudioDownload(() => saveLocalFile(kitPath), projectId, jobId, props); acToast.success({ key: 'publish-kit-export', content: t('게시 패키지를 다운로드 폴더에 저장했습니다') }) } catch { acToast.error({ key: 'publish-kit-export', content: t('다운로드 실패. 나중에 다시 시도하세요.') }) }
   }
   const launchCreator = async () => {
     if (!variant?.render_job_id || !launcherUrl || launching) return
@@ -200,8 +200,8 @@ export default function PublishKit({ projectId, variant, job, post, onPostChange
     }
   }
   return <div className="studio-post">
-    <section className="studio-publish-section"><h2>{t('封面')}</h2>{preview}</section>
-    <section className="studio-publish-section" style={{ width: '100%' }}><h2>{t('发布文案')}</h2>
+    <section className="studio-publish-section"><h2>{t('커버')}</h2>{preview}</section>
+    <section className="studio-publish-section" style={{ width: '100%' }}><h2>{t('게시 문구')}</h2>
       {editing ? (
         <div className="studio-post-edit" style={{ width: '100%' }}>
           <label>
@@ -211,13 +211,13 @@ export default function PublishKit({ projectId, variant, job, post, onPostChange
             </span>
             <input className="ac-input" maxLength={100} value={draft.title} onChange={event => setDraft({ ...draft, title: event.target.value })}/>
           </label>
-          <label>{t('简介')}<textarea className="ac-input ac-textarea" rows={4} maxLength={2000} value={draft.description} onChange={event => setDraft({ ...draft, description: event.target.value })}/></label>
-          <label>{t('话题')}<input className="ac-input" value={draft.tags} placeholder={t('话题，用空格分隔')}
+          <label>{t('설명')}<textarea className="ac-input ac-textarea" rows={4} maxLength={2000} value={draft.description} onChange={event => setDraft({ ...draft, description: event.target.value })}/></label>
+          <label>{t('해시태그')}<input className="ac-input" value={draft.tags} placeholder={t('해시태그(공백으로 구분)')}
             onChange={event => setDraft({ ...draft, tags: event.target.value })}/></label>
-          {saveError && <p className="studio-error" role="alert">{t('保存失败，请稍后重试')}</p>}
+          {saveError && <p className="studio-error" role="alert">{t('저장하지 못했습니다. 다시 시도해 주세요')}</p>}
           <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-            <Btn size="sm" variant="cta" loading={saving} disabled={!draft.title.trim()} onClick={() => void save()}>{t('保存')}</Btn>
-            <Btn size="sm" disabled={saving} onClick={() => setEditing(false)}>{t('取消')}</Btn>
+            <Btn size="sm" variant="cta" loading={saving} disabled={!draft.title.trim()} onClick={() => void save()}>{t('저장')}</Btn>
+            <Btn size="sm" disabled={saving} onClick={() => setEditing(false)}>{t('취소')}</Btn>
           </div>
         </div>
       ) : (
@@ -234,7 +234,7 @@ export default function PublishKit({ projectId, variant, job, post, onPostChange
             popupClassName="ac-cal-select-popup"
             popupMatchSelectWidth={false}
             style={{ width: 160 }}
-            aria-label={t('文案语言')}
+            aria-label={t('문구 언어')}
             disabled={regeneratingCopy}
             value={copyLanguage}
             suffixIcon={<Icon.ChevronDown size={14} />}
@@ -254,7 +254,7 @@ export default function PublishKit({ projectId, variant, job, post, onPostChange
         </Btn>
       )}
       {combined && variant.status === 'completed' && variant.render_job_id
-        ? <Btn className="studio-pack-action" loading={packing} onClick={() => saveCombined()}>{t('复制文案并保存视频和封面')}</Btn>
+        ? <Btn className="studio-pack-action" loading={packing} onClick={() => saveCombined()}>{t('문구를 복사하고 영상과 커버 저장')}</Btn>
         : (
           <Btn
             size="sm"
@@ -272,7 +272,7 @@ export default function PublishKit({ projectId, variant, job, post, onPostChange
         aria-live="polite"
         style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 }}
       >
-        {copied ? `${t('发布文案已复制')}${copySeq % 2 === 0 ? '\u200B' : ''}` : ''}
+        {copied ? `${t('게시 문구를 복사했습니다')}${copySeq % 2 === 0 ? '\u200B' : ''}` : ''}
       </span>
     </div>
     {launcherUrl && (

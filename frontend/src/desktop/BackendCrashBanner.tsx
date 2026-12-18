@@ -5,7 +5,7 @@ import { apiConfigManager } from '../utils/apiConfig'
 import { Btn } from '../ui'
 import { t } from '../i18n'
 
-const CRASH_BANNER_MESSAGE = '本地后台服务多次意外退出，已暂停自动重启。请点击重启服务恢复使用。'
+const CRASH_BANNER_MESSAGE = '로컬 백그라운드 서비스가 여러 번 예기치 않게 종료되어 자동 재시작이 일시 중지되었습니다. 지금 재시작을 눌러 복구하세요.'
 
 /** Surface an actionable recovery banner when the Tauri backend exhausts auto-restarts. */
 export default function BackendCrashBanner() {
@@ -74,7 +74,7 @@ export default function BackendCrashBanner() {
       <p className="ac-failure-reason">{t(CRASH_BANNER_MESSAGE)}</p>
       <div className="studio-actions">
         <Btn size="sm" variant="cta" loading={restarting} disabled={restarting} onClick={() => void restart()}>
-          {t('立即重启')}
+          {t('지금 다시 시작')}
         </Btn>
       </div>
     </div>

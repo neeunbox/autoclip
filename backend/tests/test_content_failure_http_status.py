@@ -272,7 +272,7 @@ def test_one_pass_provider_failure_becomes_coded_analyze_failure_without_logging
 
     assert caught.value.stage == 'ANALYZE'
     assert studio_error_code(caught.value) == expected_code
-    assert '流水线处理失败:' not in str(caught.value)
+    assert '파이프라인 처리 실패:' not in str(caught.value)
     context = studio_failure_context(caught.value, 'production')
     assert context['http_status'] == status
     assert context['upstream_error_type'] == kind

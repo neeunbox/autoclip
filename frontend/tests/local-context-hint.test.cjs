@@ -9,9 +9,9 @@ const providers = loadTs('providers.ts', { '../../i18n': { t: text => text } })
 const flatten = node => !React.isValidElement(node) ? [node] : [node, ...React.Children.toArray(node.props.children).flatMap(flatten)]
 const locales = Object.fromEntries(['zh', 'zh-TW', 'en', 'ja', 'ko', 'es', 'pt', 'ru', 'fr', 'id', 'tr', 'vi', 'de', 'it', 'pl', 'th', 'nl', 'uk', 'hi', 'ar'].map(lang =>
   [lang, JSON.parse(fs.readFileSync(path.join(__dirname, `../src/i18n/locales/${lang}.json`), 'utf8'))]))
-const OLLAMA = '长视频请把上下文调到 16384 以上（环境变量 OLLAMA_CONTEXT_LENGTH 或模型参数 num_ctx），否则字幕开头会被截掉。'
-const LMSTUDIO = '长视频请在 LM Studio 加载模型时把上下文长度（Context Length）调到 16384 以上，否则会报错或截断字幕。'
-const GENERIC = '本机或局域网模型：长视频请把上下文长度调到 16384 以上，否则字幕会被截断。'
+const OLLAMA = '긴 영상은 컨텍스트를 16384 이상으로 늘리세요(환경 변수 OLLAMA_CONTEXT_LENGTH 또는 모델의 num_ctx). 그렇지 않으면 자막 앞부분이 잘립니다.'
+const LMSTUDIO = '긴 영상은 LM Studio에서 모델을 불러올 때 컨텍스트 길이(Context Length)를 16384 이상으로 설정하세요. 그렇지 않으면 오류가 나거나 자막이 잘립니다.'
+const GENERIC = '로컬 또는 LAN 모델: 긴 영상은 컨텍스트 길이를 16384 이상으로 늘리세요. 그렇지 않으면 자막이 잘립니다.'
 
 test('local presets and local compatible servers get a context hint; cloud providers do not', () => {
   assert.equal(providers.contextHintFor('ollama'), OLLAMA)
@@ -39,7 +39,7 @@ test('the address row shows the hint for local setups only', () => {
   }).default
   const hints = connection => flatten(Fields({ connection, placement: 'settings_model', onChoose() {}, onEdit() {} }))
     .filter(node => React.isValidElement(node) && node.type === 'row').map(node => node.props.hint).filter(h => typeof h === 'string')
-  assert.ok(hints({ provider: 'ollama', base_url: '' }).some(h => h.includes(OLLAMA) && h.includes('本机服务用默认地址即可。')))
+  assert.ok(hints({ provider: 'ollama', base_url: '' }).some(h => h.includes(OLLAMA) && h.includes('로컬 서비스는 기본 엔드포인트를 사용하면 됩니다.')))
   assert.ok(hints({ provider: 'lmstudio', base_url: '' }).some(h => h.includes(LMSTUDIO)))
   assert.ok(hints({ provider: 'compatible', base_url: 'http://localhost:8000/v1', api_key: '' }).some(h => h.includes(GENERIC)))
   assert.ok(!hints({ provider: 'compatible', base_url: 'https://openrouter.ai/api/v1', api_key: '' }).some(h => h.includes('16384')))
@@ -48,8 +48,8 @@ test('the address row shows the hint for local setups only', () => {
 
 test('the hints are translated in all 8 locales', () => {
   for (const key of [OLLAMA, LMSTUDIO, GENERIC]) {
-    assert.equal(locales.zh[key], key)
-    for (const lang of ['en', 'ja', 'ko', 'es', 'pt', 'ru', 'fr', 'id', 'tr', 'vi', 'de', 'it', 'pl', 'th', 'nl', 'uk', 'hi', 'ar']) {
+    assert.equal(locales.ko[key], key)
+    for (const lang of ['zh', 'en', 'ja', 'es', 'pt', 'ru', 'fr', 'id', 'tr', 'vi', 'de', 'it', 'pl', 'th', 'nl', 'uk', 'hi', 'ar']) {
       assert.ok(locales[lang][key] && locales[lang][key] !== key, `${lang}: ${key}`)
       assert.ok(locales[lang][key].includes('16384'), lang)
     }

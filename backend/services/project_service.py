@@ -1,6 +1,6 @@
 """
-项目服务
-提供项目相关的业务逻辑操作
+프로젝트 서비스
+프로젝트 관련 비즈니스 로직 연산을 제공합니다
 """
 
 from typing import Optional, List, Dict, Any
@@ -69,7 +69,7 @@ class ProjectService(BaseService[Project, ProjectCreate, ProjectUpdate, ProjectR
             "name": project_dict["name"],
             "description": project_dict.get("description"),
             "project_type": project_dict.get("project_type", "default").value if hasattr(project_dict.get("project_type", "default"), 'value') else project_dict.get("project_type", "default"),  # Map project_type to project_type
-            "status": "pending",  # 默认状态为 pending
+            "status": "pending",  # 기본 상태는 pending
             "video_path": project_dict.get("source_file"),  # Map source_file to video_path
             "processing_config": project_dict.get("settings", {}),  # Map settings to processing_config
             "project_metadata": _input_metadata(project_dict.get("source_url"))
@@ -97,9 +97,9 @@ class ProjectService(BaseService[Project, ProjectCreate, ProjectUpdate, ProjectR
         return self.update(project_id, **orm_data)
     
     def latest_failure(self, project, status=None):
-        """失败文本和稳定错误码。文本来自最近一条任务，其次 project_metadata.last_error（CLI 路径）。
-        错误码来自任务 result_data.error_code，其次 metadata.last_error_code。
-        Project 表没有 error_message 列。"""
+        """실패 텍스트와 안정적인 오류 코드. 텍스트는 가장 최근 작업에서 가져오고, 없으면 project_metadata.last_error(CLI 경로)에서 가져옵니다.
+        오류 코드는 작업의 result_data.error_code에서 가져오고, 없으면 metadata.last_error_code에서 가져옵니다.
+        Project 테이블에는 error_message 컬럼이 없습니다."""
         status = status if status is not None else getattr(project, 'status', None)
         status_value = getattr(status, "value", status)
         if str(status_value).lower() != "failed":
@@ -128,7 +128,7 @@ class ProjectService(BaseService[Project, ProjectCreate, ProjectUpdate, ProjectR
         return meta.get("last_error") or None, meta.get("last_error_code") or None
 
     def latest_error_message(self, project, status=None) -> Optional[str]:
-        """项目失败时的错误文本。Project 表没有 error_message 列。"""
+        """프로젝트 실패 시의 오류 텍스트. Project 테이블에는 error_message 컬럼이 없습니다."""
         message, _code = self.latest_failure(project, status)
         return message
 
@@ -169,8 +169,8 @@ class ProjectService(BaseService[Project, ProjectCreate, ProjectUpdate, ProjectR
             status=getattr(project, 'status', ProjectStatus.PENDING),
             source_url=project.project_metadata.get("source_url") if getattr(project, 'project_metadata', None) else None,
             source_file=str(getattr(project, 'video_path', '')) if getattr(project, 'video_path', None) is not None else None,
-            video_path=str(getattr(project, 'video_path', '')) if getattr(project, 'video_path', None) is not None else None,  # 添加video_path字段供前端使用
-            thumbnail=getattr(project, 'thumbnail', None),  # 从数据库获取缩略图
+            video_path=str(getattr(project, 'video_path', '')) if getattr(project, 'video_path', None) is not None else None,  # video_path 필드를 추가해 프런트엔드에서 사용
+            thumbnail=getattr(project, 'thumbnail', None),  # 데이터베이스에서 썸네일 가져오기
             settings=getattr(project, 'processing_config', {}) or {},
             created_at=self._convert_utc_to_local(getattr(project, 'created_at', None)),
             updated_at=self._convert_utc_to_local(getattr(project, 'updated_at', None)),
@@ -323,8 +323,8 @@ class ProjectService(BaseService[Project, ProjectCreate, ProjectUpdate, ProjectR
                 status=ProjectStatus(getattr(project, 'status').value) if hasattr(project, 'status') and hasattr(getattr(project, 'status'), 'value') else ProjectStatus.PENDING,
                 source_url=project.project_metadata.get("source_url") if getattr(project, 'project_metadata', None) else None,
                 source_file=str(getattr(project, 'video_path', '')) if getattr(project, 'video_path', None) is not None else None,
-                video_path=str(getattr(project, 'video_path', '')) if getattr(project, 'video_path', None) is not None else None,  # 添加video_path字段供前端使用
-                thumbnail=getattr(project, 'thumbnail', None),  # 从数据库获取缩略图
+                video_path=str(getattr(project, 'video_path', '')) if getattr(project, 'video_path', None) is not None else None,  # video_path 필드를 추가해 프런트엔드에서 사용
+                thumbnail=getattr(project, 'thumbnail', None),  # 데이터베이스에서 썸네일 가져오기
                 settings=getattr(project, 'processing_config', {}) or {},
                 created_at=self._convert_utc_to_local(getattr(project, 'created_at', None)),
                 updated_at=self._convert_utc_to_local(getattr(project, 'updated_at', None)),
@@ -385,7 +385,7 @@ class ProjectService(BaseService[Project, ProjectCreate, ProjectUpdate, ProjectR
         return True
     
     def _convert_utc_to_local(self, dt):
-        """将UTC时间转换为本地时间（SQLite存储时丢失了时区信息）"""
+        """UTC 시간을 로컬 시간으로 변환합니다(SQLite에 저장할 때 시간대 정보가 사라짐)"""
         if dt is None:
             return None
 
@@ -400,27 +400,27 @@ class ProjectService(BaseService[Project, ProjectCreate, ProjectUpdate, ProjectR
     
     def delete_project_with_files(self, project_id: str) -> bool:
         """
-        删除项目及其所有相关数据
+        프로젝트와 관련된 모든 데이터를 삭제합니다
         
         Args:
-            project_id: 项目ID
+            project_id: 프로젝트 ID
             
         Returns:
-            是否删除成功
+            삭제 성공 여부
         """
         try:
-            # 获取项目信息
+            # 프로젝트 정보 가져오기
             project = self.get(project_id)
             if not project:
-                logger.warning(f"项目 {project_id} 不存在")
+                logger.warning(f"프로젝트 {project_id}가 존재하지 않습니다")
                 return False
             
-            logger.info(f"开始删除项目 {project_id}: {project.name}")
-            # Studio 没有取消接口：删除是界面上唯一的中止。先取消再删库，否则渲染还会把文件写回（RC156 #12）。
+            logger.info(f"프로젝트 {project_id} 삭제 시작: {project.name}")
+            # Studio에는 취소 API가 없음: 삭제가 UI에서 유일한 중단 수단임. 먼저 취소한 뒤 DB를 삭제해야 하며, 그렇지 않으면 렌더링이 파일을 다시 써 버림(RC156 #12).
             from backend.core.project_cancellation import cancel as cancel_project
             cancel_project(project_id)
 
-            # 检查是否有正在运行的任务（只对非完成状态的项目进行检查）
+            # 실행 중인 작업이 있는지 확인(완료 상태가 아닌 프로젝트만 확인)
             if project.status not in ["completed", "failed"]:
                 running_tasks = self.db.query(Task).filter(
                     Task.project_id == project_id,
@@ -430,43 +430,43 @@ class ProjectService(BaseService[Project, ProjectCreate, ProjectUpdate, ProjectR
                 if running_tasks > 0:
                     from backend.core.project_cancellation import restore as restore_project
                     restore_project(project_id)
-                    logger.warning(f"项目 {project_id} 有 {running_tasks} 个正在运行的任务，无法删除")
+                    logger.warning(f"프로젝트 {project_id}에 실행 중인 작업이 {running_tasks}개 있어 삭제할 수 없습니다")
                     return False
             else:
-                # 对于已完成或失败的项目，记录任务状态但不阻止删除
+                # 완료되었거나 실패한 프로젝트는 작업 상태만 기록하고 삭제는 막지 않음
                 running_tasks = self.db.query(Task).filter(
                     Task.project_id == project_id,
                     Task.status == TaskStatus.RUNNING
                 ).count()
                 
                 if running_tasks > 0:
-                    logger.info(f"项目 {project_id} 已完成，但仍有 {running_tasks} 个标记为运行中的任务，将一并删除")
+                    logger.info(f"프로젝트 {project_id}는 완료되었지만 실행 중으로 표시된 작업이 {running_tasks}개 남아 있어 함께 삭제합니다")
             
-            # 开始事务（如果还没有开始的话）
+            # 트랜잭션 시작(아직 시작되지 않은 경우)
             if not self.db.in_transaction():
                 self.db.begin()
             
             try:
-                # 先获取 Studio 项目锁再执行数据库 DELETE，避免等锁期间长时间持有 SQLite 写锁
+                # Studio 프로젝트 락을 먼저 얻은 뒤 데이터베이스 DELETE를 실행해, 락을 기다리는 동안 SQLite 쓰기 락을 오래 쥐고 있지 않도록 함
                 from backend.services.studio import store
                 with store.project_lock(project_id):
-                    # 1. 删除相关任务
+                    # 1. 관련 작업 삭제
                     task_count = self.db.query(Task).filter(Task.project_id == project_id).count()
                     if task_count > 0:
                         self.db.query(Task).filter(Task.project_id == project_id).delete()
-                        logger.info(f"删除项目 {project_id} 的 {task_count} 个任务")
+                        logger.info(f"프로젝트 {project_id}의 작업 {task_count}개 삭제")
 
-                    # 2. 删除相关切片
+                    # 2. 관련 클립 삭제
                     clip_count = self.db.query(Clip).filter(Clip.project_id == project_id).count()
                     if clip_count > 0:
                         self.db.query(Clip).filter(Clip.project_id == project_id).delete()
-                        logger.info(f"删除项目 {project_id} 的 {clip_count} 个切片")
+                        logger.info(f"프로젝트 {project_id}의 클립 {clip_count}개 삭제")
 
-                    # 3. 删除相关合集
+                    # 3. 관련 컬렉션 삭제
                     collection_count = self.db.query(Collection).filter(Collection.project_id == project_id).count()
                     if collection_count > 0:
                         self.db.query(Collection).filter(Collection.project_id == project_id).delete()
-                        logger.info(f"删除项目 {project_id} 的 {collection_count} 个合集")
+                        logger.info(f"프로젝트 {project_id}의 컬렉션 {collection_count}개 삭제")
 
                     # Erase cached transcripts/model replies together with the project.
                     from backend.services.obs.billing import is_obs
@@ -477,42 +477,42 @@ class ProjectService(BaseService[Project, ProjectCreate, ProjectUpdate, ProjectR
                         self.db.query(ObsCall).filter_by(project_id=project_id).delete()
                         self.db.query(ObsCapture).filter_by(project_id=project_id).update({'path': '', 'status': 'deleted'})
 
-                    # 4. 删除项目记录
+                    # 4. 프로젝트 레코드 삭제
                     self.db.query(Project).filter(Project.id == project_id).delete()
-                    logger.info(f"删除项目 {project_id} 记录")
+                    logger.info(f"프로젝트 {project_id} 레코드 삭제")
 
-                    # 5. 提交事务
+                    # 5. 트랜잭션 커밋
                     self.db.commit()
 
-                    # 6. 删除项目文件（持有项目锁）
+                    # 6. 프로젝트 파일 삭제(프로젝트 락 보유)
                     self._delete_project_files(project_id, lock_held=True)
 
-                # 7. 清理进度数据
+                # 7. 진행률 데이터 정리
                 self._cleanup_project_progress(project_id)
 
-                logger.info(f"项目 {project_id} 删除成功")
+                logger.info(f"프로젝트 {project_id} 삭제 성공")
                 return True
 
             except Exception as e:
                 self.db.rollback()
                 from backend.core.project_cancellation import restore as restore_project
                 restore_project(project_id)
-                logger.error(f"删除项目 {project_id} 数据库操作失败: {str(e)}")
+                logger.error(f"프로젝트 {project_id} 삭제 중 데이터베이스 작업 실패: {str(e)}")
                 return False
 
         except Exception as e:
             from backend.core.project_cancellation import restore as restore_project
             restore_project(project_id)
-            logger.error(f"删除项目 {project_id} 时发生错误: {str(e)}")
+            logger.error(f"프로젝트 {project_id} 삭제 중 오류 발생: {str(e)}")
             return False
 
     def _delete_project_files(self, project_id: str, *, lock_held: bool = False):
         """
-        删除项目相关的文件
+        프로젝트 관련 파일 삭제
 
         Args:
-            project_id: 项目ID
-            lock_held: 调用方是否已持有 store.project_lock(project_id)
+            project_id: 프로젝트 ID
+            lock_held: 호출자가 이미 store.project_lock(project_id)를 보유하고 있는지 여부
         """
         try:
             # get_project_directory() would recreate the folder; remove_files never creates it.
@@ -524,55 +524,55 @@ class ProjectService(BaseService[Project, ProjectCreate, ProjectUpdate, ProjectR
                 with store.project_lock(project_id):
                     removed = remove_files(project_id)
             if removed:
-                logger.info(f"删除项目目录: {project_id}")
+                logger.info(f"프로젝트 디렉터리 삭제: {project_id}")
             else:
-                logger.info(f"项目目录不存在或暂时无法清空: {project_id}")
+                logger.info(f"프로젝트 디렉터리가 없거나 일시적으로 비울 수 없습니다: {project_id}")
             
-            # 删除全局输出目录中的相关文件（如果存在）
-            # 注意：现在主要使用项目内目录，但保留对全局目录的清理以防遗留文件
+            # 전역 출력 디렉터리의 관련 파일 삭제(있는 경우)
+            # 참고: 지금은 주로 프로젝트 내부 디렉터리를 사용하지만, 남은 파일에 대비해 전역 디렉터리 정리도 유지함
             from ..core.path_utils import get_data_directory
             data_dir = get_data_directory()
             global_clips_dir = data_dir / "output" / "clips"
             global_collections_dir = data_dir / "output" / "collections"
             
-            # 删除全局输出目录中属于该项目的切片文件
+            # 전역 출력 디렉터리에서 이 프로젝트에 속한 클립 파일 삭제
             if global_clips_dir.exists():
                 for clip_file in global_clips_dir.glob(f"*_{project_id}*"):
                     try:
                         clip_file.unlink()
-                        logger.info(f"删除全局切片文件: {clip_file}")
+                        logger.info(f"전역 클립 파일 삭제: {clip_file}")
                     except Exception as e:
-                        logger.warning(f"删除全局切片文件失败 {clip_file}: {e}")
+                        logger.warning(f"전역 클립 파일 삭제 실패 {clip_file}: {e}")
             
-            # 删除全局输出目录中属于该项目的合集文件
+            # 전역 출력 디렉터리에서 이 프로젝트에 속한 컬렉션 파일 삭제
             if global_collections_dir.exists():
                 for collection_file in global_collections_dir.glob(f"*_{project_id}*"):
                     try:
                         collection_file.unlink()
-                        logger.info(f"删除全局合集文件: {collection_file}")
+                        logger.info(f"전역 컬렉션 파일 삭제: {collection_file}")
                     except Exception as e:
-                        logger.warning(f"删除全局合集文件失败 {collection_file}: {e}")
+                        logger.warning(f"전역 컬렉션 파일 삭제 실패 {collection_file}: {e}")
             
         except Exception as e:
-            logger.error(f"删除项目文件时发生错误: {str(e)}")
-            # 不抛出异常，让数据库删除继续进行
+            logger.error(f"프로젝트 파일 삭제 중 오류 발생: {str(e)}")
+            # 예외를 던지지 않고 데이터베이스 삭제가 계속 진행되게 함
     
     def _cleanup_project_progress(self, project_id: str):
         """
-        清理项目相关的进度数据
+        프로젝트 관련 진행률 데이터 정리
         
         Args:
-            project_id: 项目ID
+            project_id: 프로젝트 ID
         """
         try:
             try:
                 from ..services.simple_progress import clear_progress
                 clear_progress(project_id)
-                logger.info(f"清理项目 {project_id} 的Redis进度数据")
+                logger.info(f"프로젝트 {project_id}의 Redis 진행률 데이터 정리")
             except Exception as e:
-                logger.warning(f"清理Redis进度数据失败: {e}")
+                logger.warning(f"Redis 진행률 데이터 정리 실패: {e}")
             
         except Exception as e:
-            logger.error(f"清理项目进度数据失败: {str(e)}")
+            logger.error(f"프로젝트 진행률 데이터 정리 실패: {str(e)}")
     
  

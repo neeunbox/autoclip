@@ -175,7 +175,7 @@ def test_zernio_error_classification_and_reauth_preflight(monkeypatch):
     with pytest.raises(zernio.ZernioError) as exc_info:
         zernio.publish_clip(req, config=cfg)
     assert exc_info.value.status_code == 401
-    assert "重新授权" in str(exc_info.value)
+    assert "다시 승인" in str(exc_info.value)
 
     # _run_job records platforms, http_status, and error_code on ZernioError
     recorded: dict = {}

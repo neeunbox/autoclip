@@ -88,7 +88,7 @@ def test_candidate_only_run_persists_the_editable_source(tmp_path, monkeypatch):
     workspace = store.read('game')
     assert workspace['events'] == short['scenes']
     assert workspace['generation']['status'] == 'partial'
-    assert '已保存在下方片段列表中' in workspace['generation']['error']
+    assert "아래 소스 클립 목록" in workspace['generation']['error']
     assert not workspace['output_variants'] and not workspace['jobs']
 
 

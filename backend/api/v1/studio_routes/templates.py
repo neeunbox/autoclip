@@ -30,7 +30,7 @@ async def template_recommend(
             or parsed.password
             or not any(host == domain or host.endswith("." + domain) for domain in _ALLOWED_URL_DOMAINS)
         ):
-            raise HTTPException(422, "仅支持 HTTPS 的 B 站或 YouTube 视频链接")
+            raise HTTPException(422, "HTTPS 형식의 Bilibili 또는 YouTube 영상 링크만 지원합니다")
     blob = None
     if header is not None:
         try:
@@ -38,7 +38,7 @@ async def template_recommend(
         finally:
             await header.close()
     if not url and not blob:
-        raise HTTPException(422, "请提供一个视频链接或文件")
+        raise HTTPException(422, "영상 링크 또는 파일을 제공해 주세요")
     from starlette.concurrency import run_in_threadpool
     from backend.services.studio.template_recommend import recommend_template
 
@@ -77,7 +77,7 @@ async def import_template_archive(archive: UploadFile = File(...)):
     finally:
         await archive.close()
     if not blob:
-        raise HTTPException(422, "请上传有效的模板 ZIP 文件")
+        raise HTTPException(422, "유효한 템플릿 ZIP 파일을 업로드해 주세요")
     try:
         installed = catalog.install_from_archive(blob, source_url="local-upload")
     except catalog.TemplateCatalogLockedError as error:
@@ -138,7 +138,7 @@ async def start_template_clone(
             prev_path = pdir / "preview_src.mp4"
             prev_path.write_bytes(praw)
     if not ref_url and ref_path is None and not prompt_hint.strip():
-        raise HTTPException(422, "请粘贴参考视频链接、上传本地视频或输入风格描述")
+        raise HTTPException(422, "참고 영상 링크를 붙여넣거나, 로컬 영상을 업로드하거나, 스타일 설명을 입력해 주세요")
     try:
         return cloner.start_clone_job(
             reference_url=ref_url,
@@ -229,7 +229,7 @@ def template_clone_asset(job_id: str, rel_path: str):
     try:
         asset = cloner.resolve_clone_asset(job_id, rel_path)
     except UserFacingError:
-        raise HTTPException(404, "预览文件不存在") from None
+        raise HTTPException(404, "미리보기 파일이 존재하지 않습니다") from None
     media_type = {
         ".jpg": "image/jpeg",
         ".jpeg": "image/jpeg",
@@ -267,7 +267,7 @@ def update_template_vars(template_id: str, body: TemplateVarsUpdateRequest):
 
     loaded = registry.get_loaded(template_id)
     if loaded is None:
-        raise HTTPException(404, f"未找到模板: {template_id}")
+        raise HTTPException(404, f"템플릿을 찾을 수 없습니다: {template_id}")
     merged = user_vars.write_user_vars(loaded.spec, body.vars)
     return {"template_id": template_id, "vars": merged}
 
@@ -309,7 +309,7 @@ def template_preview_asset(template_id: str, filename: str):
 
     asset = catalog.resolve_preview_asset(template_id, filename)
     if asset is None:
-        raise HTTPException(404, "模板预览资源不存在")
+        raise HTTPException(404, "템플릿 미리보기 리소스가 존재하지 않습니다")
     media_type = {
         "poster.webp": "image/webp",
         "preview.mp4": "video/mp4",

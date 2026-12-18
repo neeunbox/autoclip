@@ -136,8 +136,8 @@ test('#264: auth + timeout - the statistics keep timeout; with 0 usable connecti
   const html = renderResults({ drafts: [], events: [], jobs: [], output_variants: [], generation: { auto_start: true, status: 'failed' },
     analysis: { status: 'failed', phase: 'production', run_id: 'run-x', error_code: 'timeout' }, attempts: [settled] }, h.studioApi, [])
   assert.match(html, /去设置/)
-  assert.doesNotMatch(html, /建议再加一个服务商/)
-  assert.match(html, /模型响应超时/)
+  assert.doesNotMatch(html, /다른 서비스 제공업체를 추가하세요/)
+  assert.match(html, /모델 응답 시간이 초과/)
 })
 
 test('first clip is reported once per real generation, also when a retry adds a watch', async () => {
@@ -240,7 +240,7 @@ const { errorText } = loadTs(path.resolve(__dirname, '../src/features/studio/err
 const refusal = code => ({ response: { status: 409, data: { detail: { error_code: code, message: 'x' } } } })
 
 test('append platform is one refusal, not a lifecycle of error codes', () => {
-  assert.equal(errorText(refusal('append_platform_unavailable')), '这一版还不能追加平台，请新建一个项目')
+  assert.equal(errorText(refusal('append_platform_unavailable')), '이 버전에서는 플랫폼을 추가할 수 없습니다. 새 프로젝트를 만드세요.')
 })
 })()
 
@@ -445,12 +445,12 @@ test('retry page (DOM): the mounted page adopts the open retry attempt, the obse
   assert.equal(r.finishedWhileOpen, 0)
   assert.deepEqual(r.finished, [])
   assert.ok(!r.text.includes('追加平台'), 'no append-platform entry on the page')
-  assert.ok(r.text.includes('这次制作未完成'), '(b) failure block rendered')
+  assert.ok(r.text.includes('제작이 완료되지 않았습니다'), '(b) failure block rendered')
   // rate_limited is SWITCHABLE; with 0 usable connections the page prefers ADD_PROVIDER_HINT over vision auth copy.
-  assert.ok(!r.text.includes('建议再加一个服务商'), '(b) rate limit is not rewritten as add-a-provider for run_id ' + RUN)
-  assert.ok(r.text.includes('请求过于频繁，请稍后重试。'), '(b) the rate-limit reason and retry guidance stay')
+  assert.ok(!r.text.includes('다른 서비스 제공업체를 추가하세요'), '(b) rate limit is not rewritten as add-a-provider for run_id ' + RUN)
+  assert.ok(r.text.includes('요청이 너무 많습니다. 잠시 후 다시 시도하세요.'), '(b) the rate-limit reason and retry guidance stay')
   assert.ok(!r.text.includes('secret-ish raw text'), '(b) never the raw upstream text')
-  assert.ok(r.text.includes('查看已有结果'), '(b) the kept output is the one primary action')
+  assert.ok(r.text.includes('저장된 결과 보기'), '(b) the kept output is the one primary action')
   assert.equal(r.hasSettings, false)
 })
 
@@ -459,11 +459,11 @@ test('R31 addition 2 (DOM): a settled receipt of another run is not shown for th
   const page = await mount(server)
   try {
     const text = page.container.textContent
-    assert.ok(text.includes('这次制作未完成'))
+    assert.ok(text.includes('제작이 완료되지 않았습니다'))
     assert.ok(!text.includes('API Key 无效或已过期'), 'the receipt of another run must not supply the cause')
     // Analysis primary is rate_limited (SWITCHABLE). With 0 connections that is 「去设置」+ add-provider, not the other run's vision auth.
-    assert.ok(!text.includes('建议再加一个服务商'), 'a mismatched receipt does not become an add-provider hint')
-    assert.ok(text.includes('重试'), 'the analysis rate limit keeps a retry, without the other run')
+    assert.ok(!text.includes('다른 서비스 제공업체를 추가하세요'), 'a mismatched receipt does not become an add-provider hint')
+    assert.ok(text.includes('재시도'), 'the analysis rate limit keeps a retry, without the other run')
   } finally { await page.close() }
 })
 

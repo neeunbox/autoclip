@@ -9,9 +9,9 @@ const EXPECTED_LANGS = [
   'nl', 'pl', 'pt', 'ru', 'th', 'tr', 'uk', 'vi', 'zh-TW', 'zh',
 ]
 const REQUIRED_KEYS = [
-  '本机推荐',
-  '极高',
-  '接近 large-v3 准确度，速度提升 4–6 倍，推荐高配电脑使用',
+  '이 기기에 추천',
+  '매우 높음',
+  'large-v3에 가까운 정확도와 4–6배 빠른 속도, 고사양 PC에 추천',
 ]
 
 test('WHISPER_MODELS and SpeechRecognitionConfig include large-v3-turbo and recommended badge', () => {
@@ -20,7 +20,7 @@ test('WHISPER_MODELS and SpeechRecognitionConfig include large-v3-turbo and reco
 
   const configSrc = fs.readFileSync(path.resolve(__dirname, '../src/components/SpeechRecognitionConfig.tsx'), 'utf8')
   assert.ok(configSrc.includes("'large-v3-turbo'"), 'SpeechRecognitionConfig fallback must include large-v3-turbo')
-  assert.ok(configSrc.includes("t('本机推荐')"), 'SpeechRecognitionConfig must render localized recommended badge')
+  assert.ok(configSrc.includes("t('이 기기에 추천')"), 'SpeechRecognitionConfig must render localized recommended badge')
 
   const apiSrc = fs.readFileSync(path.resolve(__dirname, '../src/services/api.ts'), 'utf8')
   assert.ok(apiSrc.includes('recommended?: boolean'), 'WhisperModel type must expose recommended metadata')

@@ -74,7 +74,7 @@ def commit(key, token):
 
     with store.lock:
         if key.with_suffix(".request").read_text() != token:
-            raise ValueError("封面请求已由新版本取代")
+            raise ValueError("표지 요청이 새 버전으로 대체되었습니다")
         yield
 
 
@@ -115,13 +115,13 @@ def atomic(path, data):
 
 def _repair_prompt(b, fidelity, layout):
     aspect_names = {
-        "identity": "人物身份或五官",
-        "hands": "原帧外的手或改变的手势",
-        "pose": "姿态",
-        "orientation": "人物朝向",
-        "facing": "人物朝向",
-        "body_boundary": "超出原帧的躯干或衣袖",
-        "background": "现场背景",
+        "identity": "인물 신원 또는 이목구비",
+        "hands": "원본 프레임 밖의 손 또는 바뀐 손동작",
+        "pose": "자세",
+        "orientation": "인물 방향",
+        "facing": "인물 방향",
+        "body_boundary": "원본 프레임을 벗어난 몸통 또는 소매",
+        "background": "현장 배경",
     }
     issues = [
         aspect_names[key]
@@ -131,28 +131,28 @@ def _repair_prompt(b, fidelity, layout):
     observations = fidelity.get("observations") or {}
     left, top, right, bottom = layout.bbox_pct
     instructions = [
-        "直接制作一张可发布的完整摄影封面。唯一输入照片就是最终封面的摄影原件。"
-        "把原照片当作锁定的照片图层，保持现场纹理、光线、衣服与脸部细节。通过同一张照片的等比裁切适配画幅，"
-        "保持主体朝向和照片下边缘，不能从胸像拉远成为半身像。如果空间不足，使用纯色排版边栏，摄影区域停在原帧边界。",
-        "现场核对要点："
-        + "、".join(issues)
+        "게시 가능한 완성형 사진 표지를 바로 제작하세요. 유일한 입력 사진이 최종 표지의 사진 원본입니다. "
+        "원본 사진을 잠긴 사진 레이어로 취급하고 현장의 질감·조명·옷·얼굴 디테일을 유지하세요. 같은 사진을 비율 그대로 잘라 화면비에 맞추고, "
+        "주체의 방향과 사진 아래쪽 가장자리를 유지하세요. 가슴 위 샷을 멀리 당겨 상반신 샷으로 만들면 안 됩니다. 공간이 부족하면 단색 타이포 여백 띠를 쓰고, 사진 영역은 원본 프레임 경계에서 멈추세요.",
+        "현장 대조 요점: "
+        + ", ".join(issues)
         + "。"
-        "辨认可见的面部和手臂边缘及人物背后可对应的物件，保持原样。不要重新布光、锐化、叠加颗粒或美术滤镜。",
-        "批准标题：" + b.copy_spec["exact_text"],
-        f"画幅 {b.export_spec['width']}×{b.export_spec['height']}。标题墨迹范围约为画宽 {left:g}% 至 {right:g}%，"
-        f"画高 {top:g}% 至 {bottom:g}%。对齐方式 {layout.align}。按下列行序排字，保持层级和行间距：",
+        "보이는 얼굴과 팔 가장자리, 인물 뒤에서 대응되는 사물을 알아보고 그대로 유지하세요. 조명을 다시 넣거나 선명화하거나 grain·아트 필터를 덧씌우지 마세요.",
+        "승인된 제목: " + b.copy_spec["exact_text"],
+        f"화면비 {b.export_spec['width']}×{b.export_spec['height']}. 제목 글자 범위는 대략 가로 {left:g}%~{right:g}%, "
+        f"세로 {top:g}%~{bottom:g}%입니다. 정렬 방식은 {layout.align}. 아래 줄 순서대로 글자를 배치하고 위계와 줄 간격을 유지하세요:",
     ]
     for i, line in enumerate(layout.lines, 1):
         instructions.append(
-            f"第{i}行「{line.text}」 字重 {line.weight}，字高约为画高 {line.height_pct:g}%，基色 {line.color}。"
+            f"{i}번째 줄 「{line.text}」 굵기 {line.weight}, 글자 높이는 화면 높이의 약 {line.height_pct:g}%, 기본색 {line.color}."
         )
     if layout.emphasis:
-        instructions.append(f"「{layout.emphasis}」整体使用 {layout.emphasis_color}，保留其原有断行。")
+        instructions.append(f"「{layout.emphasis}」 전체에 {layout.emphasis_color}를 쓰고 원래 줄바꿈을 유지하세요.")
     if isinstance(observations.get("reference_hands"), int):
-        instructions.append(f"源帧中可见 {observations['reference_hands']} 只手。不得增加手、手指、衣袖或躯干。")
+        instructions.append(f"원본 프레임에 손이 {observations['reference_hands']}개 보입니다. 손, 손가락, 소매, 몸통을 늘리지 마세요.")
     if b.copy_spec["secondary_text"]:
-        instructions.append("批准的副文案：" + " / ".join(b.copy_spec["secondary_text"]))
-    instructions.append("直接交付一张带上述标题的成品。版式参数和摄影说明不出现在画内。")
+        instructions.append("승인된 보조 문구: " + " / ".join(b.copy_spec["secondary_text"]))
+    instructions.append("위 제목이 들어간 완성본 한 장을 바로 전달하세요. 레이아웃 수치와 촬영 설명은 화면 안에 나타나지 않게 하세요.")
     return "\n".join(instructions)
 
 
@@ -163,7 +163,7 @@ def make(b, frame, cfg, *, can_send, generate, check, previous=False, allow_mode
 
     cb = _cb()
     if not frame or hashlib.sha256(frame).hexdigest() != b.source["frame_sha256"]:
-        raise ValueError("实际参考图与设计简报不符")
+        raise ValueError("실제 참조 이미지가 디자인 브리프와 일치하지 않습니다")
     spec = b.export_spec
     size = (spec["width"], spec["height"])
     prompt = None
@@ -176,9 +176,9 @@ def make(b, frame, cfg, *, can_send, generate, check, previous=False, allow_mode
         raise ValueError(b.issues[-1]["message"])
     if b.status == "needs_source_validation":
         if previous:
-            raise ValueError("缺少文案来源，已保留原封面")
+            raise ValueError("문구 출처가 없어 기존 표지를 유지했습니다")
         if b.source.get("kind") in ("style_reference", "reference_cover", "unverified"):
-            raise ValueError("需要核实原素材，无法使用参考案例作为封面")
+            raise ValueError("원본 소재 확인이 필요하여 참고 사례를 표지로 사용할 수 없습니다")
         return cb.fit_model(frame, size), cb.record(
             b, method="source_frame", check="unavailable", reason=b.status
         )
@@ -256,7 +256,7 @@ def make(b, frame, cfg, *, can_send, generate, check, previous=False, allow_mode
 
                 req = replace(
                     req,
-                    prompt=prompt + "\n校正上一版的文字：逐字核对批准文案，去除重复和额外文字。",
+                    prompt=prompt + "\n이전 버전의 글자를 바로잡으세요. 승인된 문구와 글자 단위로 대조하고 중복·추가 글자를 제거하세요.",
                 )
             prompt = req.prompt if attempts == 2 else prompt
         else:
@@ -279,7 +279,7 @@ def make(b, frame, cfg, *, can_send, generate, check, previous=False, allow_mode
             fidelity_attempts=comparisons,
         )
         raise Rejected(
-            "模型结果未通过验证，已保留原封面" if attempts else "无法在原帧上排版，已保留原封面", audit
+            "모델 결과가 검증을 통과하지 못해 기존 표지를 유지했습니다" if attempts else "원본 프레임에서 조판할 수 없어 기존 표지를 유지했습니다", audit
         )
     if local_layout_missing:
         audit = cb.record(

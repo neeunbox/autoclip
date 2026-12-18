@@ -1,6 +1,6 @@
 """
-数据库配置
-包含数据库连接、会话管理和依赖注入
+데이터베이스 설정
+데이터베이스 연결, 세션 관리, 의존성 주입 포함
 """
 
 import logging
@@ -17,19 +17,19 @@ from sqlalchemy.engine import make_url
 from typing import Generator
 from backend.models.base import Base
 
-# 数据库配置
+# 데이터베이스 설정
 DATABASE_URL = os.getenv(
     "DATABASE_URL", 
     "sqlite:///autoclip.db"
 )
 
-# 如果没有设置环境变量，使用配置函数获取数据库URL
+# 환경 변수가 설정되지 않았으면 설정 함수로 데이터베이스 URL을 가져온다
 if DATABASE_URL == "sqlite:///autoclip.db":
     try:
         from .config import get_database_url
         DATABASE_URL = get_database_url()
     except ImportError:
-        # 如果导入失败，保持默认值
+        # import에 실패하면 기본값을 유지한다
         pass
 
 def is_memory_sqlite(database_url: str) -> bool:
@@ -228,7 +228,7 @@ class RetryingSQLiteSession(Session):
 
 engine = create_database_engine(DATABASE_URL)
 
-# 创建会话工厂
+# 세션 팩토리 생성
 SessionLocal = sessionmaker(
     class_=RetryingSQLiteSession,
     autocommit=False,
@@ -238,8 +238,8 @@ SessionLocal = sessionmaker(
 
 def get_db() -> Generator[Session, None, None]:
     """
-    数据库会话依赖注入
-    用于FastAPI的依赖注入系统
+    데이터베이스 세션 의존성 주입
+    FastAPI의 의존성 주입 시스템에서 사용
     """
     db = SessionLocal()
     try:
@@ -250,7 +250,7 @@ def get_db() -> Generator[Session, None, None]:
 
 @contextmanager
 def session_scope() -> Generator[Session, None, None]:
-    """短生命周期会话。不要用 next(get_db())：生成器被丢掉时 finally 不会马上执行，连接不归还。"""
+    """수명이 짧은 세션. next(get_db())를 쓰지 말 것: 제너레이터가 버려질 때 finally가 바로 실행되지 않아 연결이 반환되지 않는다."""
     db = SessionLocal()
     try:
         yield db
@@ -264,7 +264,7 @@ def session_scope() -> Generator[Session, None, None]:
         db.close()
 
 def create_tables():
-    """创建所有数据库表，并清洗项目表里当前代码无法识别的枚举值。"""
+    """모든 데이터베이스 테이블을 만들고, 프로젝트 테이블에서 현재 코드가 인식하지 못하는 열거형 값을 정리한다."""
     Base.metadata.create_all(bind=engine)
     _normalize_project_enums()
 
@@ -274,49 +274,49 @@ def _normalize_project_enums():
         from backend.core.project_enum_migration import normalize_legacy_project_enums
         normalize_legacy_project_enums(engine)
     except Exception:
-        logging.getLogger(__name__).exception("清洗项目枚举旧值失败")
+        logging.getLogger(__name__).exception("프로젝트 열거형 이전 값 정리 실패")
 
 
 def drop_tables():
-    """删除所有数据库表"""
+    """모든 데이터베이스 테이블 삭제"""
     Base.metadata.drop_all(bind=engine)
 
 def reset_database():
-    """重置数据库"""
+    """데이터베이스 초기화"""
     drop_tables()
     create_tables()
 
 from sqlalchemy import text
 
 def test_connection() -> bool:
-    """测试数据库连接"""
+    """데이터베이스 연결 테스트"""
     try:
         with engine.connect() as conn:
             conn.execute(text("SELECT 1")).fetchone()
         return True
     except Exception as e:
-        print(f"数据库连接测试失败: {e}")
+        print(f"데이터베이스 연결 테스트 실패: {e}")
         return False
 
-# 数据库初始化
+# 데이터베이스 초기화
 def init_database():
-    """初始化数据库"""
-    print("正在初始化数据库...")
+    """데이터베이스 초기화"""
+    print("데이터베이스를 초기화하는 중...")
     
-    # 测试连接
+    # 연결 테스트
     if not test_connection():
-        print("❌ 数据库连接失败")
+        print("❌ 데이터베이스 연결 실패")
         return False
     
-    # 创建表
+    # 테이블 생성
     try:
         create_tables()
-        print("✅ 数据库表创建成功")
+        print("✅ 데이터베이스 테이블 생성 성공")
         return True
     except Exception as e:
-        print(f"❌ 数据库表创建失败: {e}")
+        print(f"❌ 데이터베이스 테이블 생성 실패: {e}")
         return False
 
 if __name__ == "__main__":
-    # 直接运行此文件时初始化数据库
+    # 이 파일을 직접 실행하면 데이터베이스를 초기화한다
     init_database()

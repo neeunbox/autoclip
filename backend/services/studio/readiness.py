@@ -90,7 +90,7 @@ def ensure_analysis_usable() -> None:
         settings = ai_models.load()
     except Exception:
         # Validation errors may contain private settings values. Expose only this message.
-        raise UserFacingError('已保存的模型配置需要修复，请到「设置 → 服务商与模型」重新选择服务和模型并保存后再生成。', code='llm_not_configured') from None
+        raise UserFacingError('저장된 모델 설정을 고쳐야 합니다. 「설정 → 서비스 제공자 및 모델」에서 서비스와 모델을 다시 선택해 저장한 뒤 생성해 주세요.', code='llm_not_configured') from None
     if settings is None:
         return
     ai_models.require_analysis(settings)
@@ -109,7 +109,7 @@ def ensure_analysis_usable() -> None:
             connection.base_url if connection else '',
         )
         raise UserFacingError(
-            msg or '当前选择的模型与服务商不匹配，请到「设置 → 服务商与模型」重新选择匹配的模型后再生成。',
+            msg or '현재 선택한 모델이 제공자와 맞지 않습니다. 「설정 → 서비스 제공자 및 모델」에서 맞는 모델을 다시 선택한 뒤 생성해 주세요.',
             code='invalid_input',
         )
     if ai_models.vision_follow_lacks_capability(settings):
@@ -164,18 +164,18 @@ def _transcription(settings: ai_models.ModelSettings) -> dict:
             if model_check.get('ok') or model_check.get('code') == 'whisper_model_downloading':
                 return model_check
             if _sensevoice_ready():
-                return _check(True, 'sensevoice_ready', label='本地 SenseVoice', fallback_from='whisper_local')
+                return _check(True, 'sensevoice_ready', label='로컬 SenseVoice', fallback_from='whisper_local')
             return model_check
         if status == 'installing':
             return _check(False, 'whisper_installing', label=label)
         if _sensevoice_ready():
-            return _check(True, 'sensevoice_ready', label='本地 SenseVoice', fallback_from='whisper_local')
+            return _check(True, 'sensevoice_ready', label='로컬 SenseVoice', fallback_from='whisper_local')
         if status == 'error':
             return _check(False, 'whisper_install_failed', 'install_whisper', label=label)
         return _check(False, 'whisper_not_installed', 'install_whisper', label=label)
     if choice.provider == 'sensevoice_local':
         from backend.services import sensevoice_runtime
-        label = '本地 SenseVoice'
+        label = '로컬 SenseVoice'
         sv_status = sensevoice_runtime.status().get('status')
         if sv_status == 'ready':
             return _check(True, 'sensevoice_ready', label=label)
@@ -185,13 +185,13 @@ def _transcription(settings: ai_models.ModelSettings) -> dict:
                 return whisper_fallback
         return _check(False, 'sensevoice_not_ready', 'settings_transcription', label=label)
     connection = next((item for item in settings.connections if item.id == choice.connection_id), None)
-    label = f'云端 {choice.model}'.strip() if choice.model else '云端转写'
+    label = f'클라우드 {choice.model}'.strip() if choice.model else '클라우드 전사'
     trial = _trial_ok(connection)
     if choice.model and _connection_ready(connection):
         failure = ai_models.failure_scope(connection, 'transcription', choice.model)
         if failure:
             if _sensevoice_ready():
-                return _check(True, 'sensevoice_ready', label='本地 SenseVoice', fallback_from='cloud')
+                return _check(True, 'sensevoice_ready', label='로컬 SenseVoice', fallback_from='cloud')
             whisper_fallback = _whisper_ready_fallback()
             if whisper_fallback is not None:
                 return {**whisper_fallback, 'fallback_from': 'cloud'}
@@ -227,17 +227,17 @@ def _visual(settings: ai_models.ModelSettings, mode: str | None = None) -> dict:
     binding = ai_models.vision_follow_binding(settings)
     vision_label = (binding.model or '').strip() if binding else ''
     if mode == 'subtitle':
-        return _check(True, 'not_required', label='未启用')
+        return _check(True, 'not_required', label="사용 안 함")
     connection = next((item for item in settings.connections if binding and item.id == binding.connection_id), None)
     failure = ai_models.failure_scope(connection, 'vision', vision_label) if connection else None
     if failure:
         if mode == 'auto':
-            return _check(True, 'optional', label='未启用')
+            return _check(True, 'optional', label="사용 안 함")
         return _check(False, failure, 'settings_vision', label=vision_label or None)
     if ai_models.vision_follow_lacks_capability(settings):
         return _check(False, 'vision_unsupported', 'settings_vision', label=vision_label or None)
     if mode != 'visual':
-        return _check(True, 'optional', label='未启用')
+        return _check(True, 'optional', label="사용 안 함")
     if connection and vision_label:
         from backend.services.model_settings_source import is_incompatible_provider_model
         effective_provider = connection.catalog_provider_id or connection.provider
@@ -355,10 +355,10 @@ def require_transcription(*, stage: str = 'SUBTITLE', srt_available: bool = Fals
     raise transcription_not_ready_failure(check, stage)
 
 
-LOCAL_TRANSCRIPTION_REQUIRED = '需要先安装本地转写：视频没有字幕，所选的本地 Whisper 还没装好。请到「设置 → 默认模型 → 语音转字幕」一键安装，或改用云端转写后再导入。'
-LOCAL_TRANSCRIPTION_INSTALLING = '等待安装完成：本地 Whisper 正在安装，装好后再开始。'
-LOCAL_TRANSCRIPTION_DOWNLOADING = '等待下载完成：转写模型正在下载，下完后再开始。'
-LOCAL_TRANSCRIPTION_MODEL = '需要先下载转写模型：视频没有字幕，所选的本地 Whisper 模型还没下载。请一键安装（会下载模型），或改用云端转写后再导入。'
+LOCAL_TRANSCRIPTION_REQUIRED = "먼저 로컬 받아쓰기를 설치해야 합니다: 영상에 자막이 없고 선택한 로컬 Whisper가 설치되지 않았습니다. 「설정 → 기본 모델 → 음성을 자막으로」에서 설치하거나 클라우드로 바꾼 뒤 다시 가져오세요."
+LOCAL_TRANSCRIPTION_INSTALLING = "설치 완료를 기다리는 중: 로컬 Whisper를 설치하는 중입니다. 설치가 끝나면 시작하세요."
+LOCAL_TRANSCRIPTION_DOWNLOADING = '다운로드 완료를 기다리는 중: 전사 모델을 다운로드하는 중입니다. 완료된 뒤 시작합니다.'
+LOCAL_TRANSCRIPTION_MODEL = '먼저 전사 모델을 내려받아야 합니다. 영상에 자막이 없고 선택한 로컬 Whisper 모델이 아직 다운로드되지 않았습니다. 한 번에 설치하거나(모델을 내려받음) 클라우드 전사로 바꾼 뒤 가져오세요.'
 
 
 # Waiting states keep their own code end to end never reported as whisper_not_installed.
@@ -450,8 +450,8 @@ def ensure_disk_space_usable(
     if free_bytes < min_free_bytes:
         free_mb = max(0, free_bytes // (1024 * 1024))
         raise UserFacingError(
-            f'当前数据盘可用空间不足（仅剩 {free_mb} MB），无法启动剪辑。'
-            '请先清理历史项目缓存，或在「设置 → 通用」中更换数据目录至其他磁盘后重试。',
+            f'현재 데이터 디스크의 여유 공간이 부족합니다(남은 공간 {free_mb} MB). 편집을 시작할 수 없습니다.'
+            '먼저 이전 프로젝트 캐시를 정리하거나 「설정 → 일반」에서 데이터 폴더를 다른 디스크로 바꾼 뒤 다시 시도해 주세요.',
             code='insufficient_disk_space',
         )
 

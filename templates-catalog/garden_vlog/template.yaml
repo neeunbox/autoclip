@@ -1,6 +1,6 @@
 id: garden_vlog
 version: 2
-name: { zh: "手账漫记", en: "Doodle Diary" }
+name: { zh: "手账漫记", en: "Doodle Diary", locales: {ko: "다이어리 낙서"}}
 fit:
   formats: {vlog: 1.0, sit_down_interview: 0.95, podcast_studio: 0.9, keynote_stage: 0.9}
   needs_face: false
@@ -38,7 +38,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: "对标 250 万播放 Garden Storytime：无边框生活化 Vlog，顶部粗白小写 + 镂空手绘描边字与小星芒涂鸦", en: "Faithful to 2.5M-view Garden Storytime: frameless lifestyle vlog with bold lowercase sans + hollow outlined hand-drawn accent words"}
+  desc: {zh: "对标 250 万播放 Garden Storytime：无边框生活化 Vlog，顶部粗白小写 + 镂空手绘描边字与小星芒涂鸦", en: "Faithful to 2.5M-view Garden Storytime: frameless lifestyle vlog with bold lowercase sans + hollow outlined hand-drawn accent words", locales: {ko: "조회수 250만 Garden Storytime 벤치마크: 테두리 없는 일상 브이로그, 상단의 굵은 흰색 소문자 + 속이 빈 손그림 외곽선 글자와 작은 별빛 낙서"}}
   tags: [vlog, handdrawn, doodle, lifestyle, animated]
   category: general
   order: 65

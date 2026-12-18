@@ -264,7 +264,7 @@ def test_metadata_down_still_replaces_an_empty_file(monkeypatch, tmp_path, caplo
         manager._download_blocking("base")
     assert manager.get_model_info("base").status == ModelStatus.DOWNLOADED
     assert pointer.read_bytes() == FILES["model.bin"]
-    assert any("仓库文件信息暂时读不到" in record.message for record in caplog.records)
+    assert any("저장소 파일 정보를 지금은 읽을 수 없어" in record.message for record in caplog.records)
 
 
 def test_still_corrupt_after_a_redownload_is_an_error(monkeypatch, tmp_path):

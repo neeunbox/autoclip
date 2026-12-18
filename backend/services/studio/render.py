@@ -67,9 +67,9 @@ from backend.utils.ffmpeg_utils import get_ffmpeg_path
 
 logger = logging.getLogger(__name__)
 _SUBTITLE_TRANSLATION_PROMPT = (
-    '将 title 和 cues 翻译成指定语言。cues 是带编号 n 的字幕，按编号逐条翻译，'
-    '不要合并、拆分或增删条目，不添加事实。'
-    '只返回 {"title":"...","cues":[{"n":1,"text":"..."}]}。'
+    'title과 cues를 지정된 언어로 번역하세요. cues는 번호 n이 붙은 자막이며 번호별로 한 줄씩 번역합니다. '
+    '항목을 합치거나 나누거나 추가·삭제하지 말고 사실을 보태지 마세요. '
+    '{"title":"...","cues":[{"n":1,"text":"..."}]} 형식만 반환하세요.'
 )
 _VALID_MOTION_SKINS = ('kinetic_frameless', 'warm_paper_collage', 'swiss_editorial')
 _MIN_RENDER_DISK_BYTES = 256 * 1024 * 1024
@@ -106,7 +106,7 @@ def render_draft(
         source_w, source_h = source_h, source_w
     w, h = {'portrait': (1080, 1920), 'landscape': (1920, 1080)}.get(draft.aspect, (source_w, source_h))
     if not w or not h:
-        raise UserFacingError('无法读取原视频尺寸', code='source_unreadable')
+        raise UserFacingError('원본 영상 크기를 읽을 수 없습니다', code='source_unreadable')
     w, h = int(w) // 2 * 2, int(h) // 2 * 2
     warnings = []
     draft = recover_empty_packaging(project_id, draft, warnings)
@@ -115,7 +115,7 @@ def render_draft(
     draft = _stack_simultaneous_source_captions(draft)
     keep_audio = draft.original_audio and audio.has_audio(video)
     if draft.original_audio and not keep_audio:
-        warnings.append('原素材没有音轨，本次导出无声')
+        warnings.append("원본에 오디오 트랙이 없어 이번 내보내기는 무음입니다.")
     packaged = draft.packaging is not None
     # Template packaging carries its own captions and title; the legacy subtitle/title path stays off.
     entries = _load_srt_entries(project_id) if draft.subtitles and not packaged else []
@@ -127,9 +127,9 @@ def render_draft(
         hook = _translate_hook_and_cues(draft.language, hook, entries, warnings)
     font = resolve_cjk_font()
     if hook and draft.title_style not in title_art.STYLES and not font:
-        raise UserFacingError('缺少中文字体，无法烧录开头文字，请安装 Noto Sans CJK')
+        raise UserFacingError('중국어 폰트가 없어 오프닝 문구를 입힐 수 없습니다. Noto Sans CJK를 설치해 주세요')
     if draft.subtitles and not entries and not packaged:
-        warnings.append('原素材没有可用字幕，本次未烧录字幕')
+        warnings.append("원본에 사용 가능한 자막이 없어 자막을 삽입하지 않았습니다.")
     # Fail a spent model budget before starting encode; ffmpeg/HTML capture are local work.
     project_cancellation.checkpoint(project_id)
     from backend.core.job_budget import pause_clip_job_budget

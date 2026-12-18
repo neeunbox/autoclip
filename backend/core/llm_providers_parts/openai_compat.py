@@ -146,9 +146,9 @@ def _is_model_not_found_error(error: Exception) -> bool:
 
 
 class OpenAIProvider(LLMProvider):
-    """OpenAI 及一切 OpenAI 兼容接口（智谱、DeepSeek、OpenRouter、Ollama、vLLM、LM Studio 等）
+    """OpenAI 및 모든 OpenAI 호환 인터페이스(Zhipu, DeepSeek, OpenRouter, Ollama, vLLM, LM Studio 등)
 
-    通过 `base_url` 指向兼容服务即可复用；为空时走 OpenAI 官方地址。
+    `base_url`로 호환 서비스를 가리키면 재사용할 수 있고, 비어 있으면 OpenAI 공식 주소를 쓴다.
     """
 
     def __init__(self, api_key: str, model_name: str = "gpt-4o-mini", **kwargs):
@@ -191,7 +191,7 @@ class OpenAIProvider(LLMProvider):
             self._http_client = client_kwargs.get("http_client")
             self.client = openai.OpenAI(**client_kwargs)
         except ImportError:
-            raise ImportError("请安装openai: pip install openai")
+            raise ImportError("openai를 설치하세요: pip install openai")
 
     def close(self) -> None:
         """Deterministically close the OpenAI SDK client and its underlying httpx.Client pool."""
@@ -209,7 +209,7 @@ class OpenAIProvider(LLMProvider):
                 pass
 
     def call(self, prompt: str, input_data: Any = None, **kwargs) -> LLMResponse:
-        """调用OpenAI API"""
+        """OpenAI API를 호출한다"""
         lp = _lp()
         ephemeral_closables: List[Any] = []
         recovery_managed = bool(kwargs.pop("_recovery_managed", False))
@@ -242,7 +242,7 @@ class OpenAIProvider(LLMProvider):
                 resolved_local = _match_ollama_installed_model(model, installed_ollama)
                 if resolved_local and resolved_local.lower() != model.lower():
                     logger.info(
-                        "本地 Ollama 未安装 %s，自动改用已安装模型 %s",
+                        "로컬 Ollama에 %s이(가) 설치되어 있지 않아 설치된 모델 %s(으)로 자동 대체합니다",
                         sanitize_model(model),
                         sanitize_model(resolved_local),
                     )
@@ -315,7 +315,7 @@ class OpenAIProvider(LLMProvider):
                             direct_kwargs["base_url"] = self.base_url
                         direct_client = openai.OpenAI(**direct_kwargs)
                         ephemeral_closables.append(direct_client)
-                        logger.info("系统代理连接失败，尝试直连重试一次 (%s)", sanitize_model(model))
+                        logger.info("시스템 프록시 연결 실패, 직접 연결로 한 번 재시도합니다 (%s)", sanitize_model(model))
                         response = create_openai_chat(
                             direct_client,
                             payload,
@@ -332,14 +332,14 @@ class OpenAIProvider(LLMProvider):
                         and asks_for_max_completion_tokens(error)
                     ):
                         retry_payload = to_max_completion_tokens(payload)
-                        logger.info("模型 %s 不支持 max_tokens，改用 max_completion_tokens 重试一次", sanitize_model(model))
+                        logger.info("모델 %s이(가) max_tokens를 지원하지 않아 max_completion_tokens로 바꿔 한 번 재시도합니다", sanitize_model(model))
                     elif (
                         getattr(error, "status_code", None) == 400
                         and "response_format" in payload
                         and _rejects_response_format_400(error)
                     ):
                         retry_payload = {k: v for k, v in payload.items() if k != "response_format"}
-                        logger.info("接口拒绝 response_format 参数，移除后重试一次 (%s)", sanitize_model(model))
+                        logger.info("인터페이스가 response_format 파라미터를 거부하여, 제거 후 한 번 재시도합니다 (%s)", sanitize_model(model))
                     elif getattr(error, "status_code", None) == 400 and (
                         _strip_thinking_extra_body(payload) is not None
                         or _rejects_thinking_param(error)
@@ -348,13 +348,13 @@ class OpenAIProvider(LLMProvider):
                         retry_payload = _strip_thinking_extra_body(payload)
                         if retry_payload is not None:
                             stripped_thinking = True
-                            logger.info("接口拒绝关闭思考参数，移除 thinking/enable_thinking 后重试一次 (%s)", sanitize_model(model))
+                            logger.info("인터페이스가 사고 끄기 파라미터를 거부하여, thinking/enable_thinking을 제거한 뒤 한 번 재시도합니다 (%s)", sanitize_model(model))
                         elif is_local_url(self.base_url) and payload.get("stream") is True:
                             retry_payload = {**payload, "stream": False}
-                            logger.info("本地接口返回 400，改用非流式重试一次 (%s)", sanitize_model(model))
+                            logger.info("로컬 인터페이스가 400을 반환하여 비스트리밍으로 한 번 재시도합니다 (%s)", sanitize_model(model))
                         elif is_local_url(self.base_url) and "response_format" in payload:
                             retry_payload = {k: v for k, v in payload.items() if k != "response_format"}
-                            logger.info("本地接口返回 400，移除 response_format 后重试一次 (%s)", sanitize_model(model))
+                            logger.info("로컬 인터페이스가 400을 반환하여 response_format을 제거한 뒤 한 번 재시도합니다 (%s)", sanitize_model(model))
                     elif _is_model_not_found_error(error) and allow_substitute and not recovery_managed:
                         fallback_model: Optional[str] = None
                         if is_local_url(self.base_url):
@@ -374,7 +374,7 @@ class OpenAIProvider(LLMProvider):
                             retry_payload = {**payload, "model": fallback_model}
                             substituted_model = fallback_model
                             logger.warning(
-                                "模型 %s 返回 model_not_found，自动回退模型 %s 重试一次",
+                                "모델 %s이(가) model_not_found를 반환하여 모델 %s(으)로 자동 폴백 후 한 번 재시도합니다",
                                 sanitize_model(model),
                                 sanitize_model(fallback_model),
                             )
@@ -402,7 +402,7 @@ class OpenAIProvider(LLMProvider):
                             and effective_payload.get("stream") is True
                             and consume_chunk_call()
                         ):
-                            logger.info("本地接口移除思考参数后仍返回 400，改用非流式重试一次 (%s)", sanitize_model(model))
+                            logger.info("로컬 인터페이스가 사고 파라미터를 제거한 뒤에도 400을 반환하여 비스트리밍으로 한 번 재시도합니다 (%s)", sanitize_model(model))
                             effective_payload = {**effective_payload, "stream": False}
                             response = create_openai_chat(
                                 client,
@@ -439,7 +439,7 @@ class OpenAIProvider(LLMProvider):
                 from backend.core.llm_stream import buffered_completion
 
                 if consume_chunk_call():
-                    logger.info("流式响应返回空正文，改用非流式整包重试一次 (%s)", sanitize_model(model))
+                    logger.info("스트리밍 응답의 본문이 비어 있어 비스트리밍 전체 응답으로 한 번 재시도합니다 (%s)", sanitize_model(model))
                     non_stream_payload = {**effective_payload, "stream": False}
                     use_buffered = hasattr(getattr(getattr(client, "chat", None), "completions", None), "with_streaming_response")
                     if use_buffered:
@@ -479,7 +479,7 @@ class OpenAIProvider(LLMProvider):
             from backend.core.job_budget import promote_if_budget_spent
 
             promote_if_budget_spent(e)
-            logger.error("OpenAI调用失败: %s", sanitize_exception_text(e))
+            logger.error("OpenAI 호출 실패: %s", sanitize_exception_text(e))
             raise log_safe_exception(e) from None
         finally:
             for closable in reversed(ephemeral_closables):
@@ -491,27 +491,27 @@ class OpenAIProvider(LLMProvider):
                         pass
 
     def test_connection(self) -> bool:
-        """测试OpenAI / 兼容接口连接"""
+        """OpenAI / 호환 인터페이스 연결을 테스트한다"""
         try:
-            # 官方 OpenAI 才校验 key 格式；兼容服务的 key 五花八门（甚至不需要）
+            # 공식 OpenAI만 key 형식을 검증한다. 호환 서비스의 key는 제각각이다(필요 없는 경우도 있다)
             if not self.is_custom_endpoint:
                 if not self.api_key or len(self.api_key.strip()) < 10:
-                    logger.error("OpenAI API Key为空或过短")
+                    logger.error("OpenAI API Key가 비어 있거나 너무 짧습니다")
                     return False
                 if not self.api_key.startswith("sk-"):
-                    logger.warning("OpenAI API Key格式可能不正确，期望以'sk-'开头")
+                    logger.warning("OpenAI API Key 형식이 올바르지 않을 수 있습니다. 'sk-'로 시작해야 합니다")
 
-            # 真实小请求：额度只剩一点时 max_tokens=1 也能通过。推理型号的输出上限也算推理 token。
+            # 실제 소규모 요청: 한도가 조금만 남았을 때도 max_tokens=1이면 통과한다. 추론 모델의 출력 상한에는 추론 token도 포함된다.
             response = self.call("测试", max_tokens=256 if uses_max_completion_tokens(self.model_name, self.base_url) else 16)
             return bool(response and str(response.content or "").strip())
         except Exception as e:
             logger.error(
-                "OpenAI连接测试失败 (base_url_host=%s): %s",
+                "OpenAI 연결 테스트 실패 (base_url_host=%s): %s",
                 hostname_of_base_url(self.base_url or OPENAI_OFFICIAL_BASE_URL),
                 sanitize_exception_text(e),
             )
             return False
 
     def get_available_models(self) -> List[ModelInfo]:
-        """获取OpenAI可用模型（内置常用名单；兼容接口的型号以服务端 `/models` 为准）"""
+        """OpenAI 사용 가능 모델을 가져온다(내장 상용 목록. 호환 인터페이스의 모델은 서버 `/models`를 기준으로 한다)"""
         return _catalog_model_infos(ProviderType.OPENAI)

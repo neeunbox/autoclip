@@ -203,7 +203,7 @@ def pixel_artwork(
     )
     lines = lines_for(text, font, 96 if latin else 120)
     if len(lines) > 3:
-        raise UserFacingError("开头文字太长，请缩短或减少换行（最多三行）")
+        raise UserFacingError("오프닝 문구가 너무 깁니다. 줄이거나 줄바꿈을 줄여 주세요(최대 3줄)")
 
     faces: list[Image.Image] = []
     for i, line in enumerate(lines):
@@ -335,7 +335,7 @@ def frosted_layers(
             break
         size -= 3
         if size < minimum:
-            raise UserFacingError("开头文字太长，请缩短或减少换行（最多三行）")
+            raise UserFacingError("오프닝 문구가 너무 깁니다. 줄이거나 줄바꿈을 줄여 주세요(최대 3줄)")
 
     cw = round(w * 0.84)
     ch = sum(heights) + gap * (len(lines) - 1) + pad * 2
@@ -407,9 +407,9 @@ def backdrop_png(
     version: int = 3,
 ) -> bytes:
     if style != "frosted" or version not in (3, 6):
-        raise UserFacingError("仅磨砂字幕卡支持背景遮罩")
+        raise UserFacingError("프로스트 자막 카드만 배경 마스크를 지원합니다")
     if w < 16 or h < 16 or w * h > 16777216:
-        raise UserFacingError("文字模板支持最大 1600 万像素画布")
+        raise UserFacingError("텍스트 템플릿은 최대 1,600만 픽셀 캔버스를 지원합니다")
     mask = frosted_layers(text, w, h, scale, y, accent, v6=(version == 6))[1]
     image = Image.new("RGBA", (w, h), "white")
     image.putalpha(mask)

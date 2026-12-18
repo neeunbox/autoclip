@@ -1,13 +1,13 @@
-"""成功率埋点字段契约（1.5.7）。
+"""성공률 계측 필드 규약(1.5.7).
 
-定义 run 级与 ``llm_request_finished`` 级允许字段，以及脱敏 helper。
-本模块提供字段白名单与 ``sanitize_*``。事件发送在 ``llm_emit``（经 ``__getattr__``
-再导出），调用链由线 A 挂上。设置页校验线只借 ``upstream_errors`` 的分类。
+run 단위와 ``llm_request_finished`` 단위의 허용 필드, 그리고 마스킹 helper를 정의한다.
+이 모듈은 필드 화이트리스트와 ``sanitize_*``를 제공한다. 이벤트 전송은 ``llm_emit``(``__getattr__``을 통해
+다시 export)에서 이루어지며, 호출 체인은 라인 A가 연결한다. 설정 페이지 검증 라인은 ``upstream_errors``의 분류만 빌려 쓴다.
 
-隐私：不上报 key、完整 URL、提示词、字幕、模型原文。base_url 只留域名；
-本机 / 局域网统一记 ``local``。model 必须像模型 ID（ASCII、无 URL、无 ``sk-``），
-否则记 ``redacted``。异常日志只保留错误类型和 host，不保留任何语言的正文。
-``upstream_error_type`` 只用 :class:`UpstreamErrorType` 枚举。
+개인정보 보호: key, 전체 URL, 프롬프트, 자막, 모델 원문은 보고하지 않는다. base_url은 도메인만 남기고,
+본인 PC / 로컬 네트워크는 ``local``로 통일해 기록한다. model은 모델 ID처럼 보여야 하며(ASCII, URL 없음, ``sk-`` 없음),
+그렇지 않으면 ``redacted``로 기록한다. 예외 로그에는 오류 유형과 host만 남기고 어떤 언어의 본문도 남기지 않는다.
+``upstream_error_type``에는 :class:`UpstreamErrorType` 열거형만 사용한다.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ SUCCESS_RATE_SCHEMA_VERSION = 1
 EVENT_LLM_REQUEST_FINISHED = "llm_request_finished"
 EVENT_ASR_READINESS_CHECKED = "asr_readiness_checked"
 EVENT_PROVIDER_VALIDATION_FINISHED = "provider_validation_finished"
-# 现有 run 终态事件：后续埋点线往这些事件**追加**下列字段，不改事件名、不升 studio_schema_version。
+# 기존 run 종료 상태 이벤트: 이후 계측 라인은 이 이벤트들에 아래 필드를 **추가**하며, 이벤트 이름을 바꾸거나 studio_schema_version을 올리지 않는다.
 EVENT_STUDIO_GENERATION_FINISHED = "studio_generation_finished"
 EVENT_STUDIO_PRODUCTION_FINISHED = "studio_production_finished"
 
@@ -57,7 +57,7 @@ LLM_REQUEST_STAGES: frozenset[str] = FAILURE_STAGES | frozenset({
     "cover_frame", "cover_check",
 })
 
-# run 级（generation / production 终态 + Sentry tag）
+# run 단위(generation / production 종료 상태 + Sentry tag)
 RUN_LEVEL_FIELDS: frozenset[str] = frozenset({
     "provider", "config_source", "model", "base_url_host", "http_status", "upstream_error_type",
     "failure_stage", "llm_calls", "prompt_tokens", "completion_tokens",
@@ -73,7 +73,7 @@ RUN_LEVEL_FIELDS: frozenset[str] = frozenset({
     # v1.7.0 #882 fallback_origin (splits native AI success vs local_quick_cut fallback)
     "fallback_origin",
 })
-# 单次模型请求
+# 모델 요청 1회
 LLM_REQUEST_FIELDS: frozenset[str] = frozenset({
     "success_rate_schema_version", "provider", "model", "base_url_host", "kind",
     "stage", "http_status", "upstream_error_type", "prompt_tokens",
@@ -117,7 +117,7 @@ _LOG_ERROR_CODES = (
 
 
 def hostname_of_base_url(url: str | None) -> str | None:
-    """只返回域名或 ``local``。解析失败、密钥形、无 host 时返回 None。"""
+    """도메인 또는 ``local``만 반환한다. 파싱 실패, 키 형태, host 없음이면 None을 반환한다."""
     if not isinstance(url, str):
         return None
     raw = url.strip()
@@ -249,12 +249,12 @@ def sanitize_upstream_error_type(value: str | UpstreamErrorType | None) -> str |
 
 
 def sanitize_llm_request_properties(value: Mapping[str, Any] | None) -> dict[str, Any]:
-    """``llm_request_finished`` 白名单。多出来的 key / 原文全部丢掉。"""
+    """``llm_request_finished`` 화이트리스트. 초과된 key / 원문은 모두 버린다."""
     return _sanitize(value, kind="request")
 
 
 def sanitize_run_properties(value: Mapping[str, Any] | None) -> dict[str, Any]:
-    """run 级附加字段白名单。供后续挂到 generation / production 终态。"""
+    """run 단위 추가 필드 화이트리스트. 이후 generation / production 종료 상태에 붙이기 위한 것."""
     return _sanitize(value, kind="run")
 
 

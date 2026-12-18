@@ -120,7 +120,7 @@ def test_normalize_platforms_and_pick_preset():
     from backend.services import upload_post_publisher as up
 
     assert up.normalize_platforms(["TikTok", "youtube,instagram", "twitter", "tiktok"]) == ["tiktok", "youtube", "instagram", "x"]
-    with pytest.raises(ValueError, match="不支持的平台"):
+    with pytest.raises(ValueError, match="지원하지 않는 플랫폼"):
         up.normalize_platforms(["douyin"])
     with pytest.raises(ValueError):
         up.normalize_platforms([])
@@ -137,7 +137,7 @@ def test_publish_clip_builds_multipart_and_writes_record(data_dir, monkeypatch):
 
     def fake_export(req):
         calls["export"] = req
-        return {"ok": True, "path": str(exported), "cached": True, "warnings": ["没找到中文字体，已跳过标题卡"]}
+        return {"ok": True, "path": str(exported), "cached": True, "warnings": ["중국어 글꼴을 찾지 못해 제목 카드를 건너뛰었습니다"]}
 
     monkeypatch.setattr("backend.services.publish_export.export_clip", fake_export)
     session = _Session([_Resp(200, {"success": True, "request_id": "srv-req-1", "total_platforms": 2})])
@@ -278,9 +278,9 @@ def test_platforms_follow_video_enum():
         "pinterest", "bluesky", "discord", "telegram", "google_business",
     ]
     assert up.normalize_platforms(["twitter"]) == ["x"]
-    with pytest.raises(ValueError, match="不支持的平台"):
+    with pytest.raises(ValueError, match="지원하지 않는 플랫폼"):
         up.normalize_platforms(["mastodon"])
-    with pytest.raises(ValueError, match="不支持的平台"):
+    with pytest.raises(ValueError, match="지원하지 않는 플랫폼"):
         up.normalize_platforms(["wordpress"])
 
 
@@ -290,7 +290,7 @@ def test_interrupted_job_fails_when_worker_is_gone(data_dir):
     up._remember_job({"job_id": "job-dead", "status": "running", "project_id": "p1", "clip_id": "2"})
     up._jobs.clear()
     job = up.get_publish_job("job-dead", refresh_remote=False)
-    assert job["status"] == "failed" and "中断" in job["error"]
+    assert job["status"] == "failed" and "중단" in job["error"]
     again = up.get_publish_job("job-dead", refresh_remote=False)
     assert again["status"] == "failed"
 
@@ -312,7 +312,7 @@ def test_cancel_scheduled_record(data_dir):
     assert session.calls[0][1].endswith("/api/uploadposts/schedule/job-9")
     again = up.list_records("p1")[0]
     assert again["status"] == "cancelled"
-    with pytest.raises(up.UploadPostError, match="还没发出"):
+    with pytest.raises(up.UploadPostError, match="아직 게시되지 않은"):
         up.cancel_record("p1", "req-sched", config=up.UploadPostConfig(api_key="k-1234567890"), session=session)
 
 
@@ -513,7 +513,7 @@ def test_publish_wait_keeps_last_processing_status_when_final_poll_times_out(dat
 
 @pytest.mark.parametrize(
     ("transport_error", "expected_error"),
-    [(requests.ReadTimeout, "查询发布状态超时"), (requests.ConnectionError, "ConnectionError")],
+    [(requests.ReadTimeout, "게시 상태 조회 시간이 초과되었습니다"), (requests.ConnectionError, "ConnectionError")],
 )
 def test_cli_publish_wait_keeps_receipts_after_poll_error(data_dir, capsys, monkeypatch, transport_error, expected_error):
     from backend.cli import main
@@ -673,7 +673,7 @@ def test_an_english_platform_version_is_never_posted_with_a_chinese_title(data_d
                         lambda _p, _v: _variant_meta(video, "tiktok", title="自动版本"))
     session = _Session([])
     cfg = up.UploadPostConfig(api_key="k-1234567890", user="me", base_url="https://api.example.test")
-    with pytest.raises(up.UploadPostError, match="英文"):
+    with pytest.raises(up.UploadPostError, match="영어"):
         up.publish_clip(up.PublishRequest("p1", "studio-" + "a" * 32, ["tiktok"], output_variant_id="v1"),
                         config=cfg, session=session)
     assert not session.calls
@@ -687,7 +687,7 @@ def test_publish_landscape_variant_refuses_vertical_only_targets(data_dir, monke
                         lambda _p, _v: _variant_meta(video, "youtube_long"))
     session = _Session([])
     cfg = up.UploadPostConfig(api_key="k-1234567890", user="me", base_url="https://api.example.test")
-    with pytest.raises(up.UploadPostError, match="竖版"):
+    with pytest.raises(up.UploadPostError, match="세로 버전"):
         up.publish_clip(up.PublishRequest("p1", "studio-" + "a" * 32, ["youtube", "tiktok"], output_variant_id="v1"),
                         config=cfg, session=session)
     assert not session.calls
@@ -823,7 +823,7 @@ def test_publish_clip_wraps_httpx_transport_errors(data_dir, monkeypatch):
             raise httpx.WriteTimeout("write timed out")
 
     monkeypatch.setattr(up.httpx, "Client", _TimeoutClient)
-    with pytest.raises(up.UploadPostError, match="上传成片超时") as exc_info:
+    with pytest.raises(up.UploadPostError, match="업로드 시간이 초과") as exc_info:
         up.publish_clip(up.PublishRequest("p1", "err1", ["tiktok"]), config=cfg)
     assert isinstance(exc_info.value.__cause__, httpx.WriteTimeout)
 
@@ -832,7 +832,7 @@ def test_publish_clip_wraps_httpx_transport_errors(data_dir, monkeypatch):
             raise httpx.ReadTimeout("read timed out")
 
     monkeypatch.setattr(up.httpx, "Client", _ReadTimeoutClient)
-    with pytest.raises(up.UploadPostError, match="可能已提交") as exc_read:
+    with pytest.raises(up.UploadPostError, match="이미 제출되었을 수") as exc_read:
         up.publish_clip(up.PublishRequest("p1", "err1", ["tiktok"]), config=cfg)
     assert isinstance(exc_read.value.__cause__, httpx.ReadTimeout)
 

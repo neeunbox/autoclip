@@ -267,7 +267,7 @@ test('PublishWeekPage supports Bilibili-only accounts and schedules via bilibili
     Object.getOwnPropertyDescriptor(browser.HTMLSelectElement.prototype, 'value').set.call(select, '188')
     select.dispatchEvent(new browser.Event('change', { bubbles: true }))
   })
-  const confirmBtn = findButton('确认排期')
+  const confirmBtn = findButton('일정 확정')
   assert.ok(confirmBtn && !confirmBtn.disabled)
 })
 
@@ -302,8 +302,8 @@ test('PublishWeekPage keeps Bilibili selectable when Upload-Post profile loading
   root = require('react-dom/client').createRoot(host)
   await React.act(async () => root.render(React.createElement(PublishWeekPage)))
 
-  assert.ok(findButton('B站'))
-  assert.equal(findButton('确认排期').disabled, false)
+  assert.ok(findButton('Bilibili'))
+  assert.equal(findButton('일정 확정').disabled, false)
 })
 
 test('PublishWeekPage retry after Bilibili failure skips already-accepted Upload-Post slots', async () => {
@@ -360,18 +360,18 @@ test('PublishWeekPage retry after Bilibili failure skips already-accepted Upload
     }
 
     // Select Bilibili alongside YouTube
-    await React.act(async () => findButton('B站').click())
+    await React.act(async () => findButton('Bilibili').click())
     // First attempt: Upload-Post succeeds, Bilibili fails
     await React.act(async () => {
-      findButton('确认排期').click()
+      findButton('일정 확정').click()
     })
-    await waitUntil(() => upStarts.length === 1 && biliStarts.length === 1 && !findButton('确认排期').disabled)
+    await waitUntil(() => upStarts.length === 1 && biliStarts.length === 1 && !findButton('일정 확정').disabled)
     assert.equal(upStarts.length, 1)
     assert.equal(biliStarts.length, 1)
 
     // Retry: Upload-Post must NOT be called again for the accepted slot; only Bilibili retries
     await React.act(async () => {
-      findButton('确认排期').click()
+      findButton('일정 확정').click()
     })
     await waitUntil(() => biliStarts.length === 2)
     assert.equal(upStarts.length, 1)
@@ -426,7 +426,7 @@ test('PublishWeekPage resumes polling an in-flight Bilibili job after a poll err
 
     // First confirm: start creates b-inflight-1, poll throws network blip
     await React.act(async () => {
-      findButton('确认排期').click()
+      findButton('일정 확정').click()
       await new Promise(resolve => origSetTimeout(resolve, 30))
     })
     assert.equal(biliStarts.length, 1)
@@ -434,7 +434,7 @@ test('PublishWeekPage resumes polling an in-flight Bilibili job after a poll err
 
     // Retry confirm: must resume polling b-inflight-1 without calling start a second time
     await React.act(async () => {
-      findButton('确认排期').click()
+      findButton('일정 확정').click()
       await new Promise(resolve => origSetTimeout(resolve, 30))
     })
     assert.equal(biliStarts.length, 1)

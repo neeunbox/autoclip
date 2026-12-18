@@ -34,20 +34,20 @@ test('#481 recovery path stages only an http(s) link and names the import focus'
 
 test('#481 locked-browser hint matches the backend sentence and all eight catalogs', () => {
   const src = fs.readFileSync(path.resolve(__dirname, '../../backend/utils/download_recovery.py'), 'utf8')
-  const hint = src.match(/^COOKIE_ACCESS_HINT = '([^']+)'$/m)[1]
+  const hint = src.match(/^COOKIE_ACCESS_HINT = ["']([^"']+)["']$/m)[1]
   assert.equal(hint, recovery.COOKIE_ACCESS_HINT)
-  assert.match(hint, /完全退出/)
-  assert.match(hint, /换一个已登录的浏览器/)
+  assert.match(hint, /완전히 종료/)
+  assert.match(hint, /로그인된 다른 브라우저/)
   const keys = [
     hint,
-    '下一步：回到导入，选择一个已登录的浏览器后再生成。',
-    '选择已登录的浏览器',
-    '还没有选择浏览器。选一个已登录的浏览器后再生成。这个浏览器如果正开着，请先完全退出，或换一个浏览器。',
+    '다음: 가져오기로 돌아가 로그인된 브라우저를 선택한 뒤 다시 생성하세요.',
+    '로그인된 브라우저 선택',
+    '아직 브라우저를 선택하지 않았습니다. 로그인된 브라우저를 선택한 뒤 다시 생성하세요. 그 브라우저가 열려 있으면 완전히 종료하거나 다른 브라우저를 사용하세요.',
   ]
   for (const key of keys) {
     for (const lang of langs) {
       assert.ok(catalogs[lang][key], lang + ' ' + key)
-      if (lang !== 'zh') assert.notEqual(catalogs[lang][key], key, lang + ' ' + key)
+      if (lang !== 'ko' && lang !== 'zh') assert.notEqual(catalogs[lang][key], key, lang + ' ' + key)
     }
   }
 })
@@ -163,14 +163,14 @@ test('#481 import expands the browser picker and keeps the chosen browser on sub
     assert.ok(select, 'the browser picker is on the import form')
     assert.equal(select.closest('details').open, true)
     assert.equal(host.querySelector('textarea').value, 'https://www.youtube.com/watch?v=abc')
-    assert.match(host.textContent, /还没有选择浏览器/)
+    assert.match(host.textContent, /아직 브라우저를 선택하지 않았습니다\. 로그인된 브라우저를 선택한 뒤 다시 생성하세요\. 그 브라우저가 열려 있으면 완전히 종료하거나 다른 브라우저를 사용하세요\./)
     assert.equal(host.querySelector('[role="dialog"]'), null)
     const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set
     await act(async () => {
       setter.call(select, 'edge')
       select.dispatchEvent(new window.Event('change', { bubbles: true }))
     })
-    const start = [...host.querySelectorAll('button')].find(button => button.textContent === '生成成片')
+    const start = [...host.querySelectorAll('button')].find(button => button.textContent === '영상 생성')
     await act(async () => { start.click() })
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
     assert.equal(calls.length, 1)
@@ -259,11 +259,11 @@ test('#481 import review uses the same browser action for source_blocked', () =>
   const exports = loadStudio('ImportReview.tsx', mocks, { URLSearchParams })
   const { renderToStaticMarkup } = require('react-dom/server')
   const html = renderToStaticMarkup(React.createElement(exports.default))
-  assert.match(html, /下一步：回到导入/)
+  assert.match(html, /다음: 가져오기로 돌아가 로그인된 브라우저를 선택한 뒤 다시 생성하세요\./)
   assert.ok(html.includes(hint))
-  const go = buttons.find(button => button.children === '选择已登录的浏览器')
+  const go = buttons.find(button => button.children === '로그인된 브라우저 선택')
   assert.equal(go.variant, 'cta')
   go.onClick()
   assert.deepEqual(navigations, ['/?focus=browser-cookies'])
-  assert.equal(buttons.some(button => button.children === '重新识别' || button.children === '模型设置'), false)
+  assert.equal(buttons.some(button => button.children === '다시 식별' || button.children === '模型设置'), false)
 })

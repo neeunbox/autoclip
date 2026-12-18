@@ -71,7 +71,7 @@ function GameplayReview({ projectId, variants, drafts }: { projectId: string; va
   const activeGroup = groups[groupIndex]
   const selected = activeGroup?.items.find(item => item.id === selectedId)
   const draft = selected && drafts.find(item => item.id === selected.draft_id)
-  const title = selected?.post?.title || draft?.title || t('精彩高光')
+  const title = selected?.post?.title || draft?.title || t('하이라이트')
   const sourceScenes = draft?.revision === selected?.draft_revision ? draft?.scenes : undefined
   const choose = (id: string) => {
     setFailedVideo('')
@@ -82,15 +82,15 @@ function GameplayReview({ projectId, variants, drafts }: { projectId: string; va
     <Btn size="sm" onClick={event => {
       event.currentTarget.closest('.studio-results')?.querySelectorAll('video').forEach(video => video.pause())
       choose(groups[0].items[0].id)
-    }}>{t('回看游戏高光')}</Btn>
+    }}>{t('게임 하이라이트 검토')}</Btn>
     {selected?.render_job_id && <Dialog open onClose={() => setSelectedId(null)} title={title}
       description={`${groupIndex + 1} / ${groups.length} · ${platformLabel(selected.strategy_id)}`}
       footer={<div className="studio-actions">
         {groups.length > 1 && <>
-          <Btn disabled={groupIndex === 0} onClick={() => choose(groups[groupIndex - 1].items[0].id)}>{t('上一个切片')}</Btn>
-          <Btn disabled={groupIndex === groups.length - 1} onClick={() => choose(groups[groupIndex + 1].items[0].id)}>{t('下一个切片')}</Btn>
+          <Btn disabled={groupIndex === 0} onClick={() => choose(groups[groupIndex - 1].items[0].id)}>{t('이전 클립')}</Btn>
+          <Btn disabled={groupIndex === groups.length - 1} onClick={() => choose(groups[groupIndex + 1].items[0].id)}>{t('다음 클립')}</Btn>
         </>}
-        {draft && <Btn onClick={() => navigate(`/project/${projectId}/studio/${draft.id}?variant=${encodeURIComponent(selected.id)}`)}>{t('预览与修改')}</Btn>}
+        {draft && <Btn onClick={() => navigate(`/project/${projectId}/studio/${draft.id}?variant=${encodeURIComponent(selected.id)}`)}>{t('미리보기 및 수정')}</Btn>}
       </div>}>
       {activeGroup && activeGroup.items.length > 1 && <div className="studio-actions" style={{ marginBottom: 8 }}>
         {activeGroup.items.map(variant => <Btn key={variant.id} size="sm" variant={variant.id === selected.id ? 'cta' : undefined}
@@ -98,8 +98,8 @@ function GameplayReview({ projectId, variants, drafts }: { projectId: string; va
       </div>}
       <video key={selected.render_job_id} className="studio-source-video" controls playsInline preload="metadata"
         aria-label={title} src={studioApi.video(projectId, selected.render_job_id)} onError={() => setFailedVideo(selected.id)} />
-      {failedVideo === selected.id && <p role="alert">{t('这个切片当前播放器无法解码，请下载后用系统播放器打开。')}</p>}
-      {!!sourceScenes?.length && <p className="studio-muted">{t('原片')} · {sourceScenes.map(scene => `${fmtDuration(scene.start)}–${fmtDuration(scene.end)}`).join(' / ')}</p>}
+      {failedVideo === selected.id && <p role="alert">{t('이 클립은 플레이어에서 디코딩할 수 없습니다. 다운로드한 뒤 시스템 플레이어로 여세요.')}</p>}
+      {!!sourceScenes?.length && <p className="studio-muted">{t('원본 영상')} · {sourceScenes.map(scene => `${fmtDuration(scene.start)}–${fmtDuration(scene.end)}`).join(' / ')}</p>}
     </Dialog>}
   </>
 }
@@ -166,12 +166,12 @@ export default function StudioResults({ project, onReload }: { project: Project;
     (attemptId ? typeof fallbackCount === 'number' && fallbackCount > 0 : workspace.output_variants?.some(variant =>
       variant.status === 'completed' && workspace.drafts.some(draft =>
         draft.id === variant.draft_id && draft.revision === variant.draft_revision && draft.packaging?.fallback)))
-  const outputStatus = workspace.generation?.status === 'completed' && notRedone > 0 ? t('本次重跑已完成，之前还有 {{count}} 条未完成版本可重试。', { count: notRedone })
-    : workspace.generation?.status === 'completed' ? t(incompletePackaging ? '已导出 · 可下载' : '已按所选平台生成可发布成片。')
-    : shortHighlightsOnly ? t('只找到适合作为素材的短高光，已保存在下方片段列表中，可继续剪辑。')
-    : workspace.generation?.status === 'partial' ? t('部分成片已完成，未完成版本可稍后重试。')
-      : workspace.generation?.status === 'failed' ? t(sourceUnusable ? '这个素材无法使用' : '这次制作未完成') : t('AI 正在按所选平台制作成片。')
-  const generationDescription = incompletePackaging ? `${outputStatus} ${t('部分包装未完整生成，详情见下方成片。')}` : outputStatus
+  const outputStatus = workspace.generation?.status === 'completed' && notRedone > 0 ? t('이번 재실행이 완료되었습니다. 이전에 완료되지 않은 버전 {{count}}개를 다시 시도할 수 있습니다.', { count: notRedone })
+    : workspace.generation?.status === 'completed' ? t(incompletePackaging ? '내보내기 완료 · 다운로드 가능' : '고른 플랫폼용 완성본이 준비됐습니다.')
+    : shortHighlightsOnly ? t('짧은 하이라이트만 찾았습니다. 아래 소스 클립 목록에서 이어서 편집할 수 있습니다.')
+    : workspace.generation?.status === 'partial' ? t('일부 영상이 완성됐습니다. 남은 버전은 나중에 다시 시도할 수 있습니다.')
+      : workspace.generation?.status === 'failed' ? t(sourceUnusable ? '이 소스는 사용할 수 없습니다' : '제작이 완료되지 않았습니다') : t('AI가 고른 플랫폼에 맞춰 영상을 만들고 있습니다.')
+  const generationDescription = incompletePackaging ? `${outputStatus} ${t('일부 스타일 요소를 생성하지 못했습니다. 아래 영상에서 세부 정보를 확인하세요.')}` : outputStatus
   const variantDraft = (draftId: string) => workspace.drafts.find(draft => draft.id === draftId)
   const variantJob = (jobId?: string) => workspace.jobs.find(job => job.job_id === jobId)
   const latest = useRef(workspace)
@@ -309,7 +309,7 @@ export default function StudioResults({ project, onReload }: { project: Project;
     connectionCount: usableConnectionCount(aiSettings),
   })
   const detailView = resumeAfterSettings && presented.primary && (presented.primary.id === 'settings' || presented.primary.id === 'quota_check' || presented.primary.id === 'install_transcription')
-    ? { ...presented, primary: { id: 'retry_production' as const, label: '重试制作' } }
+    ? { ...presented, primary: { id: 'retry_production' as const, label: '이번 제작을 다시 시도' } }
     : presented
   const activeAnalysisConnection = aiSettings?.connections?.find(c => c.id === aiSettings?.analysis?.connection_id)
   const genHost = (workspace.generation as { base_url_host?: string } | undefined)?.base_url_host
@@ -362,7 +362,7 @@ export default function StudioResults({ project, onReload }: { project: Project;
   }, [genDone, workspace.generation?.status, usedFirstWindow])
   const alreadyPlatforms = [...new Set([...(workspace.generation?.requested_platforms || []), ...variants.map(v => v.strategy_id)])]
   const morePlatformId = suggestAnotherPlatform(getLocale(), alreadyPlatforms)
-  const morePlatformLabel = morePlatformId === 'xiaohongshu' ? t('小红书')
+  const morePlatformLabel = morePlatformId === 'xiaohongshu' ? t('Xiaohongshu')
     : morePlatformId === 'youtube_shorts' ? 'Shorts'
     : platformLabel(morePlatformId)
   const openRemake = (platforms?: string[]) => {
@@ -376,10 +376,10 @@ export default function StudioResults({ project, onReload }: { project: Project;
     <FailureHint active={liveFailure} project={project} />
     {doneNote && <p className="studio-done-note ac-results-mist" role="status">{t(noticeCopy(doneNote))}</p>}
     {showFullImportTip && genDone && usedFirstWindow && <div className="studio-more-platform ac-results-mist" role="status" data-testid="t2-full-import-tip">
-      <p className="studio-muted">{t('配置没问题，可以重新导入全片')}</p>
+      <p className="studio-muted">{t('설정이 괜찮아요. 전체 영상을 다시 가져올 수 있어요')}</p>
       <div className="studio-actions">
-        <Btn size="sm" variant="cta" onClick={() => { setShowFullImportTip(false); navigate('/') }}>{t('重新导入全片')}</Btn>
-        <Btn size="sm" variant="text" onClick={() => setShowFullImportTip(false)}>{t('知道了')}</Btn>
+        <Btn size="sm" variant="cta" onClick={() => { setShowFullImportTip(false); navigate('/') }}>{t('전체 다시 가져오기')}</Btn>
+        <Btn size="sm" variant="text" onClick={() => setShowFullImportTip(false)}>{t('알겠습니다')}</Btn>
       </div>
     </div>}
     {remaking && <PlanEditDialog remake projectId={project.id} plan={workspace.plan}
@@ -389,12 +389,12 @@ export default function StudioResults({ project, onReload }: { project: Project;
     {(managed || !!workspace.plan) && !automatic && workspace.analysis?.status === 'awaiting_confirmation' && workspace.plan &&
       <PlanSummary key={workspace.plan.id} projectId={project.id} plan={workspace.plan} remake
         status={workspace.analysis.status} onChanged={refresh} />}
-    {automatic && workspace.generation?.skipped?.map(item=><p key={item.strategy_id} className="studio-output-hint">{t('未生成 {{platform}}：{{reason}}', { platform: platformLabel(item.strategy_id), reason: t(item.reason) })}</p>)}
-    {!(workspace.analysis?.status==='awaiting_confirmation' && !variants.length && !workspace.drafts.length && !project.clips?.length && !project.collections?.length) && <Section title={t("剪辑与成片")} count={project.clipsIncomplete && !automatic && !showDraftList ? undefined : resultCount} description={[REPLAY_SOURCE_LABELS[workspace.import_source || (workspace.material_origin === 'obs' ? 'obs' : '')], automatic ? ((incompletePackaging || shortHighlightsOnly || (workspace.generation?.status === 'completed' && (workspace.generation?.not_redone_failed_count ?? 0) > 0)) ? generationDescription : undefined) : showDraftList ? (sourceDuration != null ? t('原素材 {{duration}}', { duration: fmtDuration(sourceDuration) }) : undefined) : undefined].filter(Boolean).join(' · ') || undefined} right={<div className="studio-actions">
+    {automatic && workspace.generation?.skipped?.map(item=><p key={item.strategy_id} className="studio-output-hint">{t('{{platform}} 버전은 만들지 않았습니다: {{reason}}', { platform: platformLabel(item.strategy_id), reason: t(item.reason) })}</p>)}
+    {!(workspace.analysis?.status==='awaiting_confirmation' && !variants.length && !workspace.drafts.length && !project.clips?.length && !project.collections?.length) && <Section title={t("클립 및 완성 영상")} count={project.clipsIncomplete && !automatic && !showDraftList ? undefined : resultCount} description={[REPLAY_SOURCE_LABELS[workspace.import_source || (workspace.material_origin === 'obs' ? 'obs' : '')], automatic ? ((incompletePackaging || shortHighlightsOnly || (workspace.generation?.status === 'completed' && (workspace.generation?.not_redone_failed_count ?? 0) > 0)) ? generationDescription : undefined) : showDraftList ? (sourceDuration != null ? t('원본 {{duration}}', { duration: fmtDuration(sourceDuration) }) : undefined) : undefined].filter(Boolean).join(' · ') || undefined} right={<div className="studio-actions">
         {automatic && workspace.plan?.content_type === 'gameplay' && <GameplayReview key={project.id} projectId={project.id} variants={variants} drafts={workspace.drafts} />}
         {variants.some(v => v.status === 'completed' && v.render_job_id) && <Btn size="sm" onClick={() => setBatchOpen(true)}>{t('publish.batch.open_btn')}</Btn>}
-        {canRemake && <Btn size="sm" disabled={loading || workspace.analysis?.status === 'running'} onClick={() => openRemake(alreadyPlatforms.length ? alreadyPlatforms : [morePlatformId])}>{t('重做')}</Btn>}
-        {!automatic && completedExportCount > 0 && <Btn size="sm" onClick={()=>setHistory(true)}>{t("导出记录")} <span className="ac-mono">{completedExportCount}</span></Btn>}</div>}>
+        {canRemake && <Btn size="sm" disabled={loading || workspace.analysis?.status === 'running'} onClick={() => openRemake(alreadyPlatforms.length ? alreadyPlatforms : [morePlatformId])}>{t('다시 만들기')}</Btn>}
+        {!automatic && completedExportCount > 0 && <Btn size="sm" onClick={()=>setHistory(true)}>{t("내보내기 기록")} <span className="ac-mono">{completedExportCount}</span></Btn>}</div>}>
       {progress && <div className="ac-empty studio-processing ac-results-mist">
         <div className="studio-progress" role="progressbar" aria-busy={progress.indeterminate || undefined} aria-valuenow={progress.indeterminate ? undefined : progress.percent} aria-valuemin={progress.indeterminate ? undefined : 0} aria-valuemax={progress.indeterminate ? undefined : 100} aria-valuetext={t(progress.label)}>
           <div className="studio-progress-track"><div className={`studio-progress-fill${progress.indeterminate ? ' studio-progress-fill--busy' : ''}`} style={progress.indeterminate ? undefined : { width: `${progress.percent}%` }} /></div>
@@ -403,15 +403,15 @@ export default function StudioResults({ project, onReload }: { project: Project;
         {(() => {
           const validElapsed = progress.elapsedMinutes != null && progress.elapsedMinutes <= 180
           const line = [
-            !validElapsed ? '' : progress.elapsedMinutes! < 1 ? t('已进行不到 1 分钟') : t('已进行约 {{minutes}} 分钟', { minutes: progress.elapsedMinutes }),
+            !validElapsed ? '' : progress.elapsedMinutes! < 1 ? t('시작 후 1분 미만') : t('약 {{minutes}}분 진행', { minutes: progress.elapsedMinutes }),
             validElapsed && !progress.etaOverrun && progress.etaMin != null ? t('预计还需约 {{minutes}} 分钟', { minutes: progress.etaMin }) : '',
           ].filter(Boolean).join(' · ')
           return line ? <p className="studio-muted">{line}</p> : null
         })()}
-        {workspace.analysis?.phase==='screening'&&!automatic ? t("识别完成后，请确认要制作的类型；现在还不会开始剪辑。") : null}
+        {workspace.analysis?.phase==='screening'&&!automatic ? t("식별 후 제작 유형을 확인하세요. 아직 편집은 시작되지 않았습니다.") : null}
         <div className="studio-actions" style={{ marginTop: 8 }}>
           <Btn size="sm" variant="text" disabled={!!busy} loading={busy === 'cancel-project'} onClick={() => void act('cancel-project', async () => { await studioApi.cancel(project.id); onReload() })}>
-            {t('停止制作')}
+            {t('생성 중지')}
           </Btn>
         </div>
       </div>}
@@ -422,7 +422,7 @@ export default function StudioResults({ project, onReload }: { project: Project;
         {failureBilling && <p className="studio-billing">{t(failureBilling)}</p>}
         {showSponsorRechargeHint && <p className="ac-note ac-note--warn" data-testid="quota-recharge-resume-hint">{t('quota.recharge_resume_hint')}</p>}
         <div className="studio-actions">
-          {escalateDiagnose && <Btn variant="cta" disabled={!!busy} onClick={() => setDiagnoseOpen(true)}>{t('看看哪里不对')}</Btn>}
+          {escalateDiagnose && <Btn variant="cta" disabled={!!busy} onClick={() => setDiagnoseOpen(true)}>{t('어디가 잘못됐는지 보기')}</Btn>}
           {detailView.primary && <Btn variant={escalateDiagnose ? undefined : 'cta'} disabled={!!busy} loading={busy==='retry-analysis'} onClick={() => {
             const action = detailView.primary
             if (!action || busy) return
@@ -444,39 +444,39 @@ export default function StudioResults({ project, onReload }: { project: Project;
             }
             void openExternalLink(rechargeUrl)
           }}>{rechargeLabel}</Btn>}
-          {canResumeFailedVariants && detailView.primary?.id === 'view_results' && <Btn variant="cta" disabled={!!busy} loading={busy === 'retry-failed-variants'} onClick={() => void act('retry-failed-variants', async () => { await studioApi.retryFailedVariants(project.id) })}>{t('继续渲染未完成版本')}</Btn>}
-          {resumePoint && <Btn disabled={!!busy} loading={busy==='retry-fresh'} onClick={() => void act('retry-fresh', async () => { await studioApi.retry(project.id, { retry_kind: 'same', fresh: true }) }, { fresh: true })}>{t('从头重做')}</Btn>}
+          {canResumeFailedVariants && detailView.primary?.id === 'view_results' && <Btn variant="cta" disabled={!!busy} loading={busy === 'retry-failed-variants'} onClick={() => void act('retry-failed-variants', async () => { await studioApi.retryFailedVariants(project.id) })}>{t('미완료 렌더링 이어서 하기')}</Btn>}
+          {resumePoint && <Btn disabled={!!busy} loading={busy==='retry-fresh'} onClick={() => void act('retry-fresh', async () => { await studioApi.retry(project.id, { retry_kind: 'same', fresh: true }) }, { fresh: true })}>{t('처음부터 다시')}</Btn>}
         </div>
-        {!escalateDiagnose && <div className="ac-failure-weak"><Btn variant="text" disabled={!!busy} onClick={() => setDiagnoseOpen(true)}>{t('看看哪里不对')}</Btn></div>}
+        {!escalateDiagnose && <div className="ac-failure-weak"><Btn variant="text" disabled={!!busy} onClick={() => setDiagnoseOpen(true)}>{t('어디가 잘못됐는지 보기')}</Btn></div>}
       </div>}
       {asrRecovery && <StudioTranscriptionRecovery request={asrRecovery} busy={!!busy} onClose={() => setAsrRecovery(null)} onReady={() => { const fresh = !!asrRecovery.fresh; setAsrRecovery(null); void act(fresh ? 'retry-fresh' : 'retry-analysis', async () => { await studioApi.retry(project.id, fresh ? { retry_kind: 'same', fresh: true } : { retry_kind: 'same' }) }, { fresh }) }} navigate={navigate} />}
       {!taskFailed && canResumeFailedVariants && <div className="studio-more-platform" role="status" data-testid="partial-render-resume">
-        <p className="studio-muted">{t('还有 {{count}} 条未完成版本，已完成成片已保留。', { count: failedVariants.length })}</p>
+        <p className="studio-muted">{t('미완료 버전이 {{count}}개 남아 있습니다. 완료된 클립은 보관됩니다.', { count: failedVariants.length })}</p>
         <div className="studio-actions">
-          <Btn size="sm" variant="cta" disabled={!!busy} loading={busy === 'retry-failed-variants'} onClick={() => void act('retry-failed-variants', async () => { await studioApi.retryFailedVariants(project.id) })}>{t('继续渲染未完成版本')}</Btn>
+          <Btn size="sm" variant="cta" disabled={!!busy} loading={busy === 'retry-failed-variants'} onClick={() => void act('retry-failed-variants', async () => { await studioApi.retryFailedVariants(project.id) })}>{t('미완료 렌더링 이어서 하기')}</Btn>
         </div>
       </div>}
-      {error && <div className="ac-empty"><b>{t("成片草稿加载失败")}</b>{t(error)}<Btn onClick={refresh}>{t("重试")}</Btn></div>}
+      {error && <div className="ac-empty"><b>{t("영상 초안을 불러오지 못했습니다")}</b>{t(error)}<Btn onClick={refresh}>{t("재시도")}</Btn></div>}
       <div className="ac-grid-3 studio-result-grid">{[...variants].sort((a, b) => Number(a.status === 'on_demand') - Number(b.status === 'on_demand')).map(variant => <OutputVariantCard key={variant.id} projectId={project.id} variant={variant} draft={variantDraft(variant.draft_id)} job={variantJob(variant.render_job_id)} billable={billable > 0} recommendation={{ recommended_template: workspace.generation?.recommended_template, accepted_recommendation: workspace.generation?.accepted_recommendation }} onRetry={()=>act(`retry-${variant.id}`, async()=>{await studioApi.retryOutputVariant(project.id, variant.id)})} onProduce={()=>act(`produce-${variant.id}`, async()=>{await studioApi.produceOutputVariant(project.id, variant.id, variant.strategy_id)})}/>)}{visibleStandaloneDrafts.map(d => <DraftResultCard key={d.id} projectId={project.id} draft={d} jobs={workspace.jobs}
         onEdit={()=>navigate(`/project/${project.id}/studio/${d.id}`)} allowExport={!hideLegacy} onExport={()=>{ noteLegacy('export_confirm'); setExporting(d) }} onHistory={()=>setHistory(true)} />)}</div>
-      {project.status!=='processing'&&!project.clipsIncomplete&&!loading&&!error&&!taskFailed&&workspace.generation?.status!=='rendering'&&!variants.length&&!workspace.drafts.length&&!project.clips?.length&&!project.collections?.length&&workspace.analysis?.status!=='running'&&!sourceUnusable&&!cookieRecovery&&<div className="ac-empty"><b>{t("暂时没有可用成片")}</b>{managed?t("可以重试，或修改制作方案。"):t("可调整最低评分后重试内容处理。")}</div>}
+      {project.status!=='processing'&&!project.clipsIncomplete&&!loading&&!error&&!taskFailed&&workspace.generation?.status!=='rendering'&&!variants.length&&!workspace.drafts.length&&!project.clips?.length&&!project.collections?.length&&workspace.analysis?.status!=='running'&&!sourceUnusable&&!cookieRecovery&&<div className="ac-empty"><b>{t("아직 사용 가능한 영상이 없습니다")}</b>{managed?t("다시 시도하거나 제작 계획을 수정하세요."):t("최소 점수를 조정하고 다시 처리하세요.")}</div>}
     </Section>}
     {showMorePlatform && genDone && <div className="studio-more-platform" role="status" data-testid="t1-more-platform">
-      <p className="studio-muted">{morePlatformId === 'xiaohongshu' ? t('也可以再做一个小红书版本') : morePlatformId === 'youtube_shorts' ? t('也可以再做一个 Shorts 版本') : t('也可以再做一个{{platform}}版本', { platform: morePlatformLabel })}</p>
+      <p className="studio-muted">{morePlatformId === 'xiaohongshu' ? t('샤오홍슈 버전도 만들 수 있어요') : morePlatformId === 'youtube_shorts' ? t('Shorts 버전도 만들 수 있어요') : t('{{platform}} 버전도 만들 수 있어요', { platform: morePlatformLabel })}</p>
       <div className="studio-actions">
-        <Btn size="sm" variant="cta" onClick={() => openRemake([morePlatformId])}>{t('重做')}</Btn>
-        <Btn size="sm" variant="text" onClick={() => { dismissMorePlatformBanner(); setBannerDismissed(true) }}>{t('知道了')}</Btn>
+        <Btn size="sm" variant="cta" onClick={() => openRemake([morePlatformId])}>{t('다시 만들기')}</Btn>
+        <Btn size="sm" variant="text" onClick={() => { dismissMorePlatformBanner(); setBannerDismissed(true) }}>{t('알겠습니다')}</Btn>
       </div>
     </div>}
     {actionError&&<p className="studio-error" role="alert">{actionError}</p>}
-    {((!automatic && !(variants.length || workspace.drafts.length)) || (automatic && (variants.length === 0 || shortHighlightsOnly) && workspace.events.length > 0)) && (sourceCount > 0 || workspace.analysis?.coverage) && <details className="studio-details studio-source-details" open={workspace.events.length > 0}><summary>{visual ? t('高光片段') : t('来源片段')} <span className="ac-mono">{sourceCount}</span></summary>
+    {((!automatic && !(variants.length || workspace.drafts.length)) || (automatic && (variants.length === 0 || shortHighlightsOnly) && workspace.events.length > 0)) && (sourceCount > 0 || workspace.analysis?.coverage) && <details className="studio-details studio-source-details" open={workspace.events.length > 0}><summary>{visual ? t('하이라이트 클립') : t('원본 클립')} <span className="ac-mono">{sourceCount}</span></summary>
       {workspace.analysis?.coverage && <p className="studio-muted">{workspace.analysis.coverage.note}</p>}
-      {workspace.events.map(e=><div className="studio-source-row" key={e.id}><div><b>{e.label}</b><p className="studio-muted">{t('{{start}}–{{end}} 秒', { start: (Number.isFinite(e.start) ? e.start : 0).toFixed(1), end: (Number.isFinite(e.end) ? e.end : 0).toFixed(1) })} · {e.evidence}</p></div><div className="studio-actions"><Btn size="sm" onClick={()=>setPreview(e)}>{t("查看原片")}</Btn><Btn size="sm" disabled={!!busy} loading={busy===e.id} onClick={()=>act(e.id,async()=>{const d=await studioApi.eventDraft(project.id,e.id);navigate(`/project/${project.id}/studio/${d.id}`)})}>{t("用于新成片")}</Btn></div></div>)}
+      {workspace.events.map(e=><div className="studio-source-row" key={e.id}><div><b>{e.label}</b><p className="studio-muted">{t('{{start}}–{{end}}초', { start: (Number.isFinite(e.start) ? e.start : 0).toFixed(1), end: (Number.isFinite(e.end) ? e.end : 0).toFixed(1) })} · {e.evidence}</p></div><div className="studio-actions"><Btn size="sm" onClick={()=>setPreview(e)}>{t("원본 보기")}</Btn><Btn size="sm" disabled={!!busy} loading={busy===e.id} onClick={()=>act(e.id,async()=>{const d=await studioApi.eventDraft(project.id,e.id);navigate(`/project/${project.id}/studio/${d.id}`)})}>{t("새 영상에 사용")}</Btn></div></div>)}
     </details>}
     <ExportHistory projectId={project.id} jobs={workspace.jobs} variants={workspace.output_variants} open={history} onClose={()=>setHistory(false)}/>
     {batchOpen && <BatchScheduleDrawer open={batchOpen} onClose={() => setBatchOpen(false)} projectId={project.id} variants={variants} drafts={workspace.drafts} jobs={workspace.jobs} />}
-    <Dialog open={!!preview} title={preview?.label||t("原片")} onClose={()=>setPreview(null)}>{preview&&<video key={preview.id} controls preload="metadata" className="studio-source-video" src={`${studioApi.source(project.id)}#t=${preview.start},${preview.end}`}/>}<p className="studio-muted">{preview?.evidence}</p></Dialog>
-    <Dialog open={!!exporting} title={t("导出成片")} onClose={()=>!busy&&setExporting(null)} description={t("按当前草稿设置渲染，完成后在导出记录下载。")} footer={<div className="studio-actions"><Btn disabled={!!busy} onClick={()=>setExporting(null)}>{t("关闭")}</Btn><Btn variant="cta" disabled={!!busy} loading={busy==='export'} onClick={()=>exporting&&act('export',async()=>{await studioApi.export(project.id,exporting.id,exporting.revision, exporting);setExporting(null);setHistory(true)})}>{t("确认导出")}</Btn></div>}><p>{exporting?.title}</p><p className="studio-muted">{exporting?.aspect==='portrait'?t("9:16 竖屏"):exporting?.aspect==='landscape'?t("16:9 横屏"):t("原画幅")} · MP4 · 30 fps</p>{actionError&&<p className="studio-error">{actionError}</p>}</Dialog>
+    <Dialog open={!!preview} title={preview?.label||t("원본 영상")} onClose={()=>setPreview(null)}>{preview&&<video key={preview.id} controls preload="metadata" className="studio-source-video" src={`${studioApi.source(project.id)}#t=${preview.start},${preview.end}`}/>}<p className="studio-muted">{preview?.evidence}</p></Dialog>
+    <Dialog open={!!exporting} title={t("영상 내보내기")} onClose={()=>!busy&&setExporting(null)} description={t("현재 초안 설정으로 렌더링하고 완료 후 내보내기 기록에서 다운로드하세요.")} footer={<div className="studio-actions"><Btn disabled={!!busy} onClick={()=>setExporting(null)}>{t("닫기")}</Btn><Btn variant="cta" disabled={!!busy} loading={busy==='export'} onClick={()=>exporting&&act('export',async()=>{await studioApi.export(project.id,exporting.id,exporting.revision, exporting);setExporting(null);setHistory(true)})}>{t("내보내기 확인")}</Btn></div>}><p>{exporting?.title}</p><p className="studio-muted">{exporting?.aspect==='portrait'?t("9:16 세로"):exporting?.aspect==='landscape'?t("16:9 가로"):t("원본 화면 비율")} · MP4 · 30 fps</p>{actionError&&<p className="studio-error">{actionError}</p>}</Dialog>
     <DiagnosePanel open={diagnoseOpen} onClose={() => setDiagnoseOpen(false)} info={{ ...resolvedCause, error: resolvedCause.error || workspace.analysis?.error }} reason={detailView.reason} onSettings={destination => navigate(settingsReturnUrl(destination, project.id))} />
     <SwitchModelDialog open={switchOpen} options={switchOptions} busy={busy==='retry-analysis'} onClose={() => setSwitchOpen(false)} onConfirm={choice => { setSwitchOpen(false); void act('retry-analysis', async () => { await switchModelAndRetry(choice) }) }} />
   </div>

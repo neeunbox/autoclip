@@ -72,7 +72,7 @@ class TestSpecificExceptions:
     
     def test_processing_error(self):
         """测试处理错误"""
-        error = ProcessingError("处理失败", step="Step 1")
+        error = ProcessingError("처리 실패", step="Step 1")
         assert error.category == ErrorCategory.PROCESSING
         assert error.details["step"] == "Step 1"
     

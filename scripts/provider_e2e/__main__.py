@@ -143,7 +143,7 @@ def run_mock(out: Path, python: str, timeout: float, extras: list[str]) -> dict:
             'available': False,
             'runs_considered': 1,
             'cumulative_success_rate': rate,
-            'note': 'mock 只判定当次；live 才走滚动窗口',
+            'note': 'mock은 이번 회차만 판정하고, live만 롤링 윈도우를 사용함',
         },
     }
     write_report(out / 'report.json', report, extras)

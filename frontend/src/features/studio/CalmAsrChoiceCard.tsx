@@ -56,7 +56,7 @@ export default function CalmAsrChoiceCard({
       className="ac-calm-asr-card"
       data-testid="calm-asr-choice-card"
       role="region"
-      aria-label={t('选择字幕转写方式')}
+      aria-label={t('자막 전사 방식 선택')}
       style={{
         border: '1px solid var(--ac-line, rgba(24, 24, 27, 0.10))',
         borderRadius: 12,
@@ -68,10 +68,10 @@ export default function CalmAsrChoiceCard({
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
         <strong style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ac-ink, #1f1f24)' }}>
-          {t('选择字幕转写方式')}
+          {t('자막 전사 방식 선택')}
         </strong>
         <span style={{ fontSize: 12, color: 'var(--ac-muted, #6b6b76)' }}>
-          {t('当前素材不含字幕，选一种转写方式即可继续')}
+          {t('자막이 없는 영상입니다. 전사 방식을 선택해 계속하세요.')}
         </span>
       </div>
 
@@ -92,12 +92,12 @@ export default function CalmAsrChoiceCard({
         >
           <div>
             <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ac-ink, #1f1f24)' }}>
-              {t('云端转写（免安装 · 推荐）')}
+              {t('클라우드 전사 (설치 불필요 · 추천)')}
             </div>
             <div style={{ fontSize: 12, color: 'var(--ac-muted, #6b6b76)', marginTop: 3 }}>
               {cloudCandidate
                 ? `${cloudCandidate.provider_name} · ${cloudCandidate.model}`
-                : t('免下载大模型，连接支持语音转写的服务商即可直用')}
+                : t('모델 다운로드 없이 음성 전사 지원 공급자를 연결해 바로 사용하세요')}
             </div>
           </div>
           <div>
@@ -109,7 +109,7 @@ export default function CalmAsrChoiceCard({
               data-testid="calm-asr-cloud-btn"
               onClick={() => void handleEnableCloud()}
             >
-              {cloudCandidate ? t('立即启用') : t('改用云端转写')}
+              {cloudCandidate ? t('지금 사용') : t('클라우드 받아쓰기로 바꾸기')}
             </Btn>
           </div>
         </div>
@@ -131,10 +131,10 @@ export default function CalmAsrChoiceCard({
           >
             <div>
               <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ac-ink, #1f1f24)' }}>
-                {t('本机转写（免费 · 离线）')}
+                {t('로컬 전사 (무료 · 오프라인)')}
               </div>
               <div style={{ fontSize: 12, color: 'var(--ac-muted, #6b6b76)', marginTop: 3 }}>
-                {t('一键安装本地 Whisper（base 约 145 MB），音频不上传')}
+                {t('로컬 Whisper(base 약 145 MB) 원클릭 설치, 오디오는 업로드되지 않습니다')}
               </div>
             </div>
             <div>
@@ -144,7 +144,7 @@ export default function CalmAsrChoiceCard({
                 data-testid="calm-asr-local-btn"
                 onClick={onInstallLocal}
               >
-                {t('一键安装')}
+                {t('지금 설치')}
               </Btn>
             </div>
           </div>
@@ -160,7 +160,7 @@ export default function CalmAsrChoiceCard({
           disabled={busy || enablingCloud}
           onClick={onAttachSrt}
         >
-          {t(hasSubtitle ? '更换字幕' : '已有 SRT？直接上传')}
+          {t(hasSubtitle ? '자막 교체' : 'SRT 자막이 있나요? 바로 업로드')}
         </button>
 
         {visionAvailable && onSkipTranscription && (
@@ -172,7 +172,7 @@ export default function CalmAsrChoiceCard({
             disabled={busy || enablingCloud}
             onClick={onSkipTranscription}
           >
-            {t('无语音 / 游戏纯画面？跳过转写（不含字幕）')}
+            {t('음성 없음 / 게임 화면만? 전사 건너뛰기(자막 없음)')}
           </button>
         )}
       </div>

@@ -186,7 +186,7 @@ def project_or_404(project_id: str, db: Session):
                 pass
             time.sleep(0.05)
     if not project:
-        raise HTTPException(404, "项目不存在")
+        raise HTTPException(404, "프로젝트가 존재하지 않습니다")
     return project
 
 

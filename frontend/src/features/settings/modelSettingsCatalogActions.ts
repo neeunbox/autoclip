@@ -127,10 +127,10 @@ export function createCatalogActions(ctx: CatalogActionsContext) {
           next = makePrimary ? previewNext : preserveFixedAssignments(base, previewNext)
         }
       }
-      if (!next || (!next.analysis?.model && placement !== 'settings_model')) throw new Error(t('无法自动匹配剪辑模型。请检查密钥，或手动选择模型。'))
+      if (!next || (!next.analysis?.model && placement !== 'settings_model')) throw new Error(t('편집용 모델을 찾을 수 없어요. 키를 확인하거나 모델을 직접 선택하세요.'))
       const proposed: ModelSettings = next
       if (requireCloudTranscription && proposed.transcription?.provider !== 'cloud') {
-        throw new Error(t('连接支持语音识别的服务商后，即可继续导入。'))
+        throw new Error(t('음성 인식을 지원하는 서비스를 연결하면 가져오기를 계속할 수 있습니다.'))
       }
       const target = (['analysis', 'vision', 'transcription', 'cover'] as const).map(role => ({
         role, binding: proposed[role],
@@ -141,7 +141,7 @@ export function createCatalogActions(ctx: CatalogActionsContext) {
           setLists(old => ({ ...old, [connection.id]: list }))
           return await save(undefined, proposed)
         }
-        throw new Error(t('无法自动匹配剪辑模型。请检查密钥，或手动选择模型。'))
+        throw new Error(t('편집용 모델을 찾을 수 없어요. 키를 확인하거나 모델을 직접 선택하세요.'))
       }
       const vision = probeVision(proposed, target.role, { ...lists, [connection.id]: list })
       const value = await probe(connection, target.binding.model, vision, target.role)
@@ -168,7 +168,7 @@ export function createCatalogActions(ctx: CatalogActionsContext) {
       const verified = logic.applyValidation(resolvedNext, connection.id, value, effectiveModel, target.role, vision)
       setLists(old => ({ ...old, [connection.id]: list }))
       const saved = await save(undefined, verified, { connectionId: connection.id, list })
-      if (!saved.ok || saved.validationFailed) return { ok: false, error: saved.issue ? issueText(saved.issue) : t('保存失败，请重试') }
+      if (!saved.ok || saved.validationFailed) return { ok: false, error: saved.issue ? issueText(saved.issue) : t('저장하지 못했습니다. 다시 시도하세요.') }
       if (makePrimary) {
         const preset = getProvider(connection.catalog_provider_id || connection.provider)
         const providerLabel = preset ? displayNameOf(preset) : (connection.name || connection.provider)
@@ -242,7 +242,7 @@ export function createCatalogActions(ctx: CatalogActionsContext) {
     }
     const effectiveBaseUrl = (existing ? (draft?.base_url ?? connection.base_url) : connection.base_url).trim()
     if (!effectiveBaseUrl && preset.protocol !== 'local') {
-      const text = t('请先填写接口地址。')
+      const text = t('먼저 API 엔드포인트를 입력하세요.')
       setError(text)
       acToast.error({ key: MODEL_SETTINGS_TEST_TOAST_KEY, content: text })
       replace(next)
@@ -250,7 +250,7 @@ export function createCatalogActions(ctx: CatalogActionsContext) {
     }
     if (!(connection.api_key || '').trim() && !connection.has_key && preset.auth === 'api_key'
         && !((connection.provider === 'compatible' || logic.presetKey(connection) === 'compatible') && hasRequestHeaderAuth(connection))) {
-      const text = t('请先填写 API 密钥。')
+      const text = t('먼저 API 키를 입력하세요.')
       setError(text)
       acToast.error({ key: MODEL_SETTINGS_TEST_TOAST_KEY, content: text })
       replace(next)
@@ -315,9 +315,9 @@ export function createCatalogActions(ctx: CatalogActionsContext) {
         const normalized = { ...connection, base_url: value.normalized_base_url || connection.base_url }
         backfillModels(normalized, value)
         if (probeKind === 'trial' && value.trial_passed === false) {
-          acToast.warning({ key: MODEL_SETTINGS_TEST_TOAST_KEY, content: testedModel + ' · ' + t('未通过试跑') })
+          acToast.warning({ key: MODEL_SETTINGS_TEST_TOAST_KEY, content: testedModel + ' · ' + t('시범 실행 미통과') })
         } else {
-          acToast.success({ key: MODEL_SETTINGS_TEST_TOAST_KEY, content: testedModel + ' · ' + t('连接正常') })
+          acToast.success({ key: MODEL_SETTINGS_TEST_TOAST_KEY, content: testedModel + ' · ' + t('연결 성공') })
         }
         acceptWarning(connection.id, value)
         setError('')

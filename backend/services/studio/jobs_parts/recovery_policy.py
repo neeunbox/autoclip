@@ -25,7 +25,7 @@ from backend.services.studio.jobs_parts._facade import jobs_facade
 
 logger = logging.getLogger("backend.services.studio.jobs")
 
-SUBTITLE_VISUAL_FALLBACK_MESSAGE = '字幕识别暂不可用，已自动切换为画面分析继续制作。'
+SUBTITLE_VISUAL_FALLBACK_MESSAGE = "자막 인식을 일시적으로 사용할 수 없어 자동으로 화면 분석으로 전환하여 계속 진행합니다."
 
 
 @dataclass(frozen=True)

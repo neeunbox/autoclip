@@ -123,7 +123,7 @@ def test_security_gates_reject_network_clock_zipslip_and_bad_sha256(tmp_path, mo
 
     # External URL in CSS is rejected.
     (folder / 'style.css').write_text('body { background: url(https://evil.example/bg.png); }\n', encoding='utf-8')
-    with pytest.raises(TemplateRegistryError, match='外部网络资源'):
+    with pytest.raises(TemplateRegistryError, match='외부 네트워크 리소스'):
         load_folder(folder)
 
     # Restore CSS, inject fetch() in JS -> rejected.
@@ -132,7 +132,7 @@ def test_security_gates_reject_network_clock_zipslip_and_bad_sha256(tmp_path, mo
         (folder / 'template.js').read_text(encoding='utf-8') + '\nfetch("https://evil.example");\n',
         encoding='utf-8',
     )
-    with pytest.raises(TemplateRegistryError, match='禁止的调用'):
+    with pytest.raises(TemplateRegistryError, match='금지된 호출'):
         load_folder(folder)
 
     # SHA-256 mismatch is rejected before extraction.
@@ -146,7 +146,7 @@ def test_security_gates_reject_network_clock_zipslip_and_bad_sha256(tmp_path, mo
     slip_buf = io.BytesIO()
     with zipfile.ZipFile(slip_buf, 'w') as zf:
         zf.writestr('../escape.txt', 'pwned')
-    with pytest.raises(catalog.TemplateCatalogError, match='非法路径'):
+    with pytest.raises(catalog.TemplateCatalogError, match='허용되지 않는 경로'):
         catalog.install_from_archive(slip_buf.getvalue())
 
 

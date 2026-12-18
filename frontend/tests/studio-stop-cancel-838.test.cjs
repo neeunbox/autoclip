@@ -30,5 +30,5 @@ test('#838: StudioResults exposes a stop button wired to studioApi.cancel while 
 
   const results = read('src/features/studio/StudioResults.tsx')
   assert.match(results, /studioApi\.cancel\(project\.id\)/)
-  assert.match(results, /t\('停止制作'\)/)
+  assert.match(results, /t\('생성 중지'\)/)
 })

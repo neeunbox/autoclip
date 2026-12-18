@@ -100,7 +100,7 @@ test('an out of service sponsor is not upsold, and an existing provider stays li
     defaultChoice: 'api88',
     statuses: { apimart: 'out_of_service', api88: 'healthy' },
     registerUrls: { api88: 'https://88api.ai/sign-up?aff=kept' },
-    notices: { apimart: { en: 'Down', ja: '停止', zh: '暂停' } },
+    notices: { apimart: { en: 'Down', ja: '중지', zh: '일시정지' } },
   })
   assert.equal(state.promotionRecommends('api88'), true)
   assert.equal(state.promotionRecommends('apimart'), false)
@@ -121,7 +121,7 @@ test('an out of service sponsor is not upsold, and an existing provider stays li
   assert.equal(grouped.recommended.some(item => item.id === 'apimart'), false)
   assert.equal(grouped.popular.some(item => item.id === 'apimart'), true)
   assert.equal(grouped.popular.some(item => item.id === 'infistar') || grouped.recommended.some(item => item.id === 'infistar'), true)
-  assert.equal(promoNotice(state), '暂停')
+  assert.equal(promoNotice(state), '일시정지')
 })
 
 function promoNotice(state) {

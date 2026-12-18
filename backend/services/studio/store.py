@@ -41,7 +41,7 @@ from backend.services.studio.failure_identity import (  # noqa: F401
 # automatically propagate to every `store_parts/*` helper.
 INSTANCE = _shell_instance_id() or uuid.uuid4().hex  # shell-assigned when launched by the desktop app
 logger = logging.getLogger(__name__)
-IO_FAILURE_MESSAGE = '无法保存项目状态，请检查磁盘空间和目录权限后重试；原素材与已有成片已保留'
+IO_FAILURE_MESSAGE = "프로젝트 상태를 저장하지 못했습니다. 디스크 공간과 폴더 권한을 확인한 후 다시 시도하세요. 원본과 기존 영상은 보존됩니다."
 # A worker owned by a previous process can never finish (RC156 Win QA #13). The project
 # must end failed with a readable reason, retryable through the existing analyze path.
 RESTART_MESSAGE = sentence('service_restarted')

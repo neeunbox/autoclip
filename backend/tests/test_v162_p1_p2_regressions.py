@@ -294,7 +294,7 @@ def test_wave2_whisper_runtime_409_and_mirror_retry(tmp_path):
     # Missing Whisper runtime returns 409 instead of HTTP 500
     class FakeManager:
         async def download_model(self, name):
-            raise RuntimeError("请先安装 Whisper 运行时")
+            raise RuntimeError("먼저 Whisper 런타임을 설치해 주세요")
 
     with patch("backend.api.v1.speech_recognition.get_model_manager", return_value=FakeManager()):
         try:
@@ -441,7 +441,7 @@ def test_b1_render_checkpoint_resume_preserves_completed_and_skips_llm(tmp_path,
 
     # resume_point surfaces render checkpoint label
     rp = pipeline_resume.resume_point_for_project(pid)
-    assert rp == {"point": "render", "label": "继续渲染剩余版本"}
+    assert rp == {"point": "render", "label": "남은 렌더링 이어서 하기"}
 
     dispatched = []
     inspect_called = []
@@ -654,7 +654,7 @@ def test_wave3_sentry_161_six_fixes(tmp_path, monkeypatch):
     vid.write_bytes(b"mp4")
     monkeypatch.setattr(
         "backend.utils.speech_recognizer.generate_subtitle_for_video",
-        lambda *a, **kw: (_ for _ in ()).throw(SpeechRecognitionError("Whisper 未识别出任何语音内容")),
+        lambda *a, **kw: (_ for _ in ()).throw(SpeechRecognitionError("Whisper가 음성을 인식하지 못했습니다")),
     )
     try:
         game_highlights.subtitle_drafts(vid, SimpleNamespace(goal="highlight"), 60.0)
@@ -689,7 +689,7 @@ def test_wave3_sentry_161_six_fixes(tmp_path, monkeypatch):
         example_project._copy_file(src_sample, dst_sample)
         raise AssertionError("expected UserFacingError on ENOSPC")
     except UserFacingError as err:
-        assert "磁盘空间不足" in str(err)
+        assert "디스크 공간이 부족" in str(err)
 
     # 6. packaging_html._replace_movie retries WinError 32
     p_src = tmp_path / "ov.mkv.partial"

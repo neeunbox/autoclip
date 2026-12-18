@@ -1,6 +1,6 @@
 id: editorial
 version: 1
-name: {zh: 杂志风, en: Editorial}
+name: {zh: 杂志风, en: Editorial, locales: {ko: "에디토리얼"}}
 fit:
   formats: {sit_down_interview: 1.0, keynote_stage: 0.7, podcast_studio: 0.6, street_interview: 0.2}
   needs_face: true
@@ -46,7 +46,7 @@ caption_layout:
   strip_speaker_prefix: false
   en_key_propagates: false
 meta:
-  desc: {zh: 暖调杂志排版，适合深度访谈与观点切片, en: Warm editorial typography for interviews and talks}
+  desc: {zh: 暖调杂志排版，适合深度访谈与观点切片, en: Warm editorial typography for interviews and talks, locales: {ko: "따뜻한 톤의 잡지 편집 스타일로, 심층 인터뷰와 의견 클립에 알맞습니다"}}
   tags: [interview, podcast, bilingual]
   category: interview
   order: 10

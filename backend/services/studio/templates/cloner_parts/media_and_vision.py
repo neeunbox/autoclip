@@ -40,7 +40,7 @@ def _shared_sdk_path() -> Path:
             for p in base.glob('*/ac-template-sdk.js'):
                 if p.is_file():
                     return p
-    raise UserFacingError('缺少内置模板 SDK（ac-template-sdk.js）')
+    raise UserFacingError('내장 템플릿 SDK(ac-template-sdk.js)가 없습니다')
 
 
 def _example_source_video() -> Path:
@@ -51,7 +51,7 @@ def _example_source_video() -> Path:
     ):
         if p.is_file():
             return p
-    raise UserFacingError('缺少内置示例试看视频')
+    raise UserFacingError('내장 예시 미리보기 영상이 없습니다')
 
 
 def _ffmpeg_bin() -> str:
@@ -61,7 +61,7 @@ def _ffmpeg_bin() -> str:
         return env_ff
     found = cl.shutil.which('ffmpeg')
     if not found:
-        raise UserFacingError('未找到 ffmpeg，无法抽取参考画面')
+        raise UserFacingError('ffmpeg를 찾을 수 없어 참조 화면을 추출할 수 없습니다')
     return found
 
 
@@ -126,7 +126,7 @@ def _ytdlp_cmd() -> list[str]:
             return [sys.executable, '-m', 'yt_dlp']
     except Exception:
         pass
-    raise UserFacingError('当前环境缺少 yt-dlp，请直接拖入本地 MP4 视频')
+    raise UserFacingError('현재 환경에 yt-dlp가 없습니다. 로컬 MP4 영상을 직접 끌어다 놓아 주세요')
 
 
 def validate_public_reference_url(url: str) -> str:
@@ -137,7 +137,7 @@ def validate_public_reference_url(url: str) -> str:
 
     cleaned = (url or '').strip()
     if not cleaned:
-        raise UserFacingError('参考视频链接不能为空', code='validation')
+        raise UserFacingError('참조 영상 링크는 비어 있을 수 없습니다', code='validation')
     parsed = urlparse(cleaned)
     host = (parsed.hostname or '').strip().lower().rstrip('.')
     if (
@@ -150,7 +150,7 @@ def validate_public_reference_url(url: str) -> str:
         or host == 'localhost'
         or host.endswith(('.localhost', '.local', '.internal', '.home.arpa'))
     ):
-        raise UserFacingError('仅支持公开 HTTPS 参考视频链接', code='validation')
+        raise UserFacingError('공개 HTTPS 참조 영상 링크만 지원합니다', code='validation')
 
     _TUN_FAKE_IP_NET = ipaddress.ip_network('198.18.0.0/15')
 
@@ -175,7 +175,7 @@ def validate_public_reference_url(url: str) -> str:
     literal_ip = _parse_ip(host)
     if literal_ip is not None:
         if _is_non_public_ip(literal_ip, allow_tun_fake_ip=False):
-            raise UserFacingError('不允许访问内网或本机参考视频链接', code='validation')
+            raise UserFacingError('내부망 또는 로컬 참조 영상 링크에는 접근할 수 없습니다', code='validation')
         return cleaned
 
     try:
@@ -189,7 +189,7 @@ def validate_public_reference_url(url: str) -> str:
             continue
         resolved_ip = _parse_ip(sockaddr[0])
         if resolved_ip is not None and _is_non_public_ip(resolved_ip, allow_tun_fake_ip=True):
-            raise UserFacingError('不允许访问内网或本机参考视频链接', code='validation')
+            raise UserFacingError('내부망 또는 로컬 참조 영상 링크에는 접근할 수 없습니다', code='validation')
     return cleaned
 
 
@@ -235,7 +235,7 @@ def resolve_and_validate_reference_url(url: str, *, max_hops: int = 5) -> str:
             continue
         return current
 
-    raise UserFacingError('参考视频链接重定向次数过多，请粘贴最终视频页面链接', code='validation')
+    raise UserFacingError('참조 영상 링크의 리디렉션 횟수가 너무 많습니다. 최종 영상 페이지 링크를 붙여넣어 주세요', code='validation')
 
 
 def download_reference_url(url: str, out_dir: Path) -> Path:
@@ -272,7 +272,7 @@ def download_reference_url(url: str, out_dir: Path) -> Path:
         download_with_recovery(url, options)
     except Exception as exc:  # noqa: BLE001 - user URL failures are expected user-facing errors
         cl.logger.warning('Reference URL download failed (%s): %s', type(exc).__name__, str(exc)[:200])
-        raise UserFacingError('参考视频链接下载失败，建议先保存到本地后直接拖入 MP4', code='download_failed') from None
+        raise UserFacingError('참조 영상 링크 다운로드에 실패했습니다. 먼저 로컬에 저장한 뒤 MP4를 직접 끌어다 놓는 것을 권합니다', code='download_failed') from None
 
     if target.is_file():
         return target
@@ -282,7 +282,7 @@ def download_reference_url(url: str, out_dir: Path) -> Path:
     )
     if candidate is not None:
         return candidate
-    raise UserFacingError('参考视频链接下载失败，建议先保存到本地后直接拖入 MP4', code='download_failed')
+    raise UserFacingError('참조 영상 링크 다운로드에 실패했습니다. 먼저 로컬에 저장한 뒤 MP4를 직접 끌어다 놓는 것을 권합니다', code='download_failed')
 
 
 def vision_readiness() -> dict[str, Any]:
@@ -434,7 +434,7 @@ def _is_hard_stop_model_error(exc: Exception) -> bool:
 def _raise_model_user_error(exc: Exception) -> None:
     if _is_vision_unsupported_error(exc):
         raise UserFacingError(
-            '当前配置的模型不支持图片/视觉分析，请切换支持视觉的模型，或改用纯文字描述克隆风格',
+            '현재 설정된 모델은 이미지/비전 분석을 지원하지 않습니다. 비전을 지원하는 모델로 바꾸거나 텍스트 설명만으로 스타일을 복제해 주세요',
             code='vision_unsupported',
         ) from exc
     if isinstance(exc, UserFacingError):
@@ -445,7 +445,7 @@ def _raise_model_user_error(exc: Exception) -> None:
     code = raw_code if isinstance(raw_code, str) and raw_code else studio_error_code(exc)
     if code == 'unexpected':
         code = 'vision_failed'
-    raise UserFacingError('风格分析模型调用失败，请检查 AI 模型配置后重试', code=code) from exc
+    raise UserFacingError('스타일 분석 모델 호출에 실패했습니다. AI 모델 설정을 확인한 뒤 다시 시도해 주세요', code=code) from exc
 
 
 def _build_blueprint_content(

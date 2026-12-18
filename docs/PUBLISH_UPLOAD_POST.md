@@ -1,31 +1,31 @@
-# 发布到海外平台（Upload-Post）
+# 해외 플랫폼에 게시(Upload-Post)
 
-「发布导出」把切片渲成成片之后，原来只能下载再手动上传。应用里现在是同一页：海外平台走
-[Upload-Post](https://www.upload-post.com)，B 站用本机保存的 Cookie 投稿。抖音、小红书、快手没有投稿接口，不会出现在选择里。
+「게시 내보내기」로 클립을 완성 영상으로 렌더링한 뒤, 예전에는 내려받아 직접 업로드할 수밖에 없었습니다. 이제 앱에서는 한 페이지에서 처리합니다. 해외 플랫폼은
+[Upload-Post](https://www.upload-post.com)를 거치고, 빌리빌리(B站)는 이 컴퓨터에 저장한 Cookie로 투고합니다. 더우인(抖音), 샤오훙수(小红书), 콰이쇼우(快手)는 투고 API가 없어 선택지에 나오지 않습니다.
 
-- **视频处理仍然全部在本地**：字幕、分析、剪辑、渲成片都不变，只有最终的 mp4 会上传到 Upload-Post。
-- Upload-Post 是第三方托管服务（免费档每月有额度，更多用量按套餐付费），需要自己注册、连接社交账号、生成 API Key。
-- 一次请求发多个平台；每个平台的结果（链接 / 错误）异步返回，AutoClip 负责轮询汇总。
+- **영상 처리는 여전히 모두 로컬에서 합니다**: 자막, 분석, 편집, 완성 영상 렌더링은 그대로이며, 최종 mp4만 Upload-Post로 올라갑니다.
+- Upload-Post는 서드파티 호스팅 서비스입니다(무료 등급은 매달 한도가 있고, 더 쓰려면 요금제에 따라 결제). 직접 가입하고, 소셜 계정을 연결하고, API Key를 만들어야 합니다.
+- 요청 한 번으로 여러 플랫폼에 게시합니다. 플랫폼별 결과(링크 / 오류)는 비동기로 돌아오며, AutoClip이 주기적으로 조회해 모읍니다.
 
-入口：API（`/api/v1/publish/upload-post/...` 与 `/api/v1/publish/bilibili/...`）、CLI（`autoclip publish`，目前只发海外平台）、MCP（`publish_clip`）。
-桌面 / Docker / 脚本模式都可用。应用里在「设置 → 发布」填写 Upload-Post 密钥和 B 站 Cookie，在切片上点「发布」后直接勾选。
+입구: API(`/api/v1/publish/upload-post/...`와 `/api/v1/publish/bilibili/...`), CLI(`autoclip publish`, 현재 해외 플랫폼만), MCP(`publish_clip`).
+데스크톱 / Docker / 스크립트 모드 모두 쓸 수 있습니다. 앱에서는 「설정 → 게시」에 Upload-Post 키와 빌리빌리 Cookie를 적고, 클립에서 「게시」를 누른 뒤 바로 선택합니다.
 
 ---
 
-## 1. 准备
+## 1. 준비
 
-1. 注册 [app.upload-post.com](https://app.upload-post.com)，在 **Manage Users** 里创建一个 profile（例如 `main`），
-   把要发的社交账号连接到这个 profile 上。
-2. 在 **API Keys** 生成一个 key。
-3. 告诉 AutoClip（三选一，环境变量优先级最高）：
+1. [app.upload-post.com](https://app.upload-post.com)에 가입하고, **Manage Users**에서 profile을 하나 만든 뒤(예: `main`),
+   게시할 소셜 계정을 이 profile에 연결합니다.
+2. **API Keys**에서 key를 하나 만듭니다.
+3. AutoClip에 알려 줍니다(셋 중 하나, 환경 변수가 우선순위 가장 높음).
 
-| 方式 | 做法 |
+| 방식 | 방법 |
 |---|---|
-| 环境变量（Docker / 脚本） | `.env` 里填 `UPLOAD_POST_API_KEY=…`、`UPLOAD_POST_USER=main`（`docker-compose.yml` 已透传） |
-| CLI | `autoclip publish --api-key <key> --user main --save`（会先校验 key，再写到 `<数据目录>/upload_post.json`，权限 0600） |
-| API | `PUT /api/v1/publish/upload-post/config` `{"api_key": "…", "user": "main"}`（同样先校验） |
+| 환경 변수(Docker / 스크립트) | `.env`에 `UPLOAD_POST_API_KEY=…`, `UPLOAD_POST_USER=main` 입력(`docker-compose.yml`이 이미 전달함) |
+| CLI | `autoclip publish --api-key <key> --user main --save`(key를 먼저 검증한 뒤 `<데이터 폴더>/upload_post.json`에 씀, 권한 0600) |
+| API | `PUT /api/v1/publish/upload-post/config` `{"api_key": "…", "user": "main"}`(마찬가지로 먼저 검증) |
 
-检查是否就绪、profile 连了哪些平台：
+준비되었는지, profile에 어떤 플랫폼이 연결되었는지 확인:
 
 ```bash
 autoclip publish --list-profiles
@@ -38,40 +38,40 @@ autoclip publish --list-profiles
 ## 2. CLI
 
 ```bash
-# 把 2 号切片发到 TikTok + YouTube Shorts（自动渲 9:16 shorts 预设，≤ 60 s），并等结果
+# 2번 클립을 TikTok + YouTube Shorts에 게시(9:16 shorts 프리셋 자동 렌더링, ≤ 60 s)하고 결과를 기다림
 autoclip publish <project_id> --clip 2 --platform tiktok --platform youtube --wait
 
-# 多个切片、指定预设与 profile、自定义标题
-autoclip publish <project_id> --clip 2 --clip 5 --platform instagram --preset douyin --user brand --title "本周最精彩的一段"
+# 여러 클립, 프리셋과 profile 지정, 제목 직접 입력
+autoclip publish <project_id> --clip 2 --clip 5 --platform instagram --preset douyin --user brand --title "이번 주 가장 멋진 장면"
 
-# 横屏平台不裁切
-autoclip publish <project_id> --clip 3 --platform linkedin,x --preset original --description "完整访谈见主页"
+# 가로 화면 플랫폼은 자르지 않음
+autoclip publish <project_id> --clip 3 --platform linkedin,x --preset original --description "전체 인터뷰는 홈에서"
 
-# 先私密试发：平台专属字段用 --extra key=value 透传（字段名见 Upload-Post 文档）
+# 먼저 비공개로 시험 게시: 플랫폼 전용 필드는 --extra key=value로 전달(필드 이름은 Upload-Post 문서 참고)
 autoclip publish <project_id> --clip 2 --platform tiktok --extra privacy_level=SELF_ONLY
 autoclip publish <project_id> --clip 2 --platform youtube --extra privacyStatus=unlisted
 
-# 定时发布
+# 예약 게시
 autoclip publish <project_id> --clip 2 --platform tiktok --schedule 2026-10-01T09:00:00 --timezone Asia/Shanghai
 
-# 查结果（提交时打印的 request_id）
+# 결과 조회(제출할 때 출력된 request_id)
 autoclip publish --status <request_id>
 autoclip publish --status <request_id> --wait
 
-# 给脚本 / agent
+# 스크립트 / agent용
 autoclip publish <project_id> --clip 2 --platform tiktok --wait --json
 ```
 
-约定：
-- 不指定 `--clip` 会发项目里**全部**切片，需要加 `--yes` 确认。
-- 不指定 `--preset` 时：平台里只要有 tiktok / instagram / youtube / facebook / threads / pinterest 之一就用 `shorts`（9:16 crop，60 秒截断），否则 `original`（原画重编码）。
-  同参数的成片会复用「发布导出」的缓存，不会重复渲。
-- 标题默认取切片标题；YouTube 必须有标题。`--description` 只有 YouTube / LinkedIn / Facebook / Pinterest 会用。
-- 退出码：`0` 提交成功（`--wait` 时全部平台成功）· `1` 有平台失败 · `2` 参数 / 配置错误。
-- `--wait` 每 10 秒查一次，默认最多等 600 秒（`--timeout`）。
-- 每次提交在 `<项目目录>/output/publish/<request_id>.json` 留一份记录，查状态时会更新进去。
+약속:
+- `--clip`을 지정하지 않으면 프로젝트의 **모든** 클립을 게시하므로 `--yes`로 확인해야 합니다.
+- `--preset`을 지정하지 않으면: 플랫폼에 tiktok / instagram / youtube / facebook / threads / pinterest 중 하나라도 있으면 `shorts`(9:16 crop, 60초에서 자름), 아니면 `original`(원본 화질로 다시 인코딩)을 씁니다.
+  같은 인자의 완성 영상은 「게시 내보내기」 캐시를 다시 써서 중복 렌더링하지 않습니다.
+- 제목은 기본으로 클립 제목을 씁니다. YouTube는 제목이 꼭 있어야 합니다. `--description`은 YouTube / LinkedIn / Facebook / Pinterest만 씁니다.
+- 종료 코드: `0` 제출 성공(`--wait`이면 모든 플랫폼 성공) · `1` 실패한 플랫폼 있음 · `2` 인자 / 설정 오류.
+- `--wait`은 10초마다 조회하며, 기본으로 최대 600초 기다립니다(`--timeout`).
+- 제출할 때마다 `<프로젝트 폴더>/output/publish/<request_id>.json`에 기록을 남기고, 상태를 조회할 때 갱신합니다.
 
-`--json` 输出（节选）：
+`--json` 출력(일부):
 
 ```json
 {
@@ -83,7 +83,7 @@ autoclip publish <project_id> --clip 2 --platform tiktok --wait --json
       "clip_id": "2",
       "platforms": ["tiktok", "youtube"],
       "user": "main",
-      "title": "为什么要做本地优先",
+      "title": "왜 로컬 우선인가",
       "preset": "shorts",
       "path": "…/output/exports/2_shorts.mp4",
       "status": "completed",
@@ -100,26 +100,26 @@ autoclip publish <project_id> --clip 2 --platform tiktok --wait --json
 
 ## 3. API
 
-| 方法 | 路径 | 说明 |
+| 메서드 | 경로 | 설명 |
 |---|---|---|
-| `GET` | `/api/v1/publish/upload-post/config` | 是否已配置、key 打码、默认 profile、支持的平台列表 |
-| `PUT` | `/api/v1/publish/upload-post/config` | `{api_key?, user?}`；传 key 时先向 Upload-Post 校验，无效返回 401 且不覆盖旧 key |
-| `DELETE` | `/api/v1/publish/upload-post/config` | 删除本地保存的配置（环境变量不受影响） |
-| `GET` | `/api/v1/publish/upload-post/profiles` | profile 列表及各自已连接的平台 |
-| `POST` | `/api/v1/publish/upload-post/{project_id}/clips/{clip_id}` | 提交发布，返回 `job_id`（后台先导出再上传） |
-| `GET` | `/api/v1/publish/upload-post/jobs/{job_id}` | 本地任务状态：`queued / running / submitted / failed`；`submitted` 后附带 `request_id` 与 `remote`（各平台结果） |
-| `GET` | `/api/v1/publish/upload-post/requests/{request_id}` | 直接按 request_id 查 Upload-Post |
-| `GET` | `/api/v1/publish/upload-post/{project_id}/records` | 这个项目提交过的发布记录 |
+| `GET` | `/api/v1/publish/upload-post/config` | 설정 여부, 가린 key, 기본 profile, 지원 플랫폼 목록 |
+| `PUT` | `/api/v1/publish/upload-post/config` | `{api_key?, user?}`. key를 넘기면 먼저 Upload-Post에 검증하며, 잘못되면 401을 돌려주고 예전 key를 덮어쓰지 않음 |
+| `DELETE` | `/api/v1/publish/upload-post/config` | 로컬에 저장한 설정 삭제(환경 변수는 영향 없음) |
+| `GET` | `/api/v1/publish/upload-post/profiles` | profile 목록과 각각 연결된 플랫폼 |
+| `POST` | `/api/v1/publish/upload-post/{project_id}/clips/{clip_id}` | 게시 제출, `job_id` 반환(백그라운드에서 먼저 내보낸 뒤 업로드) |
+| `GET` | `/api/v1/publish/upload-post/jobs/{job_id}` | 로컬 작업 상태: `queued / running / submitted / failed`. `submitted` 뒤에는 `request_id`와 `remote`(플랫폼별 결과)가 붙음 |
+| `GET` | `/api/v1/publish/upload-post/requests/{request_id}` | request_id로 Upload-Post에 바로 조회 |
+| `GET` | `/api/v1/publish/upload-post/{project_id}/records` | 이 프로젝트에서 제출한 게시 기록 |
 
-发布请求体：
+게시 요청 본문:
 
 ```json
 {
   "platforms": ["tiktok", "youtube"],
   "user": "main",
   "preset": "shorts",
-  "title": "可选，默认切片标题",
-  "description": "可选",
+  "title": "선택, 기본은 클립 제목",
+  "description": "선택",
   "subtitles": true,
   "title_card": true,
   "scheduled_date": "2026-10-01T09:00:00",
@@ -128,64 +128,64 @@ autoclip publish <project_id> --clip 2 --platform tiktok --wait --json
 }
 ```
 
-前端只需要轮询 `jobs/{job_id}`：`status=submitted` 且 `remote.final=true` 时结束，`remote.results[]` 里每个平台有
-`success / url / error / skipped`。`skipped=true` 表示该 profile 没连这个平台，不算失败。
+프런트엔드는 `jobs/{job_id}`만 주기적으로 조회하면 됩니다. `status=submitted`이고 `remote.final=true`이면 끝나며, `remote.results[]`에는 플랫폼마다
+`success / url / error / skipped`가 있습니다. `skipped=true`는 그 profile이 이 플랫폼에 연결되지 않았다는 뜻이며 실패로 치지 않습니다.
 
 ---
 
 ## 4. MCP
 
-| 工具 | 说明 |
+| 도구 | 설명 |
 |---|---|
-| `list_publish_profiles()` | 配置是否就绪 + profile 列表；agent 不知道该填哪个 `user` 时先调 |
-| `publish_clip(project_id, clip_id, platforms, user?, preset?, title?, description?, subtitles?, title_card?, scheduled_date?, timezone?, extra?)` | 导出 + 提交，返回 `request_id` |
-| `get_publish_status(request_id, project_id?)` | 各平台结果；`final=true` 为终态 |
+| `list_publish_profiles()` | 설정 준비 여부 + profile 목록. agent가 어떤 `user`를 넣을지 모를 때 먼저 호출 |
+| `publish_clip(project_id, clip_id, platforms, user?, preset?, title?, description?, subtitles?, title_card?, scheduled_date?, timezone?, extra?)` | 내보내기 + 제출, `request_id` 반환 |
+| `get_publish_status(request_id, project_id?)` | 플랫폼별 결과. `final=true`이면 최종 상태 |
 
-`skills/autoclip/SKILL.md` 里有给 agent 的使用约定（先私密试发、不要一次发全部切片等）。
+`skills/autoclip/SKILL.md`에 agent용 사용 약속(먼저 비공개로 시험 게시, 모든 클립을 한꺼번에 게시하지 않기 등)이 있습니다.
 
 ---
 
-## 5. 常见问题
+## 5. 자주 묻는 질문
 
-- **401 / Invalid or expired token**：key 复制错或已在 Upload-Post 后台删除。`autoclip publish --api-key <新 key> --save` 重新保存。
-- **没有指定 profile**：`--user` 或 `UPLOAD_POST_USER`；`--list-profiles` 看有哪些。
-- **某个平台 `skipped`**：profile 没连这个平台，到 Manage Users 里连接。
-- **TikTok 结果带 `fallback_to_inbox`**：发布成功，但因 TikTok 当日活跃用户上限进了收件箱草稿，需要在 TikTok App 里手动发布；
-  详见 Upload-Post 文档 *reached_active_user_cap*。
-- **`tiktok_privacy_unavailable`**：这个账号没有请求的 `privacy_level`（私密账号没有 `PUBLIC_TO_EVERYONE`），换一个或不传。
-- **成片超过 60 秒被截断**：`shorts` 预设有 60 秒上限，横屏或长内容用 `--preset douyin`（不截断）或 `original`。
-- **导出失败 / 没有中文字体**：与「发布导出」相同，见 `docs/QUALITY_AND_PUBLISH_PLAN.md`；`--no-title` 可跳过标题卡。
+- **401 / Invalid or expired token**: key를 잘못 복사했거나 Upload-Post 관리 화면에서 이미 지웠습니다. `autoclip publish --api-key <새 key> --save`로 다시 저장하세요.
+- **profile을 지정하지 않음**: `--user` 또는 `UPLOAD_POST_USER`. `--list-profiles`로 어떤 것이 있는지 보세요.
+- **어떤 플랫폼이 `skipped`**: profile이 이 플랫폼에 연결되지 않았습니다. Manage Users에서 연결하세요.
+- **TikTok 결과에 `fallback_to_inbox`가 붙음**: 게시는 성공했지만 TikTok의 일일 활성 사용자 상한 때문에 받은편지함 초안으로 들어갔습니다. TikTok 앱에서 직접 게시해야 합니다.
+  자세한 내용은 Upload-Post 문서 *reached_active_user_cap*을 보세요.
+- **`tiktok_privacy_unavailable`**: 이 계정에는 요청한 `privacy_level`이 없습니다(비공개 계정에는 `PUBLIC_TO_EVERYONE`이 없음). 다른 값을 쓰거나 넘기지 마세요.
+- **완성 영상이 60초를 넘어 잘림**: `shorts` 프리셋은 60초 상한이 있습니다. 가로 화면이나 긴 내용은 `--preset douyin`(자르지 않음)이나 `original`을 쓰세요.
+- **내보내기 실패 / 중국어 글꼴 없음**: 「게시 내보내기」와 같습니다. `docs/QUALITY_AND_PUBLISH_PLAN.md`를 보세요. `--no-title`로 제목 카드를 건너뛸 수 있습니다.
 
-## 6. 应用里怎么用
+## 6. 앱에서 쓰는 방법
 
-1. **设置 → 发布**：海外账号和 B 站在同一页。粘贴 API Key，保存时会先向 Upload-Post 校验，再选默认 profile。B 站粘贴浏览器请求头里的 Cookie（需要 `SESSDATA`、`bili_jct`、`DedeUserID`），保存时向 B 站校验登录态。密钥写在本机数据目录的 `upload_post.json`，Cookie 写在 `bilibili.json`，权限都是 0600，不会进仓库。环境变量 `UPLOAD_POST_API_KEY`、`BILIBILI_COOKIE` 优先于文件。
-2. 切片上点 **发布**。这一页只做几件事：现在发或选一个时间、勾选已连接的账号（含 B 站）、可见范围默认「仅自己」。有竖屏账号就渲成 9:16，只发 B 站时按横屏，只有横屏海外账号时按原画。同一次可以一起发，画幅按目的地分开渲。标题不填就用切片标题。同一页也可以只下载成片。B 站定时要晚于现在两小时。B 站优先用设计封面，失败截帧，封面失败不挡投稿。
-3. 现在发会先渲成片再等各平台结果。定时会在成片上传之后交给 Upload-Post，到点才发出，这时可以关掉应用。项目页的 **发布** 能看到这些记录，也可以换成月历；还没发出的排期可以取消。**排这一周** 把还没发的切片按分数填进周一、周三、周五的 09:00，确认后才提交。渲成片的过程中不要关窗口。
+1. **설정 → 게시**: 해외 계정과 빌리빌리(B站)가 한 페이지에 있습니다. API Key를 붙여 넣으면 저장할 때 먼저 Upload-Post에 검증한 뒤 기본 profile을 고릅니다. 빌리빌리는 브라우저 요청 헤더의 Cookie를 붙여 넣으며(`SESSDATA`, `bili_jct`, `DedeUserID` 필요), 저장할 때 빌리빌리에 로그인 상태를 확인합니다. 키는 이 컴퓨터 데이터 폴더의 `upload_post.json`에, Cookie는 `bilibili.json`에 쓰며, 권한은 모두 0600이고 저장소에 들어가지 않습니다. 환경 변수 `UPLOAD_POST_API_KEY`, `BILIBILI_COOKIE`가 파일보다 우선합니다.
+2. 클립에서 **게시**를 누릅니다. 이 페이지에서는 몇 가지만 합니다. 지금 게시하거나 시간을 고르고, 연결된 계정(빌리빌리 포함)을 선택하며, 공개 범위는 기본 「나만 보기」입니다. 세로 화면 계정이 있으면 9:16으로 렌더링하고, 빌리빌리만 게시하면 가로 화면, 가로 화면 해외 계정만 있으면 원본 화질로 렌더링합니다. 한 번에 함께 게시할 수 있으며, 화면 비율은 목적지별로 따로 렌더링합니다. 제목을 비우면 클립 제목을 씁니다. 같은 페이지에서 완성 영상만 내려받을 수도 있습니다. 빌리빌리 예약은 지금보다 두 시간 뒤여야 합니다. 빌리빌리는 디자인한 표지를 먼저 쓰고, 실패하면 프레임을 캡처하며, 표지가 실패해도 투고를 막지 않습니다.
+3. 지금 게시하면 먼저 완성 영상을 렌더링한 뒤 플랫폼별 결과를 기다립니다. 예약하면 완성 영상을 올린 뒤 Upload-Post에 넘기고 정한 시각에 게시되므로, 그때는 앱을 닫아도 됩니다. 프로젝트 페이지의 **게시**에서 이 기록을 볼 수 있고, 월 달력으로 바꿀 수도 있으며, 아직 게시되지 않은 예약은 취소할 수 있습니다. **이번 주 일정 짜기**는 아직 게시하지 않은 클립을 점수순으로 월·수·금 09:00에 채우며, 확인한 뒤에야 제출합니다. 완성 영상을 렌더링하는 동안 창을 닫지 마세요.
 
-打小版本前，用本机密钥做一次真实私密试发：
+작은 버전을 내기 전에 로컬 키로 실제 비공개 시험 게시를 한 번 합니다.
 
 ```bash
 export UPLOAD_POST_API_KEY=…
-export UPLOAD_POST_USER=main          # 可选
-export UPLOAD_POST_PLATFORM=youtube   # 或 tiktok
+export UPLOAD_POST_USER=main          # 선택
+export UPLOAD_POST_PLATFORM=youtube   # 또는 tiktok
 export BILIBILI_COOKIE='SESSDATA=…; bili_jct=…; DedeUserID=…'
 python3 scripts/verify_live_publish.py
 ```
 
-脚本会生成一段 3 秒试片：YouTube 用 `privacyStatus=private`，TikTok 用 `SELF_ONLY`，B 站用 `is_only_self`。不打印密钥。
+스크립트는 3초짜리 시험 영상을 만듭니다. YouTube는 `privacyStatus=private`, TikTok은 `SELF_ONLY`, 빌리빌리는 `is_only_self`를 씁니다. 키는 출력하지 않습니다.
 
-CLI、MCP、API 仍然可用，见上文。
+CLI, MCP, API도 여전히 쓸 수 있습니다. 위를 보세요.
 
-## 7. 客户端核对
+## 7. 클라이언트 확인
 
-发布客户端按 2026-09 的公开文档重写，并用无效 key 打过线上四个地址（上传、校验 key、profile 列表、状态查询）。它们都返回 HTTP 401，正文是 `Invalid API key`，鉴权头为 `Authorization: Apikey <key>`。
+게시 클라이언트는 2026-09 공개 문서에 맞춰 다시 썼고, 잘못된 key로 온라인 주소 네 곳(업로드, key 검증, profile 목록, 상태 조회)을 호출해 봤습니다. 모두 HTTP 401을 돌려주며, 본문은 `Invalid API key`, 인증 헤더는 `Authorization: Apikey <key>`입니다.
 
-和初版实现不同的地方：
+초기 구현과 다른 점:
 
-- 只有带 `display_name` / `username` / `handle` 的账号算已连接。`reauth_required` 的账号不拿来发，界面提示去 Upload-Post 重连。
-- Reddit 当前会返回 `reddit_unavailable`，直接拒绝，不发出去。
-- YouTube 标题超过 100 字时只缩短 `youtube_title`，其它平台仍用完整标题。
-- 界面在成片提交之后每 10 秒查一次状态（文档对 `processing` 的建议）。本地任务写在数据目录的 `publish_jobs/`，进程重启后仍能接着查。
-- 可发平台以 OpenAPI 的 `VideoPlatformEnum` 为准：`x`，不是示例里的 `twitter`。`mastodon` / `wordpress` 出现在上传页示例里，但不在视频枚举中，不发送。输入 `twitter` 会改成 `x`。
+- `display_name` / `username` / `handle`이 있는 계정만 연결된 것으로 칩니다. `reauth_required` 계정은 게시에 쓰지 않으며, 화면에서 Upload-Post에서 다시 연결하라고 안내합니다.
+- Reddit은 현재 `reddit_unavailable`을 돌려주므로 바로 거절하고 보내지 않습니다.
+- YouTube 제목이 100자를 넘으면 `youtube_title`만 줄이고, 다른 플랫폼은 전체 제목을 그대로 씁니다.
+- 화면은 완성 영상을 제출한 뒤 10초마다 상태를 조회합니다(문서가 `processing`에 권하는 방식). 로컬 작업은 데이터 폴더의 `publish_jobs/`에 쓰므로, 프로세스를 다시 시작해도 이어서 조회할 수 있습니다.
+- 게시할 수 있는 플랫폼은 OpenAPI의 `VideoPlatformEnum`을 기준으로 합니다. 예시의 `twitter`가 아니라 `x`입니다. `mastodon` / `wordpress`는 업로드 페이지 예시에 나오지만 영상 열거값에 없으므로 보내지 않습니다. `twitter`를 입력하면 `x`로 바꿉니다.
 
-参考：[上传视频](https://docs.upload-post.com/api/upload-video) · [状态查询](https://docs.upload-post.com/api/upload-status) · [profile](https://docs.upload-post.com/api/user-profiles)。
+참고: [영상 업로드](https://docs.upload-post.com/api/upload-video) · [상태 조회](https://docs.upload-post.com/api/upload-status) · [profile](https://docs.upload-post.com/api/user-profiles).

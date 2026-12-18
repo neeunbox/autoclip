@@ -27,9 +27,9 @@ const STEPS = ['provider', 'key', 'connect'] as const
 type Step = (typeof STEPS)[number]
 
 const STEP_LABEL: Record<Step, () => string> = {
-  provider: () => t('选择服务商'),
-  key: () => t('填写密钥'),
-  connect: () => t('连接并保存'),
+  provider: () => t('서비스 선택'),
+  key: () => t('키 입력'),
+  connect: () => t('연결 후 저장'),
 }
 
 function selectableProvider(id: string | null): string | null {
@@ -176,12 +176,12 @@ export default function ImportSetupCard({ onExample, exampleBusy = false, keptMa
   return <div className="ac-import-setup">
     <div>
       <h2>{t('先连接 AI 服务')}</h2>
-      <p className="studio-muted">{t('选一个推荐服务商，填入密钥并保存。完成后就可以导入视频。')}</p>
+      <p className="studio-muted">{t('추천 서비스를 고르고 키를 붙여 저장하세요. 그다음 영상을 가져올 수 있습니다.')}</p>
     </div>
     <ol className="ac-import-steps">
       {STEPS.map((name, at) => <li key={name} data-current={name === step ? 'true' : undefined} data-done={at < index ? 'true' : undefined}>{at + 1} {STEP_LABEL[name]()}</li>)}
     </ol>
-    {step === 'provider' && <div className="ac-choice-list" role="radiogroup" aria-label={t('选择服务商')} data-setup-empty={providers.length ? undefined : '1'}>
+    {step === 'provider' && <div className="ac-choice-list" role="radiogroup" aria-label={t('서비스 선택')} data-setup-empty={providers.length ? undefined : '1'}>
       {providers.map(id => {
         const row = setupRowMeta(id, language)
         if (!row) return null
@@ -195,40 +195,40 @@ export default function ImportSetupCard({ onExample, exampleBusy = false, keptMa
       })}
     </div>}
     {showZeroKey && <div className="ac-import-zero-key">
-      <span className="studio-muted">{t('免 API Key 快捷开始')}</span>
+      <span className="studio-muted">{t('API 키 없이 빠르게 시작')}</span>
       <div className="studio-actions">
         {ollamaReady && connect.localOllama?.recommended_model && (
           <Btn size="sm" loading={ollamaConnecting} disabled={!connect.settings || connect.saving || ollamaConnecting} onClick={() => void quickConnectOllama()}>
-            {t('一键连接本机 Ollama（{{model}}）', { model: connect.localOllama.recommended_model })}
+            {t('로컬 Ollama 바로 연결 ({{model}})', { model: connect.localOllama.recommended_model })}
           </Btn>
         )}
         {connect.chatgptSubscriptionAvailable && (
           <Btn size="sm" disabled={connect.saving || ollamaConnecting} onClick={() => navigate('/settings?section=ai&return_import=1&provider=chatgpt_subscription', { state: { settingsEntry: 'home_setup' } })}>
-            {t('用 ChatGPT 订阅登录（免密钥）')}
+            {t('ChatGPT 구독으로 로그인 (키 불필요)')}
           </Btn>
         )}
       </div>
     </div>}
     {step === 'key' && <label className="studio-field">
-      {t('API 密钥')}
-      <input type="password" autoComplete="new-password" aria-label={t('API 密钥')} placeholder={preset?.placeholder || 'sk-…'} value={apiKey} onChange={event => setApiKey(event.target.value)} />
-      {keyHref() && <button type="button" className="studio-link" onClick={openKey}>{t('获取 API Key')}</button>}
+      {t('API 키')}
+      <input type="password" autoComplete="new-password" aria-label={t('API 키')} placeholder={preset?.placeholder || 'sk-…'} value={apiKey} onChange={event => setApiKey(event.target.value)} />
+      {keyHref() && <button type="button" className="studio-link" onClick={openKey}>{t('API 키 받기')}</button>}
     </label>}
     {step === 'connect' && <div>
-      <p className="studio-muted">{t('自动匹配剪辑、画面理解、转写和封面模型。有云端转写时，音频会发送给这家服务商。')}</p>
+      <p className="studio-muted">{t('이 제공업체가 지원하는 편집, 화면 분석, 음성 인식, 표지 모델을 설정합니다. 클라우드 음성 인식 시 오디오가 이 제공업체로 전송됩니다.')}</p>
       <p className="studio-muted">{preset?.short}</p>
       {connect.error && <p className="studio-error" role="alert">{connect.error}</p>}
     </div>}
-    {keptMaterial && <p className="studio-muted">{t('刚才的链接或文件会留着，连上之后可以继续导入。')}</p>}
+    {keptMaterial && <p className="studio-muted">{t('넣어 둔 링크나 파일은 그대로 남습니다. 연결한 뒤 이어서 가져올 수 있습니다.')}</p>}
     <div className="ac-import-setup-foot">
       <div className="ac-import-setup-side">
-        {index > 0 && <Btn variant="text" size="sm" onClick={back}>{t('返回')}</Btn>}
-        <button type="button" className="studio-link" disabled={exampleBusy} onClick={() => onExample?.()}>{t('先用示例视频看看效果')}</button>
-        {step === 'provider' && <button type="button" className="studio-link" onClick={() => navigate('/settings?section=ai&return_import=1', { state: { settingsEntry: 'home_setup' } })}>{t('去设置选择其他服务商')}</button>}
+        {index > 0 && <Btn variant="text" size="sm" onClick={back}>{t('뒤로')}</Btn>}
+        <button type="button" className="studio-link" disabled={exampleBusy} onClick={() => onExample?.()}>{t('먼저 예시 영상으로 결과 보기')}</button>
+        {step === 'provider' && <button type="button" className="studio-link" onClick={() => navigate('/settings?section=ai&return_import=1', { state: { settingsEntry: 'home_setup' } })}>{t('설정에서 다른 서비스 선택')}</button>}
       </div>
       {step === 'connect'
-        ? <Btn variant="cta" size="sm" loading={connect.saving} disabled={!connect.settings} onClick={() => void save()}>{t('一键配置模型')}</Btn>
-        : <Btn variant="cta" size="sm" disabled={!connect.settings || (step === 'provider' && !canContinue) || (step === 'key' && !apiKey.trim())} onClick={next}>{t('下一步')}</Btn>}
+        ? <Btn variant="cta" size="sm" loading={connect.saving} disabled={!connect.settings} onClick={() => void save()}>{t('모델 자동 설정')}</Btn>
+        : <Btn variant="cta" size="sm" disabled={!connect.settings || (step === 'provider' && !canContinue) || (step === 'key' && !apiKey.trim())} onClick={next}>{t('다음')}</Btn>}
     </div>
   </div>
 }

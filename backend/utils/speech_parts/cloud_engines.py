@@ -22,14 +22,14 @@ def generate_subtitle_openai_api(
     output_path: Path,
     config: SpeechRecognitionConfig,
 ) -> Path:
-    """使用OpenAI API生成字幕"""
+    """OpenAI API로 자막을 생성합니다"""
     if not available_methods[SpeechRecognitionMethod.OPENAI_API]:
-        raise SpeechRecognitionError("OpenAI API不可用，请设置OPENAI_API_KEY环境变量")
+        raise SpeechRecognitionError("OpenAI API를 사용할 수 없습니다. OPENAI_API_KEY 환경 변수를 설정하세요")
     try:
-        logger.info(f"开始使用OpenAI API生成字幕: {video_path}")
-        raise SpeechRecognitionError("OpenAI API功能暂未实现，请使用本地Whisper")
+        logger.info(f"OpenAI API로 자막 생성을 시작합니다: {video_path}")
+        raise SpeechRecognitionError("OpenAI API 기능은 아직 구현되지 않았습니다. 로컬 Whisper를 사용해 주세요")
     except Exception as e:
-        error_msg = f"OpenAI API生成字幕时发生错误: {e}"
+        error_msg = f"OpenAI API로 자막을 생성하는 중 오류가 발생했습니다: {e}"
         logger.error(error_msg)
         raise SpeechRecognitionError(error_msg)
 
@@ -40,14 +40,14 @@ def generate_subtitle_azure_speech(
     output_path: Path,
     config: SpeechRecognitionConfig,
 ) -> Path:
-    """使用Azure Speech Services生成字幕"""
+    """Azure Speech Services로 자막을 생성합니다"""
     if not available_methods[SpeechRecognitionMethod.AZURE_SPEECH]:
-        raise SpeechRecognitionError("Azure Speech Services不可用，请设置AZURE_SPEECH_KEY和AZURE_SPEECH_REGION环境变量")
+        raise SpeechRecognitionError("Azure Speech Services를 사용할 수 없습니다. AZURE_SPEECH_KEY와 AZURE_SPEECH_REGION 환경 변수를 설정해 주세요")
     try:
-        logger.info(f"开始使用Azure Speech Services生成字幕: {video_path}")
-        raise SpeechRecognitionError("Azure Speech Services功能暂未实现，请使用本地Whisper")
+        logger.info(f"Azure Speech Services로 자막 생성을 시작합니다: {video_path}")
+        raise SpeechRecognitionError("Azure Speech Services 기능은 아직 구현되지 않았습니다. 로컬 Whisper를 사용해 주세요")
     except Exception as e:
-        error_msg = f"Azure Speech Services生成字幕时发生错误: {e}"
+        error_msg = f"Azure Speech Services로 자막을 생성하는 중 오류가 발생했습니다: {e}"
         logger.error(error_msg)
         raise SpeechRecognitionError(error_msg)
 
@@ -58,14 +58,14 @@ def generate_subtitle_google_speech(
     output_path: Path,
     config: SpeechRecognitionConfig,
 ) -> Path:
-    """使用Google Speech-to-Text生成字幕"""
+    """Google Speech-to-Text로 자막을 생성합니다"""
     if not available_methods[SpeechRecognitionMethod.GOOGLE_SPEECH]:
-        raise SpeechRecognitionError("Google Speech-to-Text不可用，请设置GOOGLE_APPLICATION_CREDENTIALS或GOOGLE_SPEECH_API_KEY环境变量")
+        raise SpeechRecognitionError("Google Speech-to-Text를 사용할 수 없습니다. GOOGLE_APPLICATION_CREDENTIALS 또는 GOOGLE_SPEECH_API_KEY 환경 변수를 설정해 주세요")
     try:
-        logger.info(f"开始使用Google Speech-to-Text生成字幕: {video_path}")
-        raise SpeechRecognitionError("Google Speech-to-Text功能暂未实现，请使用本地Whisper")
+        logger.info(f"Google Speech-to-Text로 자막 생성을 시작합니다: {video_path}")
+        raise SpeechRecognitionError("Google Speech-to-Text 기능은 아직 구현되지 않았습니다. 로컬 Whisper를 사용해 주세요")
     except Exception as e:
-        error_msg = f"Google Speech-to-Text生成字幕时发生错误: {e}"
+        error_msg = f"Google Speech-to-Text로 자막을 생성하는 중 오류가 발생했습니다: {e}"
         logger.error(error_msg)
         raise SpeechRecognitionError(error_msg)
 
@@ -77,13 +77,13 @@ def generate_subtitle_aliyun_speech(
     output_path: Path,
     config: SpeechRecognitionConfig,
 ) -> Path:
-    """使用阿里云语音识别生成字幕"""
+    """알리바바 클라우드 음성 인식으로 자막을 생성합니다"""
     if not available_methods[SpeechRecognitionMethod.ALIYUN_SPEECH]:
-        raise SpeechRecognitionError("阿里云语音识别不可用，请配置API Key")
+        raise SpeechRecognitionError("알리바바 클라우드 음성 인식을 사용할 수 없습니다. API Key를 설정하세요")
     try:
-        logger.info(f"开始使用阿里云语音识别生成字幕: {video_path}")
+        logger.info(f"알리바바 클라우드 음성 인식으로 자막 생성을 시작합니다: {video_path}")
         if not video_path.exists():
-            raise SpeechRecognitionError(f"视频文件不存在: {video_path}")
+            raise SpeechRecognitionError(f"동영상 파일이 존재하지 않습니다: {video_path}")
         audio_path = extract_audio(video_path, output_path.parent)
         with open(audio_path, "rb") as audio_file:
             audio_data = base64.b64encode(audio_file.read()).decode("utf-8")
@@ -112,17 +112,17 @@ def generate_subtitle_aliyun_speech(
                 subtitle_content = result["output"]["text"]
                 with open(output_path, "w", encoding="utf-8") as f:
                     f.write(subtitle_content)
-                logger.info(f"阿里云语音识别字幕生成成功: {output_path}")
+                logger.info(f"알리바바 클라우드 음성 인식 자막 생성 성공: {output_path}")
                 return output_path
-            raise SpeechRecognitionError("阿里云语音识别返回结果为空")
+            raise SpeechRecognitionError("알리바바 클라우드 음성 인식이 빈 결과를 반환했습니다")
         error_detail = (
-            response.json().get("message", "未知错误")
+            response.json().get("message", "알 수 없는 오류")
             if response.headers.get("content-type", "").startswith("application/json")
             else response.text
         )
-        raise SpeechRecognitionError(f"阿里云语音识别API调用失败: {response.status_code} - {error_detail}")
+        raise SpeechRecognitionError(f"알리바바 클라우드 음성 인식 API 호출 실패: {response.status_code} - {error_detail}")
     except Exception as e:
-        error_msg = f"阿里云语音识别生成字幕时发生错误: {e}"
+        error_msg = f"알리바바 클라우드 음성 인식으로 자막을 생성하는 중 오류가 발생했습니다: {e}"
         logger.error(error_msg)
         raise SpeechRecognitionError(error_msg)
 
@@ -133,13 +133,13 @@ def generate_subtitle_custom_api(
     output_path: Path,
     config: SpeechRecognitionConfig,
 ) -> Path:
-    """使用自定义API生成字幕"""
+    """사용자 정의 API로 자막을 생성합니다"""
     if not config.custom_api_url or not config.custom_api_key:
-        raise SpeechRecognitionError("自定义API配置不完整，请配置 custom_api_url 和 custom_api_key")
+        raise SpeechRecognitionError("사용자 정의 API 설정이 완전하지 않습니다. custom_api_url과 custom_api_key를 설정해 주세요")
     try:
-        logger.info(f"开始使用自定义API生成字幕: {video_path}")
+        logger.info(f"사용자 정의 API로 자막 생성을 시작합니다: {video_path}")
         if not video_path.exists():
-            raise SpeechRecognitionError(f"视频文件不存在: {video_path}")
+            raise SpeechRecognitionError(f"동영상 파일이 존재하지 않습니다: {video_path}")
         audio_path = extract_audio(video_path, output_path.parent)
         headers = {
             "Authorization": f"Bearer {config.custom_api_key}",
@@ -162,10 +162,10 @@ def generate_subtitle_custom_api(
             subtitle_content = response.text
             with open(output_path, "w", encoding="utf-8") as f:
                 f.write(subtitle_content)
-            logger.info(f"自定义API字幕生成成功: {output_path}")
+            logger.info(f"사용자 정의 API 자막 생성 성공: {output_path}")
             return output_path
-        raise SpeechRecognitionError(f"自定义API调用失败: {response.status_code} - {response.text}")
+        raise SpeechRecognitionError(f"사용자 정의 API 호출 실패: {response.status_code} - {response.text}")
     except Exception as e:
-        error_msg = f"自定义API生成字幕时发生错误: {e}"
+        error_msg = f"사용자 정의 API로 자막을 생성하는 중 오류가 발생했습니다: {e}"
         logger.error(error_msg)
         raise SpeechRecognitionError(error_msg)

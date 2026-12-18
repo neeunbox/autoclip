@@ -28,7 +28,7 @@ def _mgr():
 
 
 def initialize_provider(mgr: Any) -> None:
-    """初始化当前提供商"""
+    """현재 제공자를 초기화한다"""
     mgr._init_error_type = None
     try:
         provider_type = ProviderType(mgr.settings.get("llm_provider", "dashscope"))
@@ -58,23 +58,23 @@ def initialize_provider(mgr: Any) -> None:
                 provider_type, api_key or "", model_name, **provider_kwargs
             )
             logger.info(
-                "已初始化%s提供商，模型: %s, base_url_host: %s",
+                "%s 제공자 초기화 완료, 모델: %s, base_url_host: %s",
                 provider_type.value,
                 sanitize_model(model_name),
                 hostname_of_base_url(provider_kwargs.get("base_url")),
             )
         else:
-            logger.warning(f"未找到{provider_type.value}的API密钥")
+            logger.warning(f"{provider_type.value}의 API 키를 찾을 수 없습니다")
             mgr.current_provider = None
 
     except Exception as e:
-        logger.error("初始化提供商失败: %s", sanitize_exception_text(e))
+        logger.error("제공자 초기화 실패: %s", sanitize_exception_text(e))
         mgr._init_error_type = type(e).__name__
         mgr.current_provider = None
 
 
 def get_provider_kwargs(mgr: Any, provider_type: ProviderType) -> Dict[str, Any]:
-    """提供商构造参数：OpenAI 兼容接口的 base_url；通义千问国际站也复用同一个字段（走兼容模式）"""
+    """제공자 생성 인자: OpenAI 호환 인터페이스의 base_url. 통의천문 국제 사이트도 같은 필드를 재사용한다(호환 모드 사용)"""
     if provider_type == ProviderType.CHATGPT_SUBSCRIPTION:
         base_url = (mgr.settings.get("openai_base_url") or "").strip()
         connection_id = (mgr.settings.get("siwc_connection_id") or "chatgpt_subscription").strip()
@@ -97,7 +97,7 @@ def get_provider_kwargs(mgr: Any, provider_type: ProviderType) -> Dict[str, Any]
 
 
 def openai_compatible_endpoint(mgr: Any) -> Optional[Dict[str, str]]:
-    """当前文本模型对应的 OpenAI 兼容 Chat Completions 地址、key、模型。"""
+    """현재 텍스트 모델에 해당하는 OpenAI 호환 Chat Completions 주소, key, 모델."""
     from backend.core.llm_providers import (
         DASHSCOPE_CN_COMPATIBLE_BASE_URL,
         OPENAI_OFFICIAL_BASE_URL,
@@ -145,7 +145,7 @@ def openai_compatible_endpoint(mgr: Any) -> Optional[Dict[str, str]]:
 
 
 def get_api_key_for_provider(mgr: Any, provider_type: ProviderType) -> Optional[str]:
-    """获取指定提供商的API密钥"""
+    """지정한 제공자의 API 키를 가져온다"""
     key_name = _API_KEY_FIELDS.get(provider_type)
     if key_name:
         return mgr.settings.get(key_name, "")
@@ -159,7 +159,7 @@ def set_provider(
     model_name: str,
     base_url: Optional[str] = None,
 ) -> None:
-    """设置提供商"""
+    """제공자를 설정한다"""
     try:
         provider_settings = {
             "llm_provider": provider_type.value,
@@ -171,28 +171,28 @@ def set_provider(
         if provider_type == ProviderType.OPENAI and base_url is not None:
             provider_settings["openai_base_url"] = base_url
         mgr.update_settings(provider_settings)
-        logger.info("已切换到%s提供商，模型: %s", provider_type.value, sanitize_model(model_name))
+        logger.info("%s 제공자로 전환했습니다, 모델: %s", provider_type.value, sanitize_model(model_name))
     except Exception as e:
-        logger.error("设置提供商失败: %s", sanitize_exception_text(e))
+        logger.error("제공자 설정 실패: %s", sanitize_exception_text(e))
         raise _mgr().log_safe_exception(e) from None
 
 
 def test_provider_connection(
     provider_type: ProviderType, api_key: str, model_name: str, **provider_kwargs: Any
 ) -> bool:
-    """测试提供商连接"""
+    """제공자 연결을 테스트한다"""
     try:
         provider = _mgr().LLMProviderFactory.create_provider(
             provider_type, api_key, model_name, **provider_kwargs
         )
         return provider.test_connection()
     except Exception as e:
-        logger.error(f"测试{provider_type.value}连接失败: {sanitize_exception_text(e)}")
+        logger.error(f"{provider_type.value} 연결 테스트 실패: {sanitize_exception_text(e)}")
         return False
 
 
 def get_current_provider_info(mgr: Any) -> Dict[str, Any]:
-    """获取当前提供商信息"""
+    """현재 제공자 정보를 가져온다"""
     mgr._reload_if_settings_changed()
     provider_value = mgr.settings.get("llm_provider", "dashscope")
     try:
@@ -229,7 +229,7 @@ def get_current_provider_info(mgr: Any) -> Dict[str, Any]:
 
 
 def get_provider_display_name(provider_type: ProviderType) -> str:
-    """获取提供商显示名称"""
+    """제공자 표시 이름을 가져온다"""
     display_names = {
         ProviderType.DASHSCOPE: "阿里通义千问",
         ProviderType.OPENAI: "OpenAI / 兼容接口",
@@ -241,7 +241,7 @@ def get_provider_display_name(provider_type: ProviderType) -> str:
 
 
 def get_all_available_models() -> Dict[str, List[Dict[str, Any]]]:
-    """获取所有可用模型"""
+    """사용 가능한 모든 모델을 가져온다"""
     all_models = _mgr().LLMProviderFactory.get_all_available_models()
     result = {}
     for provider_type, models in all_models.items():

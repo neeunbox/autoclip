@@ -55,20 +55,20 @@ class CoverBrief(BaseModel):
     @model_validator(mode="after")
     def enforce_contract(self):
         if self.export_spec.get("width", 0) <= 0 or self.export_spec.get("height", 0) <= 0:
-            raise ValueError("封面尺寸无效")
+            raise ValueError("표지 크기가 올바르지 않습니다")
         if self.permissions["mode"] == "crop_grade_text_only" and any(
             self.permissions.get(k)
             for k in ("allow_cutout", "allow_background_replace", "allow_subject_redraw", "allow_new_objects")
         ):
-            raise ValueError("原帧模式不能重绘或替换场景")
+            raise ValueError("원본 프레임 모드에서는 장면을 다시 그리거나 교체할 수 없습니다")
         if self.status == "ready":
             text = self.copy_spec["exact_text"]
             lines = self.copy_spec["lines"]
             if not text or (norm(" ".join(lines)) != norm(text) and "".join(lines) != text):
-                raise ValueError("锁定文案与指定行不一致")
+                raise ValueError("잠긴 문구가 지정한 줄과 일치하지 않습니다")
             for emphasis in self.copy_spec["emphasis"]:
                 if not 1 <= emphasis["occurrence"] <= text.count(emphasis["text"]):
-                    raise ValueError("强调词位置无效")
+                    raise ValueError("강조어 위치가 올바르지 않습니다")
         return self
 
 
@@ -108,7 +108,7 @@ def plan(
             dict(
                 code="unverified_copy",
                 severity="info" if locked else "warning",
-                message="文案由用户锁定，缺少直接原话依据" if locked else "缺少当前片段的原话依据",
+                message="문구가 사용자에 의해 잠겨 있으며 직접 발언 근거가 없습니다" if locked else "현재 구간의 발언 근거가 없습니다",
             )
         )
     chinese = bool(re.search(r"[\u3000-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]", title))
@@ -126,7 +126,7 @@ def plan(
     emphasis = opts.emphasis
     if emphasis and emphasis not in title:
         status = "constraint_conflict"
-        issues.append(dict(code="emphasis_absent", severity="error", message="强调词不在锁定标题中"))
+        issues.append(dict(code="emphasis_absent", severity="error", message="강조어가 잠긴 제목에 없습니다"))
     if not emphasis:
         contrast = re.split(r"[,，。；]|\bbut\b|而是", title)
         if len(contrast) > 1 and contrast[-1].strip():
@@ -146,11 +146,11 @@ def plan(
             dict(
                 code="source_unverified",
                 severity="error",
-                message="参考案例无法证明当前片段的主体身份",
+                message="참고 사례로는 현재 구간의 주체 신원을 증명할 수 없습니다",
             )
         )
     if min(size) <= 0:
-        raise ValueError("封面尺寸无效")
+        raise ValueError("표지 크기가 올바르지 않습니다")
     geometry = {}
     if frame:
         detected, _, _ = cd._face_and_sharpness(frame, geometry)
@@ -203,7 +203,7 @@ def plan(
             dict(
                 code="serif_unavailable",
                 severity="warning",
-                message="本机未安装宋体，使用随包字体",
+                message="이 컴퓨터에 宋体가 설치되어 있지 않아 번들 글꼴을 사용합니다",
             )
         )
     safe = 0.07
@@ -246,21 +246,21 @@ def plan(
             palette=dict(text=palette[0], accent=opts.accent or palette[1], background="source"),
             emphasis_method="text_color",
             composition_intent={
-                "left": "右侧人物，左侧安置文字",
-                "right": "左侧人物，右侧安置文字",
-                "bottom": "保留上方主体，在下方暗部安置文字",
+                "left": "인물은 오른쪽, 글자는 왼쪽에 배치",
+                "right": "인물은 왼쪽, 글자는 오른쪽에 배치",
+                "bottom": "위쪽 주체는 그대로 두고 아래쪽 어두운 부분에 글자 배치",
             }[layout],
             protected_regions=["face", "eyes", "gesture"],
             revision=revision,
             rationale=dict(
                 typography={
-                    "photo_focus": "短标题保持摄影画面的主次",
-                    "culture_editorial": "衬线笔画用于叙述性标题",
-                    "tech_question": "紧凑标题层次保留问题与限定",
-                    "bold_statement": "窄粗体容纳完整英文长词",
+                    "photo_focus": "짧은 제목으로 사진 화면의 주종 관계를 유지",
+                    "culture_editorial": "서사형 제목에 세리프 획을 사용",
+                    "tech_question": "촘촘한 제목 위계로 질문과 한정어를 유지",
+                    "bold_statement": "좁은 굵은 글꼴로 긴 영어 단어를 온전히 수용",
                 }[recipe],
-                emphasis="用户指定" if opts.emphasis else "从批准文案选取转折或重点短语",
-                framing="依据检测到的脸部位置" if geometry else "未检出可靠人脸，优先底部留白",
+                emphasis="사용자 지정" if opts.emphasis else "승인된 문구에서 전환부나 핵심 구절을 선택",
+                framing="감지된 얼굴 위치에 따름" if geometry else "신뢰할 만한 얼굴이 감지되지 않아 하단 여백을 우선",
             ),
         ),
         permissions=dict(
@@ -304,70 +304,70 @@ def plan(
 def compile_prompt(b):
     design, copy, spec = b.design, b.copy_spec, b.export_spec
     direction = {
-        "photo_focus": "人物访谈的视觉重点是说话那一刻的神情。顺着人物的视线，在现场暗部或安静的背景中安排标题，让读者从眼神自然读到整句话。标题用笔画饱满的粗黑体，字组紧凑，重音鲜明。",
-        "tech_question": "把问题的铺垫和真正让人想回答的那半句分出轻重，用紧凑的粗黑体托住问句。让人物的表情与问句相呼应，保留疑问和限定词。",
-        "culture_editorial": "保留现场光色，让眼神或原有的手势带出叙述。标题使用有粗细变化的衬线字，沿场景留白展开，强调色落在承载主题的词组上。",
-        "bold_statement": "用紧实的窄粗体容纳完整观点，将重音落在关键短语上。保留长词和否定词，让原有的姿态与文字在缩略图上都能辨认。",
+        "photo_focus": "인물 인터뷰의 시각적 중심은 말하는 순간의 표정입니다. 인물의 시선을 따라 현장의 어두운 부분이나 조용한 배경에 제목을 배치해, 독자가 눈빛에서 문장 전체로 자연스럽게 읽어 가게 하세요. 제목은 획이 꽉 찬 굵은 고딕으로, 글자 묶음은 촘촘하게, 강조는 뚜렷하게 하세요.",
+        "tech_question": "질문의 도입부와 정말 답하고 싶어지는 뒷부분의 경중을 나누고, 촘촘한 굵은 고딕으로 질문을 받치세요. 인물의 표정이 질문과 어울리게 하고, 의문 표현과 한정어를 유지하세요.",
+        "culture_editorial": "현장의 빛과 색을 유지하고, 눈빛이나 원래의 손동작이 이야기를 끌어내게 하세요. 제목은 굵기 변화가 있는 세리프체로 장면의 여백을 따라 펼치고, 강조색은 주제를 담은 구절에 두세요.",
+        "bold_statement": "단단하고 좁은 굵은 글꼴로 주장 전체를 담고 강조는 핵심 구절에 두세요. 긴 단어와 부정어를 유지해, 원래의 자세와 글자가 썸네일에서도 알아볼 수 있게 하세요.",
     }[design["recipe"]]
     planned = b.source.get("editorial_plan") or {}
     if planned.get("status") == "planned":
         shot = planned["direction"]
         direction = "\n".join(
             [
-                f"此帧主体与朝向：{shot['subject']}",
-                f"取景边界：{shot['crop_boundary']}",
-                f"文字区域 {shot['text_zone']}。构图与阅读顺序：{shot['composition']}",
-                f"字体与行间层级：{shot['typography']}",
-                f"色彩依据：{shot['color_reason']}",
+                f"이 프레임의 주체와 방향: {shot['subject']}",
+                f"프레이밍 경계: {shot['crop_boundary']}",
+                f"글자 영역 {shot['text_zone']}. 구도와 읽기 순서: {shot['composition']}",
+                f"글꼴과 줄 간 위계: {shot['typography']}",
+                f"색상 근거: {shot['color_reason']}",
             ]
         )
     elif b.source.get("editorial_plan"):
         direction += (
-            f" 本帧排版依据：{design['composition_intent']}。"
-            f"字体选择：{design['rationale']['typography']}。"
-            "以照片中可见的主体边界为摄影截止线，根据真实画面微调，保留原有现场明暗。"
+            f" 이 프레임의 레이아웃 근거: {design['composition_intent']}."
+            f"글꼴 선택: {design['rationale']['typography']}."
+            "사진에 보이는 주체 경계를 촬영 잘림선으로 삼고, 실제 화면에 맞춰 미세 조정하며 원래 현장의 명암을 유지하세요."
         )
     regions = design.get("protected_regions", [])
-    framing = ["沿用参考图的主体、衣着、表情、动作和原现场的光线。"]
+    framing = ["참고 이미지의 주체, 옷차림, 표정, 동작, 원래 현장의 조명을 그대로 따르세요."]
     if "visible_shoulders_and_chest" in regions:
         framing.append(
-            "把原片当作一幅已经裁好的半身摄影：发顶完整，双肩可见，胸口刚到输入照片下沿就结束。把这条下沿当作摄影截止线；以下仅用取自现场的暗色作为纸面，不得在纸面接续衣服轮廓。严禁向下续画躯干、衣袖、手臂或衣褶。"
+            "원본을 이미 잘라 둔 상반신 사진으로 취급하세요. 정수리가 온전하고 양 어깨가 보이며, 가슴은 입력 사진 아래쪽 가장자리에서 끝납니다. 이 아래쪽 가장자리를 촬영 잘림선으로 삼고, 그 아래는 현장에서 가져온 어두운 색만 종이 면으로 쓰며 그 위에 옷 윤곽을 이어 그리지 마세요. 몸통, 소매, 팔, 옷 주름을 아래로 이어 그리는 것은 엄금합니다."
         )
     if "right_look_room" in regions:
         framing.append(
-            "人物偏左，保住发梢，头顶上方的空场收至一小条，约一只眼睛到眉毛的距离。右侧标题首行落在视线的延长线上，与眼睛大致同高。脸的最右轮廓到首字留半个主标题字宽，末字到画幅右边也留至少半个字宽。版心挤时整组标题用窄体并适当缩小，仍保持在脸旁。"
+            "인물은 왼쪽으로 치우치게 두고 머리끝을 지키되, 머리 위 빈 공간은 눈에서 눈썹까지 정도의 가는 띠로 줄이세요. 오른쪽 제목의 첫 줄은 시선의 연장선 위, 눈과 비슷한 높이에 놓습니다. 얼굴의 가장 오른쪽 윤곽에서 첫 글자까지 주 제목 글자 폭의 절반을 비우고, 마지막 글자에서 화면 오른쪽 가장자리까지도 최소 글자 폭의 절반을 비우세요. 판면이 빠듯하면 제목 전체를 좁은 글꼴로 적당히 줄이되 얼굴 옆에 두세요."
         )
-    framing.append("画外的手、手指、身体或道具不得补画。通过取景避开源片边缘的标志，四角干净，禁止搬移或复制角标。")
-    allowed = ["裁切、调光、排字"]
+    framing.append("화면 밖의 손, 손가락, 몸, 소품을 덧그리지 마세요. 프레이밍으로 원본 가장자리의 로고를 피해 네 모서리를 깨끗하게 하고, 모서리 로고를 옮기거나 복제하지 마세요.")
+    allowed = ["자르기, 조광, 글자 배치"]
     if b.permissions["allow_cutout"]:
-        allowed.append("可沿真实轮廓抠图")
+        allowed.append("실제 윤곽을 따라 누끼 가능")
     framing.append(
-        "按原照片的朝向取景，保持鼻尖、耳朵、双肩及可见双手的相对位置；不能水平翻转、转头或补出原片边缘以外的衣袖、躯干、手指。"
-        "保留原现场及可辨识物体的排列。版心容不下时，调整标题字号、留白或裁切，不得为排字重建人物或背景。此约束优先于构图建议。"
+        "원본 사진의 방향대로 프레이밍하고 코끝, 귀, 양 어깨, 보이는 양손의 상대 위치를 유지하세요. 좌우 반전, 고개 돌리기, 원본 가장자리 밖의 소매·몸통·손가락 덧그리기는 안 됩니다. "
+        "원래 현장과 알아볼 수 있는 사물의 배열을 유지하세요. 판면에 들어가지 않으면 제목 글자 크기, 여백, 자르기를 조정하고, 글자를 넣으려고 인물이나 배경을 다시 만들지 마세요. 이 제약은 구도 제안보다 우선합니다."
     )
     palette = design["palette"]
-    emphasis = "、".join(e["text"] for e in copy["emphasis"])
-    color = f"标题主色 {palette['text']}。"
+    emphasis = ", ".join(e["text"] for e in copy["emphasis"])
+    color = f"제목 기본색 {palette['text']}."
     if emphasis:
-        color += f"将「{emphasis}」作为一个完整的字组，用同一纯色 {palette['accent']} 一次填满其中每个字形；组内不混入主色，不渐变，其余字保持主色。"
+        color += f"「{emphasis}」를 하나의 완전한 글자 묶음으로 보고, 같은 단색 {palette['accent']}로 모든 글자 형태를 한 번에 채우세요. 묶음 안에 기본색을 섞거나 그라데이션을 쓰지 말고, 나머지 글자는 기본색을 유지하세요."
     wording = copy["lines"] if copy.get("line_breaks_locked") else [copy["exact_text"]]
-    type_direction = "文字采用印刷油墨的平涂硬边，底图选均匀暗部；如需压光，调整整片背景明度，字边周围保持与邻近底图一致。禁用白色光晕、雾状白底、描边和阴影。"
+    type_direction = "글자는 인쇄 잉크처럼 평평하고 날카로운 가장자리로 처리하고, 바탕은 고르게 어두운 부분을 고르세요. 톤을 눌러야 하면 배경 전체의 명도를 조정하고 글자 가장자리 주변은 인접한 바탕과 일치시키세요. 흰색 광륜, 안개 같은 흰 바탕, 외곽선, 그림자는 금지입니다."
     if (
         planned.get("status") != "planned"
         and copy.get("line_breaks_locked")
         and len(wording) == 2
         and b.content.get("claim_type") == "question"
     ):
-        type_direction += "严格按文末换行。第一行用常规字重，相当于 Regular 400，字高约为第二行的三分之二；第二行用窄黑体 Heavy 900，厚实，标点与末词同字号同基线。两行左齐，末尾问号完整入画。"
+        type_direction += "문장 끝에 주어진 줄바꿈을 엄격히 따르세요. 첫 줄은 Regular 400에 해당하는 보통 굵기로 글자 높이를 둘째 줄의 약 3분의 2로 하고, 둘째 줄은 좁은 고딕 Heavy 900으로 두툼하게 하며 문장부호와 마지막 단어는 같은 크기·같은 기준선에 두세요. 두 줄은 왼쪽 정렬하고 끝의 물음표가 화면 안에 온전히 들어오게 하세요."
     return "\n".join(
         [
-            f"以提供的真实视频帧为唯一摄影素材，直接交付一张排好字、可发布的 {spec['width']}×{spec['height']} 封面。",
+            f"제공된 실제 영상 프레임을 유일한 사진 소재로 삼아, 글자가 배치된 게시 가능한 {spec['width']}×{spec['height']} 표지를 바로 전달하세요.",
             direction,
             "".join(framing),
-            "按以上构图在目标画幅内取景排字。缩到手机列表大小，主体与标题仍要一眼可读；避免四面加框的小照片、独立大标题栏和装饰性描边。",
+            "위 구도에 따라 대상 화면비 안에서 프레이밍하고 글자를 배치하세요. 휴대폰 목록 크기로 줄여도 주체와 제목이 한눈에 읽혀야 하며, 사방에 테두리를 두른 작은 사진, 독립된 큰 제목 막대, 장식용 외곽선은 피하세요.",
             color,
             type_direction,
-            "允许的编辑：" + "、".join(allowed) + "。画面只出现以下批准文案一次，保留原字、数字及标点：",
+            "허용되는 편집: " + ", ".join(allowed) + ". 화면에는 아래 승인된 문구가 한 번만 나와야 하며 원래 글자, 숫자, 문장부호를 유지하세요:",
             *wording,
             *copy["secondary_text"],
         ]
@@ -424,9 +424,9 @@ def selected_candidate(video, source, at):
     candidates = source.get("candidates", [])
     match = next((c for c in candidates if c["time"] == at), None)
     if match is None:
-        raise ValueError("候选镜头已变化，请刷新后重试")
+        raise ValueError("후보 장면이 바뀌었습니다. 새로 고친 뒤 다시 시도해 주세요")
     frame = extract_frame_jpeg(video, at_sec=at, max_width=1920)
     if match.get("frame_sha256") and match["frame_sha256"] != hashlib.sha256(frame).hexdigest():
-        raise ValueError("候选镜头已变化，请刷新后重试")
-    source.update(source_timestamp_sec=at, selection_reason="用户选定片段内候选镜头")
+        raise ValueError("후보 장면이 바뀌었습니다. 새로 고친 뒤 다시 시도해 주세요")
+    source.update(source_timestamp_sec=at, selection_reason="사용자가 고른 구간 안의 후보 장면")
     return frame, match["centre"]

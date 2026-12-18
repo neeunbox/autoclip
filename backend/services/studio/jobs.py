@@ -182,7 +182,7 @@ cover_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="studio-co
 _cancelled_projects: set[str] = set()
 
 # Canonical progress messages referenced by jobs_parts and verified by frontend i18n contracts.
-PRODUCTION_MESSAGE = '正在制作可发布成片'
-GENERATING_OUTPUTS_MESSAGE = '正在生成可发布成片'
-RETRYING_VARIANT_MESSAGE = '正在重试成片版本'
-MERGE_MESSAGE = '正在合并音视频'
+PRODUCTION_MESSAGE = "게시용 영상 제작 중"
+GENERATING_OUTPUTS_MESSAGE = "게시용 영상 렌더링 중"
+RETRYING_VARIANT_MESSAGE = "영상 버전 다시 시도 중"
+MERGE_MESSAGE = "오디오와 영상 합치는 중"

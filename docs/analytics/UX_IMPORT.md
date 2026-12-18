@@ -1,30 +1,30 @@
-# 导入流程开关
+# 가져오기 흐름 스위치
 
-Q1、Q2、Q3、Q8 和首页拖放区。默认全部关闭。统计关闭时不发这些事件。
+Q1, Q2, Q3, Q8과 홈 화면 끌어다 놓기 영역. 기본값은 모두 꺼짐입니다. 통계가 꺼져 있으면 이 이벤트들을 보내지 않습니다.
 
-## 开关
+## 스위치
 
-| 开关 | 默认 | 行为 |
+| 스위치 | 기본값 | 동작 |
 |---|---|---|
-| `remember_platforms` | 关 | 记住上次平台。第一次按界面语言：中文是小红书和抖音，其他语言是 TikTok。选择器收成一行。 |
-| `one_click_paste_start` | `button` | `autostart` 时，粘贴或拖入 HTTPS 的 B 站 / YouTube 链接，或拖入视频文件，3 秒后开始。期间可以撤销。 |
-| `link_import_without_whisper` | 关 | 链接导入不再因为本地转写没装好而被拦住。文件导入仍然要转写或 SRT。打开后，若本机还没装 Whisper，会在后台开始安装，不挡住这一次导入。 |
-| `import_drop_zone` | 关 | 首页改成居中的拖放区，链接和文件放在一起。 |
-| `hide_legacy_entrypoints` | 关 | 智能项目里隐藏「调整制作方案」、新建合集和导出确认。高级偏好改到设置。经典项目的「开始处理」保留。 |
+| `remember_platforms` | 끔 | 지난번 플랫폼을 기억합니다. 처음에는 화면 언어를 따릅니다: 중국어는 샤오훙수(小红书)와 더우인(抖音), 다른 언어는 TikTok. 선택기를 한 줄로 줄입니다. |
+| `one_click_paste_start` | `button` | `autostart`일 때 HTTPS 빌리빌리(B 站) / YouTube 링크를 붙여 넣거나 끌어다 놓거나, 영상 파일을 끌어다 놓으면 3초 뒤 시작합니다. 그동안 취소할 수 있습니다. |
+| `link_import_without_whisper` | 끔 | 로컬 받아쓰기가 설치되지 않았다는 이유로 링크 가져오기를 막지 않습니다. 파일 가져오기는 여전히 받아쓰기나 SRT가 필요합니다. 켜면, 이 PC에 Whisper가 아직 없을 때 백그라운드에서 설치를 시작하고 이번 가져오기는 막지 않습니다. |
+| `import_drop_zone` | 끔 | 홈 화면을 가운데 끌어다 놓기 영역으로 바꾸고, 링크와 파일을 한곳에 둡니다. |
+| `hide_legacy_entrypoints` | 끔 | 스마트 프로젝트에서 「제작 방식 조정」, 새 모음집 만들기, 내보내기 확인을 숨깁니다. 고급 선호는 설정으로 옮깁니다. 클래식 프로젝트의 「처리 시작」은 남겨 둡니다. |
 
-`platform_source=accounts` 留在枚举里。导入页目前没有一份可靠的「已连接发布账号」列表，这次不据此推断平台。
+`platform_source=accounts`는 열거값에 남겨 둡니다. 가져오기 화면에는 아직 믿을 만한 「연결된 게시 계정」 목록이 없어서, 이번에는 이것으로 플랫폼을 추정하지 않습니다.
 
-链接是否真的带平台字幕，前端在提交前不知道。开关打开后放行链接，事件里的 `transcription_route=platform_subs` 表示「这次没拦住本地转写，交给后端先找平台字幕」。
+링크에 플랫폼 자막이 정말 있는지는 제출 전에 프런트엔드가 알 수 없습니다. 스위치를 켜면 링크를 통과시키고, 이벤트의 `transcription_route=platform_subs`는 「이번에는 로컬 받아쓰기로 막지 않고, 백엔드가 먼저 플랫폼 자막을 찾게 넘겼다」는 뜻입니다.
 
-## 事件
+## 이벤트
 
-只在对应开关真正分配到（远程、缓存、开发覆盖或本机覆盖）之后发送。
+해당 스위치가 실제로 배정된 뒤(원격, 캐시, 개발 덮어쓰기, 로컬 덮어쓰기)에만 보냅니다.
 
-| 事件 | 属性 |
+| 이벤트 | 속성 |
 |---|---|
-| `studio_one_click_started` | `trigger`、`platform_count`、`platform_source`、`has_subtitle`、`transcription_route`、`flow_id` |
+| `studio_one_click_started` | `trigger`, `platform_count`, `platform_source`, `has_subtitle`, `transcription_route`, `flow_id` |
 | `studio_one_click_undone` | `trigger` |
-| `studio_auto_choice_overridden` | `field=platform`、`stage=pre_import` |
+| `studio_auto_choice_overridden` | `field=platform`, `stage=pre_import` |
 | `studio_legacy_entry_used` | `legacy_action` |
 
-不上传链接、文件名、标题或偏好里的自由文本。
+링크, 파일 이름, 제목, 선호 설정의 자유 입력 텍스트는 올리지 않습니다.

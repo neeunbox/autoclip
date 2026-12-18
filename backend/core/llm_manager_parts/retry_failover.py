@@ -189,7 +189,7 @@ def call_with_retry(
                         if retryable and attempt >= budget - 1:
                             if attempt:
                                 logger.error(
-                                    "LLM调用在%s次后失败（%s，retryable=%s）。",
+                                    "LLM 호출이 %s번째 시도 후 실패했습니다 (%s, retryable=%s).",
                                     attempt + 1,
                                     kind,
                                     retryable,
@@ -205,7 +205,7 @@ def call_with_retry(
                         if retryable and info.retryable:
                             delay = backoff_seconds(retry_after, attempt)
                             logger.warning(
-                                "第%s次调用失败（%s，http=%s），%.1fs 后切换候选模型重试: %s",
+                                "%s번째 호출 실패 (%s, http=%s), %.1fs 후 후보 모델로 전환해 재시도: %s",
                                 attempt + 1,
                                 kind,
                                 status,
@@ -222,7 +222,7 @@ def call_with_retry(
                     ):
                         if attempt:
                             logger.error(
-                                "LLM调用在%s次后失败（%s，retryable=%s）。",
+                                "LLM 호출이 %s번째 시도 후 실패했습니다 (%s, retryable=%s).",
                                 attempt + 1,
                                 kind,
                                 retryable,
@@ -230,7 +230,7 @@ def call_with_retry(
                         break
                     delay = backoff_seconds(retry_after, attempt) if info.retryable else (2**attempt)
                     logger.warning(
-                        "第%s次调用失败（%s，http=%s），%.1fs 后重试: %s",
+                        "%s번째 호출 실패 (%s, http=%s), %.1fs 후 재시도: %s",
                         attempt + 1,
                         kind,
                         status,

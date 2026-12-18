@@ -99,7 +99,7 @@ def export(project_id, draft, *, brand_outro=False, _variant_identity=None, html
                 _j.capture_studio_exception(error, 'dispatch')
                 _j.store.mark_worker_error_reported()
                 _j.store.remember_submission_rejection(project_id, ('render', job['job_id']), error_code=studio_error_code(error))
-                message = '导出任务未能启动，请重试；已有成片已保留'
+                message = "내보내기를 시작하지 못했습니다. 다시 시도해 주세요. 기존 영상은 보존되었습니다."
                 code = studio_error_code(error)
                 def failed(data):
                     next(j for j in data['jobs'] if j['job_id'] == job['job_id']).update(status='failed', error=message, error_code=code)
@@ -314,7 +314,7 @@ def _render(project_id, draft, job_id, *, brand_outro=False, html_template=None,
                         )
                         if isinstance(result, dict):
                             warnings = list(result.get('warnings') or [])
-                            note = '部分特效或包装渲染失败，已自动降级为纯净成片导出'
+                            note = '일부 효과 또는 패키징 렌더링에 실패하여 깨끗한 완성 영상 내보내기로 자동 전환했습니다'
                             if note not in warnings:
                                 warnings.append(note)
                             result = {**result, 'warnings': warnings, 'degraded_plain_render': True}
@@ -331,7 +331,7 @@ def _render(project_id, draft, job_id, *, brand_outro=False, html_template=None,
                     )
                     if isinstance(result, dict):
                         warnings = list(result.get('warnings') or [])
-                        note = '部分特效或包装渲染失败，已自动降级为纯净成片导出'
+                        note = '일부 효과 또는 패키징 렌더링에 실패하여 깨끗한 완성 영상 내보내기로 자동 전환했습니다'
                         if note not in warnings:
                             warnings.append(note)
                         result = {**result, 'warnings': warnings, 'degraded_plain_render': True}

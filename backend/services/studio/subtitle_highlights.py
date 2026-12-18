@@ -33,7 +33,7 @@ def make_highlights(clips, preferences, source_duration):
         if len(selected) == 6:
             break
     if not selected:
-        raise UserFacingError('没有可用的字幕高光，请检查字幕与选段结果；原素材已保留')
+        raise UserFacingError('사용 가능한 자막 하이라이트가 없습니다. 자막과 구간 선정 결과를 확인해 주세요. 원본 소스는 보존되었습니다')
     return [Draft(id=uuid.uuid4().hex, title=s.label, scenes=[s], origin='subtitle-highlight',
         language=preferences.language, aspect=preferences.aspect,
         layout='crop' if preferences.aspect == 'portrait' else 'fit', subtitles=True).model_dump()

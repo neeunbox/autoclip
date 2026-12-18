@@ -1,26 +1,26 @@
-# 发版分两步：tag 触发 desktop-build.yml 先发 Pre-release（应用内更新拿不到），
-# 真机冒烟和观察期过了再跑这里转正。发现坏版本时用 halt 让应用内更新退回上一个好版本。
-# 流程见 RELEASE_CHECKLIST.md。
+# 릴리스는 두 단계입니다. tag가 desktop-build.yml을 실행해 먼저 Pre-release를 내보내고(앱 내 업데이트는 받지 못함),
+# 실기기 스모크와 관찰 기간이 끝나면 여기서 정식 전환합니다. 문제 있는 버전을 발견하면 halt로 앱 내 업데이트를 이전 정상 버전으로 되돌립니다.
+# 절차는 RELEASE_CHECKLIST.md를 참고하세요.
 name: Promote / Halt Release
 
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "版本 tag，例如 v1.4.1"
+        description: "버전 tag, 예: v1.4.1"
         required: true
         type: string
       action:
-        description: "promote = 转正并推给所有用户；halt = 撤下该版本，应用内更新退回 fallback_tag"
+        description: "promote = 정식 전환 후 모든 사용자에게 배포, halt = 해당 버전을 내리고 앱 내 업데이트를 fallback_tag로 되돌림"
         required: true
         type: choice
         options: [promote, halt]
       fallback_tag:
-        description: "halt 时恢复为最新的好版本，例如 v1.4.0（promote 时忽略）"
+        description: "halt 시 최신 정상 버전으로 복구, 예: v1.4.0 (promote 시에는 무시)"
         required: false
         type: string
       acceptance_run_id:
-        description: "promote 必填：通过的 Release Acceptance run ID（halt 忽略）"
+        description: "promote 시 필수: 통과한 Release Acceptance run ID (halt 시에는 무시)"
         required: false
         type: string
 
@@ -91,9 +91,9 @@ jobs:
           assets=$(gh release view "$TAG" --json assets -q '.assets[].name')
           echo "$assets"
           if [ "${{ inputs.action }}" = "promote" ]; then
-            echo "$assets" | grep -q '^latest.json$' || { echo "::error::$TAG 缺少 latest.json，应用内更新会拿不到"; exit 1; }
-            echo "$assets" | grep -q '\.dmg$' || { echo "::error::$TAG 缺少 macOS DMG"; exit 1; }
-            echo "$assets" | grep -q 'setup\.exe$' || { echo "::error::$TAG 缺少 Windows 安装包"; exit 1; }
+            echo "$assets" | grep -q '^latest.json$' || { echo "::error::${TAG}에 latest.json이 없어 앱 내 업데이트가 받지 못합니다"; exit 1; }
+            echo "$assets" | grep -q '\.dmg$' || { echo "::error::${TAG}에 macOS DMG가 없습니다"; exit 1; }
+            echo "$assets" | grep -q 'setup\.exe$' || { echo "::error::${TAG}에 Windows 설치 패키지가 없습니다"; exit 1; }
           fi
 
       - name: Promote
@@ -101,25 +101,25 @@ jobs:
         if: inputs.action == 'promote'
         run: |
           gh release edit "$TAG" --prerelease=false --latest
-          echo "$TAG 已转正：releases/latest/download/latest.json 现在指向它" >> "$GITHUB_STEP_SUMMARY"
+          echo "$TAG 정식 전환 완료: releases/latest/download/latest.json이 이제 이 버전을 가리킵니다" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Halt
         if: inputs.action == 'halt'
         run: |
           set -e
-          [ -n "$FALLBACK" ] || { echo "::error::halt 需要 fallback_tag"; exit 1; }
+          [ -n "$FALLBACK" ] || { echo "::error::halt에는 fallback_tag가 필요합니다"; exit 1; }
           gh release view "$FALLBACK" --json assets -q '.assets[].name' | grep -q '^latest.json$' \
-            || { echo "::error::$FALLBACK 没有 latest.json，不能作为回退目标"; exit 1; }
+            || { echo "::error::${FALLBACK}에 latest.json이 없어 롤백 대상으로 쓸 수 없습니다"; exit 1; }
           gh release edit "$FALLBACK" --prerelease=false --latest
           gh release edit "$TAG" --prerelease=true
           {
-            echo "$TAG 已撤回为 Pre-release，应用内更新退回 $FALLBACK。"
-            echo "已经升级到 $TAG 的用户不会被降级，需要尽快发补丁版。"
+            echo "${TAG}을(를) Pre-release로 되돌렸고, 앱 내 업데이트는 ${FALLBACK}으로 돌아갑니다."
+            echo "이미 ${TAG}으로 업그레이드한 사용자는 다운그레이드되지 않으므로 서둘러 패치 버전을 내야 합니다."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # 通知官网仓库同步当前正式版（autoclip_intro/.github/workflows/sync-release.yml）。
-      # 只在 promote / halt 之后发送。打 tag 产生的 Pre-release 不走这里。
-      # 没配 WEBSITE_DISPATCH_TOKEN 就跳过，官网每日 cron 仍会读 GitHub Latest。见 scripts/website/README.md。
+      # 공식 사이트 저장소에 현재 정식 버전을 동기화하라고 알립니다(autoclip_intro/.github/workflows/sync-release.yml).
+      # promote / halt 이후에만 보냅니다. tag로 만들어진 Pre-release는 여기를 거치지 않습니다.
+      # WEBSITE_DISPATCH_TOKEN이 설정되지 않았으면 건너뛰며, 공식 사이트의 일일 cron은 여전히 GitHub Latest를 읽습니다. scripts/website/README.md를 참고하세요.
       - name: Notify website (repository_dispatch)
         if: env.WEBSITE_DISPATCH_TOKEN != ''
         run: |
@@ -134,28 +134,28 @@ jobs:
           sys.exit(2 if rel.get("isDraft") or rel.get("isPrerelease") else 0)
           PY
             if [ "$py" -eq 2 ]; then
-              echo "::warning::$current 仍是 draft 或 prerelease，不通知官网。官网只跟正式 Latest。"
+              echo "::warning::${current}은(는) 아직 draft 또는 prerelease이므로 공식 사이트에 알리지 않습니다. 공식 사이트는 정식 Latest만 따릅니다."
               exit 0
             fi
             if [ "$py" -ne 0 ]; then exit "$py"; fi
           else
-            echo "::warning::读不到 $current 的发布状态，仍发送通知；官网脚本会拒绝预发布并且不改页面"
+            echo "::warning::${current}의 배포 상태를 읽을 수 없지만 알림은 보냅니다. 공식 사이트 스크립트는 프리릴리스를 거부하고 페이지를 바꾸지 않습니다"
           fi
           curl -sS -f -X POST \
             -H "Authorization: Bearer $WEBSITE_DISPATCH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             https://api.github.com/repos/zhouxiaoka/autoclip_intro/dispatches \
             -d "{\"event_type\":\"autoclip-release\",\"client_payload\":{\"tag\":\"$current\"}}"
-          echo "已通知官网同步到 $current"
+          echo "공식 사이트에 $current(으)로 동기화하도록 알렸습니다"
 
-      # 正式转正后自动同步 PyPI（autoclip-mcp）：推送 mcp-vX.Y.Z 并显式派发 publish-pypi.yml。
-      # 沿用 pypi environment 的 mcp-v* tag 保护策略，不削弱 OIDC 权限；仅在 Promote 步骤已成功且未取消时执行，不受官网通知瞬时失败阻断。
+      # 정식 전환 후 PyPI(autoclip-mcp)를 자동으로 동기화합니다. mcp-vX.Y.Z를 푸시하고 publish-pypi.yml을 명시적으로 디스패치합니다.
+      # pypi environment의 mcp-v* tag 보호 정책을 그대로 따르며 OIDC 권한을 약화하지 않습니다. Promote 단계가 성공했고 취소되지 않았을 때만 실행하며, 공식 사이트 알림의 일시적 실패에는 막히지 않습니다.
       - name: Sync autoclip-mcp to PyPI
         if: ${{ !cancelled() && inputs.action == 'promote' && steps.promote.outcome == 'success' }}
         run: |
           set -euo pipefail
           if ! gh release view "$TAG" --json isDraft,isPrerelease > /tmp/pypi-release.json; then
-            echo "::error::无法读取 $TAG 的 Release 状态，跳过 PyPI 同步"
+            echo "::error::${TAG}의 Release 상태를 읽을 수 없어 PyPI 동기화를 건너뜁니다"
             exit 1
           fi
           python3 - <<'PY'
@@ -178,10 +178,10 @@ jobs:
           fi
           if [ -n "$EXISTING_COMMIT" ]; then
             if [ "$EXISTING_COMMIT" != "$TARGET_COMMIT" ]; then
-              echo "::error::$MCP_TAG 已存在但指向 $EXISTING_COMMIT（期望 $TARGET_COMMIT），拒绝修改已有 tag"
+              echo "::error::${MCP_TAG}이(가) 이미 있으나 ${EXISTING_COMMIT}을(를) 가리키므로(기대값 $TARGET_COMMIT) 기존 tag 수정을 거부합니다"
               exit 1
             fi
-            echo "$MCP_TAG 已存在于远端且指向 $TARGET_COMMIT"
+            echo "${MCP_TAG}이(가) 원격에 이미 있고 ${TARGET_COMMIT}을(를) 가리킵니다"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -189,12 +189,12 @@ jobs:
             git push origin "refs/tags/$MCP_TAG"
           fi
           if curl -sSf "https://pypi.org/pypi/autoclip-mcp/$EXPECTED_VER/json" >/dev/null 2>&1; then
-            echo "PyPI 已存在 autoclip-mcp==$EXPECTED_VER，跳过重复派发"
-            echo "PyPI 已同步：autoclip-mcp==$EXPECTED_VER 已上线" >> "$GITHUB_STEP_SUMMARY"
+            echo "PyPI에 이미 autoclip-mcp==${EXPECTED_VER}이(가) 있어 중복 디스패치를 건너뜁니다"
+            echo "PyPI 동기화 완료: autoclip-mcp==$EXPECTED_VER 게시됨" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           gh api --method POST \
             "/repos/$GH_REPO/actions/workflows/publish-pypi.yml/dispatches" \
             -f "ref=$MCP_TAG" \
             -f "inputs[target]=pypi"
-          echo "已自动同步 $MCP_TAG 并触发 Publish autoclip-mcp to PyPI" >> "$GITHUB_STEP_SUMMARY"
+          echo "${MCP_TAG}을(를) 자동 동기화하고 Publish autoclip-mcp to PyPI를 실행했습니다" >> "$GITHUB_STEP_SUMMARY"

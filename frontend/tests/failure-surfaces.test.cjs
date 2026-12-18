@@ -10,8 +10,8 @@ const { runInSandbox } = require('./vm-sandbox.cjs')
 const translate = (key, values) => values
   ? String(key).replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name) => values[name] == null ? '' : String(values[name]))
   : key
-const TIMEOUT = '模型响应超时，请检查服务和网络后重试；本地模型请确认服务仍在运行。'
-const RATE = '请求过于频繁，请稍后重试。'
+const TIMEOUT = '모델 응답 시간이 초과되었습니다. 서비스와 네트워크를 확인한 뒤 다시 시도하세요. 로컬 모델은 서비스가 계속 실행 중인지 확인하세요.'
+const RATE = '요청이 너무 많습니다. 잠시 후 다시 시도하세요.'
 
 function renderCard(project, connectionCount) {
   const buttons = []
@@ -151,12 +151,12 @@ test('the same stage conflict renders 制作 on the list and the detail', () => 
     error_message: error, error_code: 'provider_error',
     processing_config: { failure_stage: 'render', studio_generation_status: 'failed', preserved_result_count: 0 },
   })
-  assert.match(card.html, /模型服务返回了无法识别的错误/)
-  assert.doesNotMatch(card.html, /制作：|筛选：/)
+  assert.match(card.html, /모델 서비스返回了无法识别的错误/)
+  assert.doesNotMatch(card.html, /제작：|선별：/)
   assert.match(detail.html, /制作：渲染失败/)
   assert.doesNotMatch(detail.html, /筛选：/)
-  assert.ok(labels(card.buttons).includes('重试'))
-  assert.ok(labels(detail.buttons).includes('重试'))
+  assert.ok(labels(card.buttons).includes('재시도'))
+  assert.ok(labels(detail.buttons).includes('재시도'))
 })
 
 test('a collection alone, or a completed export alone, is a kept result on both surfaces', () => {
@@ -174,10 +174,10 @@ test('a collection alone, or a completed export alone, is a kept result on both 
     processing_config: { failure_stage: 'render', preserved_result_count: 1, studio_generation_status: 'failed' },
   })
   for (const side of [collection.card, collection.detail, job.card, job.detail]) {
-    assert.match(side.html, /已保留 1 条成片/)
-    assert.ok(labels(side.buttons).includes('查看已有结果'))
-    assert.deepEqual(cta(side.buttons), ['查看已有结果'])
-    assert.equal(labels(side.buttons).includes('重试'), side === collection.card || side === job.card)
+    assert.match(side.html, /완성 영상 1개를 남겨 두었습니다/)
+    assert.ok(labels(side.buttons).includes('저장된 결과 보기'))
+    assert.deepEqual(cta(side.buttons), ['저장된 결과 보기'])
+    assert.equal(labels(side.buttons).includes('재시도'), side === collection.card || side === job.card)
   }
 })
 
@@ -201,8 +201,8 @@ test('a same-run receipt secondary quota is the primary on both, and another run
     },
   })
   for (const side of [matched.card, matched.detail]) {
-    assert.ok(labels(side.buttons).includes('核对余额并测试连接'))
-    assert.doesNotMatch(side.html, /建议再加一个服务商/)
+    assert.ok(labels(side.buttons).includes('잔액 확인 및 연결 테스트'))
+    assert.doesNotMatch(side.html, /다른 서비스 제공업체를 추가하세요/)
   }
   const other = pair({
     analysis: { status: 'failed', error: RATE, error_code: 'rate_limited', failure_stage: 'screening', upstream_error_type: 'rate_limited', run_id: 'run-1' },
@@ -215,13 +215,13 @@ test('a same-run receipt secondary quota is the primary on both, and another run
     error_message: RATE, error_code: 'rate_limited',
     processing_config: { failure_stage: 'render', upstream_error_type: 'rate_limited', preserved_result_count: 0, studio_generation_status: 'failed' },
   })
-  assert.match(other.card.html, /请求太频繁，请稍后再试。/)
-  assert.doesNotMatch(other.card.html, /制作：|筛选：/)
-  assert.match(other.detail.html, /制作：/)
+  assert.match(other.card.html, /요청이 너무 많습니다\. 잠시 후 다시 시도해 주세요\./)
+  assert.doesNotMatch(other.card.html, /제작：|선별：/)
+  assert.match(other.detail.html, /제작：/)
   assert.doesNotMatch(other.detail.html, /筛选：/)
   for (const side of [other.card, other.detail]) {
     assert.doesNotMatch(side.html, /API Key 无效/)
-    assert.ok(labels(side.buttons).includes('重试'))
+    assert.ok(labels(side.buttons).includes('재시도'))
     assert.equal(labels(side.buttons).includes('去设置'), false)
   }
 })
@@ -237,7 +237,7 @@ test('a chosen connection failure without a stage does not borrow the analysis d
     error_message: error, error_code: 'connection',
     processing_config: { studio_generation_status: 'failed', preserved_result_count: 0 },
   }
-  const expected = { 0: '重试', 1: '重试', 2: '换模型重试' }
+  const expected = { 0: '재시도', 1: '재시도', 2: '다른 모델로 다시 시도' }
   for (const count of [0, 1, 2]) {
     const { card, detail } = pair(workspace, project, count)
     assert.deepEqual(cta(card.buttons), [expected[count]], 'list ' + count)
@@ -250,18 +250,18 @@ test('a chosen connection failure without a stage does not borrow the analysis d
     attempts: [{ sequence: 1, state: 'failed', run_id: 'run-1', causes: [{ code: 'connection', upstream: 'connection' }] }],
   }
   const withReceipt = pair(receiptWorkspace, project, 2)
-  assert.deepEqual(cta(withReceipt.card.buttons), ['换模型重试'])
-  assert.deepEqual(cta(withReceipt.detail.buttons), ['换模型重试'])
+  assert.deepEqual(cta(withReceipt.card.buttons), ['다른 모델로 다시 시도'])
+  assert.deepEqual(cta(withReceipt.detail.buttons), ['다른 모델로 다시 시도'])
   assert.equal(withReceipt.card.html.includes('下载：'), false)
   assert.equal(withReceipt.detail.html.includes('下载：'), false)
   const wrongRun = pair({
     ...workspace,
     attempts: [{ sequence: 1, state: 'failed', run_id: 'other-run', causes: [{ code: 'connection', stage: 'download', upstream: 'connection' }] }],
   }, project, 2)
-  assert.deepEqual(cta(wrongRun.card.buttons), ['换模型重试'])
-  assert.deepEqual(cta(wrongRun.detail.buttons), ['换模型重试'])
+  assert.deepEqual(cta(wrongRun.card.buttons), ['다른 모델로 다시 시도'])
+  assert.deepEqual(cta(wrongRun.detail.buttons), ['다른 모델로 다시 시도'])
   assert.equal(wrongRun.detail.html.includes('下载：'), false)
-  const download = '下载视频时网络超时或中断。请检查网络后重试，或换一个视频链接。'
+  const download = '동영상 다운로드가 시간 초과되었거나 네트워크가 끊겼습니다. 네트워크를 확인한 뒤 다시 시도하거나 다른 동영상 링크로 바꾸세요.'
   const explicit = pair({
     analysis: { status: 'failed', error: download, error_code: 'connection', failure_stage: 'screening', run_id: 'run-1' },
     generation: { auto_start: true, status: 'failed', error: download, error_code: 'connection', failure_stage: 'download' },
@@ -270,11 +270,11 @@ test('a chosen connection failure without a stage does not borrow the analysis d
     error_message: download, error_code: 'connection',
     processing_config: { failure_stage: 'download', studio_generation_status: 'failed', preserved_result_count: 0 },
   }, 2)
-  assert.match(explicit.card.html, /下载时网络中断了。/)
+  assert.match(explicit.card.html, /다운로드 중에 네트워크가 끊겼습니다\./)
   assert.doesNotMatch(explicit.card.html, /下载：/)
   assert.match(explicit.detail.html, /下载：/)
-  assert.deepEqual(cta(explicit.card.buttons), ['重试'])
-  assert.deepEqual(cta(explicit.detail.buttons), ['重试'])
+  assert.deepEqual(cta(explicit.card.buttons), ['재시도'])
+  assert.deepEqual(cta(explicit.detail.buttons), ['재시도'])
 })
 
 test('detail retry clicks in the same turn share one request', async () => {
@@ -286,7 +286,7 @@ test('detail retry clicks in the same turn share one request', async () => {
     generation: { auto_start: true, status: 'failed', error: '中断', error_code: 'service_restarted', failure_stage: 'render' },
     drafts: [], jobs: [], output_variants: [], attempts: [], events: [],
   }, {}, calls, async (...args) => { calls.push(args); await pending })
-  const retry = detail.buttons.find(button => button.children === '重试制作')
+  const retry = detail.buttons.find(button => button.children === '이번 제작을 다시 시도')
   const first = retry.onClick()
   const second = retry.onClick()
   release()

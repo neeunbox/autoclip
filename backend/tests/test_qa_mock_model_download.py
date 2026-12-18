@@ -60,7 +60,7 @@ def test_switch_log_says_qa_simulation(client, monkeypatch, caplog):
         res = http.post('/api/v1/whisper-models/download', json={'model': 'base'})
     assert res.status_code == 500 and res.json()['detail'] == sr.QA_MOCK_DOWNLOAD_DETAIL
     lines = [r.getMessage() for r in caplog.records if sr.QA_FAIL_MODEL_DOWNLOAD_ENV in r.getMessage()]
-    assert lines and all('QA 模拟' in line for line in lines), lines
+    assert lines and all('QA 시뮬레이션' in line for line in lines), lines
 
 
 def test_endpoint_docstring_is_kept():

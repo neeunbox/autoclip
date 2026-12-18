@@ -1,6 +1,6 @@
 """
-设置管理API端点
-为Desktop客户端提供设置管理功能
+설정 관리 API 엔드포인트
+Desktop 클라이언트용 설정 관리 기능 제공
 """
 
 import os
@@ -162,28 +162,28 @@ def put_ai_models(body: ModelSettingsUpdate):
 
 
 def check_desktop_mode(relaxed: bool = False):
-    """检查是否在Desktop模式
-    relaxed=True 时放宽限制，允许内测安装包/开发环境调用（返回告警但不阻断）。
+    """Desktop 모드인지 확인
+    relaxed=True이면 제한을 완화해 내부 테스트 설치 패키지/개발 환경의 호출을 허용한다(경고를 반환하되 차단하지 않음).
 
-    只有真正依赖桌面壳 / 本机文件系统的端点才需要它（数据目录迁移、备份恢复、导入导出、客户端配置同步）。
-    读写 settings.json、测试连接、查询当前提供商这类配置端点在 Docker / 本地脚本模式下同样有效：
-    settings.json 落在 `get_data_directory()`，API 进程与 Celery worker 都按 mtime 热重载。
-    以前这些端点也被拦成 400，Docker 用户只能改 .env（issue #100）。
+    데스크톱 셸 / 로컬 파일 시스템에 실제로 의존하는 엔드포인트만 필요로 한다(데이터 디렉터리 이전, 백업 복원, 가져오기·내보내기, 클라이언트 설정 동기화).
+    settings.json 읽기·쓰기, 연결 테스트, 현재 제공자 조회 같은 설정 엔드포인트는 Docker / 로컬 스크립트 모드에서도 똑같이 유효하다:
+    settings.json 파일은 `get_data_directory()`에 있고, API 프로세스와 Celery worker 모두 mtime 기준으로 핫 리로드한다.
+    예전에는 이 엔드포인트들도 400으로 차단되어 Docker 사용자는 .env만 수정할 수 있었다(issue #100).
     """
     if not is_desktop_mode():
         if relaxed:
             return False
-        raise HTTPException(status_code=400, detail="此端点仅在Desktop模式下可用")
+        raise HTTPException(status_code=400, detail="이 엔드포인트는 Desktop 모드에서만 사용할 수 있습니다")
 
 
 def _effective_llm_settings() -> Dict[str, Any]:
-    """LLM 管理器实际生效的 provider / model / base_url（settings.json 优先，其次环境变量）。
-    取不到时返回空 dict，调用方回退到默认值。"""
+    """LLM 매니저에 실제로 적용되는 provider / model / base_url(settings.json 우선, 그다음 환경 변수).
+    가져오지 못하면 빈 dict를 반환하고, 호출자는 기본값으로 되돌아간다."""
     try:
         from backend.core.llm_manager import get_llm_manager
         return get_llm_manager().get_current_provider_info()
     except Exception as e:  # noqa: BLE001
-        logger.debug("读取 LLM 管理器状态失败，设置页使用默认值: %s", sanitize_exception_text(type(e).__name__))
+        logger.debug("LLM 매니저 상태 읽기 실패, 설정 페이지는 기본값 사용: %s", sanitize_exception_text(type(e).__name__))
         return {}
 
 
@@ -305,7 +305,7 @@ def _load_raw_settings() -> DesktopSettings:
 
     config = get_desktop_config()
     settings_file = config.paths.data_dir / "settings.json"
-    logger.debug("设置文件存在: %s", settings_file.exists())
+    logger.debug("설정 파일 존재: %s", settings_file.exists())
 
     if settings_file.exists():
         try:
@@ -326,7 +326,7 @@ def _load_raw_settings() -> DesktopSettings:
                 unsealed_doc = saved_settings
             return DesktopSettings(**unsealed_doc)
         except Exception as e:
-            logger.warning("读取设置文件失败，回退到默认配置: %s", sanitize_exception_text(type(e).__name__))
+            logger.warning("설정 파일 읽기 실패, 기본 설정으로 되돌림: %s", sanitize_exception_text(type(e).__name__))
 
     effective = _effective_llm_settings()
     paths = PathSettings(
@@ -388,24 +388,24 @@ def _load_raw_settings() -> DesktopSettings:
 
 @router.get("/", response_model=DesktopSettings)
 async def get_settings():
-    """获取所有设置（API Key 统一脱敏，永不返回明文密钥）"""
+    """모든 설정 가져오기(API Key는 일괄 마스킹하며 평문 키는 절대 반환하지 않음)"""
     try:
         return _mask_settings_keys(_load_raw_settings())
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"获取设置失败: {sanitize_exception_text(e)}")
+        raise HTTPException(status_code=500, detail=f"설정 조회 실패: {sanitize_exception_text(e)}")
 
 
 @router.post("/paths/data-directory", response_model=Dict[str, Any])
 def update_data_directory(
     payload: Optional[UpdateDataDirRequest] = Body(default=None),
-    new_path: Optional[str] = Query(default=None, description="新的数据目录路径（兼容旧查询参数）"),
-    migrate_data: bool = Query(default=True, description="是否迁移旧目录数据（兼容旧查询参数）"),
+    new_path: Optional[str] = Query(default=None, description="새 데이터 디렉터리 경로(기존 쿼리 파라미터 호환)"),
+    migrate_data: bool = Query(default=True, description="기존 디렉터리 데이터 이전 여부(기존 쿼리 파라미터 호환)"),
 ):
-    """更新数据目录（可选迁移数据）。同时兼容 JSON Body 与查询参数调用。"""
+    """데이터 디렉터리 업데이트(데이터 이전은 선택). JSON Body와 쿼리 파라미터 호출을 모두 지원한다."""
     target_path = payload.new_data_directory if payload is not None else new_path
     migrate = payload.migrate if payload is not None else migrate_data
     if not target_path or not target_path.strip():
-        raise HTTPException(status_code=422, detail="缺少目标数据目录路径 (new_data_directory / new_path)")
+        raise HTTPException(status_code=422, detail="대상 데이터 디렉터리 경로가 없습니다 (new_data_directory / new_path)")
 
     is_desktop = check_desktop_mode(relaxed=True)
     try:
@@ -418,22 +418,22 @@ def update_data_directory(
             "database_url": config.paths.database_url,
         }
         resp = {
-            "message": "数据目录更新成功",
+            "message": "데이터 디렉터리 업데이트 성공",
             "new_path": str(config.paths.data_dir),
             "result": result,
             "paths": paths,
         }
         if not is_desktop:
-            resp["warning"] = "当前非Desktop模式，但已更新路径配置"
+            resp["warning"] = "현재 Desktop 모드가 아니지만 경로 설정은 업데이트되었습니다"
         return resp
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"更新数据目录失败: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"데이터 디렉터리 업데이트 실패: {str(e)}")
 
 @router.get("/paths/data-directory")
 async def get_data_directory_info():
-    """获取数据目录信息"""
+    """데이터 디렉터리 정보 가져오기"""
     check_desktop_mode()
     
     try:
@@ -442,46 +442,23 @@ async def get_data_directory_info():
         return get_data_dir_info()
         
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"获取数据目录信息失败: {str(e)}")
-
-@router.delete("/")
-async def clear_settings(
-    config: DesktopConfig = Depends(get_desktop_config)
-):
-    """清除所有设置"""
-    try:
-        # 重置配置为默认值
-        config.dashscope_api_key = ""
-        config.openai_api_key = ""
-        config.gemini_api_key = ""
-        config.siliconflow_api_key = ""
-        config.jimeng_access_key = ""
-        config.jimeng_secret_key = ""
-        
-        # 保存配置
-        save_desktop_config(config)
-        
-        return {"message": "设置已清除", "success": True}
-        
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"清除设置失败: {str(e)}")
-
+        raise HTTPException(status_code=500, detail=f"데이터 디렉터리 정보 조회 실패: {str(e)}")
 
 @router.put("/", response_model=Dict[str, Any])
 async def update_settings(settings: DesktopSettings):
-    """更新设置（传入掩码占位值时自动保留已存真实 API Key）"""
+    """설정 업데이트(마스킹 자리표시 값이 전달되면 저장된 실제 API Key를 자동으로 유지)"""
     try:
         existing = _load_raw_settings()
         settings = _merge_preserved_api_keys(settings, existing)
         config = get_desktop_config()
         
-        # 更新配置
+        # 설정 업데이트
         config.debug_mode = settings.basic.debug_mode
         config.host = settings.service.host
         config.port = settings.service.port
         config.max_memory_usage = settings.service.max_memory_usage
         
-        # 更新API设置
+        # API 설정 업데이트
         config.dashscope_api_key = settings.api.api_keys.dashscope
         config.openai_api_key = settings.api.api_keys.openai
         config.gemini_api_key = settings.api.api_keys.gemini
@@ -490,16 +467,16 @@ async def update_settings(settings: DesktopSettings):
         config.max_tokens = settings.api.api_max_tokens
         config.timeout = settings.api.api_timeout
         
-        # 更新处理设置
+        # 처리 설정 업데이트
         config.chunk_size = settings.processing.processing_chunk_size
         config.min_score_threshold = settings.processing.processing_min_score
         config.max_clips_per_collection = settings.processing.processing_max_clips
         config.max_retries = settings.processing.processing_max_retries
         
-        # 更新日志设置
+        # 로그 설정 업데이트
         config.log_level = settings.logs.log_level
         
-        # 保存设置到文件（API Key 加密落盘，权限 0600；若原盘密文因暂时无法解封而读空且本次未填新值，则原样保留原密文）
+        # 설정을 파일에 저장(API Key는 암호화해 디스크에 기록하며 권한은 0600. 기존 디스크의 암호문을 일시적으로 복호화할 수 없어 빈 값으로 읽혔고 이번에 새 값도 입력하지 않았다면 기존 암호문을 그대로 유지)
         settings_file = config.paths.data_dir / "settings.json"
         disk_sealed = _raw_disk_sealed_api_keys(settings_file)
         preserved_unreadable = {
@@ -517,30 +494,30 @@ async def update_settings(settings: DesktopSettings):
             ),
         )
 
-        # 让本进程的 LLM 管理器立刻切到新 provider / base_url / 模型（worker 进程靠 mtime 自动重载）
+        # 이 프로세스의 LLM 매니저를 새 provider / base_url / 모델로 즉시 전환(worker 프로세스는 mtime으로 자동 리로드)
         try:
             from backend.core.llm_manager import get_llm_manager
             get_llm_manager()._reload_if_settings_changed()
         except Exception as e:  # noqa: BLE001
-            logger.warning("刷新 LLM 管理器失败（下次调用时会自动重载）: %s", sanitize_exception_text(type(e).__name__))
+            logger.warning("LLM 매니저 새로고침 실패(다음 호출 때 자동으로 다시 로드됨): %s", sanitize_exception_text(type(e).__name__))
         
-        # 重要：保存主配置文件，确保API key等关键配置被持久化
+        # 중요: 메인 설정 파일을 저장해 API key 등 핵심 설정이 영속적으로 보존되게 한다
         from backend.core.desktop_config import save_desktop_config
         if not save_desktop_config(config):
-            raise HTTPException(status_code=500, detail="保存主配置文件失败")
+            raise HTTPException(status_code=500, detail="메인 설정 파일 저장 실패")
         
-        return {"message": "设置更新成功", "settings_file": str(settings_file)}
+        return {"message": "설정 업데이트 성공", "settings_file": str(settings_file)}
         
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"更新设置失败: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"설정 업데이트 실패: {str(e)}")
 
 
 @router.get("/current-provider")
 async def get_current_provider():
-    """获取当前提供商信息"""
+    """현재 제공자 정보 가져오기"""
     try:
-        # 以 LLM 管理器的实际状态为准（它读的就是设置页保存的 settings.json），
-        # 而不是固定返回 dashscope——那会让设置页每次打开都"跳回"通义千问。
+        # LLM 매니저의 실제 상태를 기준으로 한다(설정 페이지에서 저장한 settings.json을 읽기 때문),
+        # dashscope를 고정으로 반환하지 않는다. 그러면 설정 페이지를 열 때마다 "되돌아가" 통의천문(通义千问)이 선택되어 버린다.
         from backend.core.llm_manager import get_llm_manager
         info = get_llm_manager().get_current_provider_info()
         display_name = info.get("display_name") or info.get("provider") or "阿里通义千问"
@@ -549,7 +526,7 @@ async def get_current_provider():
             "model": info.get("model") or "qwen-plus",
             "available": bool(info.get("available")),
             "display_name": display_name,
-            "description": f"{display_name} 模型服务",
+            "description": f"{display_name} 모델 서비스",
         }
         if info.get("base_url"):
             provider_info["base_url"] = info["base_url"]
@@ -557,4 +534,4 @@ async def get_current_provider():
         return provider_info
         
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"获取当前提供商信息失败: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"현재 제공자 정보 조회 실패: {str(e)}")

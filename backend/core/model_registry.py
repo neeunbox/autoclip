@@ -640,7 +640,7 @@ async def _discover_from_provider(connection, refresh=False):
                 'source': 'catalog',
                 'preview': True,
                 'updated_at': data.get('metadata', {}).get('updated_at'),
-                'warning': '公开目录预览，登录 ChatGPT 订阅后确认账号可用模型。',
+                'warning': '공개 목록 미리보기임. ChatGPT 구독으로 로그인한 뒤 계정에서 쓸 수 있는 모델을 확인하세요.',
             }
         scope = _scope(connection)
         cached = _read().get(scope)
@@ -651,14 +651,14 @@ async def _discover_from_provider(connection, refresh=False):
         except Exception:  # noqa: BLE001
             if cached:
                 models = cached['models'] if cached.get('capability_version') == _CAPABILITY_VERSION else _upgrade_cached_models(connection, cached)
-                return {**cached, 'models': models, 'capability_version': _CAPABILITY_VERSION, 'source': 'cache', 'warning': '模型列表刷新失败，正在使用上次成功的列表'}
+                return {**cached, 'models': models, 'capability_version': _CAPABILITY_VERSION, 'source': 'cache', 'warning': '모델 목록을 새로고치지 못해 마지막으로 성공한 목록을 사용 중입니다'}
             fallback = list(model_catalog.CURATED_MODELS.get(connection.provider, []))
             return {
                 'models': _records(connection, fallback, _read()),
                 'source': 'catalog',
                 'updated_at': None,
                 'preview': True,
-                'warning': '账号模型列表获取失败，当前为参考目录；请检查连接后刷新。',
+                'warning': '계정 모델 목록을 가져오지 못해 지금은 참고 목록임. 연결을 확인한 뒤 새로고침하세요.',
             }
         cap = 'multimodal' if getattr(connection, 'supports_vision', None) is True else 'text'
         raw_siwc = [
@@ -691,7 +691,7 @@ async def _discover_from_provider(connection, refresh=False):
                    if name not in image_catalog.RETIRED.get(connection.provider, set())]
             updated_at = data.get('metadata', {}).get('updated_at')
         return {'models': _records(connection, raw, _read()), 'source': 'catalog', 'preview': True, 'updated_at': updated_at,
-                'warning': '公开目录预览，填写 API Key 后确认账号可用模型。' + (' 当前展示缓存目录。' if public and public.get('stale') else '')}
+                'warning': ('공개 카탈로그 미리보기이며 캐시된 카탈로그를 표시 중입니다. API 키를 입력하면 계정에서 쓸 수 있는 모델을 확인합니다.' if public and public.get('stale') else '공개 카탈로그 미리보기입니다. API 키를 입력하면 계정에서 쓸 수 있는 모델을 확인합니다.')}
     scope = _scope(connection)
     cached = _read().get(scope)
     if cached and cached.get('capability_version') == _CAPABILITY_VERSION and not refresh and time.time() - cached.get('updated_at', 0) < 300:
@@ -761,10 +761,10 @@ async def _discover_from_provider(connection, refresh=False):
     if isinstance(raw, BaseException):
         if cached:
             models = cached['models'] if cached.get('capability_version') == _CAPABILITY_VERSION else _upgrade_cached_models(connection, cached)
-            return {**cached, 'models': models, 'capability_version': _CAPABILITY_VERSION, 'source': 'cache', 'warning': '模型列表刷新失败，正在使用上次成功的列表'}
+            return {**cached, 'models': models, 'capability_version': _CAPABILITY_VERSION, 'source': 'cache', 'warning': '모델 목록을 새로고치지 못해 마지막으로 성공한 목록을 사용 중입니다'}
         fallback = public['models'] if public else model_catalog.CURATED_MODELS.get(connection.provider, []) + image_catalog.MODELS.get(connection.provider, []) + asr_catalog.MODELS.get(connection.provider, [])
         return {'models': _records(connection, fallback, _read()), 'source': 'catalog', 'updated_at': None,
-                'preview': True, 'warning': '账号模型列表获取失败，当前为参考目录；请检查密钥后刷新。'}
+                'preview': True, 'warning': '계정 모델 목록을 가져오지 못해 참고용 카탈로그를 표시 중입니다. 키를 확인한 뒤 새로고침하세요.'}
     if connection.provider == 'dashscope':
         # The OpenAI-compatible /models endpoint omits native ASR. The three adapted
         # sync models still transcribe, so they stay selectable. Unadapted ASR stays a preview.

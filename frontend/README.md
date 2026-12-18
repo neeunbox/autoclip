@@ -1,163 +1,163 @@
 # Auto Clips Frontend
 
-基于 React + TypeScript + Vite + Ant Design 的视频自动切片前端应用。
+React + TypeScript + Vite + Ant Design 기반 영상 자동 클립 프런트엔드 앱입니다.
 
-## 功能特性
+## 기능
 
-### 🎯 核心功能
-- **视频上传**: 支持拖拽上传视频文件和字幕文件
-- **智能处理**: AI 自动提取视频精彩片段
-- **片段管理**: 查看、编辑、下载视频片段
-- **合集创建**: AI 推荐合集 + 手动创建合集
-- **实时监控**: 处理进度实时反馈
+### 🎯 핵심 기능
+- **영상 업로드**: 영상 파일과 자막 파일을 끌어다 놓아 업로드
+- **스마트 처리**: AI가 영상의 하이라이트 구간을 자동 추출
+- **클립 관리**: 영상 클립 보기, 편집, 다운로드
+- **모음집 만들기**: AI 추천 모음집 + 직접 모음집 만들기
+- **실시간 모니터링**: 처리 진행 상황 실시간 표시
 
-### 🎨 用户界面
-- **现代化设计**: 基于 Ant Design 组件库
-- **响应式布局**: 支持桌面和移动端
-- **直观操作**: 拖拽排序、一键下载
-- **状态反馈**: 清晰的处理状态和进度显示
+### 🎨 사용자 인터페이스
+- **현대적 디자인**: Ant Design 컴포넌트 라이브러리 기반
+- **반응형 레이아웃**: 데스크톱과 모바일 지원
+- **직관적 조작**: 끌어서 정렬, 한 번에 다운로드
+- **상태 표시**: 처리 상태와 진행률을 명확하게 표시
 
-## 技术栈
+## 기술 스택
 
-- **前端框架**: React 18 + TypeScript
-- **构建工具**: Vite
-- **UI 组件**: Ant Design
-- **状态管理**: Zustand
-- **路由**: React Router DOM
-- **HTTP 客户端**: Axios
-- **拖拽功能**: React Beautiful DnD
-- **视频播放**: React Player
-- **文件上传**: React Dropzone
+- **프런트엔드 프레임워크**: React 18 + TypeScript
+- **빌드 도구**: Vite
+- **UI 컴포넌트**: Ant Design
+- **상태 관리**: Zustand
+- **라우팅**: React Router DOM
+- **HTTP 클라이언트**: Axios
+- **끌어 놓기**: React Beautiful DnD
+- **영상 재생**: React Player
+- **파일 업로드**: React Dropzone
 
-## 快速开始
+## 빠른 시작
 
-### 环境要求
+### 요구 사항
 - Node.js >= 16
-- npm 或 yarn
+- npm 또는 yarn
 
-### 安装依赖
+### 의존성 설치
 ```bash
 npm install
-# 或
+# 또는
 yarn install
 ```
 
-### 启动开发服务器
+### 개발 서버 실행
 ```bash
 npm run dev
-# 或
+# 또는
 yarn dev
 ```
 
-访问 http://localhost:3000
+http://localhost:3000 에 접속
 
-### 构建生产版本
+### 프로덕션 빌드
 ```bash
 npm run build
-# 或
+# 또는
 yarn build
 ```
 
-## 项目结构
+## 프로젝트 구조
 
 ```
 frontend/
-├── public/                 # 静态资源
+├── public/                 # 정적 리소스
 ├── src/
-│   ├── components/         # 可复用组件
-│   │   ├── Header.tsx      # 页面头部
-│   │   ├── FileUpload.tsx  # 文件上传组件
-│   │   └── ProjectCard.tsx # 项目卡片
-│   ├── pages/              # 页面组件
-│   │   ├── HomePage.tsx    # 项目首页
-│   │   └── ProjectDetailPage.tsx # 项目详情页
-│   ├── services/           # API 服务
-│   │   └── api.ts          # API 接口定义
-│   ├── store/              # 状态管理
-│   │   └── useProjectStore.ts # 项目状态
-│   ├── App.tsx             # 应用主组件
-│   ├── main.tsx            # 应用入口
-│   └── index.css           # 全局样式
+│   ├── components/         # 재사용 컴포넌트
+│   │   ├── Header.tsx      # 페이지 머리글
+│   │   ├── FileUpload.tsx  # 파일 업로드 컴포넌트
+│   │   └── ProjectCard.tsx # 프로젝트 카드
+│   ├── pages/              # 페이지 컴포넌트
+│   │   ├── HomePage.tsx    # 프로젝트 홈
+│   │   └── ProjectDetailPage.tsx # 프로젝트 상세 페이지
+│   ├── services/           # API 서비스
+│   │   └── api.ts          # API 인터페이스 정의
+│   ├── store/              # 상태 관리
+│   │   └── useProjectStore.ts # 프로젝트 상태
+│   ├── App.tsx             # 앱 메인 컴포넌트
+│   ├── main.tsx            # 앱 진입점
+│   └── index.css           # 전역 스타일
 ├── package.json
-├── vite.config.ts          # Vite 配置
-├── tsconfig.json           # TypeScript 配置
+├── vite.config.ts          # Vite 설정
+├── tsconfig.json           # TypeScript 설정
 └── README.md
 ```
 
-## 页面说明
+## 페이지 설명
 
-### 项目首页 (`/`)
-- 项目列表展示
-- 搜索和筛选功能
-- 新建项目（文件上传）
-- 项目状态监控
+### 프로젝트 홈 (`/`)
+- 프로젝트 목록 표시
+- 검색과 필터
+- 새 프로젝트(파일 업로드)
+- 프로젝트 상태 모니터링
 
-### 项目详情页 (`/project/:id`)
-- 项目信息和处理状态
-- 视频片段管理
-- AI 合集展示
-- 手动创建合集
-- 下载和导出功能
+### 프로젝트 상세 페이지 (`/project/:id`)
+- 프로젝트 정보와 처리 상태
+- 영상 클립 관리
+- AI 모음집 표시
+- 직접 모음집 만들기
+- 다운로드와 내보내기
 
-## 组件说明
+## 컴포넌트 설명
 
 ### FileUpload
-- 支持拖拽和点击上传
-- 文件类型验证
-- 上传进度显示
-- 自动创建项目
+- 끌어 놓기와 클릭 업로드 지원
+- 파일 형식 검사
+- 업로드 진행률 표시
+- 프로젝트 자동 생성
 
 ### ProjectCard
-- 项目信息展示
-- 状态指示器
-- 快捷操作按钮
-- 进度条显示
+- 프로젝트 정보 표시
+- 상태 표시기
+- 빠른 작업 버튼
+- 진행률 막대 표시
 
-## API 接口
+## API 인터페이스
 
-前端通过 `/api` 代理与后端通信，主要接口包括：
+프런트엔드는 `/api` 프록시로 백엔드와 통신하며, 주요 인터페이스는 다음과 같습니다.
 
-- `GET /api/projects` - 获取项目列表
-- `POST /api/projects` - 创建新项目
-- `GET /api/projects/:id` - 获取项目详情
-- `POST /api/projects/:id/upload` - 上传文件
-- `POST /api/projects/:id/process` - 开始处理
-- `GET /api/projects/:id/status` - 获取处理状态
-- `PUT /api/projects/:id/clips/:clipId` - 更新片段
-- `PUT /api/projects/:id/collections/:collectionId` - 更新合集
-- `GET /api/projects/:id/download` - 下载视频
+- `GET /api/projects` - 프로젝트 목록 가져오기
+- `POST /api/projects` - 새 프로젝트 만들기
+- `GET /api/projects/:id` - 프로젝트 상세 가져오기
+- `POST /api/projects/:id/upload` - 파일 업로드
+- `POST /api/projects/:id/process` - 처리 시작
+- `GET /api/projects/:id/status` - 처리 상태 가져오기
+- `PUT /api/projects/:id/clips/:clipId` - 클립 수정
+- `PUT /api/projects/:id/collections/:collectionId` - 모음집 수정
+- `GET /api/projects/:id/download` - 영상 다운로드
 
-## 开发说明
+## 개발 설명
 
-### 状态管理
-使用 Zustand 进行轻量级状态管理，主要管理：
-- 项目列表和当前项目
-- 视频片段和合集数据
-- 加载状态和错误信息
+### 상태 관리
+Zustand로 가볍게 상태를 관리하며, 주로 다음을 관리합니다.
+- 프로젝트 목록과 현재 프로젝트
+- 영상 클립과 모음집 데이터
+- 로딩 상태와 오류 정보
 
-### 样式规范
-- 使用 Ant Design 主题色彩
-- 响应式设计，支持移动端
-- 统一的间距和圆角规范
-- 自定义滚动条和悬停效果
+### 스타일 규칙
+- Ant Design 테마 색상 사용
+- 반응형 디자인, 모바일 지원
+- 통일된 간격과 모서리 둥글기 규칙
+- 사용자 정의 스크롤바와 호버 효과
 
-### 类型定义
-所有数据结构都有完整的 TypeScript 类型定义，确保类型安全。
+### 타입 정의
+모든 데이터 구조에 TypeScript 타입 정의가 있어 타입 안전성을 보장합니다.
 
-## 部署说明
+## 배포 설명
 
-### 开发环境
+### 개발 환경
 ```bash
 npm run dev
 ```
 
-### 生产环境
+### 프로덕션 환경
 ```bash
 npm run build
 npm run preview
 ```
 
-### Docker 部署
+### Docker 배포
 ```dockerfile
 FROM node:16-alpine
 WORKDIR /app
@@ -169,35 +169,35 @@ EXPOSE 3000
 CMD ["npm", "run", "preview"]
 ```
 
-## 后续优化
+## 향후 개선
 
-### 功能增强
-- [ ] 视频在线编辑
-- [ ] 批量操作
-- [ ] 导出多种格式
-- [ ] 用户权限管理
-- [ ] 云端存储集成
+### 기능 강화
+- [ ] 온라인 영상 편집
+- [ ] 일괄 작업
+- [ ] 여러 형식으로 내보내기
+- [ ] 사용자 권한 관리
+- [ ] 클라우드 저장소 연동
 
-### 性能优化
-- [ ] 虚拟滚动
-- [ ] 图片懒加载
-- [ ] 代码分割
-- [ ] 缓存策略
+### 성능 최적화
+- [ ] 가상 스크롤
+- [ ] 이미지 지연 로딩
+- [ ] 코드 분할
+- [ ] 캐시 전략
 
-### 用户体验
-- [ ] 快捷键支持
-- [ ] 主题切换
-- [ ] 国际化
-- [ ] 无障碍访问
+### 사용자 경험
+- [ ] 단축키 지원
+- [ ] 테마 전환
+- [ ] 다국어 지원
+- [ ] 접근성
 
-## 贡献指南
+## 기여 안내
 
-1. Fork 项目
-2. 创建功能分支
-3. 提交更改
-4. 推送到分支
-5. 创建 Pull Request
+1. 프로젝트 Fork
+2. 기능 브랜치 만들기
+3. 변경 사항 커밋
+4. 브랜치에 푸시
+5. Pull Request 만들기
 
-## 许可证
+## 라이선스
 
-MIT License
+MIT License

@@ -3,7 +3,7 @@
 (function (global) {
   'use strict';
 
-  var HOST_ROLE = /主持|host|interviewer|司会|mc/i;
+  var HOST_ROLE = /主持|host|interviewer|司会|진행자|사회자|mc/i;
   var LABELS = {
     zh: {
       guest: '本段嘉宾 ',
@@ -25,6 +25,13 @@
       source: '出典：',
       excerpt: '抜粋・編集済み',
       translated: 'AI補助字幕編集'
+    },
+    ko: {
+      guest: '게스트: ',
+      host: '진행자: ',
+      source: '출처: ',
+      excerpt: '발췌·편집본',
+      translated: 'AI 보조 번역 자막'
     },
     fa: {
       guest: 'مهمان: ',

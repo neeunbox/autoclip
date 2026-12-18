@@ -2289,7 +2289,7 @@ def test_i424_lock_timeout_notice_in_all_8_locales():
         assert isinstance(value, str) and value.strip(), lang
         if lang == 'zh-TW':
             assert value != key and '进程' not in value, lang
-        elif lang != 'zh':
+        elif lang not in ('zh', 'ko'):
             assert value != key and '进程' not in value and '原素材已保留' not in value, lang  # translated, not the Chinese
     ts = (ROOT / 'frontend/src/utils/llmFailure.ts').read_text(encoding='utf-8')
     assert key in ts and "STORE_LOCK_TIMEOUT = 'store_lock_timeout'" in ts
@@ -2832,7 +2832,7 @@ _INVALID_SITES = {
         '模型未返回成片方案',
     ),
     'backend/services/studio/subtitle_promo.py': ('推广方案格式无效', '推广方案引用了无效片段', '推广文案为空'),
-    'backend/utils/llm_client.py': ('无法从响应中解析出有效的JSON',),
+    'backend/utils/llm_client.py': ('응답에서 올바른 JSON 을 파싱할 수 없음',),
 }
 
 

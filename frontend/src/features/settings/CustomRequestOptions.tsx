@@ -5,7 +5,7 @@ import { Btn, Dialog, Icon, Row } from '../../ui'
 import { headerEntriesText, parseHeaderEntries, requestOptionsIssue, type CustomRequestDraft, type HeaderEntry, type ReasoningEffort } from './requestOptions'
 
 const EFFORTS: ReasoningEffort[] = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh']
-const LABELS = { none: '不推理', minimal: '最小', low: '低', medium: '中', high: '高', xhigh: '极高' }
+const LABELS = { none: '추론 없음', minimal: '최소', low: '低', medium: '中', high: '높음', xhigh: '매우 높음' }
 const COMMON_HEADERS = ['User-Agent', 'X-Client-Name', 'X-Title']
 type Props = { value: CustomRequestDraft; onEdit: (patch: Partial<CustomRequestDraft>) => void }
 const headerText = (value: CustomRequestDraft) => value._http_headers_text ?? (value.http_headers ? JSON.stringify(value.http_headers) : '')
@@ -16,29 +16,29 @@ export default function CustomRequestOptions({ value, onEdit }: Props) {
   const issue = requestOptionsIssue(value)
   return <div className="ac-custom-request-options">
     <div className="ac-request-launcher">
-      <Btn size="sm" onClick={() => setOpen(true)}>{t('高级请求设置')}</Btn>
-      <span className="ac-request-summary">{value.has_http_headers && !headerText(value).trim() ? t('保留已保存的请求头') : t('请求头、推理强度与附加参数')}</span>
+      <Btn size="sm" onClick={() => setOpen(true)}>{t('고급 요청 설정')}</Btn>
+      <span className="ac-request-summary">{value.has_http_headers && !headerText(value).trim() ? t('저장된 요청 헤더 유지') : t('헤더, 추론 강도 및 추가 매개변수')}</span>
     </div>
-    {issue && <p className="ac-note ac-note--error" role="alert">{t('自定义请求设置无效，请检查 JSON 和保留字段。')}</p>}
-    {open && <Dialog open onClose={() => setOpen(false)} className="ac-request-dialog" title={t('高级请求设置')}
+    {issue && <p className="ac-note ac-note--error" role="alert">{t('요청 설정이 잘못되었습니다. JSON과 예약 필드를 확인하세요.')}</p>}
+    {open && <Dialog open onClose={() => setOpen(false)} className="ac-request-dialog" title={t('고급 요청 설정')}
       footer={<Btn size="sm" variant="cta" onClick={() => setOpen(false)}>{t('完成')}</Btn>}>
-      <Btn className="ac-request-close" size="sm" variant="text" onClick={() => setOpen(false)}>{t('关闭')}</Btn>
+      <Btn className="ac-request-close" size="sm" variant="text" onClick={() => setOpen(false)}>{t('닫기')}</Btn>
       <HeaderEditor value={value} onEdit={onEdit} />
       <div className="ac-request-generation">
-        <Row wide stack label={t('推理强度')} hint={t('默认不发送 reasoning_effort；支持的取值由服务商决定。')}>
-          <select className="ac-input" aria-label={t('推理强度')} value={value.reasoning_effort || ''}
+        <Row wide stack label={t('추론 강도')} hint={t('기본적으로 reasoning_effort는 전송되지 않습니다. 지원되는 값은 공급자에 따라 다릅니다.')}>
+          <select className="ac-input" aria-label={t('추론 강도')} value={value.reasoning_effort || ''}
             onChange={e => onEdit({ reasoning_effort: (e.target.value || null) as ReasoningEffort | null })}>
-            <option value="">{t('服务商默认')}</option>
+            <option value="">{t('공급자 기본값')}</option>
             {EFFORTS.map(effort => <option key={effort} value={effort}>{t(LABELS[effort])}</option>)}
           </select>
         </Row>
-        <Row wide stack label={t('附加请求参数（JSON）')} hint={t('填写服务商支持的 JSON 对象；不能覆盖模型、消息、流式设置或 token 上限。')}>
-          <textarea className="ac-input ac-textarea ac-input--mono" aria-label={t('附加请求参数（JSON）')}
+        <Row wide stack label={t('추가 요청 매개변수(JSON)')} hint={t('공급자가 지원하는 JSON 객체를 입력하세요. 모델, 메시지, 스트리밍 설정 및 토큰 한도는 덮어쓸 수 없습니다.')}>
+          <textarea className="ac-input ac-textarea ac-input--mono" aria-label={t('추가 요청 매개변수(JSON)')}
             value={value._extra_body_text ?? (Object.keys(value.extra_body || {}).length ? JSON.stringify(value.extra_body) : '')}
             placeholder='{"thinking": {"type": "enabled"}}'
             onChange={e => onEdit({ _extra_body_text: e.target.value })} />
         </Row>
-        {issue === 'body' && <p className="ac-note ac-note--error" role="alert">{t('自定义请求设置无效，请检查 JSON 和保留字段。')}</p>}
+        {issue === 'body' && <p className="ac-note ac-note--error" role="alert">{t('요청 설정이 잘못되었습니다. JSON과 예약 필드를 확인하세요.')}</p>}
       </div>
     </Dialog>}
   </div>
@@ -84,53 +84,53 @@ export function HeaderEditor({ value, onEdit }: Props) {
     if (!copyable) return
     try {
       await navigator.clipboard.writeText(headerEntriesText(parseHeaderEntries(text)))
-      setFeedback(t('已复制请求头 JSON'))
-    } catch { setFeedback(t('无法复制，请检查浏览器剪贴板权限。')) }
+      setFeedback(t('헤더 JSON을 복사했습니다'))
+    } catch { setFeedback(t('복사할 수 없습니다. 브라우저 클립보드 권한을 확인하세요.')) }
   }
   const clear = () => { setRows([]); setFeedback(''); onEdit({ _http_headers_text: '{}' }) }
 
-  return <section className="ac-request-headers" aria-label={t('请求头')}>
+  return <section className="ac-request-headers" aria-label={t('요청 헤더')}>
     <div className="ac-request-toolbar">
-      <h4>{t('请求头')}</h4>
+      <h4>{t('요청 헤더')}</h4>
       <div className="ac-request-actions">
-        <Select className="ac-request-common" popupClassName="ac-request-common-menu" aria-label={t('添加常用请求头')} value={null} placeholder={t('添加常用请求头')}
+        <Select className="ac-request-common" popupClassName="ac-request-common-menu" aria-label={t('자주 쓰는 헤더 추가')} value={null} placeholder={t('자주 쓰는 헤더 추가')}
           options={COMMON_HEADERS.map(name => ({ value: name, label: name, disabled: names.has(name.toLowerCase()) }))}
           onChange={(name: string) => { if (!names.has(name.toLowerCase())) update([...rows, row({ name, value: '' })]) }} />
-        <Btn size="sm" variant="text" onClick={() => { setImporting(!importing); setImportText('') }}>{t('导入 JSON')}</Btn>
+        <Btn size="sm" variant="text" onClick={() => { setImporting(!importing); setImportText('') }}>{t('JSON 가져오기')}</Btn>
         <Btn size="sm" variant="text" disabled={!copyable} onClick={() => void copy()}
-          title={t('复制仅包含本次填写的请求头，不包含已保存的秘密值。')}>
+          title={t('이번에 입력한 헤더만 복사하며 저장된 비밀 값은 포함하지 않습니다.')}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V4H4v12h4" /></svg>
-          {t('复制请求头 JSON')}
+          {t('헤더 JSON 복사')}
         </Btn>
       </div>
     </div>
     {value.has_http_headers && <div className="ac-request-saved">
-      <p>{t('已保存的请求头不会回传；新填写内容会替换整组请求头。')}</p>
-      <Btn size="sm" variant="text" onClick={clear}>{t('清空 HTTP Headers')}</Btn>
+      <p>{t('저장된 헤더는 반환되지 않습니다. 새 입력은 저장된 전체 헤더를 바꿉니다.')}</p>
+      <Btn size="sm" variant="text" onClick={clear}>{t('HTTP 헤더 삭제')}</Btn>
     </div>}
     {importing && <div className="ac-request-import">
       <Input.Password aria-label={t('HTTP Headers（JSON）')} autoComplete="new-password" value={importText}
         placeholder='{"X-Client-Name": "AutoClip"}' status={importText && importInvalid ? 'error' : undefined}
         onChange={e => setImportText(e.target.value)} />
       <div className="ac-request-import-actions">
-        <Btn size="sm" variant="text" onClick={() => { setImporting(false); setImportText('') }}>{t('取消导入')}</Btn>
-        <Btn size="sm" disabled={importInvalid} onClick={importHeaders}>{t('导入并替换')}</Btn>
+        <Btn size="sm" variant="text" onClick={() => { setImporting(false); setImportText('') }}>{t('가져오기 취소')}</Btn>
+        <Btn size="sm" disabled={importInvalid} onClick={importHeaders}>{t('가져와서 바꾸기')}</Btn>
       </div>
-      {importText && importInvalid && <p className="ac-note ac-note--error" role="alert">{t('请求头格式无效：请填写不重复的名称和字符串值。')}</p>}
+      {importText && importInvalid && <p className="ac-note ac-note--error" role="alert">{t('헤더 형식이 잘못되었습니다. 중복되지 않는 이름과 문자열 값을 입력하세요.')}</p>}
     </div>}
     <div className="ac-request-header-list">
       {rows.map((row, index) => <div className="ac-request-header-row" key={row.id}>
-        <input className="ac-input" aria-label={`${t('请求头名称')} ${index + 1}`} placeholder={t('名称')}
+        <input className="ac-input" aria-label={`${t('헤더 이름')} ${index + 1}`} placeholder={t('이름')}
           spellCheck={false} autoComplete="off" value={row.name} aria-invalid={invalid || undefined}
           onChange={e => edit(index, { name: e.target.value })} />
-        <Input.Password aria-label={`${t('请求头值')} ${index + 1}`} autoComplete="new-password" placeholder={t('值')}
+        <Input.Password aria-label={`${t('헤더 값')} ${index + 1}`} autoComplete="new-password" placeholder={t('값')}
           value={row.value} status={invalid ? 'error' : undefined} onChange={e => edit(index, { value: e.target.value })} />
-        <Btn size="sm" variant="text" className="ac-request-delete" aria-label={`${t('删除请求头')} ${index + 1}`}
+        <Btn size="sm" variant="text" className="ac-request-delete" aria-label={`${t('헤더 삭제')} ${index + 1}`}
           onClick={() => update(rows.filter((_, i) => i !== index))}><Icon.Close size={16} /></Btn>
       </div>)}
     </div>
-    <Btn className="ac-request-add" size="sm" onClick={() => update([...rows, row({ name: '', value: '' })])}><Icon.Plus size={15} />{t('添加请求头')}</Btn>
-    {invalid && <p className="ac-note ac-note--error" role="alert">{t('请求头格式无效：请填写不重复的名称和字符串值。')}</p>}
+    <Btn className="ac-request-add" size="sm" onClick={() => update([...rows, row({ name: '', value: '' })])}><Icon.Plus size={15} />{t('헤더 추가')}</Btn>
+    {invalid && <p className="ac-note ac-note--error" role="alert">{t('헤더 형식이 잘못되었습니다. 중복되지 않는 이름과 문자열 값을 입력하세요.')}</p>}
     {feedback && <p className="ac-request-feedback" role="status">{feedback}</p>}
   </section>
 }

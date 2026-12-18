@@ -32,7 +32,7 @@ const GROUP_KEY: Record<ProviderGroupId, string> = {
 function actionLabel(preset: ProviderPreset, connected: boolean, configured = false): string {
   if (connected) return preset.id === 'whisper' || preset.id === 'sensevoice' ? t('settings.providers.available') : t('settings.providers.connected')
   if (connectKind(preset) === 'oauth_subscription') return t('settings.providers.chatgpt_subscription.action_login')
-  if (configured) return t('已配置')
+  if (configured) return t('설정됨')
   if (connectKind(preset) === 'needs_endpoint') return t('settings.providers.needs_endpoint')
   if (promotionRegisterUrl(preset.id, preset.sponsor?.register_url || '')) return t('settings.providers.one_click')
   return t('settings.providers.configure')
@@ -70,12 +70,12 @@ function CustomCard({
         <span className="ac-provider-mark" aria-hidden>{(connection.name.charAt(0) || '?').toUpperCase()}</span>
         <span className="ac-provider-card-body">
           <span className="ac-provider-card-title">
-            {connection.name || t('自定义 OpenAI 兼容接口')}
-            {unsaved && <span className="ac-badge">{t('有未保存的更改')}</span>}
+            {connection.name || t('사용자 지정 OpenAI 호환 API')}
+            {unsaved && <span className="ac-badge">{t('저장하지 않은 변경 사항이 있습니다')}</span>}
           </span>
         </span>
         <span className="ac-provider-card-action">
-          <span className="ac-provider-action-label">{t(connection.validation_status === 'failed' ? 'settings.providers.repair_custom' : '编辑')}</span>
+          <span className="ac-provider-action-label">{t(connection.validation_status === 'failed' ? 'settings.providers.repair_custom' : '편집')}</span>
         </span>
       </button>
       {canSwitch && onSwitchPrimary && (
@@ -234,7 +234,7 @@ export default function ProviderCatalog({
             onChange={event => onQuery(event.target.value)}
           />
         </label>
-        {onAdd && <Btn size="sm" onClick={onAdd}>{t('添加服务商')}</Btn>}
+        {onAdd && <Btn size="sm" onClick={onAdd}>{t('서비스 추가')}</Btn>}
       </div>
       <div className="ac-chips ac-provider-filters" role="radiogroup" aria-label={t('settings.providers.filter.all')}>
         {CAPABILITY_FILTERS.map(value => (
@@ -282,7 +282,7 @@ export default function ProviderCatalog({
       {CATALOG_GROUPS.map(group => {
         const rows = groups[group]
         if (!rows.length) return null
-        // OhMyGame models-settings.tsx 175–182：「更多服务商 (N)」是独立折叠条，默认收起，展开后才渲染列表。
+        // OhMyGame models-settings.tsx 175–182：「更多服务商 (N)」은 독립된 접이식 막대로, 기본은 접혀 있고 펼쳐야 목록이 렌더링된다.
         if (group === 'more') {
           return (
             <section key={group} className="ac-provider-group" data-provider-group={group} data-expanded={expandMore ? '1' : '0'}>

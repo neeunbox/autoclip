@@ -85,32 +85,32 @@ def write_report(
     new_ops = [(c, a) for c, a in ranked if a.is_new_opportunity]
 
     lines: list[str] = [
-        '# AutoClip 爆款模板自动挖掘周报',
+        '# AutoClip 인기 템플릿 자동 발굴 주간 리포트',
         '',
-        f'- 生成时间：`{now}`',
-        f'- 扫描候选总数：**{len(ranked)}** 条（其中新模板机会：**{len(new_ops)}** 条）',
+        f'- 생성 시각:`{now}`',
+        f'- 스캔한 후보 총수: **{len(ranked)}**건(그중 새 템플릿 기회: **{len(new_ops)}**건)',
         '',
     ]
     if sheet_path is not None:
         lines += [f'![Discovery Contact Sheet](file://{sheet_path.resolve()})', '']
 
     lines += [
-        '## 一、视觉版式聚类分布',
+        '## 1. 시각 레이아웃 클러스터 분포',
         '',
-        '| 视觉原型 (Archetype) | 命中数量 | 现有模板库覆盖 | 是否新模板机会 |',
+        '| 시각 원형 (Archetype) | 적중 수 | 기존 템플릿 라이브러리 커버 | 새 템플릿 기회 여부 |',
         '| :--- | :---: | :--- | :---: |',
     ]
     for arch, cnt in arch_counts.most_common():
         sample_ana = next(a for _, a in ranked if a.archetype == arch)
         cov = ', '.join(f'`{t}`' for t in sample_ana.existing_match) if sample_ana.existing_match else '—'
-        badge = '🔥 **NEW**' if sample_ana.is_new_opportunity else '✅ 已覆盖'
+        badge = '🔥 **NEW**' if sample_ana.is_new_opportunity else '✅ 커버됨'
         lines.append(f'| `{arch}` | {cnt} | {cov} | {badge} |')
 
     lines += [
         '',
-        '## 二、Top 候选清单（按新机会 & 热度排序）',
+        '## 2. Top 후보 목록(새 기회 및 인기순 정렬)',
         '',
-        '| # | 平台 | 赛道 | 标题 | 播放量 | 识别原型 | 主色板 | 备注 |',
+        '| # | 플랫폼 | 분야 | 제목 | 조회수 | 식별된 원형 | 주 색상 팔레트 | 비고 |',
         '| :-: | :---: | :---: | :--- | ---: | :--- | :--- | :--- |',
     ]
     for idx, (c, a) in enumerate(ranked[:20], 1):
@@ -124,9 +124,9 @@ def write_report(
 
     lines += [
         '',
-        '## 三、一键复刻为热更新模板',
+        '## 3. 원클릭 복제로 핫 업데이트 템플릿 만들기',
         '',
-        '挑选上面看中的参考视频后，可直接运行克隆脚手架生成 `templates-catalog/<new_id>/` 草稿，验收后触发 `Publish Template Catalog` 即可热推送给所有 1.6.1+ 用户：',
+        '위에서 마음에 드는 참고 영상을 고른 뒤 클론 스캐폴드를 바로 실행해 `templates-catalog/<new_id>/` 초안을 만들 수 있으며, 검수 후 `Publish Template Catalog`를 실행하면 모든 1.6.1+ 사용자에게 핫 푸시됩니다:',
         '',
         '```bash',
         'python scripts/template_cloner.py --source <参考视频或链接> --id <new_template_id> --out templates-catalog',

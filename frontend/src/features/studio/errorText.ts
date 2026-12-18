@@ -1,5 +1,5 @@
 export const ERROR_CODE_TEXT: Record<string, string> = {
-  append_platform_unavailable: '这一版还不能追加平台，请新建一个项目',
+  append_platform_unavailable: '이 버전에서는 플랫폼을 추가할 수 없습니다. 새 프로젝트를 만드세요.',
 }
 
 /** Human message for a failed API call (FastAPI `detail`, validation array, or error envelope). */
@@ -12,7 +12,7 @@ export function errorText(error: unknown) {
     const coded = typeof detail.error_code === 'string' ? ERROR_CODE_TEXT[detail.error_code] : undefined
     if (coded) return coded
     if (typeof detail.message === 'string' && detail.message.trim()) return detail.message
-    if (typeof detail.error_code === 'string') return '请求失败，请重试'
+    if (typeof detail.error_code === 'string') return '요청에 실패했습니다. 다시 시도하세요.'
   }
   // F2: a validation array carries the specific field hint — prefer it over the generic envelope.
   if (Array.isArray(detail) && detail.length) {
@@ -23,7 +23,7 @@ export function errorText(error: unknown) {
   }
   const envelope = data?.error?.message || data?.error?.user_message
   if (typeof envelope === 'string' && envelope.trim()) return envelope
-  return (error as Error)?.message || '请求失败，请重试'
+  return (error as Error)?.message || '요청에 실패했습니다. 다시 시도하세요.'
 }
 
 /** Stable machine code of a coded 422 ({ detail: { code } } or { detail: { error_code } }), or undefined. Never derived from message text. */

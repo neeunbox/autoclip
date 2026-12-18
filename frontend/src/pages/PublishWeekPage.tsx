@@ -140,14 +140,14 @@ const PublishWeekPage: React.FC = () => {
             connected = list.find((profile) => profile.username === next)?.connected_platforms || []
           } catch (err) {
             if (cancelled) return
-            setError(readApiDetail(err, t("发布失败")))
+            setError(readApiDetail(err, t("게시에 실패했습니다")))
           }
         }
         const available = publishDestinations(connected, bili.configured)
         setDestinations(available)
         setPlatforms(defaultPlatforms(available))
       } catch (err) {
-        if (!cancelled) setError(readApiDetail(err, t("发布失败")))
+        if (!cancelled) setError(readApiDetail(err, t("게시에 실패했습니다")))
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -191,7 +191,7 @@ const PublishWeekPage: React.FC = () => {
     const zernioTargets = overseasAll.filter((item) => zernioSet.has(item))
     const upTargets = overseasAll.filter((item) => !zernioSet.has(item))
     if (!zernioTargets.length && !upTargets.length && !sendBili) {
-      setError(t("至少选一个平台"))
+      setError(t("플랫폼을 하나 이상 선택하세요"))
       return
     }
     if (zernioTargets.some((p) => p !== 'youtube' && p !== 'tiktok')) {
@@ -203,7 +203,7 @@ const PublishWeekPage: React.FC = () => {
       return
     }
     if (upTargets.length && !user) {
-      setError(t("还没有 profile。到 Upload-Post 创建一个，并连接要发布的账号。"))
+      setError(t("프로필이 없습니다. Upload-Post에서 만들고 올릴 계정을 연결하세요."))
       return
     }
     if (sendBili && fresh.some((slot) => {
@@ -211,7 +211,7 @@ const PublishWeekPage: React.FC = () => {
       if (completedStepsRef.current.has(key) || activeJobsRef.current.has(key)) return false
       return slot.at.getTime() < Date.now() + 2 * 60 * 60 * 1000
     })) {
-      setError(t("B 站定时要晚于现在两小时。"))
+      setError(t("Bilibili 예약은 지금으로부터 2시간 이후여야 합니다."))
       return
     }
     const session = ++runId.current
@@ -254,7 +254,7 @@ const PublishWeekPage: React.FC = () => {
             if (runId.current !== session) return
             if (job.status === 'failed') {
               activeJobsRef.current.delete(zStepKey)
-              setError(job.error || t("发布失败"))
+              setError(job.error || t("게시에 실패했습니다"))
               setRunning(false)
               return
             }
@@ -265,7 +265,7 @@ const PublishWeekPage: React.FC = () => {
             }
           }
           if (!submitted) {
-            setError(t("发布失败"))
+            setError(t("게시에 실패했습니다"))
             setRunning(false)
             return
           }
@@ -306,7 +306,7 @@ const PublishWeekPage: React.FC = () => {
             if (runId.current !== session) return
             if (job.status === 'failed') {
               activeJobsRef.current.delete(upStepKey)
-              setError(job.error || t("发布失败"))
+              setError(job.error || t("게시에 실패했습니다"))
               setRunning(false)
               return
             }
@@ -317,7 +317,7 @@ const PublishWeekPage: React.FC = () => {
             }
           }
           if (!submitted) {
-            setError(t("发布失败"))
+            setError(t("게시에 실패했습니다"))
             setRunning(false)
             return
           }
@@ -350,7 +350,7 @@ const PublishWeekPage: React.FC = () => {
             if (runId.current !== session) return
             if (job.status === 'failed') {
               activeJobsRef.current.delete(biliStepKey)
-              setError(job.error || t("发布失败"))
+              setError(job.error || t("게시에 실패했습니다"))
               setRunning(false)
               return
             }
@@ -361,7 +361,7 @@ const PublishWeekPage: React.FC = () => {
             }
           }
           if (!submitted) {
-            setError(t("发布失败"))
+            setError(t("게시에 실패했습니다"))
             setRunning(false)
             return
           }
@@ -372,7 +372,7 @@ const PublishWeekPage: React.FC = () => {
       navigate(`/project/${projectId}/publish?view=calendar`)
     } catch (err) {
       if (runId.current !== session) return
-      setError(readApiDetail(err, t("发布失败")))
+      setError(readApiDetail(err, t("게시에 실패했습니다")))
       setRunning(false)
     }
   }
@@ -384,12 +384,12 @@ const PublishWeekPage: React.FC = () => {
           <Icon.Back />{t("发布")}
         </button>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 10, flexWrap: 'wrap' }}>
-          <h1 className="ac-title" style={{ marginTop: 0 }}>{t("排这一周")}</h1>
+          <h1 className="ac-title" style={{ marginTop: 0 }}>{t("이번 주 배치")}</h1>
           <Btn size="sm" onClick={() => setConnectorsOpen(true)}>{t('publish.connectors.manage_accounts')}</Btn>
         </div>
       </header>
 
-      {loading && <div style={{ marginTop: 28 }}><StatusDot tone="accent" label={t("还在处理中")} /></div>}
+      {loading && <div style={{ marginTop: 28 }}><StatusDot tone="accent" label={t("처리 중입니다")} /></div>}
       {!loading && !ready && !error && (
         <div className="ac-empty" style={{ marginTop: 28 }}>
           <b>{t("publish.week.no_account")}</b>
@@ -406,15 +406,15 @@ const PublishWeekPage: React.FC = () => {
             ))}
           </div>
           <div style={{ marginTop: 14, display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <Btn size="sm" variant="cta" onClick={() => setConnectorsOpen(true)}>{t('配置发布账号')}</Btn>
-            <Btn size="sm" onClick={() => void openExternalLink(publishGuideHref(i18n.language))}>{t("操作教程")}<Icon.External size={12} /></Btn>
+            <Btn size="sm" variant="cta" onClick={() => setConnectorsOpen(true)}>{t('게시 계정 설정')}</Btn>
+            <Btn size="sm" onClick={() => void openExternalLink(publishGuideHref(i18n.language))}>{t("사용 방법")}<Icon.External size={12} /></Btn>
           </div>
         </div>
       )}
       {!loading && ready && (
         <>
           <p className="ac-sub" style={{ marginTop: 20 }}>
-            {t("按分数把还没发的切片填进每周一、三、五的 09:00。确认之后才会提交，默认仅自己可见。")}
+            {t("아직 올리지 않은 클립을 점수 높은 순으로 매주 월·수·금 09:00에 넣습니다. 확인한 뒤에만 제출하며, 기본은 나만 보기입니다.")}
           </p>
           <div className="ac-rows" style={{ marginTop: 12 }}>
             <Row label={t("选择要发布的平台")} hint={t('publish.connectors.click_to_connect_hint')} stack>
@@ -470,31 +470,31 @@ const PublishWeekPage: React.FC = () => {
             {slots.map((slot) => {
               const title = slot.title || t("切片")
               const hint = slot.state === 'empty'
-                ? t("这一档还空着")
+                ? t("이 시간은 비어 있습니다")
                 : slot.state === 'taken'
-                  ? (slot.title || t("这一档已经有安排"))
-                  : `${title} · ${t("分数 {{score}}", { score: shownScore(slot.score) })}`
+                  ? (slot.title || t("이 시간은 이미 잡혀 있습니다"))
+                  : `${title} · ${t("점수 {{score}}", { score: shownScore(slot.score) })}`
               return (
                 <Row key={slot.stamp} label={<span className="ac-mono">{slotWhen(slot.at)}</span>} hint={hint} />
               )
             })}
           </div>
-          {nothingLeft && <p className="ac-sub">{t("这一周没有还没发过的切片。")}</p>}
-          <p className="ac-sub">{t("TikTok 每天最多 15 条，YouTube 每天最多 10 条。这一周每天只排一条。")}</p>
+          {nothingLeft && <p className="ac-sub">{t("이번 주에 올릴 미게시 클립이 없습니다.")}</p>}
+          <p className="ac-sub">{t("TikTok은 하루 15개, YouTube는 하루 10개까지입니다. 이번 주는 하루에 하나씩만 잡습니다.")}</p>
           {running && progress && (
             <>
               <div style={{ marginTop: 16 }}><ProgressLine percent={Math.round((progress.done / progress.total) * 100)} /></div>
-              <p className="ac-sub">{t("正在排第 {{done}} 条，共 {{total}} 条", progress)}</p>
+              <p className="ac-sub">{t("{{total}}개 중 {{done}}번째를 배치하는 중", progress)}</p>
             </>
           )}
-          {!platforms.length && <p className="ac-sub">{t("这个账号还没有连接平台。")}</p>}
+          {!platforms.length && <p className="ac-sub">{t("이 프로필에 연결된 플랫폼이 없습니다.")}</p>}
           {unsupportedPrivatePlatforms(platforms).length > 0 && (
             <p role="alert" style={{ marginTop: 12, color: 'var(--ac-error)', fontSize: 13 }}>
               {t('publish.private_x_blocked')}
             </p>
           )}
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 28 }}>
-            <Btn variant="cta" loading={running} disabled={!fresh.length || !platforms.length || unsupportedPrivatePlatforms(platforms).length > 0} onClick={() => void confirm()}>{t("确认排期")}</Btn>
+            <Btn variant="cta" loading={running} disabled={!fresh.length || !platforms.length || unsupportedPrivatePlatforms(platforms).length > 0} onClick={() => void confirm()}>{t("일정 확정")}</Btn>
           </div>
         </>
       )}

@@ -98,7 +98,7 @@ def test_manager_restores_ollama_preset(fake_openai, tmp_path):
     assert info["base_url"] == "http://localhost:11434/v1"
     assert info["model"] == "qwen2.5:7b"
     assert info["available"] is True
-    assert "本地" in info["display_name"]
+    assert "로컬" in info["display_name"]
     # 不把用户的 OpenAI key 发给本地服务
     assert fake_openai.created[-1]["api_key"] == "EMPTY"
 

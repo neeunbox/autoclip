@@ -32,16 +32,16 @@ export default function LocalModelPrepare({
   disabled?: boolean
 }) {
   return <>
-    <Row label={ready ? t('模型已就绪') : t('准备本地模型')} hint={ready ? t('保存设置后，新任务将使用这个模型。') : hint}>
-      {ready ? <StatusDot tone="ok" label={t('已就绪')} />
+    <Row label={ready ? t('모델 준비 완료') : t('로컬 모델 준비')} hint={ready ? t('설정을 저장하면 새 작업부터 이 모델을 사용합니다.') : hint}>
+      {ready ? <StatusDot tone="ok" label={t('준비됨')} />
         : preparing ? <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{ width: 200 }}>
             <ProgressLine percent={progress ?? 0} busy={busy} />
             <span className="ac-hint">{busyHint}</span>
           </div>
-          {onCancel && <Btn size="sm" variant="text" disabled={cancelling} loading={cancelling} onClick={onCancel}>{t('取消')}</Btn>}
+          {onCancel && <Btn size="sm" variant="text" disabled={cancelling} loading={cancelling} onClick={onCancel}>{t('취소')}</Btn>}
         </div>
-        : <Btn size="sm" disabled={disabled} onClick={onPrepare}>{t('准备模型')}</Btn>}
+        : <Btn size="sm" disabled={disabled} onClick={onPrepare}>{t('모델 준비')}</Btn>}
     </Row>
     {!!error && <p className="ac-note" role="alert">{error}</p>}
   </>

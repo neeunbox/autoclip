@@ -60,7 +60,7 @@ test('one copy action keeps platform post copy without adding a product credit',
 test('rating is asked after a successful download at most once per project and once a week',()=>{
  assert.match(share,/RATING_INTERVAL_MS = 7 \* 86400000/)
  assert.match(share,/state\.projects\?\.includes\(projectKey\)\) return false/)
- assert.match(download,/acToast\.success\(t\('已保存到下载文件夹'\)\)\n\s+onSaved\?\.\(\)/)
+ assert.match(download,/acToast\.success\(t\('다운로드 폴더에 저장했습니다'\)\)\n\s+onSaved\?\.\(\)/)
  assert.match(card,/onSaved=\{downloaded\}/)
  assert.match(card,/if \(!shouldAskRating\(projectId\)\) \{[\s\S]*?\}\n\s+markRatingAsked\(projectId\)/)
 })
@@ -87,7 +87,7 @@ test('use-case invite goes to GitHub Discussions and nothing is uploaded',()=>{
  assert.match(share,/USE_CASE_URL = `\$\{REPO_URL\}\/discussions\/new\?category=use-cases`/)
  assert.match(feedback,/openExternalLink\(USE_CASE_URL\)/)
  assert.doesNotMatch(feedback,/type="file"|FormData|multipart/i)
- assert.match(feedback,/不含视频与字幕内容/)
+ assert.match(feedback,/영상이나 자막은 포함되지 않습니다/)
 })
 
 test('share and rating analytics only carry allowlisted enums',()=>{

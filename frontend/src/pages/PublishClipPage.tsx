@@ -34,10 +34,10 @@ export default function PublishClipPage() {
 }
 
 const DOMESTIC_CREATOR_PLATFORMS = [
-  { id: 'douyin', labelKey: '抖音' },
-  { id: 'xiaohongshu', labelKey: '小红书' },
-  { id: 'wechat_channels', labelKey: '微信视频号' },
-  { id: 'kuaishou', labelKey: '快手' },
+  { id: 'douyin', labelKey: 'Douyin' },
+  { id: 'xiaohongshu', labelKey: 'Xiaohongshu' },
+  { id: 'wechat_channels', labelKey: '위챗 채널' },
+  { id: 'kuaishou', labelKey: '콰이쇼우' },
 ] as const
 
 export function PublishClip({
@@ -159,28 +159,28 @@ export function PublishClip({
   const showMedia = !connectors.loading && coverState.targetConfirmed && !!clipId
 
   const loadingState = (connectors.loading || (!embedded && coverState.target === 'checking')) && (
-    <div className="publish-loading" role="status"><StatusDot tone="accent" label={t('还在处理中')} /></div>
+    <div className="publish-loading" role="status"><StatusDot tone="accent" label={t('처리 중입니다')} /></div>
   )
 
   const controls = !connectors.loading && (
     <div className="publish-controls">
       <div className="publish-panel-head">
-        <h2>{embedded ? t('publish.composer.auto_publish_title') : t(connectors.ready ? '发布设置' : '发布账号')}</h2>
+        <h2>{embedded ? t('publish.composer.auto_publish_title') : t(connectors.ready ? '게시 설정' : '发布账号')}</h2>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Btn size="sm" variant="text" onClick={() => setConnectorsOpen(true)}>{t('publish.connectors.manage_accounts')}</Btn>
-          <a href={publishGuideHref(i18n.language)} onClick={(e) => { e.preventDefault(); void openExternalLink(publishGuideHref(i18n.language)) }}>{t('操作教程')}<Icon.External size={12} /></a>
+          <a href={publishGuideHref(i18n.language)} onClick={(e) => { e.preventDefault(); void openExternalLink(publishGuideHref(i18n.language)) }}>{t('사용 방법')}<Icon.External size={12} /></a>
         </div>
       </div>
       {coverState.target === 'unverified' && (
         <div role="status">
-          <p>{t('切片列表未加载完整。')}</p>
-          <Btn size="sm" onClick={coverState.retryTarget}>{t('重试')}</Btn>
+          <p>{t('클립 목록을 모두 불러오지 못했습니다.')}</p>
+          <Btn size="sm" onClick={coverState.retryTarget}>{t('재시도')}</Btn>
         </div>
       )}
-      {coverState.target === 'missing' && <p role="status">{t('该项目中没有这个切片。')}</p>}
+      {coverState.target === 'missing' && <p role="status">{t('이 프로젝트에 해당 클립이 없습니다.')}</p>}
       {!connectors.ready && !error && (
         <div className="publish-account-setup">
-          <p>{t('连接账号后，即可将成片发布到平台。')}</p>
+          <p>{t('계정을 연결하면 이 영상을 플랫폼에 게시할 수 있습니다.')}</p>
           <div className="ac-dest-pills" style={{ marginBottom: 12 }}>
             {PUBLISHABLE_CATALOG.map((p) => (
               <button
@@ -193,7 +193,7 @@ export function PublishClip({
               </button>
             ))}
           </div>
-          <Btn size="sm" variant="cta" onClick={() => setConnectorsOpen(true)}>{t('配置发布账号')}</Btn>
+          <Btn size="sm" variant="cta" onClick={() => setConnectorsOpen(true)}>{t('게시 계정 설정')}</Btn>
         </div>
       )}
       {embedded && onDomesticLaunch && (
@@ -212,7 +212,7 @@ export function PublishClip({
               >
                 <span>{t(item.labelKey)}</span>
                 <span className="studio-composer-dom-sub">
-                  {domesticBusy === item.id ? t('处理中') : t('publish.composer.domestic_sub')}
+                  {domesticBusy === item.id ? t('처리 중') : t('publish.composer.domestic_sub')}
                 </span>
               </button>
             ))}
@@ -223,8 +223,8 @@ export function PublishClip({
         {connectors.ready && (
           <>
             {connectors.profiles.length > 0 && (
-              <Row label={t('默认账号')}>
-                {connectors.profiles.length === 1 ? <span>{connectors.user}</span> : <Segmented size="sm" ariaLabel={t('默认账号')} value={connectors.user} onChange={connectors.chooseUser}
+              <Row label={t('기본 프로필')}>
+                {connectors.profiles.length === 1 ? <span>{connectors.user}</span> : <Segmented size="sm" ariaLabel={t('기본 프로필')} value={connectors.user} onChange={connectors.chooseUser}
                   options={connectors.profiles.map((p) => ({ value: p.username, label: p.username }))} />}
               </Row>
             )}
@@ -261,26 +261,26 @@ export function PublishClip({
             </Row>
             {embedded && <div className="studio-composer-divider" aria-hidden="true" />}
             {connectors.configured && connectors.profiles.length > 0 && !connectors.upConnected.length && !connectors.zernioPlatforms.length && !connectors.biliConfigured && !connectors.bskyConfigured && !connectors.reconnect && (
-              <p style={{ color: 'var(--ac-sub)', fontSize: 13 }}>{t('这个账号还没有连接平台。')}</p>
+              <p style={{ color: 'var(--ac-sub)', fontSize: 13 }}>{t('이 프로필에 연결된 플랫폼이 없습니다.')}</p>
             )}
             {connectors.reconnect && (
-              <p style={{ color: 'var(--ac-sub)', fontSize: 13, margin: '8px 0 0' }}>{t('需要重新连接：{{platforms}}', { platforms: connectors.reconnect })}</p>
+              <p style={{ color: 'var(--ac-sub)', fontSize: 13, margin: '8px 0 0' }}>{t('다시 연결해야 합니다: {{platforms}}', { platforms: connectors.reconnect })}</p>
             )}
-            <Row label={t('何时')}>
-              <Segmented size="sm" ariaLabel={t('何时')} value={when} onChange={setWhen}
-                options={[{ value: 'now', label: t('现在发') }, { value: 'later', label: t('定时') }]} />
+            <Row label={t('언제')}>
+              <Segmented size="sm" ariaLabel={t('언제')} value={when} onChange={setWhen}
+                options={[{ value: 'now', label: t('지금') }, { value: 'later', label: t('예약') }]} />
             </Row>
             {when === 'later' && (
-              <Row label={t('选择发出的时间')} hint={connectors.selected.includes('bilibili') ? t('B 站定时要晚于现在两小时。') : undefined}>
-                <input className="ac-input" style={{ width: 220 }} type="datetime-local" aria-label={t('选择发出的时间')} value={whenValue} onChange={(e) => setWhenValue(e.target.value)} />
+              <Row label={t('보낼 시간을 고르세요')} hint={connectors.selected.includes('bilibili') ? t('Bilibili 예약은 지금으로부터 2시간 이후여야 합니다.') : undefined}>
+                <input className="ac-input" style={{ width: 220 }} type="datetime-local" aria-label={t('보낼 시간을 고르세요')} value={whenValue} onChange={(e) => setWhenValue(e.target.value)} />
               </Row>
             )}
             <Row
-              label={t('可见范围')}
-              hint={privateBlocksUnsupported ? t('publish.private_x_blocked') : (hasPublicOnlySelected ? t('publish.connectors.public_only_hint') : t('默认先发到自己看得到的地方。公开会直接出现在账号上。'))}
+              label={t('공개 범위')}
+              hint={privateBlocksUnsupported ? t('publish.private_x_blocked') : (hasPublicOnlySelected ? t('publish.connectors.public_only_hint') : t('처음에는 나만 볼 수 있게 올립니다. 공개로 바꾸면 계정에 바로 나갑니다.'))}
             >
-              <Segmented size="sm" ariaLabel={t('可见范围')} value={visibility} onChange={setVisibility}
-                options={[{ value: 'private', label: t('仅自己') }, { value: 'public', label: t('公开') }]} />
+              <Segmented size="sm" ariaLabel={t('공개 범위')} value={visibility} onChange={setVisibility}
+                options={[{ value: 'private', label: t('나만') }, { value: 'public', label: t('공개') }]} />
             </Row>
             {privateBlocksUnsupported && (
               <p role="alert" style={{ marginTop: 8, color: 'var(--ac-error)', fontSize: 13 }}>
@@ -316,11 +316,11 @@ export function PublishClip({
             )}
             {!embedded && (
               <>
-                <Row wide label={t('标题')} hint={longYoutube ? t('YouTube 标题超过 100 字时会自动缩短。') : t('不填就用切片标题。')}>
+                <Row wide label={t('标题')} hint={longYoutube ? t('YouTube 제목이 100자를 넘으면 자동으로 줄입니다.') : t('비워 두면 클립 제목을 씁니다.')}>
                   <input className="ac-input" aria-label={t('标题')} value={title} onChange={(e) => setTitle(e.target.value)} />
                 </Row>
-                <Row wide label={t('描述')} hint={t('YouTube、LinkedIn、Facebook、Pinterest 和 B 站会用到。')}>
-                  <textarea className="ac-input ac-textarea" style={{ minHeight: 88 }} aria-label={t('描述')} value={description} onChange={(e) => setDescription(e.target.value)} />
+                <Row wide label={t('설명')} hint={t('YouTube, LinkedIn, Facebook, Pinterest, Bilibili에서 사용합니다.')}>
+                  <textarea className="ac-input ac-textarea" style={{ minHeight: 88 }} aria-label={t('설명')} value={description} onChange={(e) => setDescription(e.target.value)} />
                 </Row>
                 <PublishCoverSection
                   selected={connectors.selected}
@@ -345,13 +345,13 @@ export function PublishClip({
         )}
         {!studioJobId && !embedded && (
           <>
-            <Row label={t('字幕')} hint={t('把这段的字幕压进画面')}>
-              <Segmented size="sm" ariaLabel={t('字幕')} value={subtitles ? 'on' : 'off'} onChange={(v) => setSubtitles(v === 'on')}
-                options={[{ value: 'on', label: t('显示') }, { value: 'off', label: t('不显示') }]} />
+            <Row label={t('자막')} hint={t('이 구간의 자막을 영상에 표시합니다.')}>
+              <Segmented size="sm" ariaLabel={t('자막')} value={subtitles ? 'on' : 'off'} onChange={(v) => setSubtitles(v === 'on')}
+                options={[{ value: 'on', label: t('표시') }, { value: 'off', label: t('표시 안 함') }]} />
             </Row>
-            <Row label={t('片头标题')} hint={t('片头约 4 秒显示标题文字')}>
-              <Segmented size="sm" ariaLabel={t('片头标题')} value={titleCard ? 'on' : 'off'} onChange={(v) => setTitleCard(v === 'on')}
-                options={[{ value: 'on', label: t('显示') }, { value: 'off', label: t('不显示') }]} />
+            <Row label={t('오프닝 제목')} hint={t('시작 부분에 약 4초간 제목 문구를 표시합니다.')}>
+              <Segmented size="sm" ariaLabel={t('오프닝 제목')} value={titleCard ? 'on' : 'off'} onChange={(v) => setTitleCard(v === 'on')}
+                options={[{ value: 'on', label: t('표시') }, { value: 'off', label: t('표시 안 함') }]} />
             </Row>
           </>
         )}
@@ -359,7 +359,7 @@ export function PublishClip({
 
       {!studioJobId && !embedded && (
         <p className="ac-sub" style={{ marginTop: 16 }}>
-          {t('成片跟着账号走：有竖屏账号就渲成 9:16，只发 B 站时按横屏，只有横屏海外账号时按原画。')}
+          {t('완성본은 계정을 따릅니다. 세로 계정은 9:16, Bilibili만이면 가로, 가로 해외 계정만이면 원본입니다.')}
         </p>
       )}
       {connectors.ready && hasPreflightAlert && (
@@ -460,7 +460,7 @@ export function PublishClip({
     <div className="ac-page publish-clip-page">
       <header>
         <button className="ac-back" onClick={() => navigate(`/project/${projectId}`)}>
-          <Icon.Back />{t('项目')}
+          <Icon.Back />{t('프로젝트')}
         </button>
         <h1 className="ac-title">{t('发布')}</h1>
       </header>

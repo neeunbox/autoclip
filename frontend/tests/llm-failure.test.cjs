@@ -16,11 +16,11 @@ test('invalid credentials use distinct localized copy even with a stale missing-
   const { llmFailureText } = loadClassifier()
   assert.equal(classifyLlmKeyFailure(LEGACY, 'llm_auth_invalid'), false)
   const key = llmFailureText(LEGACY, 'llm_auth_invalid')
-  assert.equal(key, 'API Key 无效或已过期，请到设置里更新后再试')
+  assert.equal(key, 'API 키가 잘못되었거나 만료되었습니다. 설정에서 업데이트한 뒤 다시 시도하세요.')
   for (const locale of ['zh', 'zh-TW', 'en', 'ja', 'ko', 'es', 'pt', 'ru', 'fr', 'id', 'tr', 'vi', 'de', 'it', 'pl', 'th', 'nl', 'uk', 'hi', 'ar']) {
     const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, `../src/i18n/locales/${locale}.json`), 'utf8'))
     assert.ok(catalog[key], locale)
-    if (locale !== 'zh') assert.notEqual(catalog[key], key)
+    if (locale !== 'ko') assert.notEqual(catalog[key], key)
   }
   assert.equal(llmFailureText(LEGACY, 'llm_not_configured'), LEGACY)
 })
@@ -30,7 +30,7 @@ test('insufficient_quota is recharge copy, even when the coarse code says the ke
   const { USER_MESSAGES } = loadTs(path.join(__dirname, '../src/analytics/failureCodes.ts'))
   const quota = USER_MESSAGES.insufficient_quota
   const key = USER_MESSAGES.llm_auth_invalid
-  assert.match(quota, /充值或更换令牌/)
+  assert.match(quota, /충전하거나 토큰을 교체/)
   assert.equal(llmFailureText(key, 'llm_auth_invalid', 'insufficient_quota'), quota)
   assert.equal(llmFailureText(quota, 'llm_auth_invalid'), quota)
   assert.equal(llmFailureText(USER_MESSAGES.provider_error, 'provider_error', 'insufficient_quota'), quota)
@@ -41,10 +41,10 @@ test('503 coarse provider_error shows the upstream_unavailable sentence', () => 
   const { llmFailureText } = loadClassifier()
   const { USER_MESSAGES } = loadTs(path.join(__dirname, '../src/analytics/failureCodes.ts'))
   const generic = USER_MESSAGES.provider_error
-  assert.match(generic, /无法识别/)
+  assert.match(generic, /인식할 수 없는 오류/)
   assert.equal(llmFailureText(generic, 'provider_error', 'upstream_unavailable'), USER_MESSAGES.upstream_unavailable)
   assert.equal(llmFailureText('', 'provider_error', 'upstream_unavailable'), USER_MESSAGES.upstream_unavailable)
-  assert.equal(llmFailureText('模型服务暂时不可用，请稍后重试。', 'provider_error', 'upstream_unavailable'), '模型服务暂时不可用，请稍后重试。')
+  assert.equal(llmFailureText('모델 서비스를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도하세요.', 'provider_error', 'upstream_unavailable'), '모델 서비스를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도하세요.')
   assert.equal(llmFailureText(generic, 'provider_error', 'unknown'), generic)
   assert.equal(llmFailureText('Error code: 401 sk-secret', 'unexpected'), 'Error code: 401 sk-secret')
 })
@@ -76,7 +76,7 @@ test('failure screens deep-link to Settings → Model', () => {
   const en = JSON.parse(fs.readFileSync(path.join(__dirname, '../src/i18n/locales/en.json'), 'utf8'))
   assert.match(detail, /\/settings\?section=model/)
   assert.match(card, /\/settings\?section=analysis/)
-  assert.match(empty, /打开模型设置/)
-  assert.match(en['切片分析需要你自己的 API Key。打开「设置 → 服务商与模型」，填上提供商、密钥和模型名，再点「测试连接」。密钥在该提供商的控制台申请，只保存在这台机器上。'], /Settings → Providers and models/)
-  assert.match(en['切片分析需要你自己的 API Key。打开「设置 → 服务商与模型」，填上提供商、密钥和模型名，再点「测试连接」。密钥在该提供商的控制台申请，只保存在这台机器上。'], /Bring your own API key/)
+  assert.match(empty, /모델 설정 열기/)
+  assert.match(en['API 키는 직접 준비해야 합니다. 설정 → 서비스 제공자 및 모델에서 제공자, 키, 모델 이름을 입력한 뒤 연결 테스트를 실행하세요. 키는 해당 제공자 콘솔에서 발급하며 이 기기에만 저장됩니다.'], /Settings → Providers and models/)
+  assert.match(en['API 키는 직접 준비해야 합니다. 설정 → 서비스 제공자 및 모델에서 제공자, 키, 모델 이름을 입력한 뒤 연결 테스트를 실행하세요. 키는 해당 제공자 콘솔에서 발급하며 이 기기에만 저장됩니다.'], /Bring your own API key/)
 })

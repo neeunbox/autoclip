@@ -1,6 +1,6 @@
 id: xhs_note
 version: 2
-name: { zh: "种草手卡", en: "Note Card" }
+name: { zh: "种草手卡", en: "Note Card", locales: {ko: "추천 노트 카드"}}
 fit:
   formats: {sit_down_interview: 0.95, keynote_stage: 0.9, podcast_studio: 0.85, street_interview: 0.3}
   needs_face: true
@@ -38,7 +38,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: 暖米白便签卡片 + 荧光黄重点标亮，适合小红书知识干货切片, en: Warm paper note card with highlighter accents for Xiaohongshu knowledge clips}
+  desc: {zh: 暖米白便签卡片 + 荧光黄重点标亮，适合小红书知识干货切片, en: Warm paper note card with highlighter accents for Xiaohongshu knowledge clips, locales: {ko: "따뜻한 미색 메모 카드 + 형광 노랑 강조로, 샤오훙수(小红书)식 지식·꿀팁 클립에 알맞습니다"}}
   tags: [xiaohongshu, knowledge, note, bilingual]
   category: interview
   order: 55

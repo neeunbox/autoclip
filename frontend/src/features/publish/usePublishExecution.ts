@@ -108,7 +108,7 @@ export function usePublishExecution({
                 : await bilibiliApi.job(track.jobId)
         } catch (err) {
           if (runId.current !== session) return
-          pollErr = readApiDetail(err, t('发布失败'))
+          pollErr = readApiDetail(err, t('게시에 실패했습니다'))
           continue
         }
         if (runId.current !== session) return
@@ -193,7 +193,7 @@ export function usePublishExecution({
       else setPhase('done')
       return
     }
-    setError(sawPending ? t('已提交，正在等各平台结果') : t('正在渲成片并提交'))
+    setError(sawPending ? t('제출했습니다. 각 플랫폼 결과를 기다리는 중.') : t('만들고 제출하는 중'))
     setPendingRecovery(activeTracksRef.current.size > 0)
     setPhase('partial')
   }
@@ -220,7 +220,7 @@ export function usePublishExecution({
     const upTargets = remaining.filter((item) => !zernioSet.has(item))
 
     if (!sendBili && !sendBskyDirect && !zernioTargets.length && !upTargets.length) {
-      setError(t('至少选一个平台'))
+      setError(t('플랫폼을 하나 이상 선택하세요'))
       return
     }
     if (visibility === 'private' && (sendBskyDirect || upTargets.includes('bluesky') || zernioTargets.some((p) => p !== 'youtube' && p !== 'tiktok'))) {
@@ -232,12 +232,12 @@ export function usePublishExecution({
       return
     }
     if (upTargets.length && !user) {
-      setError(t('还没有 profile。到 Upload-Post 创建一个，并连接要发布的账号。'))
+      setError(t('프로필이 없습니다. Upload-Post에서 만들고 올릴 계정을 연결하세요.'))
       return
     }
     const schedule = buildSchedule(when, whenValue, Intl.DateTimeFormat().resolvedOptions().timeZone, Date.now())
     if (!schedule.ok) {
-      setError(schedule.reason === 'empty' ? t('选择发出的时间') : t('时间要晚于现在'))
+      setError(schedule.reason === 'empty' ? t('보낼 시간을 고르세요') : t('지금보다 늦은 시간으로 고르세요'))
       return
     }
     if (sendBskyDirect && when === 'later') {
@@ -256,7 +256,7 @@ export function usePublishExecution({
     setPhase('running')
     setPercent(12)
     const recordStartFailure = (failedPlatforms: string[], err: unknown) => {
-      const detail = readApiDetail(err, t('发布失败'))
+      const detail = readApiDetail(err, t('게시에 실패했습니다'))
       startupErrorsRef.current.push(detail)
       for (const plat of failedPlatforms) {
         startupFailuresRef.current.push({ platform: plat, success: false, error: detail })
@@ -353,7 +353,7 @@ export function usePublishExecution({
     if (runId.current !== session) return
     if (activeTracksRef.current.size === 0) {
       setResults([...startupFailuresRef.current])
-      setError(startupErrorsRef.current[0] || t('发布失败'))
+      setError(startupErrorsRef.current[0] || t('게시에 실패했습니다'))
       setPhase('failed')
       return
     }
@@ -385,28 +385,28 @@ export function usePublishExecution({
           return
         }
         if (job.status === 'failed') {
-          setError(job.error || t('导出失败'))
+          setError(job.error || t('내보내기 실패'))
           return
         }
       }
-      setError(t('导出超时，请稍后在输出目录查看'))
+      setError(t('내보내기 시간 초과. 나중에 출력 폴더를 확인하세요.'))
     } catch (err) {
-      setError(readApiDetail(err, t('导出失败')))
+      setError(readApiDetail(err, t('내보내기 실패')))
     } finally {
       setSavingFile(false)
     }
   }
 
   const summary = phase === 'done'
-    ? t('各平台都已完成')
+    ? t('모든 플랫폼이 끝났습니다')
     : phase === 'partial'
-      ? t('有的平台没有发出去')
+      ? t('올리지 못한 플랫폼이 있습니다')
       : phase === 'scheduled'
-        ? t('已排期。到点会自动发出，可以关掉应用。')
+        ? t('예약했습니다. 시간이 되면 알아서 올라가고, 앱은 닫아도 됩니다.')
         : phase === 'waiting'
-          ? t('已提交，正在等各平台结果')
+          ? t('제출했습니다. 각 플랫폼 결과를 기다리는 중.')
           : phase === 'running'
-            ? t('正在渲成片并提交')
+            ? t('만들고 제출하는 중')
             : null
 
   return {

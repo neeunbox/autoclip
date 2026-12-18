@@ -32,19 +32,19 @@ logger = failure_logger("backend.core.llm_providers")
 
 
 class DashScopeProvider(LLMProvider):
-    """阿里DashScope提供商"""
+    """알리바바 DashScope 제공자"""
 
     def __init__(self, api_key: str, model_name: str = "qwen-plus", **kwargs):
         super().__init__(api_key, model_name, **kwargs)
-        # 国际站（alibabacloud.com，#45）的 key 只能打 dashscope-intl 域名；native SDK 的地址是进程级全局变量，
-        # 所以有自定义 base_url 时一律走 OpenAI 兼容模式，按实例隔离
+        # 국제 사이트(alibabacloud.com, #45)의 key는 dashscope-intl 도메인에만 쓸 수 있다. native SDK의 주소는 프로세스 전역 변수이므로
+        # 사용자 지정 base_url이 있으면 항상 OpenAI 호환 모드를 사용해 인스턴스별로 격리한다
         custom_base_url = normalize_base_url(kwargs.get("base_url") or os.getenv("DASHSCOPE_BASE_URL", ""))
-        # 模式切换: native (SDK Generation.call) | compatible (OpenAI兼容)
+        # 모드 전환: native (SDK Generation.call) | compatible (OpenAI 호환)
         self.mode = (kwargs.get("mode") or os.getenv("DASHSCOPE_MODE") or ("compatible" if custom_base_url else "native")).lower()
-        # 兼容模式 base_url
+        # 호환 모드 base_url
         self.base_url = custom_base_url or DASHSCOPE_CN_COMPATIBLE_BASE_URL
         self.is_international = self.base_url == DASHSCOPE_INTL_COMPATIBLE_BASE_URL
-        # 原生模式 SDK
+        # 네이티브 모드 SDK
         self._ds_generation = None
         if self.mode == "native":
             try:
@@ -52,10 +52,10 @@ class DashScopeProvider(LLMProvider):
 
                 self._ds_generation = Generation
             except ImportError:
-                raise ImportError("请安装dashscope: pip install dashscope")
+                raise ImportError("dashscope를 설치하세요: pip install dashscope")
 
     def call(self, prompt: str, input_data: Any = None, **kwargs) -> LLMResponse:
-        """调用DashScope API（mode: native|compatible）"""
+        """DashScope API를 호출한다(mode: native|compatible)"""
         model = self.request_model()
         logger.info(
             "[DashScope] mode=%s model=%s base_url_host=%s",
@@ -70,7 +70,7 @@ class DashScopeProvider(LLMProvider):
                 full_input = self._build_full_input(prompt, input_data)
                 call_kwargs = {key: value for key, value in kwargs.items() if key != "stream"}
                 if (model or "").strip().lower() in QWEN_HYBRID_THINKING_MODELS:
-                    # 原生 SDK 只连百炼；清单内的混合思考模型关掉默认思考（见 QWEN_HYBRID_THINKING_MODELS）
+                    # 네이티브 SDK는 바이롄에만 연결한다. 목록에 있는 하이브리드 사고 모델은 기본 사고를 끈다(QWEN_HYBRID_THINKING_MODELS 참고)
                     call_kwargs.setdefault("enable_thinking", False)
                 result = self._native_completion(model, full_input, call_kwargs)
                 if isinstance(result, LLMResponse):
@@ -80,7 +80,7 @@ class DashScopeProvider(LLMProvider):
                 from backend.core.job_budget import promote_if_budget_spent
 
                 promote_if_budget_spent(e)
-                logger.error(f"DashScope(native)调用失败: {sanitize_exception_text(e)}")
+                logger.error(f"DashScope(native) 호출 실패: {sanitize_exception_text(e)}")
                 raise log_safe_exception(e) from None
             finally:
                 if old_api_key is not None:
@@ -101,7 +101,7 @@ class DashScopeProvider(LLMProvider):
                 }
                 payload.update({k: v for k, v in kwargs.items() if v is not None and k != "stream"})
                 if disables_qwen_thinking(model, self.base_url):
-                    payload.setdefault("enable_thinking", False)  # 原始 HTTP 请求：顶层参数
+                    payload.setdefault("enable_thinking", False)  # 원시 HTTP 요청: 최상위 파라미터
                 url = f"{self.base_url}/chat/completions"
                 from backend.core.llm_stream import post_chat_completion
 
@@ -123,7 +123,7 @@ class DashScopeProvider(LLMProvider):
                 from backend.core.job_budget import promote_if_budget_spent
 
                 promote_if_budget_spent(e)
-                logger.error(f"DashScope(compatible)调用失败: {sanitize_exception_text(e)}")
+                logger.error(f"DashScope(compatible) 호출 실패: {sanitize_exception_text(e)}")
                 raise log_safe_exception(e) from None
 
     def _native_completion(self, model: str, full_input: str, call_kwargs: dict) -> Any:
@@ -147,7 +147,7 @@ class DashScopeProvider(LLMProvider):
             except StreamRejected as rejected:
                 if not consume_chunk_call():
                     raise rejected.error
-                logger.info("上游不接受 stream，改回整包响应再试一次")
+                logger.info("업스트림이 stream을 받지 않아 전체 응답 방식으로 되돌려 한 번 더 시도합니다")
                 resp = issue(False)
             else:
                 usage = collected.usage or {}
@@ -166,48 +166,48 @@ class DashScopeProvider(LLMProvider):
         status = getattr(resp, "status_code", None)
         body = {"code": getattr(resp, "code", None), "message": getattr(resp, "message", None)}
         if isinstance(status, int) and status != 200 and stream_rejected(status, body) and consume_chunk_call():
-            logger.info("上游不接受 stream，改回整包响应再试一次")
+            logger.info("업스트림이 stream을 받지 않아 전체 응답 방식으로 되돌려 한 번 더 시도합니다")
             resp = issue(False)
         return resp
 
     def test_connection(self) -> bool:
-        """测试DashScope连接"""
+        """DashScope 연결을 테스트한다"""
         try:
             if not self.api_key or len(self.api_key.strip()) < 10:
-                logger.error("API Key为空或过短")
+                logger.error("API Key가 비어 있거나 너무 짧습니다")
                 return False
 
             if not self.api_key.startswith("sk-"):
-                logger.warning("API Key格式可能不正确，期望以'sk-'开头")
+                logger.warning("API Key 형식이 올바르지 않을 수 있습니다. 'sk-'로 시작해야 합니다")
 
             try:
                 response = self.call("测试", max_tokens=1)
                 if response and str(response.content or "").strip():
-                    logger.info("DashScope API连接测试成功")
+                    logger.info("DashScope API 연결 테스트 성공")
                     return True
-                logger.error("DashScope API测试返回空响应")
+                logger.error("DashScope API 테스트가 빈 응답을 반환했습니다")
                 return False
             except Exception as e:
-                logger.error(f"DashScope API测试失败: {sanitize_exception_text(e)}")
+                logger.error(f"DashScope API 테스트 실패: {sanitize_exception_text(e)}")
                 return False
         except Exception as e:
-            logger.error(f"DashScope连接测试失败: {sanitize_exception_text(e)}")
+            logger.error(f"DashScope 연결 테스트 실패: {sanitize_exception_text(e)}")
             return False
 
     def get_available_models(self) -> List[ModelInfo]:
-        """获取DashScope可用模型（内置常用名单；设置页会再按账号实时拉取）"""
+        """DashScope 사용 가능 모델을 가져온다(내장 상용 목록. 설정 페이지에서 계정 기준으로 다시 실시간 조회한다)"""
         return _catalog_model_infos(ProviderType.DASHSCOPE)
 
 
 class SiliconFlowProvider(LLMProvider):
-    """硅基流动提供商"""
+    """SiliconFlow(硅基流动) 제공자"""
 
     def __init__(self, api_key: str, model_name: str = "Qwen/Qwen2.5-7B-Instruct", **kwargs):
         super().__init__(api_key, model_name, **kwargs)
         self.base_url = "https://api.siliconflow.cn/v1"
 
     def call(self, prompt: str, input_data: Any = None, **kwargs) -> LLMResponse:
-        """调用硅基流动API"""
+        """SiliconFlow API를 호출한다"""
         try:
             full_input = self._build_full_input(prompt, input_data)
 
@@ -244,27 +244,27 @@ class SiliconFlowProvider(LLMProvider):
             from backend.core.job_budget import promote_if_budget_spent
 
             promote_if_budget_spent(e)
-            logger.error(f"硅基流动调用失败: {sanitize_exception_text(e)}")
+            logger.error(f"SiliconFlow 호출 실패: {sanitize_exception_text(e)}")
             raise log_safe_exception(e) from None
 
     def test_connection(self) -> bool:
-        """测试硅基流动连接"""
+        """SiliconFlow 연결을 테스트한다"""
         try:
             response = self.call("测试", max_tokens=10)
             if response and str(response.content or "").strip():
                 return True
             return False
         except Exception as e:
-            logger.error(f"硅基流动连接测试失败: {sanitize_exception_text(e)}")
+            logger.error(f"SiliconFlow 연결 테스트 실패: {sanitize_exception_text(e)}")
             return False
 
     def get_available_models(self) -> List[ModelInfo]:
-        """获取硅基流动可用模型（内置常用名单；设置页会再按账号实时拉取）"""
+        """SiliconFlow 사용 가능 모델을 가져온다(내장 상용 목록. 설정 페이지에서 계정 기준으로 다시 실시간 조회한다)"""
         return _catalog_model_infos(ProviderType.SILICONFLOW)
 
 
 class ChatGPTSubscriptionProvider(LLMProvider):
-    """Sign in with ChatGPT (SIWC) 订阅提供商（走官方 /v1/responses 流式接口）。"""
+    """Sign in with ChatGPT (SIWC) 구독 제공자(공식 /v1/responses 스트리밍 인터페이스 사용)."""
 
     def __init__(self, api_key: str = "", model_name: str = "gpt-5", **kwargs):
         super().__init__(api_key or "", model_name, **kwargs)
@@ -334,7 +334,7 @@ class ChatGPTSubscriptionProvider(LLMProvider):
                 upstream_code = getattr(exc, "upstream_code", "") or exc.code
                 transport.body = {"error": {"code": upstream_code, "message": exc.message}}
             logger.error(
-                "ChatGPT Subscription 调用失败: %s (code=%s http_status=%s)",
+                "ChatGPT Subscription 호출 실패: %s (code=%s http_status=%s)",
                 sanitize_exception_text(transport),
                 exc.code,
                 inferred_status,
@@ -344,7 +344,7 @@ class ChatGPTSubscriptionProvider(LLMProvider):
             from backend.core.job_budget import promote_if_budget_spent
 
             promote_if_budget_spent(e)
-            logger.error("ChatGPT Subscription 调用失败: %s (exc=%s)", sanitize_exception_text(e), type(e).__name__)
+            logger.error("ChatGPT Subscription 호출 실패: %s (exc=%s)", sanitize_exception_text(e), type(e).__name__)
             raise log_safe_exception(e) from None
 
     def test_connection(self) -> bool:
@@ -352,7 +352,7 @@ class ChatGPTSubscriptionProvider(LLMProvider):
             response = self.call("Reply OK.")
             return bool(response and str(response.content or "").strip())
         except Exception as e:
-            logger.error("ChatGPT Subscription 连接测试失败: %s", sanitize_exception_text(e))
+            logger.error("ChatGPT Subscription 연결 테스트 실패: %s", sanitize_exception_text(e))
             return False
 
     def get_available_models(self) -> List[ModelInfo]:

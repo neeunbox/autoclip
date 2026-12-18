@@ -3,7 +3,7 @@
   "version": 1,
   "issued_at": "2026-10-14T00:00:00Z",
   "notes": "Single product catalog for AutoClip 1.5.7. Existing AutoClip defaults are preserved. International endpoints follow public docs and the MIT-licensed @earendil-works/pi-ai 0.99.2 catalog (Copyright Earendil Works / Mario Zechner); this is a compiled snapshot, not a verbatim dump. Domestic and sponsor rows are first-party. Trademarked names identify the vendor only.",
-  "local_context_hint": "本机或局域网模型：长视频请把上下文长度调到 16384 以上，否则字幕会被截断。",
+  "local_context_hint": "로컬 또는 LAN 모델: 긴 영상은 컨텍스트 길이를 16384 이상으로 늘리세요. 그렇지 않으면 자막이 잘립니다.",
   "sponsor_policy": {
     "bundled_active": [
       "apimart"
@@ -91,13 +91,13 @@
       "legacy_ui": true,
       "api_key_setting": "apimart_api_key",
       "placeholder": "sk-…",
-      "hint": "赞助合作伙伴。一个 Key 调用语言、图像和视频模型，接口地址已预设。",
-      "cloud_hint": "赞助合作伙伴。一个 Key 调用语言、图像和视频模型，接口地址已预设。",
+      "hint": "스폰서. 하나의 키로 언어, 이미지, 비디오 모델을 사용합니다. API 주소는 미리 설정되어 있습니다.",
+      "cloud_hint": "스폰서. 하나의 키로 언어, 이미지, 비디오 모델을 사용합니다. API 주소는 미리 설정되어 있습니다.",
       "sponsor": {
         "register_url": "https://go.apimart.ai/tw-autoclip",
         "guide_url": "https://docs.apimart.ai/en/quickstart",
-        "offer": "获取 API Key",
-        "description": "在 APIMart 创建密钥后粘贴到这里即可，接口地址已预设。",
+        "offer": "API 키 받기",
+        "description": "APIMart에서 키를 만들어 여기에 붙여 넣으면 됩니다. API 주소는 미리 설정되어 있습니다.",
         "topup_url": "https://go.apimart.ai/tw-autoclip"
       },
       "kind": "preset",
@@ -151,8 +151,8 @@
       "locked": true
     },
     "api88": {
-      "display_name": "88API Token聚合平台",
-      "ui_name": "88API Token聚合平台",
+      "display_name": "88API Token 플랫폼",
+      "ui_name": "88API Token 플랫폼",
       "short_name": "88API",
       "catalog_label": "88API",
       "group": "popular",
@@ -179,8 +179,8 @@
       "legacy_ui": true,
       "api_key_setting": "api88_api_key",
       "placeholder": "sk-…",
-      "hint": "OpenAI 兼容网关。使用已保存的接口地址和密钥。",
-      "cloud_hint": "OpenAI 兼容网关。使用已保存的接口地址和密钥。",
+      "hint": "OpenAI 호환 게이트웨이. 저장된 엔드포인트와 키를 사용합니다.",
+      "cloud_hint": "OpenAI 호환 게이트웨이. 저장된 엔드포인트와 키를 사용합니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [
@@ -202,8 +202,8 @@
       "billing_probe": "new_api"
     },
     "infistar": {
-      "display_name": "Infistar 无限星河",
-      "ui_name": "Infistar 无限星河",
+      "display_name": "Infistar(무한성하)",
+      "ui_name": "Infistar(무한성하)",
       "short_name": "Infistar",
       "catalog_label": "Infistar",
       "group": "popular",
@@ -235,8 +235,8 @@
       "legacy_ui": true,
       "api_key_setting": "infistar_api_key",
       "placeholder": "sk-…",
-      "hint": "OpenAI 兼容网关。使用已保存的接口地址和密钥。",
-      "cloud_hint": "OpenAI 兼容网关。使用已保存的接口地址和密钥。",
+      "hint": "OpenAI 호환 게이트웨이. 저장된 엔드포인트와 키를 사용합니다.",
+      "cloud_hint": "OpenAI 호환 게이트웨이. 저장된 엔드포인트와 키를 사용합니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [
@@ -287,8 +287,8 @@
       "legacy_ui": true,
       "api_key_setting": "cometapi_api_key",
       "placeholder": "sk-…",
-      "hint": "CometAPI 聚合网关。一个 Key 调用多款主流模型，接口地址已预设。",
-      "cloud_hint": "CometAPI 聚合网关。一个 Key 调用多款主流模型，接口地址已预设。",
+      "hint": "CometAPI 게이트웨이. 하나의 키로 주요 모델을 호출하며 엔드포인트가 미리 설정되어 있습니다.",
+      "cloud_hint": "CometAPI 게이트웨이. 하나의 키로 주요 모델을 호출하며 엔드포인트가 미리 설정되어 있습니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [
@@ -329,8 +329,8 @@
       "legacy_ui": true,
       "api_key_setting": "novita_api_key",
       "placeholder": "sk_…",
-      "hint": "Novita AI 推理平台。高性价比主流开源与闭源模型，接口地址已预设。",
-      "cloud_hint": "Novita AI 推理平台。高性价比主流开源与闭源模型，接口地址已预设。",
+      "hint": "Novita AI 추론 플랫폼. 합리적인 비용의 주요 오픈·상용 모델을 지원하며 엔드포인트가 미리 설정되어 있습니다.",
+      "cloud_hint": "Novita AI 추론 플랫폼. 합리적인 비용의 주요 오픈·상용 모델을 지원하며 엔드포인트가 미리 설정되어 있습니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [
@@ -368,8 +368,8 @@
       "legacy_ui": true,
       "api_key_setting": "poyo_api_key",
       "placeholder": "sk-…",
-      "hint": "PoYo AI 聚合网关。一个 Key 调用语言、图像和视频模型，接口地址已预设。",
-      "cloud_hint": "PoYo AI 聚合网关。一个 Key 调用语言、图像和视频模型，接口地址已预设。",
+      "hint": "PoYo AI 게이트웨이. 하나의 키로 언어·이미지·비디오 모델을 호출하며 엔드포인트가 미리 설정되어 있습니다.",
+      "cloud_hint": "PoYo AI 게이트웨이. 하나의 키로 언어·이미지·비디오 모델을 호출하며 엔드포인트가 미리 설정되어 있습니다.",
       "kind": "preset",
       "delisted": true,
       "candidates": {
@@ -405,8 +405,8 @@
       "legacy_ui": true,
       "api_key_setting": "deepseek_api_key",
       "placeholder": "sk-…",
-      "hint": "DeepSeek 官方。国内直连，deepseek-flash 是当前 V4.1。",
-      "cloud_hint": "DeepSeek 官方。国内直连，deepseek-flash 是当前 V4.1。",
+      "hint": "DeepSeek 공식 API. 중국 내 직접 연결. 현재 모델은 deepseek-flash(V4.1).",
+      "cloud_hint": "DeepSeek 공식 API. 중국 내 직접 연결. 현재 모델은 deepseek-flash(V4.1).",
       "kind": "preset",
       "candidates": {
         "analysis": [
@@ -423,10 +423,10 @@
       ]
     },
     "dashscope": {
-      "display_name": "阿里云百炼",
-      "ui_name": "阿里云百炼",
-      "short_name": "阿里云百炼",
-      "catalog_label": "通义千问",
+      "display_name": "알리바바 클라우드 바이롄",
+      "ui_name": "알리바바 클라우드 바이롄",
+      "short_name": "알리바바 클라우드 바이롄",
+      "catalog_label": "통이첸원",
       "group": "popular",
       "protocol": "openai-completions",
       "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
@@ -457,7 +457,7 @@
       "legacy_ui": true,
       "api_key_setting": "dashscope_api_key",
       "placeholder": "sk-…",
-      "hint": "阿里云百炼官方服务，接口地址已预设。",
+      "hint": "Alibaba Cloud Model Studio. API 엔드포인트가 미리 설정되어 있습니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [
@@ -485,8 +485,8 @@
       "locked": true
     },
     "siliconflow": {
-      "display_name": "硅基流动",
-      "short_name": "硅基流动",
+      "display_name": "SiliconFlow",
+      "short_name": "SiliconFlow",
       "group": "popular",
       "protocol": "openai-completions",
       "base_url": "https://api.siliconflow.cn/v1",
@@ -498,7 +498,7 @@
       "docs_url": "https://cloud.siliconflow.cn/account/ak",
       "api_key_setting": "siliconflow_api_key",
       "placeholder": "sk-…",
-      "hint": "硅基流动。国内直连，OpenAI 兼容。",
+      "hint": "SiliconFlow. 중국에서 바로 연결되며 OpenAI 호환입니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -510,7 +510,7 @@
       "locked": true
     },
     "seed": {
-      "display_name": "Seed（火山方舟）",
+      "display_name": "Seed(Volcengine Ark)",
       "ui_name": "Seed",
       "short_name": "Seed",
       "catalog_label": "Seed",
@@ -537,8 +537,8 @@
       "legacy_ui": true,
       "api_key_setting": "seed_api_key",
       "placeholder": "…",
-      "hint": "火山方舟 Seed。国内直连，豆包 Seed 2.1 系列。",
-      "cloud_hint": "火山方舟 Seed。国内直连，豆包 Seed 2.1 系列。",
+      "hint": "Volcengine Ark Seed. 중국 내 직접 연결. Doubao Seed 2.1 시리즈.",
+      "cloud_hint": "Volcengine Ark Seed. 중국 내 직접 연결. Doubao Seed 2.1 시리즈.",
       "kind": "preset",
       "candidates": {
         "analysis": [
@@ -559,8 +559,8 @@
       "locked": true
     },
     "glm": {
-      "display_name": "智谱 GLM",
-      "ui_name": "智谱 GLM",
+      "display_name": "즈푸 GLM",
+      "ui_name": "즈푸 GLM",
       "short_name": "GLM",
       "catalog_label": "GLM",
       "group": "popular",
@@ -581,8 +581,8 @@
       "legacy_ui": true,
       "api_key_setting": "glm_api_key",
       "placeholder": "…",
-      "hint": "智谱开放平台。国内直连，glm-5.3 是当前旗舰。",
-      "cloud_hint": "智谱开放平台。国内直连，glm-5.3 是当前旗舰。",
+      "hint": "Zhipu API. 중국 내 직접 연결. 현재 플래그십은 glm-5.3.",
+      "cloud_hint": "Zhipu API. 중국 내 직접 연결. 현재 플래그십은 glm-5.3.",
       "kind": "preset",
       "candidates": {
         "analysis": [
@@ -596,7 +596,7 @@
       "locked": true
     },
     "kimi": {
-      "display_name": "Kimi（月之暗面）",
+      "display_name": "Kimi(Moonshot)",
       "ui_name": "Kimi",
       "short_name": "Kimi",
       "catalog_label": "Kimi",
@@ -615,8 +615,8 @@
       "legacy_ui": true,
       "api_key_setting": "kimi_api_key",
       "placeholder": "sk-…",
-      "hint": "月之暗面 Kimi。国内直连，适合长字幕分析。",
-      "cloud_hint": "月之暗面 Kimi。国内直连，适合长字幕分析。",
+      "hint": "Moonshot Kimi. 중국 내 직접 연결. 긴 자막에 적합.",
+      "cloud_hint": "Moonshot Kimi. 중국 내 직접 연결. 긴 자막에 적합.",
       "kind": "preset",
       "candidates": {
         "analysis": [
@@ -643,7 +643,7 @@
       "docs_url": "https://platform.minimaxi.com",
       "locked": true,
       "api_key_setting": "minimax_cn_api_key",
-      "hint": "MiniMax 国内。OpenAI 兼容，支持标准 API Key 与 Token Plan。",
+      "hint": "MiniMax 중국. OpenAI 호환, 일반 API 키 및 Token Plan 지원.",
       "kind": "preset",
       "candidates": {
         "analysis": [
@@ -663,14 +663,14 @@
       ]
     },
     "xiaomi": {
-      "display_name": "小米 MiMo",
+      "display_name": "샤오미 MiMo",
       "short_name": "MiMo",
       "group": "popular",
       "protocol": "openai-completions",
       "base_url": "https://api.xiaomimimo.com/v1",
       "docs_url": "https://platform.xiaomimimo.com",
       "api_key_setting": "xiaomi_api_key",
-      "hint": "小米 MiMo。国内直连，OpenAI 兼容。",
+      "hint": "Xiaomi MiMo. 중국에서 바로 연결되며 OpenAI 호환입니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -713,7 +713,7 @@
       "legacy_ui": true,
       "api_key_setting": "openai_api_key",
       "placeholder": "sk-…",
-      "hint": "OpenAI 官方服务，接口地址已预设。",
+      "hint": "OpenAI 공식 서비스. API 엔드포인트가 미리 설정되어 있습니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [
@@ -759,7 +759,7 @@
       "legacy_ui": true,
       "api_key_setting": "gemini_api_key",
       "placeholder": "AIza…",
-      "hint": "Google AI Studio 的 Gemini 系列。",
+      "hint": "Google AI Studio의 Gemini 모델.",
       "kind": "preset",
       "candidates": {
         "analysis": [
@@ -791,7 +791,7 @@
       ],
       "docs_url": "https://github.com/openai/whisper",
       "locked": false,
-      "hint": "本机 Whisper，免费转字幕。",
+      "hint": "기기 내 Whisper. 자막 변환은 무료입니다.",
       "kind": "preset",
       "candidates": {
         "asr": [
@@ -814,7 +814,7 @@
       ],
       "docs_url": "https://github.com/FunAudioLLM/SenseVoice",
       "locked": false,
-      "hint": "本机 SenseVoice，免费转字幕。",
+      "hint": "기기 내 SenseVoice. 자막 변환은 무료입니다.",
       "kind": "preset",
       "candidates": {
         "asr": [
@@ -826,7 +826,7 @@
       }
     },
     "ollama": {
-      "display_name": "Ollama（本地）",
+      "display_name": "Ollama(로컬)",
       "ui_name": "Ollama",
       "short_name": "Ollama",
       "group": "local",
@@ -840,8 +840,8 @@
       "legacy_ui": true,
       "api_key_setting": "openai_api_key",
       "placeholder": "",
-      "hint": "本机运行的 Ollama，免费、离线。推荐 ollama pull qwen2.5:7b。",
-      "context_hint": "长视频请把上下文调到 16384 以上（环境变量 OLLAMA_CONTEXT_LENGTH 或模型参数 num_ctx），否则字幕开头会被截掉。",
+      "hint": "로컬 Ollama, 무료·오프라인. 권장: ollama pull qwen2.5:7b.",
+      "context_hint": "긴 영상은 컨텍스트를 16384 이상으로 늘리세요(환경 변수 OLLAMA_CONTEXT_LENGTH 또는 모델의 num_ctx). 그렇지 않으면 자막 앞부분이 잘립니다.",
       "local_app": "Ollama",
       "kind": "preset",
       "candidates": {
@@ -857,7 +857,7 @@
       ]
     },
     "lmstudio": {
-      "display_name": "LM Studio（本地）",
+      "display_name": "LM Studio(로컬)",
       "ui_name": "LM Studio",
       "short_name": "LM Studio",
       "group": "local",
@@ -871,8 +871,8 @@
       "legacy_ui": true,
       "api_key_setting": "openai_api_key",
       "placeholder": "",
-      "hint": "本机 LM Studio 的 Local Server，免费、离线。在 LM Studio 里加载模型并启动服务。",
-      "context_hint": "长视频请在 LM Studio 加载模型时把上下文长度（Context Length）调到 16384 以上，否则会报错或截断字幕。",
+      "hint": "로컬 LM Studio, 무료·오프라인. 모델을 로드하고 Local Server를 시작하세요.",
+      "context_hint": "긴 영상은 LM Studio에서 모델을 불러올 때 컨텍스트 길이(Context Length)를 16384 이상으로 설정하세요. 그렇지 않으면 오류가 나거나 자막이 잘립니다.",
       "local_app": "LM Studio",
       "kind": "preset",
       "candidates": {
@@ -898,7 +898,7 @@
       ],
       "docs_url": "https://openrouter.ai/keys",
       "api_key_setting": "openrouter_api_key",
-      "hint": "OpenRouter 聚合网关。",
+      "hint": "OpenRouter 집계 게이트웨이.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -917,7 +917,7 @@
       "base_url": "https://api.anthropic.com",
       "docs_url": "https://console.anthropic.com/settings/keys",
       "api_key_setting": "anthropic_api_key",
-      "hint": "Anthropic Claude。预置协议为 Anthropic Messages。",
+      "hint": "Anthropic Claude. 프리셋 프로토콜은 Anthropic Messages입니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -950,8 +950,8 @@
       "legacy_ui": true,
       "api_key_setting": "grok_api_key",
       "placeholder": "xai-…",
-      "hint": "xAI Grok。需要 xAI 账号。",
-      "cloud_hint": "xAI Grok。需要 xAI 账号。",
+      "hint": "xAI Grok. xAI 계정이 필요합니다.",
+      "cloud_hint": "xAI Grok. xAI 계정이 필요합니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [
@@ -975,7 +975,7 @@
       "base_url": "https://api.groq.com/openai/v1",
       "docs_url": "https://console.groq.com/keys",
       "api_key_setting": "groq_api_key",
-      "hint": "Groq。OpenAI 兼容。",
+      "hint": "Groq. OpenAI 호환.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -997,7 +997,7 @@
       "base_url": "https://api.mistral.ai/v1",
       "docs_url": "https://console.mistral.ai/api-keys",
       "api_key_setting": "mistral_api_key",
-      "hint": "Mistral。首版按 OpenAI 兼容地址预置。",
+      "hint": "Mistral. 첫 버전은 OpenAI 호환 엔드포인트를 씁니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -1019,7 +1019,7 @@
       "base_url": "https://api.together.ai/v1",
       "docs_url": "https://api.together.ai/",
       "api_key_setting": "together_api_key",
-      "hint": "Together AI。OpenAI 兼容。",
+      "hint": "Together AI. OpenAI 호환.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -1041,7 +1041,7 @@
       "base_url": "https://api.fireworks.ai/inference/v1",
       "docs_url": "https://fireworks.ai/account/api-keys",
       "api_key_setting": "fireworks_api_key",
-      "hint": "Fireworks。OpenAI 兼容。",
+      "hint": "Fireworks. OpenAI 호환.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -1085,7 +1085,7 @@
       "base_url": "https://integrate.api.nvidia.com/v1",
       "docs_url": "https://build.nvidia.com/settings/api-key",
       "api_key_setting": "nvidia_api_key",
-      "hint": "NVIDIA NIM。OpenAI 兼容。",
+      "hint": "NVIDIA NIM. OpenAI 호환.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -1107,7 +1107,7 @@
       "base_url": "https://api.cerebras.ai/v1",
       "docs_url": "https://cloud.cerebras.ai",
       "api_key_setting": "cerebras_api_key",
-      "hint": "Cerebras。OpenAI 兼容。",
+      "hint": "Cerebras. OpenAI 호환.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -1129,7 +1129,7 @@
       "base_url": "https://inference.baseten.co/v1",
       "docs_url": "https://app.baseten.co",
       "api_key_setting": "baseten_api_key",
-      "hint": "Baseten Inference。OpenAI 兼容。",
+      "hint": "Baseten Inference. OpenAI 호환.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -1152,7 +1152,7 @@
       "docs_url": "https://portal.azure.com",
       "locked": false,
       "api_key_setting": "azure_openai_api_key",
-      "hint": "Azure OpenAI。接口地址含资源名，需自行填写。",
+      "hint": "Azure OpenAI. 엔드포인트에 리소스 이름이 들어가며 직접 입력해야 합니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -1174,7 +1174,7 @@
       "docs_url": "https://console.aws.amazon.com/bedrock",
       "locked": false,
       "api_key_setting": "amazon_bedrock_api_key",
-      "hint": "Amazon Bedrock。区域与模型随账号而定。",
+      "hint": "Amazon Bedrock. 리전과 모델은 계정에 따라 다릅니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -1196,7 +1196,7 @@
       "docs_url": "https://console.cloud.google.com/vertex-ai",
       "locked": false,
       "api_key_setting": "google_vertex_api_key",
-      "hint": "Google Vertex AI。区域随项目而定。",
+      "hint": "Google Vertex AI. 리전은 프로젝트에 따라 다릅니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -1218,7 +1218,7 @@
       "docs_url": "https://developers.cloudflare.com/workers-ai/",
       "locked": false,
       "api_key_setting": "cloudflare_workers_ai_api_key",
-      "hint": "Cloudflare Workers AI。地址含账号 ID，需自行填写。",
+      "hint": "Cloudflare Workers AI. 엔드포인트에 계정 ID가 들어가며 직접 입력해야 합니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -1240,7 +1240,7 @@
       "docs_url": "https://developers.cloudflare.com/ai-gateway/",
       "locked": false,
       "api_key_setting": "cloudflare_ai_gateway_api_key",
-      "hint": "Cloudflare AI Gateway。地址含账号与网关 ID。",
+      "hint": "Cloudflare AI Gateway. 엔드포인트에 계정과 게이트웨이 ID가 들어갑니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -1261,7 +1261,7 @@
       "base_url": "https://ai-gateway.vercel.sh/v1",
       "docs_url": "https://vercel.com/docs/ai-gateway",
       "api_key_setting": "vercel_ai_gateway_api_key",
-      "hint": "Vercel AI Gateway。OpenAI 兼容。",
+      "hint": "Vercel AI Gateway. OpenAI 호환.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -1283,7 +1283,7 @@
       "base_url": "https://api.moonshot.ai/v1",
       "docs_url": "https://platform.moonshot.ai",
       "api_key_setting": "moonshotai_api_key",
-      "hint": "Moonshot 国际。与国内 Kimi 地址不同。",
+      "hint": "Moonshot 국제. 중국 Kimi와 엔드포인트가 다릅니다.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -1306,7 +1306,7 @@
       "default_model": "MiniMax-M3.1-Flash",
       "docs_url": "https://www.minimax.io",
       "api_key_setting": "minimax_api_key",
-      "hint": "MiniMax 国际。OpenAI 兼容，支持标准 API Key 与 Token Plan。",
+      "hint": "MiniMax 글로벌. OpenAI 호환, 일반 API 키 및 Token Plan 지원.",
       "kind": "preset",
       "candidates": {
         "analysis": [
@@ -1327,14 +1327,14 @@
       ]
     },
     "ant-ling": {
-      "display_name": "蚂蚁百灵",
+      "display_name": "앤트 링",
       "short_name": "Ant Ling",
       "group": "more",
       "protocol": "openai-completions",
       "base_url": "https://api.ant-ling.com/v1",
       "docs_url": "https://www.ant-ling.com",
       "api_key_setting": "ant_ling_api_key",
-      "hint": "蚂蚁百灵。OpenAI 兼容。",
+      "hint": "Ant Ling. OpenAI 호환.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -1349,14 +1349,14 @@
       ]
     },
     "qianfan": {
-      "display_name": "百度千帆",
+      "display_name": "바이두 치안판",
       "short_name": "千帆",
       "group": "more",
       "protocol": "openai-completions",
       "base_url": "https://qianfan.baidubce.com/v2",
       "docs_url": "https://console.bce.baidu.com/qianfan",
       "api_key_setting": "qianfan_api_key",
-      "hint": "百度千帆。国内 OpenAI 兼容接口。",
+      "hint": "Baidu Qianfan. 중국 OpenAI 호환 엔드포인트.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -1371,14 +1371,14 @@
       ]
     },
     "hunyuan": {
-      "display_name": "腾讯混元",
+      "display_name": "텐센트 훈위안",
       "short_name": "混元",
       "group": "more",
       "protocol": "openai-completions",
       "base_url": "https://api.hunyuan.cloud.tencent.com/v1",
       "docs_url": "https://cloud.tencent.com/product/hunyuan",
       "api_key_setting": "hunyuan_api_key",
-      "hint": "腾讯混元。国内 OpenAI 兼容接口。",
+      "hint": "Tencent Hunyuan. 중국 OpenAI 호환 엔드포인트.",
       "kind": "preset",
       "candidates": {
         "analysis": [],
@@ -1400,7 +1400,7 @@
       "base_url": "https://ark.ap-southeast.bytepluses.com/api/v3",
       "docs_url": "https://console.byteplus.com/",
       "api_key_setting": "byteplus_modelark_api_key",
-      "hint": "BytePlus ModelArk。东南亚节点，OpenAI 兼容。",
+      "hint": "BytePlus ModelArk. 동남아시아 리전, OpenAI 호환.",
       "kind": "preset",
       "candidates": {
         "analysis": [],

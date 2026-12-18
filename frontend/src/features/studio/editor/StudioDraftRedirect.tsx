@@ -29,12 +29,12 @@ export default function StudioDraftRedirect({ projectId }: { projectId: string }
   if (loaded && !workspace.drafts.length) {
     return (
       <div className="ac-page">
-        <button className="ac-back" onClick={() => navigate(`/project/${projectId}`)}>{t('‹ 返回项目')}</button>
+        <button className="ac-back" onClick={() => navigate(`/project/${projectId}`)}>{t('‹ 프로젝트로 돌아가기')}</button>
         <div className="ac-empty">
           <b>{t('studio.workbench.no_drafts')}</b>
           {t('studio.workbench.no_drafts_hint')}
           <div style={{ marginTop: 14 }}>
-            <Btn size="sm" onClick={() => navigate(`/project/${projectId}`)}>{t('‹ 返回项目')}</Btn>
+            <Btn size="sm" onClick={() => navigate(`/project/${projectId}`)}>{t('‹ 프로젝트로 돌아가기')}</Btn>
           </div>
         </div>
       </div>
@@ -43,11 +43,11 @@ export default function StudioDraftRedirect({ projectId }: { projectId: string }
 
   return (
     <div className="ac-page">
-      <button className="ac-back" onClick={() => navigate(`/project/${projectId}`)}>{t('‹ 返回项目')}</button>
+      <button className="ac-back" onClick={() => navigate(`/project/${projectId}`)}>{t('‹ 프로젝트로 돌아가기')}</button>
       <div className="ac-empty">
-        <b>{loading ? t('加载成片草稿…') : t('无法打开草稿')}</b>
+        <b>{loading ? t('초안 불러오는 중…') : t('초안을 열 수 없습니다')}</b>
         {error ? t(error) : ''}
-        {error && <Btn onClick={refresh}>{t('重试')}</Btn>}
+        {error && <Btn onClick={refresh}>{t('재시도')}</Btn>}
       </div>
     </div>
   )

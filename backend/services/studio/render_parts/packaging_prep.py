@@ -121,12 +121,12 @@ def _translate_hook_and_cues(language, hook, entries, warnings):
             raise
         r.logger.warning('subtitle translation step budget exceeded, keeping source captions')
         if best is None:
-            warnings.append('部分字幕未能翻译，已保留原文')
+            warnings.append("일부 자막을 번역하지 못해 원문을 유지했습니다.")
             return hook
     except Exception as error:  # noqa: BLE001 - keep rendering with source captions on transient LLM failure
         r.logger.warning('subtitle translation failed, keeping source captions: %s', type(error).__name__)
         if best is None:
-            warnings.append('部分字幕未能翻译，已保留原文')
+            warnings.append("일부 자막을 번역하지 못해 원문을 유지했습니다.")
             return hook
     title, aligned, returned = best
     missing = source_count - len(aligned)
@@ -135,7 +135,7 @@ def _translate_hook_and_cues(language, hook, entries, warnings):
         source_count, returned, missing,
     )
     if missing > 0:
-        warnings.append('部分字幕未能翻译，已保留原文')
+        warnings.append("일부 자막을 번역하지 못해 원문을 유지했습니다.")
     return r._apply_cue_translation(hook, entries, title, aligned)
 
 
@@ -185,7 +185,7 @@ def recover_empty_packaging(project_id, draft: Draft, warnings: list[str]) -> Dr
     lines = draft_lines(r._load_srt_entries(project_id), [scene.model_dump() for scene in draft.scenes])
     cues = source_cues(lines, pack.audience_language)
     if pack.fallback:
-        warnings.append('包装未能完整生成，已使用原字幕' if cues else '包装未能完整生成，字幕暂不可用')
+        warnings.append("꾸밈을 완전히 만들지 못해 원본 자막을 사용합니다" if cues else "꾸밈이 미완성이며 현재 자막을 사용할 수 없습니다")
     return draft.model_copy(update={'packaging': Packaging.model_validate({**pack.model_dump(), 'cues': cues})})
 
 

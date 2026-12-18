@@ -1,71 +1,71 @@
-# 发版前服务商端到端门槛
+# 릴리스 전 서비스 제공자 엔드투엔드 관문
 
-> **验收冻结：** fail-closed 已在 verify live（Actions `38514864277`）核对。Gemini 默认 `gemini-3.5-flash-lite` 已通过。88API 单探针（Actions `38516691310`，`https://api.88api.ai/v1` + `deepseek-v4-flash`）已通过。完整发版仍要走分层 live，**不要只靠这一条探针放行**。mock 套件本身仍可用来挡回归。
+> **검수 동결:** fail-closed는 verify live(Actions `38514864277`)에서 확인했습니다. Gemini 기본 `gemini-3.5-flash-lite`는 통과했습니다. 88API 단일 탐침(Actions `38516691310`, `https://api.88api.ai/v1` + `deepseek-v4-flash`)도 통과했습니다. 전체 릴리스는 여전히 계층별 live를 거쳐야 하며, **이 탐침 하나만으로 통과시키지 마세요**. mock 스위트 자체는 계속 회귀를 막는 데 쓸 수 있습니다.
 
-1.5.7 起，Desktop Build 在 `candidate-gate` 之后、Release Acceptance 之前必须通过 [`.github/workflows/provider-e2e-gate.yml`](../.github/workflows/provider-e2e-gate.yml)。它在 Linux 上起无界面桌面后端（`backend.desktop_main`），用 Studio HTTP 跑「导入 → 自动出片」，不打开 UI。
+1.5.7부터 Desktop Build는 `candidate-gate` 다음, Release Acceptance 전에 [`.github/workflows/provider-e2e-gate.yml`](../.github/workflows/provider-e2e-gate.yml)을 반드시 통과해야 합니다. 이 workflow는 Linux에서 화면 없는 데스크톱 백엔드(`backend.desktop_main`)를 띄우고, UI를 열지 않은 채 Studio HTTP로 「가져오기 → 자동 클립 제작」을 실행합니다.
 
-同一份 workflow 也可单独触发（PR / 分支 push / 候选 tag / 夜间定时 / `workflow_dispatch`）。**fork 的 PR 整门都不跑**，避免把 environment 密钥暴露给外部仓库。
+같은 workflow를 따로 실행할 수도 있습니다(PR / 브랜치 push / 후보 tag / 야간 예약 / `workflow_dispatch`). **fork의 PR에서는 관문 전체를 실행하지 않아**, environment 키가 외부 저장소에 노출되지 않게 합니다.
 
-## 分层：谁跑真实服务商
+## 계층: 누가 실제 서비스 제공자를 호출하는가
 
-| 触发 | 跑什么 | 真实服务商 |
+| 트리거 | 실행 내용 | 실제 서비스 제공자 |
 | --- | --- | --- |
-| PR、功能分支 push、未打 tag 的 Desktop Build | 仅 mock | 不调用 |
-| 夜间 `17 18 * * *` | `nightly`：DeepSeek + Gemini 免费/低价档，2–3 条短素材（按 ISO 周轮转分配） | 只这两家 |
-| 候选 tag / `workflow_dispatch` 且 `full=true` | `prerelease`：10 条素材拆给 5 家，每家 2 条；配对按 ISO 周轮转 | 五家都在 key 齐时跑 |
-| `workflow_dispatch` 且 `include_live=true`（默认） | `nightly` 规模 | DeepSeek + Gemini |
-| `workflow_dispatch` 且 `live_mode=verify` | 夜间子集 + 88API / DashScope / Infistar 各 1 条最小成功用例 | 五家各至少探一次 |
-| `workflow_dispatch` 且 `live_mode=api88` | 只跑 88API 一条 `talk_zh` 探针 | 只这一家 |
+| PR, 기능 브랜치 push, tag 없는 Desktop Build | mock만 | 호출 안 함 |
+| 야간 `17 18 * * *` | `nightly`: DeepSeek + Gemini 무료/저가 등급, 짧은 소재 2–3개(ISO 주 단위로 돌아가며 배정) | 이 두 곳만 |
+| 후보 tag / `workflow_dispatch`이면서 `full=true` | `prerelease`: 소재 10개를 5곳에 2개씩 나눔. 짝은 ISO 주 단위로 돌아감 | 키가 다 있으면 다섯 곳 모두 |
+| `workflow_dispatch`이면서 `include_live=true`(기본) | `nightly` 규모 | DeepSeek + Gemini |
+| `workflow_dispatch`이면서 `live_mode=verify` | 야간 부분 집합 + 88API / DashScope / Infistar 각 1개 최소 성공 케이스 | 다섯 곳 모두 최소 한 번 탐침 |
+| `workflow_dispatch`이면서 `live_mode=api88` | 88API `talk_zh` 탐침 하나만 | 이 한 곳만 |
 
-**PR / push 永远不会打真实服务商。** 缺 `*_MODEL` 时用 [`matrix.py`](../scripts/provider_e2e/matrix.py) 的 live 默认模型，不受产品目录默认型号影响，不跳过。一家都没配 key 时 live job 记 `skipped` 并写进汇总，workflow 不失败。
+**PR / push는 절대 실제 서비스 제공자를 호출하지 않습니다.** `*_MODEL`이 없으면 [`matrix.py`](../scripts/provider_e2e/matrix.py)의 live 기본 모델을 쓰며, 제품 카탈로그의 기본 모델에 영향받지 않고 건너뛰지도 않습니다. 키가 하나도 설정되지 않았으면 live job은 `skipped`로 기록하고 요약에 적으며, workflow는 실패하지 않습니다.
 
-## 矩阵数据源
+## 매트릭스 데이터 원천
 
-Live 聊天地址和回退型号以 [`matrix.py`](../scripts/provider_e2e/matrix.py) 的 `LIVE_PROVIDERS` 为准，**不要把门槛 live 默认写进产品 JSON**。产品目录里 Gemini 默认是 `gemini-3.8-flash`、地址是 `https://generativelanguage.googleapis.com/v1beta`（给原生 `/models` 用）；live 出片走 OpenAI 兼容根 `…/v1beta/openai`。DashScope live 默认是 `qwen-plus`。有 `backend/presets/provider_presets.json` 时只读显示名和聊天地址输入，保留 live 默认型号；聊天地址仍经 `locked_chat_url` 补齐。可用 `AUTOCLIP_PROVIDER_PRESETS` 指向另一份 JSON。`*_MODEL` 仍可覆盖型号。日志、报告和用例库继续脱敏，不打印密钥。
+Live 채팅 주소와 대체 모델은 [`matrix.py`](../scripts/provider_e2e/matrix.py)의 `LIVE_PROVIDERS`를 기준으로 합니다. **관문의 live 기본값을 제품 JSON에 쓰지 마세요.** 제품 카탈로그의 Gemini 기본값은 `gemini-3.8-flash`, 주소는 `https://generativelanguage.googleapis.com/v1beta`(기본 `/models`용)입니다. live 클립 제작은 OpenAI 호환 루트 `…/v1beta/openai`를 씁니다. DashScope live 기본값은 `qwen-plus`입니다. `backend/presets/provider_presets.json`이 있으면 표시 이름과 채팅 주소 입력만 읽고 live 기본 모델은 유지합니다. 채팅 주소는 여전히 `locked_chat_url`로 채웁니다. `AUTOCLIP_PROVIDER_PRESETS`로 다른 JSON을 가리킬 수 있습니다. `*_MODEL`로 여전히 모델을 덮어쓸 수 있습니다. 로그, 보고서, 케이스 저장소는 계속 민감 정보를 가리며 키를 출력하지 않습니다.
 
-## 判定
+## 판정
 
-| 组合 | 门槛 |
+| 조합 | 관문 |
 | --- | --- |
-| Mock 应成功（口播、访谈、英文播客、带字幕、竖屏、游戏、体育、纯音乐） | **当次**成功率 ≥ 95%。8 条素材时必须全部通过。 |
-| 应拦下（太短、无音轨） | 100% 在开始前拦下，契约字段 `billable_calls_before_failure = 0`（由 `llm_usage.jsonl` 计数） |
-| 故障注入（本地 mock：429 + `Retry-After`、503、断线、中途杀后端） | 期望类型用 [`UpstreamErrorType`](SUCCESS_RATE_CONTRACT.md)：`rate_limited` / `upstream_unavailable` / `connection`（均可重试，退避后出片）。杀后端不是上游错误，重启后应落成 `service_restarted`。不做自动换服务商。 |
-| Live 应成功 | **fail-closed。** 任一服务商失败、缺报告 / 空报告 / 无法解析、或实际条数少于计划矩阵，具名 `provider-e2e` job 必须红。滚动窗口（用例库最近 5 次、满 20 条应成功样本后 ≥ 95%）是额外门槛，样本不足不能把当次失败判绿。单次硬失败（不可重试的 `UpstreamErrorType` 或产品失败）会中止该服务商剩余用例。 |
+| Mock 성공해야 함(말하기, 인터뷰, 영어 팟캐스트, 자막 포함, 세로 화면, 게임, 스포츠, 순수 음악) | **이번 실행** 성공률 ≥ 95%. 소재가 8개이면 모두 통과해야 함. |
+| 막아야 함(너무 짧음, 오디오 트랙 없음) | 시작 전에 100% 막고, 계약 필드 `billable_calls_before_failure = 0`(`llm_usage.jsonl`로 셈) |
+| 장애 주입(로컬 mock: 429 + `Retry-After`, 503, 연결 끊김, 도중에 백엔드 종료) | 기대 유형은 [`UpstreamErrorType`](SUCCESS_RATE_CONTRACT.md)의 `rate_limited` / `upstream_unavailable` / `connection`(모두 재시도 가능, 백오프 뒤 클립 완성). 백엔드 종료는 업스트림 오류가 아니며, 다시 시작한 뒤 `service_restarted`로 기록되어야 함. 서비스 제공자 자동 전환은 하지 않음. |
+| Live 성공해야 함 | **fail-closed.** 어느 서비스 제공자든 실패하거나, 보고서가 없거나 / 비었거나 / 해석할 수 없거나, 실제 건수가 계획 매트릭스보다 적으면 이름 붙은 `provider-e2e` job은 반드시 빨간색이어야 함. 이동 창(케이스 저장소 최근 5회, 성공 예정 표본 20개가 찬 뒤 ≥ 95%)은 추가 관문이며, 표본이 부족하다고 이번 실패를 초록으로 판정할 수 없음. 단일 하드 실패(재시도할 수 없는 `UpstreamErrorType` 또는 제품 실패)는 그 서비스 제공자의 남은 케이스를 중단함. |
 
-产物是 `provider-e2e-report` 与 `provider-e2e-cases` artifact（`report.json` / `report.md` / `cases.jsonl`），不含密钥、用户正文、字幕全文或完整 URL（只留 host）。
+산출물은 `provider-e2e-report`와 `provider-e2e-cases` artifact(`report.json` / `report.md` / `cases.jsonl`)이며, 키, 사용자 본문, 자막 전문, 전체 URL(host만 남김)은 들어 있지 않습니다.
 
-## 两套套件
+## 두 가지 스위트
 
-**Mock（必跑，不花钱）**  
-本地 OpenAI 兼容服务回答大纲 / 时间线 / 评分 / 标题。素材由 `ffmpeg` lavfi 现场生成（约 70 秒、带 SRT），体积小、可再分发。应拦下的两条不带 SRT。
+**Mock(항상 실행, 비용 없음)**  
+로컬 OpenAI 호환 서비스가 개요 / 타임라인 / 점수 / 제목에 답합니다. 소재는 `ffmpeg` lavfi로 그 자리에서 만들며(약 70초, SRT 포함), 크기가 작고 재배포할 수 있습니다. 막아야 하는 두 개에는 SRT가 없습니다.
 
-**真实服务商（有 key 才跑，且只在上表允许的触发里跑）**  
-88API、DeepSeek、Gemini、DashScope（阿里云百炼）、Infistar。密钥只从 GitHub Environment `provider-e2e` 读取。额度用尽或产品失败会失败，并在报告里用错误码 / `error_class` 区分。
+**실제 서비스 제공자(키가 있을 때만, 그리고 위 표에서 허용한 트리거에서만 실행)**  
+88API, DeepSeek, Gemini, DashScope(알리바바 클라우드 바이롄(阿里云百炼)), Infistar. 키는 GitHub Environment `provider-e2e`에서만 읽습니다. 한도 소진이나 제품 실패는 실패로 처리하며, 보고서에서 오류 코드 / `error_class`로 구분합니다.
 
-B 站 / YouTube 链接单独验收，不计入本门槛。
+빌리빌리(B站) / YouTube 링크는 따로 검수하며 이 관문에 포함하지 않습니다.
 
-## 配置 Environment 与密钥
+## Environment와 키 설정
 
-1. 仓库 Settings → Environments → 新建 `provider-e2e`。
-2. Deployment branches：只允许 `main` 和 `v*` tag。夜间 cron 与 `workflow_dispatch` 也要能部署到该 environment；不要对尚未配 key 的仓库加 required reviewers，否则 Desktop Build 会停在审批。
-3. Environment secrets（不要写进仓库 Secrets，除非你清楚 fork 风险）：
+1. 저장소 Settings → Environments → `provider-e2e` 새로 만들기.
+2. Deployment branches: `main`과 `v*` tag만 허용. 야간 cron과 `workflow_dispatch`도 이 environment에 배포할 수 있어야 합니다. 아직 키를 설정하지 않은 저장소에는 required reviewers를 걸지 마세요. 그러면 Desktop Build가 승인 대기에서 멈춥니다.
+3. Environment secrets(fork 위험을 잘 알지 못한다면 저장소 Secrets에 쓰지 마세요):
 
-| Secret | 用途 |
+| Secret | 용도 |
 | --- | --- |
-| `API88_API_KEY` | 88API 专用 CI token，设额度上限并限制模型。地址读预设 JSON（已核实门槛为 `https://api.88api.ai/v1`）；无 JSON 时用 `matrix.py` 默认 |
-| `API88_MODEL` | 可选。未设时用预设 JSON 默认模型；该行若为空则回退 `deepseek-v4-flash` |
-| `DEEPSEEK_API_KEY` | DeepSeek 官方独立项目 key |
-| `DEEPSEEK_MODEL` | 可选，缺省 `deepseek-flash` |
-| `GEMINI_API_KEY` | Gemini 独立项目 key（夜间走免费档） |
-| `GEMINI_MODEL` | 可选。未设时用预设 JSON 默认型号（产品目录为 `gemini-3.8-flash`）；无 JSON 时门槛回退已核实的 `gemini-3.5-flash-lite`。聊天地址固定 `…/v1beta/openai`，不要用缺 `/openai` 的产品目录地址。不要再用已下线的 `gemini-2.0-flash` / `gemini-2.0-flash-lite` |
-| `DASHSCOPE_API_KEY` | 阿里云百炼 / DashScope。地址 `https://dashscope.aliyuncs.com/compatible-mode/v1` |
-| `DASHSCOPE_MODEL` | 可选，缺省 `qwen-plus` |
-| `INFISTAR_API_KEY` | Infistar。地址 `https://infistar.ai/v1` |
-| `INFISTAR_MODEL` | 可选，缺省 `gpt-4o-mini` |
+| `API88_API_KEY` | 88API 전용 CI token. 한도 상한을 두고 모델을 제한. 주소는 프리셋 JSON에서 읽음(확인된 관문 값 `https://api.88api.ai/v1`). JSON이 없으면 `matrix.py` 기본값 |
+| `API88_MODEL` | 선택. 설정하지 않으면 프리셋 JSON 기본 모델. 그 항목이 비어 있으면 `deepseek-v4-flash`로 대체 |
+| `DEEPSEEK_API_KEY` | DeepSeek 공식 별도 프로젝트 key |
+| `DEEPSEEK_MODEL` | 선택, 기본 `deepseek-flash` |
+| `GEMINI_API_KEY` | Gemini 별도 프로젝트 key(야간은 무료 등급) |
+| `GEMINI_MODEL` | 선택. 설정하지 않으면 프리셋 JSON 기본 모델(제품 카탈로그는 `gemini-3.8-flash`). JSON이 없으면 관문은 확인된 `gemini-3.5-flash-lite`로 대체. 채팅 주소는 `…/v1beta/openai`로 고정이며, `/openai`가 빠진 제품 카탈로그 주소를 쓰지 마세요. 종료된 `gemini-2.0-flash` / `gemini-2.0-flash-lite`는 더 이상 쓰지 마세요 |
+| `DASHSCOPE_API_KEY` | 알리바바 클라우드 바이롄(阿里云百炼) / DashScope. 주소 `https://dashscope.aliyuncs.com/compatible-mode/v1` |
+| `DASHSCOPE_MODEL` | 선택, 기본 `qwen-plus` |
+| `INFISTAR_API_KEY` | Infistar. 주소 `https://infistar.ai/v1` |
+| `INFISTAR_MODEL` | 선택, 기본 `gpt-4o-mini` |
 
-Harness 只读环境变量。日志和 artifact 会掩码 `sk-` / `Bearer` / `api_key`。每季度轮换。GitHub 也会自动掩码 secrets。
+Harness는 환경 변수만 읽습니다. 로그와 artifact는 `sk-` / `Bearer` / `api_key`를 가립니다. 분기마다 교체합니다. GitHub도 secrets를 자동으로 가립니다.
 
-本地试跑 mock（不需要 key）：
+로컬에서 mock 시험 실행(key 필요 없음):
 
 ```bash
 sudo apt-get install -y ffmpeg fonts-noto-cjk
@@ -73,66 +73,66 @@ pip install -r requirements.txt
 PYTHONPATH=scripts python -m provider_e2e --suite mock --out /tmp/provider-e2e-mock
 ```
 
-真实服务商：把上面的变量 export 到当前 shell 后再跑 `--suite live --mode nightly`。不要把 key 写进命令行历史能看到的脚本。
+실제 서비스 제공자: 위 변수를 현재 shell에 export한 뒤 `--suite live --mode nightly`를 실행합니다. 명령 기록에 보이는 스크립트에 key를 쓰지 마세요.
 
-## 用例库
+## 케이스 저장소
 
-每次 live 跑完写一条脱敏记录（provider、clip id、model、pass/fail、`error_class`、duration_ms、估费、run id / commit）。不写密钥、用户内容、转写、完整 URL。
+live 실행이 끝날 때마다 민감 정보를 가린 기록을 하나 씁니다(provider, clip id, model, pass/fail, `error_class`, duration_ms, 추정 비용, run id / commit). 키, 사용자 내용, 전사, 전체 URL은 쓰지 않습니다.
 
-- Artifact：`provider-e2e-cases`（`cases.jsonl` + `cases.json`），保留 90 天，供滚动窗口和月度预算回放。
-- 追加分支：`provider-e2e-cases`（孤儿分支，**不要合进 main**）。live job 在有 `contents: write` 时尽量追加；失败只记日志，不挡 mock。
+- Artifact: `provider-e2e-cases`(`cases.jsonl` + `cases.json`). 90일 보관하며 이동 창과 월 예산 재생에 씁니다.
+- 추가 브랜치: `provider-e2e-cases`(고아 브랜치, **main에 병합하지 마세요**). live job은 `contents: write`가 있으면 되도록 추가하며, 실패하면 로그만 남기고 mock을 막지 않습니다.
 
-## 预算与熔断
+## 예산과 차단기
 
-| 上限 | 值 | 行为 |
+| 상한 | 값 | 동작 |
 | --- | --- | --- |
-| 月度硬顶 | **¥300** | 开跑前：本月用例库估费 + 本轮估费。超了则 **不发起任何真实调用**，live 记 `budget_blocked`，job 失败，写 step summary；有权限时开一条 GitHub issue。 |
-| 单轮 | nightly ¥15 / verify ¥25 / prerelease ¥40 | 超过则中止剩余用例 |
-| 单服务商 | nightly ¥8 / verify ¥10 / prerelease ¥12 | 超过则中止该服务商剩余用例 |
-| 首个硬失败 | 不可重试的上游错误或产品失败 | 中止该服务商剩余用例 |
-| live job | 60 分钟 | Actions timeout |
+| 월 하드 상한 | **¥300** | 실행 전: 이번 달 케이스 저장소 추정 비용 + 이번 회차 추정 비용. 넘으면 **실제 호출을 하나도 하지 않고**, live는 `budget_blocked`로 기록하며 job은 실패하고 step summary를 씀. 권한이 있으면 GitHub issue를 하나 엶. |
+| 회차당 | nightly ¥15 / verify ¥25 / prerelease ¥40 | 넘으면 남은 케이스 중단 |
+| 서비스 제공자당 | nightly ¥8 / verify ¥10 / prerelease ¥12 | 넘으면 그 서비스 제공자의 남은 케이스 중단 |
+| 첫 하드 실패 | 재시도할 수 없는 업스트림 오류 또는 제품 실패 | 그 서비스 제공자의 남은 케이스 중단 |
+| live job | 60분 | Actions timeout |
 
-**请 Kris 在各服务商控制台再加一道账单上限**（本仓库的 ¥300 是 CI 自己的保险丝，控制台限额才能挡住泄漏或重放）：
+**Kris에게 각 서비스 제공자 콘솔에도 청구 상한을 한 번 더 걸어 달라고 요청하세요**(이 저장소의 ¥300은 CI 자체 퓨즈이며, 콘솔 한도가 있어야 유출이나 재생 공격을 막을 수 있습니다).
 
-- 88API：token / 额度上限，限制可用模型
-- DeepSeek：用量或余额告警
-- Gemini：AI Studio / Cloud 预算与日配额
-- DashScope（百炼）：费用预警与额度
-- Infistar：credit / 模型白名单
+- 88API: token / 한도 상한, 사용 가능 모델 제한
+- DeepSeek: 사용량 또는 잔액 알림
+- Gemini: AI Studio / Cloud 예산과 일일 할당량
+- DashScope(바이롄(百炼)): 비용 경고와 한도
+- Infistar: credit / 모델 허용 목록
 
-## 费用量级（月估 ¥80–180，硬顶 ¥300）
+## 비용 규모(월 추정 ¥80–180, 하드 상한 ¥300)
 
-数字来自公开价的偏高估算，以各家账单为准。假设：字幕路线、约 70 秒 lavfi、每条成功用例约 1.5 万 + 4 千 token、默认最便宜模型。
+숫자는 공개 가격을 바탕으로 넉넉하게 잡은 추정이며, 실제는 각 업체 청구서를 따릅니다. 가정: 자막 경로, 약 70초 lavfi, 성공 케이스마다 약 1.5만 + 4천 token, 가장 싼 기본 모델.
 
-| 范围 | 量级 | 假设 |
+| 범위 | 규모 | 가정 |
 | --- | --- | --- |
-| DeepSeek flash 一条短素材 | 约 ¥0.05–0.2 | 夜间主力 |
-| Gemini flash-lite 一条 | 约 ¥0–0.1 | 常走免费档，仍按有价计入预算 |
-| 88API `deepseek-v4-flash` 一条 | 约 ¥0.05–0.3 | 只在预发布或 verify / `api88` 探针 |
-| Infistar `gpt-4o-mini` 一条 | 约 ¥0.3–1.5 | 只在预发布或 verify 探针 |
-| DashScope `qwen-plus` 一条 | 约 ¥0.1–0.5 | 同上 |
-| 一夜 late nightly（2–3 条） | 约 ¥0.2–0.8 | 30 夜 ≈ ¥6–24 |
-| 一次预发布（10 条拆 5 家） | 约 ¥4–20 | 每月约 4 次 ≈ ¥16–80 |
-| 一次 verify（夜间子集 + 三家各 1 条） | 约 ¥1–8 | 少用 |
-| **每月合计** | **约 ¥80–180** | 含 1.5× 重试缓冲；硬顶 ¥300 |
+| DeepSeek flash 짧은 소재 하나 | 약 ¥0.05–0.2 | 야간 주력 |
+| Gemini flash-lite 하나 | 약 ¥0–0.1 | 보통 무료 등급이지만 예산에는 유료로 계산 |
+| 88API `deepseek-v4-flash` 하나 | 약 ¥0.05–0.3 | 사전 릴리스 또는 verify / `api88` 탐침에서만 |
+| Infistar `gpt-4o-mini` 하나 | 약 ¥0.3–1.5 | 사전 릴리스 또는 verify 탐침에서만 |
+| DashScope `qwen-plus` 하나 | 약 ¥0.1–0.5 | 위와 같음 |
+| 하룻밤 late nightly(2–3개) | 약 ¥0.2–0.8 | 30일 ≈ ¥6–24 |
+| 사전 릴리스 한 번(10개를 5곳에 나눔) | 약 ¥4–20 | 월 약 4회 ≈ ¥16–80 |
+| verify 한 번(야간 부분 집합 + 세 곳 각 1개) | 약 ¥1–8 | 드물게 사용 |
+| **월 합계** | **약 ¥80–180** | 1.5× 재시도 여유 포함. 하드 상한 ¥300 |
 
-Mock 套件为 0。本门槛只走字幕 + 自带 SRT，不跑 Whisper，也不默认打视觉。以前「5 家 × 10 条」的完整矩阵已取消，避免单月冲破 ¥300。
+Mock 스위트는 0입니다. 이 관문은 자막 + 자체 SRT만 쓰며, Whisper를 돌리지 않고 기본적으로 비전도 호출하지 않습니다. 예전의 「5곳 × 10개」 전체 매트릭스는 한 달에 ¥300을 넘지 않도록 없앴습니다.
 
-## 接入发版链路
+## 릴리스 경로 연결
 
-- [`desktop-build.yml`](../.github/workflows/desktop-build.yml) 的 `provider-e2e` job `needs: candidate-gate`，与双平台打包并行。未打 tag 时只跑 mock；`v*` tag 才跑 `prerelease` live。
-- `release` 与 `internal-provenance` 都要求具名 `provider-e2e` job 成功。fail-closed 已在 `38514864277` 核对；88API 单探针已在 `38516691310` 通过。live 滚动窗口在样本未满 20 条时不额外卡；当次服务商失败仍红。
-- [`scripts/release_acceptance.py`](../scripts/release_acceptance.py) 的 `BUILD_JOBS` 含 `provider-e2e`，Release Acceptance 会核对 Desktop Build 里这个 job。
+- [`desktop-build.yml`](../.github/workflows/desktop-build.yml)의 `provider-e2e` job은 `needs: candidate-gate`이며, 양 플랫폼 패키징과 병렬로 돕니다. tag가 없으면 mock만 돌고, `v*` tag일 때만 `prerelease` live를 돌립니다.
+- `release`와 `internal-provenance` 모두 이름 붙은 `provider-e2e` job의 성공을 요구합니다. fail-closed는 `38514864277`에서 확인했고, 88API 단일 탐침은 `38516691310`에서 통과했습니다. live 이동 창은 표본이 20개가 안 되면 추가로 막지 않으며, 이번 실행의 서비스 제공자 실패는 여전히 빨간색입니다.
+- [`scripts/release_acceptance.py`](../scripts/release_acceptance.py)의 `BUILD_JOBS`에 `provider-e2e`가 들어 있어, Release Acceptance가 Desktop Build의 이 job을 확인합니다.
 
-矩阵、轮转与故障定义见 [`scripts/provider_e2e/matrix.py`](../scripts/provider_e2e/matrix.py)。判定与故障注入引用 [成功率共享契约](SUCCESS_RATE_CONTRACT.md) 的 `UpstreamErrorType` 与 `billable_calls_before_failure`，不另造一套码。
+매트릭스, 순환, 장애 정의는 [`scripts/provider_e2e/matrix.py`](../scripts/provider_e2e/matrix.py)를 보세요. 판정과 장애 주입은 [성공률 공유 계약](SUCCESS_RATE_CONTRACT.md)의 `UpstreamErrorType`과 `billable_calls_before_failure`를 참조하며, 코드를 따로 만들지 않습니다.
 
-## 2026-10 live 失败根因（配置，不是管线）
+## 2026-10 live 실패 근본 원인(설정 문제, 파이프라인 문제 아님)
 
-Actions `38508586808`（全矩阵）与 `38511841070`（verify）里，DeepSeek / DashScope / Infistar 同一条分析管线能过；88API 与 Gemini 在分析阶段 0 次计费、`error_code=provider_error`。产品把除 401/403/429 以外带 HTTP 状态的失败都落成 `provider_error`，所以报告里的 `error_class` 当时是 `unknown`。二者都按 **配置** 修，不改调用链：
+Actions `38508586808`(전체 매트릭스)과 `38511841070`(verify)에서 DeepSeek / DashScope / Infistar는 같은 분석 파이프라인을 통과했지만, 88API와 Gemini는 분석 단계에서 과금 0회, `error_code=provider_error`였습니다. 제품은 401/403/429를 제외하고 HTTP 상태가 있는 실패를 모두 `provider_error`로 기록하므로, 그때 보고서의 `error_class`는 `unknown`이었습니다. 두 곳 모두 호출 경로는 바꾸지 않고 **설정**으로 고쳤습니다.
 
-| 服务商 | 归类 | 契约 `error_type` | 典型 HTTP | 脱敏线索 | 修复 |
+| 서비스 제공자 | 분류 | 계약 `error_type` | 대표 HTTP | 민감 정보를 가린 단서 | 수정 |
 | --- | --- | --- | --- | --- | --- |
-| 88API | 配置 | 旧默认 `gpt-4o-mini` 不在该 token 的 `/v1/models` 里，落成 `upstream_unavailable` | 503（`38514864277`） | `大纲提取失败：1/1 个文本块调用模型都失败了`；0 次计费 | CI 默认 base `https://api.88api.ai/v1`（`GET /v1/models` 200）；默认模型 `deepseek-v4-flash`。`API88_MODEL` 已在 Environment 设为同一值 |
-| Gemini | 配置（已修好） | 旧默认是 `model_not_found`；现默认已通过 | 旧 404 | 旧：`Gemini调用失败` / `gemini-2.0-flash*`；新：`gemini-3.5-flash-lite` 3 次计费出片 | 默认改为目录内最便宜的 `gemini-3.5-flash-lite`；可被 `GEMINI_MODEL` 覆盖 |
+| 88API | 설정 | 예전 기본 `gpt-4o-mini`가 그 token의 `/v1/models`에 없어 `upstream_unavailable`로 기록 | 503(`38514864277`) | 개요 추출 실패: 텍스트 블록 1/1개 모델 호출 모두 실패(`大纲提取失败：1/1 个文本块调用模型都失败了`). 과금 0회 | CI 기본 base `https://api.88api.ai/v1`(`GET /v1/models` 200). 기본 모델 `deepseek-v4-flash`. `API88_MODEL`도 Environment에 같은 값으로 설정함 |
+| Gemini | 설정(고침) | 예전 기본은 `model_not_found`. 지금 기본은 통과 | 예전 404 | 예전: Gemini 호출 실패(`Gemini调用失败`) / `gemini-2.0-flash*`. 새: `gemini-3.5-flash-lite` 과금 3회로 클립 완성 | 기본을 카탈로그에서 가장 싼 `gemini-3.5-flash-lite`로 바꿈. `GEMINI_MODEL`로 덮어쓸 수 있음 |
 
-复现夹具：[`scripts/provider_e2e/testdata/live_24_of_40.json`](../scripts/provider_e2e/testdata/live_24_of_40.json)。旧判定（只看滚动窗口、样本不足即绿）会放行；fail-closed 必须红。
+재현 fixture: [`scripts/provider_e2e/testdata/live_24_of_40.json`](../scripts/provider_e2e/testdata/live_24_of_40.json). 예전 판정(이동 창만 보고, 표본이 부족하면 초록)은 통과시켰을 것이고, fail-closed에서는 반드시 빨간색이어야 합니다.

@@ -1,8 +1,8 @@
 /**
- * 关键业务事件（见 ROADMAP.md Phase 0：导入 / 出片 / 失败 / 设置 key）。
+ * 핵심 업무 이벤트(ROADMAP.md Phase 0 참고: 가져오기 / 영상 생성 / 실패 / 키 설정).
  *
- * 统一在这里定义事件名与载荷类型，避免裸字符串散落各处。
- * 所有 capture 都通过 trackEvent，未初始化 / 已关闭时自动 no-op。
+ * 이벤트 이름과 페이로드 타입을 여기서 일괄 정의해, 문자열이 여기저기 흩어지지 않게 한다.
+ * 모든 capture는 trackEvent를 거치며, 초기화 전이거나 꺼져 있으면 자동으로 no-op이 된다.
  */
 import { captureBusinessEvent } from './posthog'
 import { telemetryProvider } from './successRateContract'
@@ -11,19 +11,19 @@ import { hasTrackingParam } from './trackingUrl'
 export { hasTrackingParam }
 
 export const AnalyticsEvent = {
-  /** 导入素材（上传/选择视频开始一个项目） */
+  /** 소재 가져오기(영상을 업로드/선택해 프로젝트 시작) */
   VideoImported: 'video_imported',
   /** Legacy: one downloadVideo call received a file and triggered browser download. */
   ClipsExported: 'clips_exported',
-  /** 关键流程失败（导入/转写/切片/导出任一环节） */
+  /** 핵심 흐름 실패(가져오기/전사/클립 분할/내보내기 중 어느 단계든) */
   ProcessingFailed: 'processing_failed',
-  /** 设置/更新 LLM API key */
+  /** LLM API key 설정/갱신 */
   ApiKeyConfigured: 'api_key_configured',
-  /** 打开赞助商的注册 / 接入说明链接（只记录是哪家、哪个入口、是否带归因参数） */
+  /** 스폰서의 가입 / 연동 안내 링크 열기(어느 업체인지, 어느 진입점인지, 귀속 파라미터가 있는지만 기록) */
   SponsorLinkOpened: 'sponsor_link_opened',
-  /** 用户新增或保存供应商连接（仅上报白名单枚举/布尔，绝不含 Key / BaseURL） */
+  /** 사용자가 공급자 연결을 추가하거나 저장(허용 목록 enum/불리언만 보고하며 Key / BaseURL은 절대 포함하지 않음) */
   ProviderConnectionSaved: 'provider_connection_saved',
-  /** 历史兼容事件；当前有真实素材的示例改用 example_project_open_* 与 example_project_viewed */
+  /** 과거 호환용 이벤트. 현재 실제 소재가 있는 예시는 example_project_open_* 와 example_project_viewed 를 사용 */
   ExampleProjectOpened: 'example_project_opened',
 } as const
 
@@ -47,7 +47,7 @@ export function resetOpenedSponsorOutlinksForTests(): void {
   openedSponsorOutlinks.clear()
 }
 
-/** 通用埋点入口。posthog 未初始化或已 opt-out 时为 no-op（内部已处理）。 */
+/** 범용 트래킹 진입점. posthog가 초기화되지 않았거나 opt-out 상태이면 no-op(내부에서 처리됨). */
 const LEGACY_EVENTS = new Set<AnalyticsEventName>([
   AnalyticsEvent.VideoImported,
   AnalyticsEvent.ClipsExported,

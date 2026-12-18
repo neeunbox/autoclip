@@ -178,7 +178,7 @@ def platform_strategy(strategy_id: str) -> PlatformStrategy:
     try:
         return PLATFORM_STRATEGIES[key]
     except KeyError as error:
-        raise ValueError(f"未知平台策略: {strategy_id}") from error
+        raise ValueError(f"알 수 없는 플랫폼 전략: {strategy_id}") from error
 
 
 def normalize_platform_ids(strategy_ids: Iterable[str]) -> list[str]:
@@ -188,7 +188,7 @@ def normalize_platform_ids(strategy_ids: Iterable[str]) -> list[str]:
         if strategy_id not in normalized:
             normalized.append(strategy_id)
     if not normalized:
-        raise ValueError("至少要选择一个发布平台")
+        raise ValueError("발행 플랫폼을 하나 이상 선택해야 합니다")
     return normalized
 
 
@@ -196,7 +196,7 @@ def strategy_for_legacy_preset(preset: str) -> PlatformStrategy:
     try:
         return platform_strategy(LEGACY_PRESET_STRATEGIES[preset])
     except KeyError as error:
-        raise ValueError(f"未知预设: {preset}（可选 {', '.join(LEGACY_PRESET_STRATEGIES)}）") from error
+        raise ValueError(f"알 수 없는 프리셋: {preset}(선택 가능: {', '.join(LEGACY_PRESET_STRATEGIES)})") from error
 
 
 def legacy_export_presets() -> dict[str, dict[str, object]]:

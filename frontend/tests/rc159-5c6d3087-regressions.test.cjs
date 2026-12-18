@@ -19,29 +19,29 @@ test('ExportCover maps frame_sending_disabled to opt-out notice instead of image
     './api': { exportCoverSlot: () => 'douyin', studioApi: {} },
     './nativeDownload': { isDesktopDownload: () => false, saveLocalFile: async () => {} },
   })
-  assert.equal(mod.coverWarningMessage('frame_sending_disabled'), '已关闭上传参考帧，当前使用本地排版封面')
+  assert.equal(mod.coverWarningMessage('frame_sending_disabled'), '참고 프레임 전송이 꺼져 있어 로컬 레이아웃 커버를 사용 중입니다.')
   assert.ok(!mod.coverWarningMessage('frame_sending_disabled').includes('生图失败'))
-  assert.equal(mod.coverWarningMessage('needs_source_validation'), '当前是截帧封面')
-  assert.equal(mod.coverWarningMessage('text_mismatch'), '生图标题校对未通过，已改成本地排版')
-  assert.equal(mod.coverWarningMessage('image_service_unavailable'), '生图失败，已改成本地排版或截帧')
+  assert.equal(mod.coverWarningMessage('needs_source_validation'), '현재는 프레임 커버입니다')
+  assert.equal(mod.coverWarningMessage('text_mismatch'), '생성 이미지의 제목 확인에 통과하지 못해 로컬 레이아웃으로 바꿨습니다.')
+  assert.equal(mod.coverWarningMessage('image_service_unavailable'), '이미지 생성에 실패해 로컬 레이아웃이나 영상 프레임으로 바꿨습니다.')
   assert.equal(mod.coverWarningMessage(undefined), '')
 })
 
 test('StudioEditor uses one-step Export MP4 auto-save without duplicating legacy already-rendered descriptions', () => {
   const editorSrc = read('src/features/studio/StudioEditor.tsx') + '\n' + read('src/features/studio/editor/useEditorExport.ts')
   assert.match(editorSrc, /const exportAndSaveMp4 = useCallback\(async/)
-  assert.doesNotMatch(editorSrc, /当前版本已渲染完成，可以直接下载。/)
+  assert.doesNotMatch(editorSrc, /현재 버전은 렌더링이 완료되어 다운로드할 수 있습니다\./)
 })
 
 test('StudioResults keeps same-source remake entry after leaving or restarting', () => {
   const resultsSrc = read('src/features/studio/StudioResults.tsx')
   assert.doesNotMatch(resultsSrc, /const showMorePlatform = viewedProject === project\.id/)
   assert.match(resultsSrc, /const showMorePlatform = automatic && genDone && !bannerDismissed && !morePlatformBannerSeen\(\)/)
-  assert.match(resultsSrc, /canRemake && <Btn[^>]+onClick=\{\(\) => openRemake\([^\n]+\)\}>\{t\('重做'\)\}/)
+  assert.match(resultsSrc, /canRemake && <Btn[^>]+onClick=\{\(\) => openRemake\([^\n]+\)\}>\{t\('다시 만들기'\)\}/)
 })
 
 test('StudioResults hides Export History button on automatic projects and keeps count on manual projects', () => {
   const resultsSrc = read('src/features/studio/StudioResults.tsx')
   assert.match(resultsSrc, /const completedExportCount = \(workspace\.jobs \|\| \[\]\)\.filter\(j => j\.status === 'completed'\)\.length/)
-  assert.ok(resultsSrc.includes('{!automatic && completedExportCount > 0 && <Btn size="sm" onClick={()=>setHistory(true)}>{t("导出记录")} <span className="ac-mono">{completedExportCount}</span></Btn>}'))
+  assert.ok(resultsSrc.includes('{!automatic && completedExportCount > 0 && <Btn size="sm" onClick={()=>setHistory(true)}>{t("내보내기 기록")} <span className="ac-mono">{completedExportCount}</span></Btn>}'))
 })

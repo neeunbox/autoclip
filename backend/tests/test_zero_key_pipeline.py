@@ -126,7 +126,7 @@ def test_render_from_plan_rejects_out_of_bounds_clip(tmp_path, monkeypatch):
     monkeypatch.setattr(studio_render, "_probe", lambda _p: {"duration": 15.0, "width": 1280, "height": 720, "fps": 30})
     prepared = zero_key_pipeline.prepare_media(str(video), transcribe=False)
 
-    with pytest.raises(ValueError, match="超出视频时长"):
+    with pytest.raises(ValueError, match="영상 길이.*벗어났습니다"):
         zero_key_pipeline.render_from_plan(
             prepared["project_id"],
             {"clips": [{"title": "Too late", "start": 20.0, "end": 25.0}]},
@@ -159,21 +159,21 @@ def render_plan_project(tmp_path, monkeypatch):
             [{"id": "late", "title": "Too late", "start": 20.0, "end": 25.0}],
             ["douyin"],
             15.0,
-            "切片 late 起点.*超出视频时长",
+            "클립 late의 시작점.*영상 길이.*벗어났습니다",
             id="later-clip-out-of-bounds",
         ),
         pytest.param(
             [],
             ["douyin", "unknown-platform"],
             15.0,
-            "未知平台策略: unknown-platform",
+            "알 수 없는 플랫폼 전략: unknown-platform",
             id="later-platform-unknown",
         ),
         pytest.param(
             [{"title": "Unclampable tail", "start": 14.95, "end": 15.45}],
             ["douyin"],
             15.0,
-            "镜头超出原视频时长",
+            "샷이 원본 영상 길이를 벗어났습니다",
             id="later-clip-cannot-be-clamped",
         ),
         pytest.param(
@@ -185,7 +185,7 @@ def render_plan_project(tmp_path, monkeypatch):
             ],
             ["douyin"],
             2000.0,
-            "单条成片不能超过 30 分钟",
+            "영상은 30분을 초과할 수 없습니다",
             id="later-clip-over-duration-limit",
         ),
     ],

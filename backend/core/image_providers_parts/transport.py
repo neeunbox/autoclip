@@ -62,11 +62,11 @@ def _image_transport_errors(function):
                 error, requests.exceptions.JSONDecodeError
             )
             if invalid:
-                message = "封面服务接口地址无效，请检查模型设置中的 HTTP(S) 地址"
+                message = "표지 서비스 인터페이스 주소가 올바르지 않습니다. 모델 설정의 HTTP(S) 주소를 확인하세요"
             elif isinstance(error, requests.exceptions.Timeout):
-                message = "封面服务请求超时，请检查服务和网络后重试"
+                message = "표지 서비스 요청 시간이 초과되었습니다. 서비스와 네트워크를 확인한 뒤 다시 시도하세요"
             else:
-                message = "封面服务连接失败，请检查接口地址与网络后重试"
+                message = "표지 서비스 연결에 실패했습니다. 인터페이스 주소와 네트워크를 확인한 뒤 다시 시도하세요"
             if invalid:
                 snap = build_attribution(
                     error, local=True, phase_identity=ip._call_identity_var.get(), failure_stage="cover"
@@ -74,7 +74,7 @@ def _image_transport_errors(function):
                 raise attributed(ImageError(message), snap) from None
             if isinstance(error, requests.exceptions.JSONDecodeError):
                 raise ip._cover_failure(
-                    "封面服务返回格式无效，请检查模型设置后重试",
+                    "표지 서비스 응답 형식이 올바르지 않습니다. 모델 설정을 확인한 뒤 다시 시도하세요",
                     ModelResponseInvalid(type(error).__name__),
                 ) from None
             status = getattr(getattr(error, "response", None), "status_code", None)
@@ -215,12 +215,12 @@ def _raise_for_status(resp: Any, *, edit: bool = False) -> dict[str, Any]:
         )
         if status >= 400:
             raise ip._cover_failure(
-                f"封面服务请求失败（HTTP {status}），请检查密钥、额度和模型权限",
+                f"표지 서비스 요청 실패(HTTP {status}). 키, 할당량, 모델 권한을 확인하세요",
                 ProviderTransportError("HTTPStatus", http_status=status),
                 unsupported_edit=unsupported,
             )
         raise ip._cover_failure(
-            "封面服务返回格式无效，请检查模型设置后重试",
+            "표지 서비스 응답 형식이 올바르지 않습니다. 모델 설정을 확인한 뒤 다시 시도하세요",
             ModelResponseInvalid("NotAnObject"),
             unsupported_edit=unsupported,
         )
@@ -231,12 +231,12 @@ def _check_image_url(url: str, allow_local: bool) -> None:
     """Validate image URL against SSRF to localhost/private IP ranges unless local provider."""
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
-        raise ImageError("生图返回的图片地址无效")
+        raise ImageError("이미지 생성이 반환한 이미지 주소가 올바르지 않습니다")
     if allow_local:
         return
     host = parsed.hostname.lower()
     if host == "localhost" or host.endswith(".localhost"):
-        raise ImageError("生图返回的图片地址无效")
+        raise ImageError("이미지 생성이 반환한 이미지 주소가 올바르지 않습니다")
     try:
         addr = ipaddress.ip_address(host)
     except ValueError:
@@ -249,7 +249,7 @@ def _check_image_url(url: str, allow_local: bool) -> None:
         or addr.is_unspecified
         or addr.is_multicast
     ):
-        raise ImageError("生图返回的图片地址无效")
+        raise ImageError("이미지 생성이 반환한 이미지 주소가 올바르지 않습니다")
 
 
 def _download(session: requests.Session, url: str) -> bytes:
@@ -265,20 +265,20 @@ def _download(session: requests.Session, url: str) -> bytes:
             continue
         break
     else:
-        raise ImageError("下载生成图失败")
+        raise ImageError("생성된 이미지 다운로드 실패")
     if status >= 400:
-        raise ImageError("下载生成图失败")
+        raise ImageError("생성된 이미지 다운로드 실패")
     if hasattr(resp, "iter_content"):
         content = bytearray()
         for chunk in resp.iter_content(1 << 16):
             content += chunk
             if len(content) > ip.MAX_IMAGE_BYTES:
-                raise ImageError("生成图过大")
+                raise ImageError("생성된 이미지가 너무 큽니다")
         content = bytes(content)
     else:
         content = getattr(resp, "content", b"") or b""
     if not content or len(content) > ip.MAX_IMAGE_BYTES:
-        raise ImageError("下载生成图失败")
+        raise ImageError("생성된 이미지 다운로드 실패")
     return content
 
 
@@ -286,20 +286,20 @@ def _decode_b64(value: str) -> bytes:
     try:
         return base64.b64decode(value)
     except Exception as exc:  # noqa: BLE001
-        raise ImageError("生图返回的图片无法解析") from exc
+        raise ImageError("이미지 생성이 반환한 이미지를 해석할 수 없습니다") from exc
 
 
 def _openai_image(data: dict[str, Any], session: requests.Session) -> bytes:
     items = data.get("data")
     if not isinstance(items, list) or not items or not isinstance(items[0], dict):
-        raise ImageError("生图没有返回图片")
+        raise ImageError("이미지 생성에서 이미지가 반환되지 않았습니다")
     item = items[0]
     if item.get("b64_json"):
         return _decode_b64(str(item["b64_json"]))
     url = str(item.get("url") or "")
     if url.startswith(("http://", "https://")):
         return _ip()._download(session, url)
-    raise ImageError("生图没有返回图片")
+    raise ImageError("이미지 생성에서 이미지가 반환되지 않았습니다")
 
 
 def _bearer(api_key: str, base_url: str) -> dict[str, str]:
@@ -307,7 +307,7 @@ def _bearer(api_key: str, base_url: str) -> dict[str, str]:
     if not key and base_url:
         key = _ip().OPENAI_PLACEHOLDER_KEY
     if not key:
-        raise ImageError("还没有配置生图密钥")
+        raise ImageError("이미지 생성 키가 아직 설정되지 않았습니다")
     return {"Authorization": f"Bearer {key}"}
 
 

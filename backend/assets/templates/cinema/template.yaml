@@ -1,6 +1,6 @@
 id: cinema
 version: 1
-name: {zh: 电影, en: Cinema}
+name: {zh: 电影, en: Cinema, locales: {ko: "시네마"}}
 fit:
   formats: {sit_down_interview: 0.75, keynote_stage: 0.65, podcast_studio: 0.4, street_interview: 0.2}
   needs_face: true
@@ -36,7 +36,7 @@ caption_layout:
   strip_speaker_prefix: false
   en_key_propagates: true
 meta:
-  desc: {zh: 电影感宽画幅窗口与克制字幕，适合叙事与纪录片, en: Letterboxed cinema framing with restrained subtitles}
+  desc: {zh: 电影感宽画幅窗口与克制字幕，适合叙事与纪录片, en: Letterboxed cinema framing with restrained subtitles, locales: {ko: "영화 같은 와이드 화면 창과 절제된 자막으로, 서사형 영상과 다큐멘터리에 알맞습니다"}}
   tags: [cinema, documentary, storytelling]
   category: cinema
   order: 40

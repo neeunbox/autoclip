@@ -1,21 +1,21 @@
-# 官网「当前正式版」跟主仓库 GitHub Latest 同步。三个触发源，任一即可：
-#   1. repository_dispatch  —— 主仓库 promote-release.yml 转正或撤回后推过来（需 WEBSITE_DISPATCH_TOKEN）
-#   2. schedule             —— 每天兜底一次；没配 token 时最多落后到下一次成功的 cron
-#   3. workflow_dispatch    —— 手动，可指定已转正的 tag；留空取 Latest
-# 只接受非 draft、非 prerelease。预发布 / RC、安装包缺失或 Release API 失败时脚本非 0 退出，
-# 不提交、不请求 Pages 构建，线上保持上一份成功同步的正式版。
-# 打 tag 只出 Pre-release，不会走这条同步。
+# 공식 사이트의 「현재 정식 버전」을 메인 저장소의 GitHub Latest와 동기화한다. 트리거는 세 가지이며 하나만 있어도 된다:
+#   1. repository_dispatch  —— 메인 저장소 promote-release.yml이 정식 전환하거나 철회한 뒤 보낸다(WEBSITE_DISPATCH_TOKEN 필요)
+#   2. schedule             —— 하루에 한 번 안전망으로 실행하며, token이 없으면 다음에 성공하는 cron까지 뒤처질 수 있다
+#   3. workflow_dispatch    —— 수동 실행, 정식 전환된 tag를 지정할 수 있으며 비워 두면 Latest를 사용
+# draft도 prerelease도 아닌 것만 받는다. 프리릴리스 / RC, 설치 패키지 누락, Release API 실패 시 스크립트는 0이 아닌 코드로 종료하고,
+# 커밋하지 않고 Pages 빌드도 요청하지 않아 온라인에는 마지막으로 동기화에 성공한 정식 버전이 유지된다.
+# tag를 찍으면 Pre-release만 나가며 이 동기화는 타지 않는다.
 name: Sync release info
 
 on:
   repository_dispatch:
     types: [autoclip-release]
   schedule:
-    - cron: "17 3 * * *"   # 每天 03:17 UTC（11:17 北京时间）
+    - cron: "17 3 * * *"   # 매일 03:17 UTC(베이징 시간 11:17)
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag（如 v1.3.0）；留空取 latest"
+        description: "Release tag(예: v1.3.0), 비우면 latest 사용"
         required: false
         default: ""
 
@@ -56,7 +56,7 @@ jobs:
         run: |
           paths=(index.html en data/release.json llms.txt llms-full.txt guides/publish/index.html sitemap.xml)
           if git diff --quiet -- "${paths[@]}"; then
-            echo "官网已是最新"; exit 0
+            echo "공식 사이트가 이미 최신입니다"; exit 0
           fi
           VER=$(python3 -c 'import json; print(json.load(open("data/release.json"))["tag"])')
           git config user.name "github-actions[bot]"
@@ -65,7 +65,7 @@ jobs:
           git commit -m "chore: sync public release info to AutoClip $VER"
           git push
 
-      # GITHUB_TOKEN 推送不会触发 Pages；显式请求构建，也允许重跑恢复部署。
+      # GITHUB_TOKEN으로 푸시하면 Pages가 트리거되지 않는다. 빌드를 명시적으로 요청하며, 재실행으로 배포를 복구할 수도 있다.
       - name: Rebuild GitHub Pages
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

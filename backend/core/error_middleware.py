@@ -1,6 +1,6 @@
 """
-统一错误处理中间件
-为FastAPI应用提供统一的错误处理机制
+통합 오류 처리 미들웨어
+FastAPI 애플리케이션에 통합 오류 처리 메커니즘을 제공
 """
 import re
 
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 
 class ErrorResponse:
-    """统一错误响应格式"""
+    """통합 오류 응답 형식"""
     
     def __init__(self, 
                  error_code: str,
@@ -57,7 +57,7 @@ def create_error_response(
     *,
     detail=None,
 ) -> JSONResponse:
-    """创建统一格式的错误响应。
+    """통합 형식의 오류 응답을 만든다.
 
     D6: always expose a top-level FastAPI-compatible ``detail`` so frontend
     ``errorText`` (reads ``response.data.detail``) keeps the human message
@@ -77,13 +77,13 @@ def create_error_response(
 
 
 async def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
-    """全局异常处理器"""
+    """전역 예외 핸들러"""
     request_id = getattr(request.state, 'request_id', None)
     
-    # 记录异常详情。校验错误的 str() 会带上被截断的 input，密钥尾巴要先抹掉。
+    # 예외 상세를 기록한다. 검증 오류의 str()에는 잘린 input이 포함되므로 키의 꼬리 부분을 먼저 지워야 한다.
     from backend.core.log_redaction import redact_text
     logger.error(
-        "未处理的异常: %s: %s",
+        "처리되지 않은 예외: %s: %s",
         type(exc).__name__,
         redact_text(str(exc)),
         extra={
@@ -100,7 +100,7 @@ async def global_exception_handler(request: Request, exc: Exception) -> JSONResp
         except Exception:
             pass
     
-    # 根据异常类型返回不同的错误响应
+    # 예외 유형에 따라 다른 오류 응답을 반환
     if isinstance(exc, AutoClipsException):
         return handle_autoclips_exception(exc, request_id)
     elif isinstance(exc, ServiceError):
@@ -116,7 +116,7 @@ async def global_exception_handler(request: Request, exc: Exception) -> JSONResp
 
 
 def handle_autoclips_exception(exc: AutoClipsException, request_id: str = None) -> JSONResponse:
-    """处理AutoClipsException"""
+    """AutoClipsException 처리"""
     status_code = get_status_code_for_category(exc.category)
     
     return create_error_response(
@@ -129,7 +129,7 @@ def handle_autoclips_exception(exc: AutoClipsException, request_id: str = None) 
 
 
 def handle_service_error(exc: ServiceError, request_id: str = None) -> JSONResponse:
-    """处理ServiceError"""
+    """ServiceError 처리"""
     status_code = get_status_code_for_service_error(exc.error_code)
     
     return create_error_response(
@@ -142,14 +142,14 @@ def handle_service_error(exc: ServiceError, request_id: str = None) -> JSONRespo
 
 
 def handle_http_exception(exc: HTTPException, request_id: str = None) -> JSONResponse:
-    """处理HTTPException — redact secrets that may appear in detail strings."""
+    """HTTPException 처리 — redact secrets that may appear in detail strings."""
     detail = exc.detail
     if isinstance(detail, (dict, list)):
         detail = _redact_validation_value(detail)
     elif isinstance(detail, str):
         from backend.core.log_redaction import redact_text
         detail = redact_text(detail)
-    message = detail if isinstance(detail, str) else "请求失败"
+    message = detail if isinstance(detail, str) else "요청 실패"
     return create_error_response(
         status_code=exc.status_code,
         error_code=f"HTTP_{exc.status_code}",
@@ -198,19 +198,19 @@ def _loc_is_secret(loc) -> bool:
     return any(str(part).lower() in _SECRET_KEYS for part in (loc or ()))
 
 
-_CJK = re.compile(r"[\u4e00-\u9fff]")
+_CJK = re.compile(r"[\u4e00-\u9fff\uac00-\ud7a3]")
 _PYDANTIC_PREFIXES = ("Value error, ", "Assertion failed, ")
 _TYPE_HINTS = {
-    "missing": "缺少必填项，请补全后再保存",
-    "string_type": "这里需要填写文字",
-    "int_parsing": "这里需要填写整数", "int_type": "这里需要填写整数",
-    "float_parsing": "这里需要填写数字", "float_type": "这里需要填写数字",
-    "bool_parsing": "这里只能选是或否", "bool_type": "这里只能选是或否",
-    "literal_error": "选项不在可选范围内，请重新选择", "enum": "选项不在可选范围内，请重新选择",
-    "json_invalid": "请求内容格式不对，请刷新页面后重试",
-    "list_type": "这里的格式不对，请重新选择", "dict_type": "这里的格式不对，请重新填写",
-    "model_type": "这里的格式不对，请重新填写",
-    "url_parsing": "地址格式不对，请填写完整的 http(s):// 地址", "url_scheme": "地址格式不对，请填写完整的 http(s):// 地址",
+    "missing": "필수 항목이 비어 있습니다. 채운 뒤 저장하세요",
+    "string_type": "여기에는 텍스트를 입력해야 합니다",
+    "int_parsing": "여기에는 정수를 입력해야 합니다", "int_type": "여기에는 정수를 입력해야 합니다",
+    "float_parsing": "여기에는 숫자를 입력해야 합니다", "float_type": "여기에는 숫자를 입력해야 합니다",
+    "bool_parsing": "여기에서는 예 또는 아니요만 선택할 수 있습니다", "bool_type": "여기에서는 예 또는 아니요만 선택할 수 있습니다",
+    "literal_error": "선택 항목이 허용 범위를 벗어났습니다. 다시 선택하세요", "enum": "선택 항목이 허용 범위를 벗어났습니다. 다시 선택하세요",
+    "json_invalid": "요청 내용 형식이 올바르지 않습니다. 페이지를 새로고침한 뒤 다시 시도하세요",
+    "list_type": "여기의 형식이 올바르지 않습니다. 다시 선택하세요", "dict_type": "여기의 형식이 올바르지 않습니다. 다시 입력하세요",
+    "model_type": "여기의 형식이 올바르지 않습니다. 다시 입력하세요",
+    "url_parsing": "주소 형식이 올바르지 않습니다. http(s)://로 시작하는 전체 주소를 입력하세요", "url_scheme": "주소 형식이 올바르지 않습니다. http(s)://로 시작하는 전체 주소를 입력하세요",
 }
 
 
@@ -223,25 +223,25 @@ def validation_message(error: dict) -> str:
         if msg.startswith(prefix):
             msg = msg[len(prefix):]
     if any(str(part) in {"http_headers", "extra_body"} for part in loc):
-        return "自定义请求设置格式不对，请检查 JSON 和保留字段"
+        return "사용자 지정 요청 설정 형식이 올바르지 않습니다. JSON과 예약 필드를 확인하세요"
     if _loc_is_secret(loc):
         if kind == "string_too_long":
-            return "密钥太长，请检查是否粘贴错了"
+            return "키가 너무 깁니다. 잘못 붙여넣지 않았는지 확인하세요"
         if kind == "missing":
-            return "请填写密钥"
-        return "密钥格式不对，请重新粘贴"
+            return "키를 입력하세요"
+        return "키 형식이 올바르지 않습니다. 다시 붙여넣으세요"
     if kind == "string_too_long":
         limit = (error.get("ctx") or {}).get("max_length")
-        return f"内容太长（最多 {limit} 个字符），请检查是否粘贴错了" if limit else "内容太长，请检查是否粘贴错了"
+        return f"내용이 너무 깁니다(최대 {limit}자). 잘못 붙여넣지 않았는지 확인하세요" if limit else "내용이 너무 깁니다. 잘못 붙여넣지 않았는지 확인하세요"
     if kind == "string_too_short":
-        return "内容太短，请补全后再保存"
+        return "내용이 너무 짧습니다. 보완한 뒤 저장하세요"
     if _CJK.search(msg):
         return msg  # our own validators already speak Chinese
-    return _TYPE_HINTS.get(kind) or "填写的内容格式不对，请检查后重试"
+    return _TYPE_HINTS.get(kind) or "입력한 내용의 형식이 올바르지 않습니다. 확인한 뒤 다시 시도하세요"
 
 
 def handle_validation_error(exc: RequestValidationError, request_id: str = None) -> JSONResponse:
-    """处理请求验证错误 — never echo credential-bearing `input` (beginner self-test 422 leak)."""
+    """요청 검증 오류 처리 — never echo credential-bearing `input` (beginner self-test 422 leak)."""
     errors = []
     for error in exc.errors():
         loc = error.get("loc", ())
@@ -267,7 +267,7 @@ def handle_validation_error(exc: RequestValidationError, request_id: str = None)
     return create_error_response(
         status_code=422,
         error_code="VALIDATION_ERROR",
-        message="请求参数验证失败",
+        message="요청 매개변수 검증 실패",
         details={"errors": errors},
         request_id=request_id,
         detail=errors,
@@ -281,7 +281,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 
 def handle_starlette_http_exception(exc: StarletteHTTPException, request_id: str = None) -> JSONResponse:
-    """处理StarletteHTTPException"""
+    """StarletteHTTPException 처리"""
     from backend.core.log_redaction import redact_text
     message = redact_text(str(exc.detail))
     return create_error_response(
@@ -294,18 +294,18 @@ def handle_starlette_http_exception(exc: StarletteHTTPException, request_id: str
 
 
 def handle_generic_exception(exc: Exception, request_id: str = None) -> JSONResponse:
-    """处理通用异常"""
+    """일반 예외 처리"""
     return create_error_response(
         status_code=500,
         error_code="INTERNAL_SERVER_ERROR",
-        message="服务器内部错误",
+        message="서버 내부 오류",
         details={"exception_type": type(exc).__name__},
         request_id=request_id
     )
 
 
 def get_status_code_for_category(category: ErrorCategory) -> int:
-    """根据错误分类获取HTTP状态码"""
+    """오류 분류에 따라 HTTP 상태 코드 가져오기"""
     status_mapping = {
         ErrorCategory.CONFIGURATION: 500,
         ErrorCategory.NETWORK: 503,
@@ -319,7 +319,7 @@ def get_status_code_for_category(category: ErrorCategory) -> int:
 
 
 def get_status_code_for_service_error(error_code) -> int:
-    """根据服务错误代码获取HTTP状态码"""
+    """서비스 오류 코드에 따라 HTTP 상태 코드 가져오기"""
     status_mapping = {
         "CONFIG_NOT_FOUND": 500,
         "CONFIG_INVALID": 500,
@@ -345,21 +345,21 @@ def get_status_code_for_service_error(error_code) -> int:
     return status_mapping.get(error_code.value, 500)
 
 
-# 装饰器：自动错误处理
+# 데코레이터: 자동 오류 처리
 
 
-# 上下文管理器：错误上下文
+# 컨텍스트 매니저: 오류 컨텍스트
 @contextmanager
 def error_context(category: ErrorCategory, context_info: dict = None):
-    """错误上下文管理器"""
+    """오류 컨텍스트 매니저"""
     try:
         yield
     except Exception as e:
         if isinstance(e, AutoClipsException):
-            # 已经是自定义异常，直接抛出
+            # 이미 사용자 정의 예외이므로 그대로 던진다
             raise
         else:
-            # 转换为自定义异常
+            # 사용자 정의 예외로 변환
             details = context_info or {}
             details["original_exception_type"] = type(e).__name__
             

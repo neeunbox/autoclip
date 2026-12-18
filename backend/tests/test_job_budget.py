@@ -102,7 +102,7 @@ def test_step_deadline_closes_a_stream_then_restores_the_parent():
 def test_duration_cap_is_a_timeout_the_user_can_read_and_is_not_retried():
     error = JobDurationExceeded()
     assert studio_error_code(error) == "job_budget"
-    assert "时间上限" in user_visible_error(error)
+    assert "시간 제한" in user_visible_error(error)
     assert user_visible_error(error) != sentence("unknown")
     info, _status, _retry_after = classify_for_retry(error)
     assert info.error_type is UpstreamErrorType.UNKNOWN
@@ -138,7 +138,7 @@ def test_pipeline_reports_the_cap_as_a_failed_timeout(tmp_path, monkeypatch):
     assert result["status"] == "failed"
     assert result["error_code"] == "job_budget"
     assert result["stage"] == "ANALYZE"
-    assert "时间上限" in result["error"]
+    assert "시간 제한" in result["error"]
 
 
 def test_openai_call_uses_the_remaining_budget_as_its_read_timeout(monkeypatch):

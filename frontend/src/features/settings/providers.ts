@@ -11,9 +11,9 @@ type Sponsor = { id: SponsorId; registerUrl: string; guideUrl: string; offer: st
 type ProviderGroup = 'sponsor' | 'cloud' | 'compatible' | 'local'
 const PROVIDER_GROUPS: Array<{ key: ProviderGroup; label: () => string }> = [
   { key: 'sponsor', label: () => t('推荐') },
-  { key: 'cloud', label: () => t("官方供应商") },
-  { key: 'compatible', label: () => t("兼容接口") },
-  { key: 'local', label: () => t("本机运行") },
+  { key: 'cloud', label: () => t("공식 제공업체") },
+  { key: 'compatible', label: () => t("호환 API") },
+  { key: 'local', label: () => t("로컬 실행") },
 ]
 
 type ProviderEntry = { name: string; short: string; hint: string; apiKeyField: string; placeholder: string; keyUrl: string; group: ProviderGroup; success_tier?: SuccessTier; latency_tier?: LatencyTier; caveat_key?: string; local?: LocalPreset; cloud?: CloudPreset; sponsor?: Sponsor; referralUrl?: string }
@@ -85,13 +85,13 @@ function fromPreset(key: Exclude<ProviderKey, 'compatible'>): ProviderEntry {
 export const PROVIDERS: Record<ProviderKey, ProviderEntry> = UI_KEYS.reduce((acc, key) => {
   if (key === 'compatible') {
     acc.compatible = {
-      get name() { return t('自定义 OpenAI 兼容接口') },
-      get short() { return t('自定义兼容接口') },
-      get hint() { return t('适用于 OpenRouter、第三方网关或自建服务。') },
+      get name() { return t('사용자 지정 OpenAI 호환 API') },
+      get short() { return t('사용자 지정 호환 API') },
+      get hint() { return t('OpenRouter, 서드파티 게이트웨이, 자체 구축 서비스에 사용합니다.') },
       group: 'compatible',
       ...measuredFields('compatible'),
       apiKeyField: 'openai_api_key',
-      get placeholder() { return t('sk-…（自建服务可留空）') },
+      get placeholder() { return t('sk-… (자체 호스팅은 선택)') },
       keyUrl: '',
     }
     return acc
@@ -182,9 +182,9 @@ export const contextHintFor = (
       if (typeof params === 'number') bits.push(`${params}B`)
       if (typeof context === 'number') bits.push(`${context >= 1024 ? Math.round(context / 1024) + 'k' : context} ctx`)
       if ((typeof params === 'number' && params < 7) || (typeof context === 'number' && context < 8192)) {
-        return t('当前型号 {{size}}，大概率解析失败，不建议做分析。建议 ≥7B 且上下文 ≥8k。', { size: bits.join(' / ') })
+        return t('현재 모델 {{size}}. 파싱 실패 가능성 높음. ≥7B·컨텍스트 ≥8k 권장.', { size: bits.join(' / ') })
       }
-      return t('当前型号 {{size}}。分析建议 ≥7B 且上下文 ≥8k。', { size: bits.join(' / ') })
+      return t('현재 모델 {{size}}. 분석은 ≥7B·컨텍스트 ≥8k를 권장합니다.', { size: bits.join(' / ') })
     }
     if (local) return local.contextHint
     return t(getCatalog().local_context_hint)

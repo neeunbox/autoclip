@@ -39,7 +39,7 @@ def test_silent_source_visual_failure_names_the_missing_sound(visual, monkeypatc
 
     assert raised.value.code == 'source_no_audio'
     assert str(raised.value) == media_precheck.NO_AUDIO_VISUAL_MESSAGE
-    assert '没有声音' in str(raised.value) and 'SRT' in str(raised.value)
+    assert "소리가 없" in str(raised.value) and 'SRT' in str(raised.value)
     assert studio_error_code(raised.value) == 'source_no_audio'
     assert isinstance(raised.value.__cause__, ValueError)
 

@@ -134,7 +134,7 @@ def test_repair_sends_only_source_and_reads_rejected_layout_then_rechecks(monkey
                        can_send=True, generate=generate, check=lambda *_: True, previous=previous)
     assert len(generated) == 2
     assert generated[1].reference == frame and not getattr(generated[1], "layout_reference", None)
-    assert "可见 0 只手" in generated[1].prompt and "#2288aa" in generated[1].prompt
+    assert "손이 0개 보입니다" in generated[1].prompt and "#2288aa" in generated[1].prompt
     assert checked == [(frame, first, None), (frame, second, first)]
     assert audit["result"] == ("model" if repaired == "preserved" else "local_design")
 
@@ -159,7 +159,7 @@ def test_layout_reader_binds_lines_to_the_approved_title(monkeypatch, lines, val
     from backend.services import cover_fidelity
     def vision(content, config):
         assert len([item for item in content if item["type"] == "image_url"]) == 1
-        if "定位首版" in content[0]["text"]:
+        if "1차 표지에서 지정된" in content[0]["text"]:
             return {"bbox": [150, 120, 850, 400]}
         return dict(bbox_pct=[5, 5, 60, 35], align="left", emphasis="better", emphasis_color="#aa2222",
                     lines=[dict(text=line, weight="bold", color="#ffffff", height_pct=8) for line in lines])

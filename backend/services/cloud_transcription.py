@@ -89,7 +89,7 @@ def _check_status(response):
     except Exception:  # noqa: BLE001 - unreadable body: classify by status alone
         body = None
     status = response.status_code
-    raise CloudTranscriptionError(f'云端转写请求失败（HTTP {status}），请检查密钥、额度和模型权限。',
+    raise CloudTranscriptionError(f'클라우드 전사 요청 실패(HTTP {status}). 키, 사용 한도, 모델 권한을 확인해 주세요.',
                                   http_status=status, upstream_error_type=_upstream_type(status, body))
 
 
@@ -150,7 +150,7 @@ def normalize_segments(items, offset=0.0, milliseconds=False, duration=None, ide
             if duration is not None and end > duration + 1:
                 raise ValueError()
         except (KeyError, TypeError, ValueError) as error:
-            raise _provider_failure('转写服务未返回有效时间戳，无法生成准确字幕；请更换转写模型。',
+            raise _provider_failure('전사 서비스가 유효한 타임스탬프를 반환하지 않아 정확한 자막을 만들 수 없습니다. 전사 모델을 바꿔 주세요.',
                                     ModelResponseInvalid(type(error).__name__), identity) from None
         result.append({'start': start + offset, 'end': end + offset, 'text': text})
     return result
@@ -162,17 +162,17 @@ def _sse_failure(event: dict) -> CloudTranscriptionError:
     token = re.sub(r'[^a-z0-9]', '', code.lower())
     kind = _upstream_type(None, {'code': code})
     if any(part in token for part in ('throttl', 'toomany', 'ratequota')):
-        return CloudTranscriptionError('云端转写繁忙，请稍后重试。', upstream_error_type='rate_limited')
+        return CloudTranscriptionError('클라우드 전사가 혼잡합니다. 잠시 뒤 다시 시도해 주세요.', upstream_error_type='rate_limited')
     if any(part in token for part in ('internal', 'unavailable', 'badgateway', 'gateway', 'timeout')):
-        return CloudTranscriptionError('云端转写暂时不可用，请稍后重试。', upstream_error_type='upstream_unavailable')
+        return CloudTranscriptionError('클라우드 전사를 일시적으로 사용할 수 없습니다. 잠시 뒤 다시 시도해 주세요.', upstream_error_type='upstream_unavailable')
     if any(part in token for part in ('invalidparameter', 'audiolength', 'audioduration')):
         return CloudTranscriptionError(
-            '云端转写拒绝了这段音频（过长、过短或格式不符合该模型）。请更换转写模型，或改用较短的视频。',
+            '클라우드 전사가 이 오디오를 거부했습니다(너무 길거나 짧거나 모델에 맞지 않는 형식). 전사 모델을 바꾸거나 더 짧은 영상을 사용해 주세요.',
             http_status=400,
             upstream_error_type=kind,
         )
     return CloudTranscriptionError(
-        '云端转写失败，请检查账号权限、额度和模型。',
+        '클라우드 전사 실패. 계정 권한, 사용 한도, 모델을 확인해 주세요.',
         upstream_error_type=kind,
     )
 
@@ -331,7 +331,7 @@ def _send_chunk(client, connection, model, audio, language):
                         sentences[(item.get('channel_id', 0), item.get('sentence_id', item.get('begin_time')))] = item
         return list(sentences.values()), True
     if route not in {'openai', 'diarized'}:
-        raise CloudTranscriptionError('该转写模型尚未接入。')
+        raise CloudTranscriptionError('이 전사 모델은 아직 연동되지 않았습니다.')
     data = {'model': model, 'response_format': 'diarized_json' if route == 'diarized' else 'verbose_json'}
     if route == 'diarized':
         data['chunking_strategy'] = 'auto'
@@ -363,7 +363,7 @@ def _send_chunk(client, connection, model, audio, language):
             # Propagate transient 5xx/429 and auth/quota 401/403 errors so chunk retry / attribution stays accurate.
             _check_status(fallback_resp)
     if not isinstance(segments, list):
-        raise CloudTranscriptionError('转写服务没有返回字幕时间戳，请使用支持 verbose_json 的模型。')
+        raise CloudTranscriptionError('전사 서비스가 자막 타임스탬프를 반환하지 않았습니다. verbose_json을 지원하는 모델을 사용해 주세요.')
     return segments, False
 
 
@@ -373,11 +373,11 @@ def transcribe(video: Path, output: Path | None, settings, language='auto', time
     from backend.services import ai_model_settings as ai
     failure = ai.failure_scope(connection, 'transcription', selection.model)
     if failure == 'validation_failed':
-        raise CloudTranscriptionError('转写账号未通过校验，请检查密钥或接口地址。')
+        raise CloudTranscriptionError('전사 계정이 검증을 통과하지 못했습니다. 키 또는 API 주소를 확인해 주세요.')
     if ai.transcription_needs_repair(settings) or failure:
-        raise CloudTranscriptionError('请在设置中重新选择或测试转写模型。')
+        raise CloudTranscriptionError('설정에서 전사 모델을 다시 선택하거나 테스트해 주세요.')
     if not connection.api_key and connection.provider != 'compatible':
-        raise CloudTranscriptionError('请先在字幕转写设置中填写 API Key。', upstream_error_type='invalid_key')
+        raise CloudTranscriptionError('먼저 자막 전사 설정에서 API Key를 입력해 주세요.', upstream_error_type='invalid_key')
     output = Path(output) if output else video.with_suffix('.srt')
     from backend.utils.speech_recognizer import SpeechRecognizer, srt_has_cue_text
     if output.exists() and srt_has_cue_text(output):
@@ -395,7 +395,7 @@ def transcribe(video: Path, output: Path | None, settings, language='auto', time
             timeout=timeout or None,
         )
         if completed.returncode:
-            raise CloudTranscriptionError('无法提取视频音频，请检查视频是否包含音轨。')
+            raise CloudTranscriptionError('영상에서 오디오를 추출할 수 없습니다. 영상에 오디오 트랙이 있는지 확인해 주세요.')
         segments = []
         from backend.core import llm_usage
         from backend.core.llm_providers import is_local_url
@@ -459,17 +459,17 @@ def transcribe(video: Path, output: Path | None, settings, language='auto', time
             raise safe from None
         except httpx.HTTPStatusError as exc:
             status = exc.response.status_code
-            safe = _provider_failure(f'云端转写请求失败（HTTP {status}），请检查密钥、额度和模型权限。',
+            safe = _provider_failure(f'클라우드 전사 요청 실패(HTTP {status}). 키, 사용 한도, 모델 권한을 확인해 주세요.',
                                      ProviderTransportError(type(exc).__name__, http_status=status), identity)
             raise safe from None
         except httpx.RequestError as exc:
-            raise _provider_failure('云端转写连接失败或响应格式无效，请稍后重试。',
+            raise _provider_failure('클라우드 전사 연결에 실패했거나 응답 형식이 올바르지 않습니다. 잠시 뒤 다시 시도해 주세요.',
                                     ProviderTransportError(type(exc).__name__, timed_out=isinstance(exc, httpx.TimeoutException)),
                                     identity) from None
         except ValueError as exc:
-            raise _provider_failure('云端转写连接失败或响应格式无效，请稍后重试。', ModelResponseInvalid(type(exc).__name__), identity) from None
+            raise _provider_failure('클라우드 전사 연결에 실패했거나 응답 형식이 올바르지 않습니다. 잠시 뒤 다시 시도해 주세요.', ModelResponseInvalid(type(exc).__name__), identity) from None
         if not segments:
-            raise CloudTranscriptionError('转写结果为空，音频中可能没有可识别的人声。')
+            raise CloudTranscriptionError('전사 결과가 비어 있습니다. 오디오에 인식 가능한 음성이 없을 수 있습니다.')
         segments.sort(key=lambda s: (s['start'], s['end']))
         output.parent.mkdir(parents=True, exist_ok=True)
         # Publish only the complete transcript; failed later chunks leave no partial subtitle.

@@ -6,9 +6,9 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from backend.core.failure_attribution import ModelResponseInvalid
 from backend.services.studio import intelligence
 
-_PROMPT = """你负责从访谈中摘选最贴合用户主题的原话，不是给所有句子排序。只选最相关的1到2句；没给主题则选最能体现核心观点的几句。补足必要上下文，避免断章取义。
-所有 locked=true 的句子必须保留，首条锁定就用它开场。总时长不超过 limit 秒，0 为不限时长。
-输出格式 {"order":[整数编号,整数编号],"reason":"一句简短理由"}。编号必须来自 number，按播放顺序，不重复。不要输出时间、原文或其他字段。"""
+_PROMPT = """당신은 인터뷰에서 사용자 주제에 가장 잘 맞는 원문 발언을 골라내는 일을 맡았습니다. 모든 문장의 순서를 매기는 것이 아닙니다. 가장 관련 있는 1~2문장만 고르고, 주제가 없으면 핵심 주장을 가장 잘 드러내는 몇 문장을 고르세요. 필요한 맥락을 보충해 문맥을 왜곡하지 않도록 하세요.
+locked=true인 문장은 모두 유지해야 하며, 첫 번째 잠금 문장으로 시작하세요. 총 길이는 limit초를 넘지 않아야 하고, 0은 길이 제한 없음입니다.
+출력 형식 {"order":[정수 번호,정수 번호],"reason":"짧은 이유 한 문장(한국어)"}. 번호는 number에서 가져와야 하고, 재생 순서대로이며 중복이 없어야 합니다. 시간, 원문, 다른 필드는 출력하지 마세요."""
 
 
 class QuoteCandidate(BaseModel):
@@ -34,13 +34,13 @@ class QuoteRemixRequest(BaseModel):
     @model_validator(mode="after")
     def check_selection(self):
         if self.limit not in (0, 15, 30, 60):
-            raise ValueError("请使用支持的重剪时长")
+            raise ValueError("지원되는 재편집 길이를 사용해 주세요")
         if len({q.number for q in self.quotes}) != len(self.quotes):
-            raise ValueError("原话编号不能重复")
+            raise ValueError("원문 발언 번호는 중복될 수 없습니다")
         locked = [q for q in self.quotes if q.locked]
         minimum = sum(q.duration for q in locked) or min(q.duration for q in self.quotes)
         if len(locked) > 30 or (self.limit and minimum > self.budget + 1e-6):
-            raise ValueError("原话无法放入目标时长或超过片段数上限，请调整后再试")
+            raise ValueError("원문 발언이 목표 길이에 들어가지 않거나 구간 수 상한을 넘습니다. 조정한 뒤 다시 시도해 주세요")
         return self
 
 
@@ -61,7 +61,7 @@ def suggest(body: QuoteRemixRequest) -> QuoteRemixSuggestion:
     try:
         suggestion = QuoteRemixSuggestion.model_validate(reply)
     except ValidationError:
-        raise ModelResponseInvalid("原话重剪方案格式无效，请重试") from None
+        raise ModelResponseInvalid("원문 발언 재편집 안의 형식이 올바르지 않습니다. 다시 시도해 주세요") from None
 
     quotes = {q.number: q for q in body.quotes}
     selected = set(suggestion.order)
@@ -71,5 +71,5 @@ def suggest(body: QuoteRemixRequest) -> QuoteRemixSuggestion:
         or any(q.locked and q.number not in selected for q in body.quotes)
         or (body.limit and sum(quotes[n].duration for n in selected) > body.budget + 1e-6)
     ):
-        raise ModelResponseInvalid("原话重剪方案与所选内容或目标时长不符，请重试")
+        raise ModelResponseInvalid("원문 발언 재편집 안이 선택한 내용 또는 목표 길이와 맞지 않습니다. 다시 시도해 주세요")
     return suggestion

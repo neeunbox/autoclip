@@ -1,16 +1,16 @@
 type Translate = (key: string, values?: Record<string, unknown>) => string
 
-/** 组件安装（Whisper / 人物识别）失败原因：后端给稳定的 error_code，界面按语言显示。没有 code 时用后端原文。 */
+/** 구성 요소 설치(Whisper / 인물 인식) 실패 원인: 백엔드가 안정적인 error_code를 주고 화면이 언어별로 표시. code가 없으면 백엔드 원문 사용. */
 export function pipInstallErrorText(t: Translate, status?: { error_code?: string; message?: string } | null): string {
   switch (status?.error_code) {
     case 'pip_network':
-      return t('安装失败：网络连不上 pip 源。请检查网络或代理后重试；也可以设置环境变量 PIP_INDEX_URL 指定可用的源。')
+      return t('설치 실패: pip 인덱스에 연결할 수 없습니다. 네트워크나 프록시를 확인한 뒤 다시 시도하거나, 환경 변수 PIP_INDEX_URL에 사용 가능한 인덱스를 지정하세요.')
     case 'pip_timeout':
-      return t('安装失败：下载超时。请检查网络后重试。')
+      return t('설치 실패: 다운로드 시간이 초과되었습니다. 네트워크를 확인한 뒤 다시 시도하세요.')
     case 'pip_source_build':
-      return t('安装失败：没有拿到预编译包，已停止从源码编译。请检查网络后重试。')
+      return t('설치 실패: 미리 빌드된 패키지를 받지 못해 소스 빌드를 중단했습니다. 네트워크를 확인한 뒤 다시 시도하세요.')
     case 'pip_cancelled':
-      return t('安装已取消')
+      return t('설치를 취소했습니다')
     default:
       return status?.message || ''
   }

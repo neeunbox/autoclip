@@ -41,7 +41,7 @@ All metrics are **snapshots at fetch time** and keep changing. Interview/podcast
 
 Account size swamps everything else. In the cleanest case we found, **the same video with the same caption** got **141,835 impressions** on [one account](https://x.com/nicksortor/status/2105022267616788722) and **386** on [another](https://x.com/AmericanRisingQ/status/2105037531570217023): about 367×. Comparing packaging *across* accounts is therefore meaningless, and we used these rules:
 
-![C1: Same video, same copy, different account · 同一视频、同一文案、不同账号](figures/case-m1-same-video.jpg)
+![C1: Same video, same copy, different account · 같은 영상, 같은 문구, 다른 계정](figures/case-m1-same-video.jpg)
 
 *Figure C1. The same video with the same copy: 141,835 impressions on one account, 386 on another. This is why we compare only within an account.*  
 Source: @nicksortor, X, <https://x.com/nicksortor/status/2105022267616788722>; @AmericanRisingQ, X, <https://x.com/AmericanRisingQ/status/2105037531570217023>, captured 2026-10-09; views as of capture. Used for commentary/research.
@@ -91,12 +91,12 @@ Source: @nicksortor, X, <https://x.com/nicksortor/status/2105022267616788722>; @
 
 If one template produces both a 2.8M-view clip and a 6K-view clip, the template is not what decides the outcome.
 
-![C2: Finding 1 · Same template, different subject · 同模板、不同主角](figures/case-f1a-gq-vogue.jpg)
+![C2: Finding 1 · Same template, different subject · 같은 템플릿, 다른 주인공](figures/case-f1a-gq-vogue.jpg)
 
 *Figure C2. GQ "10 Essentials" (left pair) and Vogue cover behind-the-scenes (right pair): same template, the high and the low post.*  
 Source: GQ, YouTube, <https://www.youtube.com/shorts/mV4zTaS_i1U>; GQ, YouTube, <https://www.youtube.com/shorts/cMdHDiI0T_A>; Vogue, YouTube, <https://www.youtube.com/shorts/XuDyyNOuq2Y>; Vogue, YouTube, <https://www.youtube.com/shorts/XGmLXK4iGFY>, captured 2026-10-09; views as of capture. Used for commentary/research.
 
-![C3: Finding 1 · Identical packaging, very different views · 包装一致，播放差很多](figures/case-f1b-hasan-vivant.jpg)
+![C3: Finding 1 · Identical packaging, very different views · 같은 포장, 큰 조회수 차이](figures/case-f1b-hasan-vivant.jpg)
 
 *Figure C3. HasanAbi (left pair) and TBS's VIVANT clips (right pair): packaging is identical, outcomes are not.*  
 Source: HasanAbi, YouTube, <https://www.youtube.com/shorts/fmVTTohcUc8>; HasanAbi, YouTube, <https://www.youtube.com/shorts/-JInjUmzmQE>; TBS (VIVANT), YouTube, <https://www.youtube.com/shorts/1p53axf3HHc>; TBS (VIVANT), YouTube, <https://www.youtube.com/shorts/2ugQuJPQY98>, captured 2026-10-09; views as of capture. Used for commentary/research.
@@ -116,17 +116,17 @@ Source: HasanAbi, YouTube, <https://www.youtube.com/shorts/fmVTTohcUc8>; HasanAb
 
 *Figure 3. Left: share of clips showing an expressive face within 1.6 s. Right: face-dominant vs screen-dominant clips from the same streamer.*
 
-![C4: Finding 2 · What is on screen at 0 s · 第 0 秒画面](figures/case-f2a-veritasium-open.jpg)
+![C4: Finding 2 · What is on screen at 0 s · 0초 화면](figures/case-f2a-veritasium-open.jpg)
 
 *Figure C4. Veritasium, frame at 0.05 s: two demo openings vs a talking-head opening. Same caption style.*  
 Source: @veritasium, X, <https://x.com/veritasium/status/2106394965458739276>; @veritasium, X, <https://x.com/veritasium/status/2104908923933262248>; @veritasium, X, <https://x.com/veritasium/status/2104589841316896905>, captured 2026-10-09; views as of capture. Used for commentary/research.
 
-![C5: Finding 2 · Reaction face in the first 1.5 s · 前 1.5 秒的反应脸](figures/case-f2b-variety-open.jpg)
+![C5: Finding 2 · Reaction face in the first 1.5 s · 처음 1.5초의 리액션 얼굴](figures/case-f2b-variety-open.jpg)
 
 *Figure C5. Mango TV and Keep Running (奔跑吧), same-day pairs: the frame at the stated second. The higher post shows an expressive face early.*  
 Source: 芒果TV, YouTube, <https://www.youtube.com/shorts/lGAK1CfY60M>; 芒果TV, YouTube, <https://www.youtube.com/shorts/m9ugnTFnH8c>; 奔跑吧, YouTube, <https://www.youtube.com/shorts/0HNC_9sctPs>; 奔跑吧, YouTube, <https://www.youtube.com/shorts/Dxd94InEzCk>, captured 2026-10-09; views as of capture. Used for commentary/research.
 
-![C6: Finding 2 · Face-first vs game-first (same streamer) · 人脸为主 vs 游戏为主](figures/case-f2c-streamers.jpg)
+![C6: Finding 2 · Face-first vs game-first (same streamer) · 얼굴 중심 vs 게임 중심](figures/case-f2c-streamers.jpg)
 
 *Figure C6. Ludwig and Valkyrae: face-dominant clip vs screen-dominant clip from the same streamer. Topics also differ.*  
 Source: Ludwig, YouTube, <https://www.youtube.com/shorts/1DQZ5d7_ky0>; Ludwig, YouTube, <https://www.youtube.com/shorts/1cEN-DOk4TU>; Valkyrae, YouTube, <https://www.youtube.com/shorts/-0ztV0ayp3s>; Valkyrae, YouTube, <https://www.youtube.com/shorts/1j3Rtvs4DCY>, captured 2026-10-09; views as of capture. Used for commentary/research.
@@ -136,18 +136,18 @@ The first 1.5 seconds are mostly decided **when the in-point is chosen**, not in
 
 ### Finding 3 — Specific titles name a person plus a concrete act or number *(Low–Medium, consistent direction)*
 
-- **iQIYI SuperShow**, same template: a title naming a person and what they did (「话痨#布瑞吉 虚心接受 但不一定改~」) got **109,826** views. Abstract slogans (「锋芒留给舞台 尊重留给对手」) got **1,541 / 1,735**. Duration is confounded here (22 s vs 96 s).
-- **Keep Running (奔跑吧)**, same day, same template: 「宋雨琦这几句给我钓成翘嘴」 (named person, internet idiom) got **189,795**; the subject-less exclamation 「人怎么能闯这么大的祸」 got **6,848**.
+- **iQIYI SuperShow**, same template: a title naming a person and what they did (「수다쟁이 #브리지, 겸허히 받아들이지만 고칠지는 모름~」(「话痨#布瑞吉 虚心接受 但不一定改~」)) got **109,826** views. Abstract slogans (「날카로움은 무대에, 존중은 상대에게」(「锋芒留给舞台 尊重留给对手」)) got **1,541 / 1,735**. Duration is confounded here (22 s vs 96 s).
+- **Keep Running (奔跑吧)**, same day, same template: 「쑹위치의 이 몇 마디에 완전히 낚였다」(「宋雨琦这几句给我钓成翘嘴」) (named person, internet idiom) got **189,795**; the subject-less exclamation 「사람이 어떻게 이렇게 큰 사고를 칠 수 있지」(「人怎么能闯这么大的祸」) got **6,848**.
 - **60 Minutes**, same guest, same package, all three posted within 33 minutes: the clip framed as an enumeration ("three kinds of jobs") got **36,396 views / 165 saves**, vs **21,900 / 69** and **14,373 / 52** for the other two. Its post copy opened with the question "What does AI mean for your job?"
 - **WIRED**, same template: a playful claim had a **4×** higher like rate than a suspense question. **Colin and Samir**: an actionable contrarian claim ("content calendars are actually bad") had **3.7×** the impressions of a generic aphorism.
-- Numbers help when they are the payoff. 有吉の壁's age-reveal clip (「40歳」) reached **3,407,645**, and only 1 of the 12 low-view variety titles contained a number. That pair is weak because the posts differ in age.
+- Numbers help when they are the payoff. 有吉の壁's age-reveal clip (「40세」(「40歳」)) reached **3,407,645**, and only 1 of the 12 low-view variety titles contained a number. That pair is weak because the posts differ in age.
 
-![C7: Finding 3 · Specific title vs slogan · 具体标题 vs 口号](figures/case-f3a-titles-yt.jpg)
+![C7: Finding 3 · Specific title vs slogan · 구체적 제목 vs 구호](figures/case-f3a-titles-yt.jpg)
 
 *Figure C7. Title bars. iQIYI: named person + what he did (109,826) vs an abstract slogan (1,541; duration also differs). Mango TV: a named title on a 1.2M-view clip.*  
 Source: iQIYI SuperShow, YouTube, <https://www.youtube.com/shorts/1m0cHZb0Dv4>; iQIYI SuperShow, YouTube, <https://www.youtube.com/shorts/doJJucXFF58>; 芒果TV, YouTube, <https://www.youtube.com/shorts/NHk1rB2fbGE>, captured 2026-10-09; views as of capture. Used for commentary/research.
 
-![C8: Finding 3 · Same account, same title-bar style · 同账号、同款标题条](figures/case-f3b-titles-x.jpg)
+![C8: Finding 3 · Same account, same title-bar style · 같은 계정, 같은 제목 막대](figures/case-f3b-titles-x.jpg)
 
 *Figure C8. Same account, same title-bar style on X. WIRED: playful claim vs suspense question (like rate). Colin and Samir: concrete claim vs aphorism (impressions).*  
 Source: @WIRED, X, <https://x.com/WIRED/status/2102430525554135468>; @WIRED, X, <https://x.com/WIRED/status/2095475338256044361>; @ColinandSamir, X, <https://x.com/ColinandSamir/status/2100673598986002504>; @ColinandSamir, X, <https://x.com/ColinandSamir/status/2102464227302621692>, captured 2026-10-09; views as of capture. Used for commentary/research.
@@ -161,7 +161,7 @@ The post copy is half the packaging on X. 20VC's clip with the contestable openi
 
 The high performers usually contain one line that works with no setup: a number, a contrast, a one-sentence answer. Rick Owens on Dazed, asked "What do you look for in your models?", answers "I just choose weirdos." (**255,579** views; 17 s, street Q&A with almost no cuts). Veritasium's lowest-performing opening began "One of the first experiments that was done…", which needs prior context to make sense. This is a **selection-layer** signal. You can't add it in the edit.
 
-![C9: Finding 4 · One line that stands alone · 一句话自成立](figures/case-f4-self-contained.jpg)
+![C9: Finding 4 · One line that stands alone · 한 문장만으로 성립](figures/case-f4-self-contained.jpg)
 
 *Figure C9. Top: Dazed's Rick Owens clip, question in italics, then the one-line answer "I just choose weirdos." Bottom: 20VC, the "option bet" clip vs a low clip from the same account; the difference is the line in the post copy, which a still cannot show.*  
 Source: Dazed, YouTube, <https://www.youtube.com/shorts/494M0N0voWc>; @HarryStebbings, X, <https://x.com/HarryStebbings/status/2107160639504335164>; @HarryStebbings, X, <https://x.com/HarryStebbings/status/2107497862149849121>, captured 2026-10-09; views as of capture. Used for commentary/research.
@@ -178,7 +178,7 @@ Source: Dazed, YouTube, <https://www.youtube.com/shorts/494M0N0voWc>; @HarrySteb
 - On X interview accounts, the low performers in two same-account pairs were both >200 s (TBPN 224 s vs 85 s; WOLF 247 s vs 90 s).
 - **Exception:** HasanAbi's 78 s and 180 s clips both reached ~1.3M in the same template, and CaseOh's 133–136 s clips reached 412K–647K. When the material is a **continuous argument or continuous laughter**, 60–180 s works. Long, fully subtitled episodes can also work on X for curator accounts with an established audience (one 27-minute bilingual cut got 77,329 impressions, ~10× that account's short clips). Our default is still ≤90 s.
 
-![C10: Finding 5 · Short by default; long only when the argument holds · 默认短，长要有理由](figures/case-f5-length.jpg)
+![C10: Finding 5 · Short by default; long only when the argument holds · 기본은 짧게, 길려면 이유가 있어야](figures/case-f5-length.jpg)
 
 *Figure C10. Length. A 96-second iQIYI clip that opens on a text card (1,541) vs two long exceptions built on a continuous argument (HasanAbi, 180 s) and continuous laughter (CaseOh, 136 s).*  
 Source: iQIYI SuperShow, YouTube, <https://www.youtube.com/shorts/doJJucXFF58>; HasanAbi, YouTube, <https://www.youtube.com/shorts/Ezl2GNeqW94>; CaseOh, YouTube, <https://www.youtube.com/shorts/6Gd1CxO4DR0>, captured 2026-10-09; views as of capture. Used for commentary/research.
@@ -200,12 +200,12 @@ Source: iQIYI SuperShow, YouTube, <https://www.youtube.com/shorts/doJJucXFF58>; 
 | **Grading** | One Vogue same-day pair: deep blacks (p1 = 1.6) 233,704 vs lifted, faded blacks (p1 = 49.6) 26,142. Different cover star, so this is an observation only. |
 | **Templates / layouts** | See Finding 1. The "sandwich" layout (title bar + 16:9 + brand bar) is used by both 3.4M-view and low-view clips. |
 
-![C11: Finding 6 · Cut rate does not predict views · 切镜率不预测播放](figures/case-f6a-cut-rate.jpg)
+![C11: Finding 6 · Cut rate does not predict views · 컷 비율은 조회수를 예측하지 못함](figures/case-f6a-cut-rate.jpg)
 
 *Figure C11. BBC Earth: a single-shot Attenborough clip (0 cuts/min) and the Planet Earth 20th montage (51 cuts/min) both did well.*  
 Source: @BBCEarth, X, <https://x.com/BBCEarth/status/2052860962223333707>; @BBCEarth, X, <https://x.com/BBCEarth/status/2029210758798614903>, captured 2026-10-09; views as of capture. Used for commentary/research.
 
-![C12: Finding 6 · Same craft on hits and flops · 爆款和冷门用同一套手法](figures/case-f6b-same-craft.jpg)
+![C12: Finding 6 · Same craft on hits and flops · 인기작과 비인기작이 같은 기법 사용](figures/case-f6b-same-craft.jpg)
 
 *Figure C12. The same craft on low posts: Mango TV's 2,089-view clip also uses stylised 花字; Veritasium's 3,333-view clip also has a 1.27× punch-in.*  
 Source: 芒果TV, YouTube, <https://www.youtube.com/shorts/lGAK1CfY60M>; 芒果TV, YouTube, <https://www.youtube.com/shorts/m9ugnTFnH8c>; @veritasium, X, <https://x.com/veritasium/status/2104589841316896905>, captured 2026-10-09; views as of capture. Used for commentary/research.
@@ -254,52 +254,52 @@ Two reasons for the floor in #10: streamer clips ranged from −8.4 to −31.2 L
 
 Stills from the posts we analysed, captured at low resolution. Coral bar and number = the higher post or the example to follow; taupe = the lower post or what to avoid; dark grey = context. Metrics are the snapshot values from `sources.md`.
 
-![C13: Technique 1 · Cut in at the peak, end on the reaction · 峰值入点、反应收尾](figures/case-t01-peak.jpg)
+![C13: Technique 1 · Cut in at the peak, end on the reaction · 절정에서 시작, 리액션으로 마무리](figures/case-t01-peak.jpg)
 
 *Figure C13. Technique 1. In-point at the peak (shock face at 1.6 s; demo at frame 0) and ending on the reaction.*  
 Source: 芒果TV, YouTube, <https://www.youtube.com/shorts/lGAK1CfY60M>; 芒果TV, YouTube, <https://www.youtube.com/shorts/NHk1rB2fbGE>; @veritasium, X, <https://x.com/veritasium/status/2106394965458739276>, captured 2026-10-09; views as of capture. Used for commentary/research.
 
-![C14: Technique 2 · Two-line title bar with names · 两行具名标题条](figures/case-t02-titlebar.jpg)
+![C14: Technique 2 · Two-line title bar with names · 이름이 들어간 두 줄 제목 막대](figures/case-t02-titlebar.jpg)
 
 *Figure C14. Technique 2. Two-line title bars that name a person and a concrete act.*  
 Source: 芒果TV, YouTube, <https://www.youtube.com/shorts/NHk1rB2fbGE>; iQIYI SuperShow, YouTube, <https://www.youtube.com/shorts/1m0cHZb0Dv4>; 奔跑吧, YouTube, <https://www.youtube.com/shorts/0HNC_9sctPs>, captured 2026-10-09; views as of capture. Used for commentary/research.
 
-![C15: Technique 3 · Open on the question · 先亮问题](figures/case-t03-question.jpg)
+![C15: Technique 3 · Open on the question · 질문부터 보여 주기](figures/case-t03-question.jpg)
 
 *Figure C15. Technique 3. Opening on a real question: Ludwig's question caption, summit1g's chat question, Dazed's italic interviewer question.*  
 Source: Ludwig, YouTube, <https://www.youtube.com/shorts/ys4tEjwM1q4>; summit1g, YouTube, <https://www.youtube.com/shorts/BIn7LyWnRnI>; Dazed, YouTube, <https://www.youtube.com/shorts/494M0N0voWc>, captured 2026-10-09; views as of capture. Used for commentary/research.
 
-![C16: Technique 4 · Number reveal beat · 数字揭晓节拍](figures/case-t04-number.jpg)
+![C16: Technique 4 · Number reveal beat · 숫자 공개 박자](figures/case-t04-number.jpg)
 
 *Figure C16. Technique 4. Number reveals: 有吉の壁's age reveal, Keep Running's ~2.5 s freeze on the answer boards, Ali Abdaal's rolling serif number.*  
 Source: 有吉の壁 (日テレ), YouTube, <https://www.youtube.com/shorts/QylqRoWtN2E>; 奔跑吧, YouTube, <https://www.youtube.com/shorts/OLgudm_D57U>; Ali Abdaal, YouTube, <https://www.youtube.com/shorts/FE6VL7jpfCs>, captured 2026-10-09; views as of capture. Used for commentary/research.
 
-![C17: Technique 5 · Punch in on emphasis, pull out on reaction · 强调推近、反应拉远](figures/case-t05-punch.jpg)
+![C17: Technique 5 · Punch in on emphasis, pull out on reaction · 강조에 확대, 리액션에 축소](figures/case-t05-punch.jpg)
 
 *Figure C17. Technique 5. WSJ's 1.45× hard punch-in (before/after the 25.3 s cut) and Valkyrae's pull-out to a wide shot on the reaction (7.61 s).*  
 Source: @WSJ, X, <https://x.com/WSJ/status/2108233694049612272>; Valkyrae, YouTube, <https://www.youtube.com/shorts/-0ztV0ayp3s>, captured 2026-10-09; views as of capture. Used for commentary/research.
 
-![C18: Technique 6 · One emphasis word in a contrasting face · 一个强调词换字形](figures/case-t06-emphasis.jpg)
+![C18: Technique 6 · One emphasis word in a contrasting face · 강조어 하나만 글꼴 바꾸기](figures/case-t06-emphasis.jpg)
 
 *Figure C18. Technique 6. One emphasis word in a contrasting typeface: Peter McKinnon's gold serif italics, Ali Abdaal's italic "you love?".*  
 Source: Peter McKinnon, YouTube, <https://www.youtube.com/shorts/42xyZyqF-Hc>; Ali Abdaal, YouTube, <https://www.youtube.com/shorts/FE6VL7jpfCs>, captured 2026-10-09; views as of capture. Used for commentary/research.
 
-![C19: Technique 7 · Cut to whoever speaks; one caption colour per person · 切到说话人、每人一色](figures/case-t07-speakers.jpg)
+![C19: Technique 7 · Cut to whoever speaks; one caption colour per person · 말하는 사람으로 전환, 사람마다 한 색](figures/case-t07-speakers.jpg)
 
 *Figure C19. Technique 7. Ludwig's three-person call: full-screen cut to whoever speaks, one caption colour per speaker.*  
 Source: Ludwig, YouTube, <https://www.youtube.com/shorts/1DQZ5d7_ky0>, captured 2026-10-09; views as of capture. Used for commentary/research.
 
-![C20: Technique 8 · Object / demo B-roll on the noun · 名词出现时插实物](figures/case-t08-broll.jpg)
+![C20: Technique 8 · Object / demo B-roll on the noun · 명사가 나올 때 실물 삽입](figures/case-t08-broll.jpg)
 
 *Figure C20. Technique 8. Object/demo inserts: GQ's product close-ups and a NatGeo B-roll shot.*  
 Source: GQ, YouTube, <https://www.youtube.com/shorts/qh0RZUoRN78>; GQ, YouTube, <https://www.youtube.com/shorts/mV4zTaS_i1U>; @NatGeo, X, <https://x.com/NatGeo/status/2107834236623294604>, captured 2026-10-09; views as of capture. Used for commentary/research.
 
-![C21: Technique 9 · Enumeration as beat cards · 列举变节拍卡](figures/case-t09-beats.jpg)
+![C21: Technique 9 · Enumeration as beat cards · 나열을 박자 카드로](figures/case-t09-beats.jpg)
 
 *Figure C21. Technique 9. Enumeration beat cards: BBC Earth's "THREE SERIES / TWO DECADES" and Matt D'Avella's wide-tracked caps (2022 post, technique reference only).*  
 Source: @BBCEarth, X, <https://x.com/BBCEarth/status/2029210758798614903>; Matt D'Avella, YouTube, <https://www.youtube.com/shorts/5V2yaRC-9LQ>, captured 2026-10-09; views as of capture. Used for commentary/research.
 
-![C22: Technique 10 · Technical floor: what to avoid · 技术底线：避开这些](figures/case-t10-floor.jpg)
+![C22: Technique 10 · Technical floor: what to avoid · 기술 최저선: 이것은 피하기](figures/case-t10-floor.jpg)
 
 *Figure C22. Technique 10. What the floor rules out: lifted, faded blacks (Vogue, left; same-day sibling with deep blacks in the middle) and a ~5 s black brand end card (Dazed).*  
 Source: Vogue, YouTube, <https://www.youtube.com/shorts/XGmLXK4iGFY>; Vogue, YouTube, <https://www.youtube.com/shorts/XuDyyNOuq2Y>; Dazed, YouTube, <https://www.youtube.com/shorts/binFQ1Yar2w>, captured 2026-10-09; views as of capture. Used for commentary/research.
@@ -309,7 +309,7 @@ Source: Vogue, YouTube, <https://www.youtube.com/shorts/XGmLXK4iGFY>; Vogue, You
 
 - **Controversy as a growth engine.** A Vox clip got 113,451 views but only 48 likes, against 275 replies and 144 quotes. The reach came from people objecting, which is a brand risk for a personal account.
 - **Speculation hooks** that aren't in the quote, such as captions that guess at a speaker's mental state.
-- **Fake urgency**: "JUST IN / 刚刚 / BREAKING", countdowns, a "LIVE" bug on a recorded interview.
+- **Fake urgency**: "JUST IN / 방금(刚刚) / BREAKING", countdowns, a "LIVE" bug on a recorded interview.
 - **Invented comments, danmaku or questions**, or other platforms' comment screenshots that carry real usernames.
 - **Third-party footage and brand assets**: broadcaster logos, show bugs, news photos, archive footage, other channels' fonts and corner marks. Learn the structure, not the identity.
 - **Mastering extremes**: −7 to −10 LUFS "loud" masters, or −29 to −33 LUFS quiet ones.
@@ -321,7 +321,7 @@ Source: Vogue, YouTube, <https://www.youtube.com/shorts/XGmLXK4iGFY>; Vogue, You
 - **Over-long cuts** (>135 s) unless the material is a continuous argument or continuous laughter.
 - **Data from suspected paid boosts** (anomalously low like rate, sponsor banners), as evidence of anything.
 
-![C23: What not to copy · Controversy-driven reach · 别学：靠争议的播放](figures/case-n1-claim-bar.jpg)
+![C23: What not to copy · Controversy-driven reach · 따라 하지 말 것: 논란으로 얻은 조회수](figures/case-n1-claim-bar.jpg)
 
 *Figure C23. What not to copy: Vox's claim-bar clip drew 113,451 views but 48 likes against 275 replies and 144 quotes.*  
 Source: @voxdotcom, X, <https://x.com/voxdotcom/status/2107560265936150677>, captured 2026-10-09; views as of capture. Used for commentary/research.

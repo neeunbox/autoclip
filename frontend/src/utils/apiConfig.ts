@@ -1,6 +1,6 @@
 /**
- * API 配置管理器
- * 处理动态后端地址和端口配置
+  * API 설정 관리자
+  * 동적 백엔드 주소와 포트 설정을 처리
  */
 
 export interface BackendServiceStatus {
@@ -65,10 +65,10 @@ class ApiConfigManager {
   }
 
   private async initializeConfig() {
-    // 检查是否在 Tauri 环境中
+    // Tauri 환경인지 확인
     if (this.isTauriRuntime()) {
       try {
-        // 监听后端启动/崩溃事件
+        // 백엔드 시작/크래시 이벤트 수신
         const { listen } = await import('@tauri-apps/api/event');
 
         await listen('backend-started', (event: any) => {
@@ -84,7 +84,7 @@ class ApiConfigManager {
 
         await this.syncServiceStatus();
 
-        // 尝试从全局变量获取配置
+        // 전역 변수에서 설정 가져오기 시도
         if (!this.config.isReady && !this.config.crashed && (window as any).__BACKEND_BASE__) {
           this.updateConfig({
             baseUrl: (window as any).__BACKEND_BASE__,
@@ -95,7 +95,7 @@ class ApiConfigManager {
           });
         }
       } catch (error) {
-        console.warn('无法初始化 Tauri 事件监听:', error);
+        console.warn('Tauri 이벤트 리스너를 초기화할 수 없음:', error);
       }
     }
   }
@@ -113,7 +113,7 @@ class ApiConfigManager {
       }
       return backendStatus ?? null;
     } catch (error) {
-      console.warn('同步后端状态失败:', error);
+      console.warn('백엔드 상태 동기화 실패:', error);
       return null;
     }
   }
@@ -147,34 +147,34 @@ class ApiConfigManager {
   }
 
   private notifyListeners() {
-    // waitForReady 的监听器会在回调里把自己移除；直接 forEach 原数组会跳过后一个监听器，
-    // 导致冷启动时排队的第 2、4… 个请求要等 30s 超时才发出（设置页打开慢就是这个原因）
+    // waitForReady의 리스너는 콜백 안에서 스스로를 제거함. 원본 배열을 바로 forEach하면 다음 리스너를 건너뛰어,
+    // 콜드 스타트 때 대기열의 2번째, 4번째… 요청이 30초 타임아웃까지 기다렸다가 나가게 됨(설정 페이지가 느리게 열리던 원인)
     [...this.listeners].forEach(listener => listener(this.config));
   }
 
   /**
-   * 获取当前 API 配置
+    * 현재 API 설정 가져오기
    */
   getConfig(): ApiConfig {
     return { ...this.config };
   }
 
   /**
-   * 获取 API 基础 URL
+    * API 기본 URL 가져오기
    */
   getBaseUrl(): string {
     return this.config.baseUrl;
   }
 
   /**
-   * 检查 API 是否就绪
+    * API가 준비되었는지 확인
    */
   isReady(): boolean {
     return this.config.isReady;
   }
 
   /**
-   * 检查后端是否处于崩溃态
+    * 백엔드가 크래시 상태인지 확인
    */
   isCrashed(): boolean {
     return this.config.crashed;
@@ -185,7 +185,7 @@ class ApiConfigManager {
   }
 
   /**
-   * 添加配置变化监听器
+    * 설정 변경 리스너 추가
    */
   addListener(listener: (config: ApiConfig) => void): () => void {
     this.listeners.push(listener);
@@ -198,7 +198,7 @@ class ApiConfigManager {
   }
 
   /**
-   * 等待 API 就绪
+    * API 준비 대기
    */
   async waitForReady(timeout: number = 30000, signal?: AbortSignal): Promise<boolean> {
     if (this.isReady()) {
@@ -223,7 +223,7 @@ class ApiConfigManager {
   }
 
   /**
-   * 构建完整的 API URL
+    * 전체 API URL 구성
    */
   buildUrl(path: string): string {
     const normalizedPath = path.startsWith('/') ? path : `/${path}`;
@@ -231,10 +231,10 @@ class ApiConfigManager {
   }
 }
 
-// 导出单例实例
+// 싱글턴 인스턴스 내보내기
 export const apiConfigManager = ApiConfigManager.getInstance();
 
-// 导出便捷函数
+// 편의 함수 내보내기
 export const isApiReady = () => apiConfigManager.isReady();
 export const waitForApiReady = (timeout?: number) => apiConfigManager.waitForReady(timeout);
 export const buildApiUrl = (path: string) => apiConfigManager.buildUrl(path);

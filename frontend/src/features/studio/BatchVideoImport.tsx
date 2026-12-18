@@ -390,12 +390,12 @@ export default function BatchVideoImport({ onClose, onImported }: { onClose: () 
           </div>
         </details>
         <details className="studio-details batch-import-instructions">
-          <summary>{t('有特别要求？（选填）')}</summary>
+          <summary>{t('특별한 요청이 있나요? (선택)')}</summary>
           <label className="studio-field">
-            <span className="studio-sr">{t('制作要求')}</span>
+            <span className="studio-sr">{t('제작 요청')}</span>
             <textarea
-              aria-label={t('制作要求')}
-              placeholder={t('例如：保留完整观点或挑战过程')}
+              aria-label={t('제작 요청')}
+              placeholder={t('예: 주장을 끝까지 남기기, 도전 과정 전체 남기기')}
               maxLength={1000}
               value={settings.options.instruction}
               onChange={event => {

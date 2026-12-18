@@ -363,13 +363,13 @@ export const SmartRangePicker: React.FC<SmartRangePickerProps> = ({
         <div className="ac-range-magic" role="status" data-testid="smart-range-magic-bar">
           <span className="ac-range-magic-text">
             <span className="ac-range-magic-dot" aria-hidden="true" />
-            <span>{t('已按链接时间戳定位：')}</span>
+            <span>{t('링크 타임스탬프 기준 위치:')}</span>
             <span className="ac-range-magic-time ac-mono">
               {formatRangeClock(effectiveStart)} – {formatRangeClock(effectiveEnd)}
             </span>
             {savings && savings.savedPct > 0 && (
               <span className="ac-range-magic-savings">
-                · {t('约省 {{pct}}% 耗时与费用', { pct: savings.savedPct })}
+                · {t('시간 및 비용 약 {{pct}}% 절약', { pct: savings.savedPct })}
               </span>
             )}
           </span>
@@ -381,7 +381,7 @@ export const SmartRangePicker: React.FC<SmartRangePickerProps> = ({
               data-testid="smart-range-adjust-btn"
               onClick={() => onOpenChange(true)}
             >
-              {t('调整区间')}
+              {t('구간 조정')}
             </button>
             <button
               type="button"
@@ -390,7 +390,7 @@ export const SmartRangePicker: React.FC<SmartRangePickerProps> = ({
               data-testid="smart-range-full-btn"
               onClick={() => onChange(null)}
             >
-              {t('改为剪全片')}
+              {t('전체 영상으로')}
             </button>
           </span>
         </div>
@@ -411,19 +411,19 @@ export const SmartRangePicker: React.FC<SmartRangePickerProps> = ({
               <div className="ac-range-head">
                 <div className="ac-range-head-left">
                   <span className="ac-range-title">
-                    {chapters.length > 0 ? t('选择处理章节') : t('选择处理区间')}
+                    {chapters.length > 0 ? t('챕터 선택') : t('처리 구간 선택')}
                   </span>
                   <span className="ac-range-sub">
                     {chapters.length > 0
-                      ? t('已识别 {{count}} 个章节 · 点选连续片段', { count: chapters.length })
-                      : t('拖动滑块可实时预览画面')}
+                      ? t('{{count}}개 챕터 감지 · 연속 구간 선택', { count: chapters.length })
+                      : t('슬라이더를 드래그해 프레임 미리보기')}
                   </span>
                 </div>
                 <div className="ac-range-head-right">
                   <input
                     type="text"
                     className="ac-range-time-input ac-mono"
-                    aria-label={t('开始时间')}
+                    aria-label={t('시작 시간')}
                     value={startText}
                     disabled={disabled}
                     onChange={e => setStartText(e.target.value)}
@@ -434,7 +434,7 @@ export const SmartRangePicker: React.FC<SmartRangePickerProps> = ({
                   <input
                     type="text"
                     className="ac-range-time-input ac-mono"
-                    aria-label={t('结束时间')}
+                    aria-label={t('종료 시간')}
                     value={endText}
                     disabled={disabled}
                     onChange={e => setEndText(e.target.value)}
@@ -446,7 +446,7 @@ export const SmartRangePicker: React.FC<SmartRangePickerProps> = ({
                     className="ac-range-collapse"
                     onClick={() => onOpenChange(false)}
                   >
-                    {t('收起')} ▴
+                    {t('접기')} ▴
                   </button>
                 </div>
               </div>
@@ -580,7 +580,7 @@ export const SmartRangePicker: React.FC<SmartRangePickerProps> = ({
                         type="button"
                         className="ac-range-handle"
                         style={{ left: `${startPct}%` }}
-                        aria-label={t('开始时间')}
+                        aria-label={t('시작 시간')}
                         disabled={disabled}
                         onPointerDown={e => { e.stopPropagation(); setScrubHandle('start') }}
                       />
@@ -588,7 +588,7 @@ export const SmartRangePicker: React.FC<SmartRangePickerProps> = ({
                         type="button"
                         className="ac-range-handle"
                         style={{ left: `${endPct}%` }}
-                        aria-label={t('结束时间')}
+                        aria-label={t('종료 시간')}
                         disabled={disabled}
                         onPointerDown={e => { e.stopPropagation(); setScrubHandle('end') }}
                       />
@@ -614,14 +614,14 @@ export const SmartRangePicker: React.FC<SmartRangePickerProps> = ({
               <div className="ac-range-foot">
                 <span>
                   {chapters.length > 0
-                    ? t('未选部分不消耗转写与模型费用 · 点击右上角时间可直接手填')
-                    : t('支持自然输入：可直接粘贴 1:07:12 或 67m')}
+                    ? t('미선택 구간은 자막/모델 비용 없음 · 우측 상단 시간 직접 입력 가능')
+                    : t('자연 입력 지원: 1:07:12 또는 67m 입력 가능')}
                 </span>
                 {savings && value && (
                   <span className="ac-range-foot-summary ac-mono">
                     {chapters.length > 0
-                      ? t('已选 {{minutes}} 分钟 · 提速约 {{speedup}}×', { minutes: savings.selectedMin, speedup: savings.speedup })
-                      : t('已选 {{minutes}} 分钟 ({{pct}}%) · 预计提速约 {{speedup}}×', { minutes: savings.selectedMin, pct: savings.pct, speedup: savings.speedup })}
+                      ? t('{{minutes}}분 선택 · 약 {{speedup}}× 빠름', { minutes: savings.selectedMin, speedup: savings.speedup })
+                      : t('{{minutes}}분 ({{pct}}%) · 약 {{speedup}}× 빠름', { minutes: savings.selectedMin, pct: savings.pct, speedup: savings.speedup })}
                   </span>
                 )}
               </div>

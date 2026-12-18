@@ -1,6 +1,6 @@
 id: streamer_split
 version: 2
-name: { zh: "双屏高能", en: "Dual Arena" }
+name: { zh: "双屏高能", en: "Dual Arena", locales: {ko: "듀얼 스크린 하이라이트"}}
 fit:
   formats: {gaming_stream: 1.0, live_replay: 1.0, vlog: 0.5}
   needs_face: false
@@ -42,7 +42,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: "上 38% 全宽主播特写 + 下 62% 纯净游戏（自动避让双主播），中缝逐词高亮大字幕", en: "Full-bleed 38% top facecam + 62% bottom gameplay with seam kinetic captions"}
+  desc: {zh: "上 38% 全宽主播特写 + 下 62% 纯净游戏（自动避让双主播），中缝逐词高亮大字幕", en: "Full-bleed 38% top facecam + 62% bottom gameplay with seam kinetic captions", locales: {ko: "위쪽 38%는 전체 폭 스트리머 클로즈업, 아래쪽 62%는 깨끗한 게임 화면(두 스트리머를 자동으로 피함)이며, 경계선에 단어별 강조 큰 자막이 나옵니다"}}
   tags: [gaming, livestream, split-screen, viral]
   category: gaming
   order: 40

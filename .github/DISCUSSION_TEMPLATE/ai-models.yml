@@ -1,32 +1,32 @@
-title: "希望支持模型："
+title: "지원을 희망하는 모델:"
 body:
   - type: markdown
     attributes:
       value: |
-        说明你要的模型或供应商，以及用途：分析、视觉、封面或字幕转写。当前支持与配置以[模型指南](https://github.com/zhouxiaoka/autoclip/blob/main/docs/AI_MODEL_CONFIGURATION.md)和设置页为准；本地转写包括 Whisper 与 SenseVoice。
-        只是「名单里没有这一项」、但兼容接口已经能填的，请在正文里写明，避免重复开需求。
+        필요한 모델이나 공급사와 용도(분석, 비전, 커버, 자막 전사)를 적어 주세요. 현재 지원 범위와 설정은 [모델 가이드](https://github.com/zhouxiaoka/autoclip/blob/main/docs/AI_MODEL_CONFIGURATION.md)와 설정 페이지를 기준으로 하며, 로컬 전사에는 Whisper와 SenseVoice가 포함됩니다.
+        목록에 해당 항목이 없을 뿐 호환 인터페이스로 이미 입력할 수 있는 경우에는 본문에 그렇게 적어 주세요. 중복 요청을 막기 위해서입니다.
   - type: input
     id: model
     attributes:
-      label: 模型或供应商
-      placeholder: "服务商与具体型号；本地转写注明模型名称"
+      label: 모델 또는 공급사
+      placeholder: "서비스 제공사와 구체적인 모델명, 로컬 전사는 모델 이름을 적어 주세요"
     validations:
       required: true
   - type: dropdown
     id: gap
     attributes:
-      label: 现在差在哪
+      label: 현재 무엇이 부족한가요
       options:
-        - 设置里找不到这一项
-        - 能填兼容接口，但效果或报错有问题
-        - 希望有免费用的本地模型说明
-        - 其他
+        - 설정에서 이 항목을 찾을 수 없음
+        - 호환 인터페이스를 입력할 수는 있지만 결과나 오류에 문제가 있음
+        - 무료로 쓸 수 있는 로컬 모델 안내가 있었으면 함
+        - 기타
     validations:
       required: true
   - type: textarea
     id: detail
     attributes:
-      label: 补充
-      description: 报错请先脱敏，移除 API Key、Cookie 和私人素材内容；可复现故障请使用 Bug 模板。
+      label: 추가 설명
+      description: 오류 내용은 먼저 민감 정보를 제거해 주세요. API Key, Cookie, 개인 소재 내용을 지우고, 재현 가능한 장애는 Bug 템플릿을 사용해 주세요.
     validations:
       required: false

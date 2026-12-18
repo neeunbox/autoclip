@@ -64,7 +64,7 @@ function renderModels(settings) {
 test('the analysis slot warns for qwen2.5:7b and still leaves the model selectable', () => {
   const tree = renderModels(settingsFor('ollama', 'qwen2.5:7b', 'http://127.0.0.1:11434/v1'))
   const text = textOf(tree)
-  assert.match(text, /这个本地模型往往剪不出片段，建议换更大的或云端模型/)
+  assert.match(text, /이 로컬 모델은 클립을 만들지 못하는 경우가 많습니다\. 더 큰 모델이나 클라우드 모델을 쓰세요\./)
   assert.doesNotMatch(text, /结构化时间区间/)
   const card = flatten(tree).find(node => node?.props?.className === 'ac-purpose-card' && textOf(node).includes('精彩片段分析'))
   assert.ok(card)

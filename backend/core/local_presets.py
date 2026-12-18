@@ -1,14 +1,14 @@
 """
-本地模型预设（Ollama / LM Studio）。
+로컬 모델 프리셋(Ollama / LM Studio).
 
-底层都是 OpenAI 兼容接口（provider=openai + base_url），这里只是把「provider 名 → 默认地址 /
-默认模型 / 显示名」固化下来，让设置页、CLI、MCP 都能用 `--provider ollama` 这种说法，
-而不用记本机默认端口。
+내부적으로는 모두 OpenAI 호환 인터페이스(provider=openai + base_url)이며, 여기서는 「provider 이름 → 기본 주소 /
+기본 모델 / 표시 이름」을 고정해 둘 뿐이다. 그래서 설정 페이지, CLI, MCP 모두 `--provider ollama` 같은 표현을 쓸 수 있고,
+로컬 기본 포트를 외울 필요가 없다.
 
-设置文件里允许把 `api_provider` 直接写成 `ollama` / `lmstudio`；`LLMManager` 加载时通过
-`resolve_provider()` 还原成 openai + base_url。
+설정 파일에서는 `api_provider`를 곧바로 `ollama` / `lmstudio`로 쓸 수 있으며, `LLMManager`가 불러올 때
+`resolve_provider()`를 통해 openai + base_url로 복원한다.
 
-产品语义来自 ``backend/presets/provider_presets.json``。
+제품 의미는 ``backend/presets/provider_presets.json``에서 온다.
 """
 from __future__ import annotations
 
@@ -48,21 +48,21 @@ def _local_presets() -> Dict[str, LocalPreset]:
 
 LOCAL_PRESETS: Dict[str, LocalPreset] = _local_presets()
 
-# 本机 / 局域网的其它 OpenAI 兼容服务（vLLM、llama.cpp server …）用这条通用提示。
+# 로컬 / LAN의 다른 OpenAI 호환 서비스(vLLM, llama.cpp server …)에는 이 범용 안내를 쓴다.
 LOCAL_CONTEXT_HINT = get_catalog().local_context_hint
 
 
 def normalize_preset_key(name: Optional[str]) -> Optional[str]:
-    """返回规范化的预设 key；不是预设则返回 None。"""
+    """정규화된 프리셋 key를 반환한다. 프리셋이 아니면 None을 반환한다."""
     key = resolve_provider_id(name)
     return key if key in LOCAL_PRESETS else None
 
 
 def resolve_provider(provider: Optional[str], base_url: Optional[str] = None) -> Tuple[str, str, Optional[str]]:
     """
-    把用户写的 provider（可能是 `ollama` / `lmstudio`）还原为真正的 provider 与 base_url。
+    사용자가 쓴 provider(`ollama` / `lmstudio`일 수 있음)를 실제 provider와 base_url로 복원한다.
 
-    返回 (provider_value, base_url, preset_key)。非预设时原样返回 (provider, base_url or "", None)。
+    (provider_value, base_url, preset_key)를 반환한다. 프리셋이 아니면 (provider, base_url or "", None)을 그대로 반환한다.
     """
     preset_key = normalize_preset_key(provider)
     if not preset_key:
@@ -72,9 +72,9 @@ def resolve_provider(provider: Optional[str], base_url: Optional[str] = None) ->
 
 
 def is_local_model(settings: Mapping[str, Any]) -> bool:
-    """当前分析模型是否跑在本机 / 局域网（本地预设、ollama / lmstudio 连接，或指向本地地址的兼容接口）。
+    """현재 분석 모델이 로컬 PC / LAN에서 실행되는지 여부(로컬 프리셋, ollama / lmstudio 연결, 또는 로컬 주소를 가리키는 호환 인터페이스).
 
-    本地服务的上下文通常很小，长字幕要切小块（pipeline/clip_finder.py）。云端服务一律返回 False。
+    로컬 서비스는 컨텍스트가 보통 작아서 긴 자막은 작은 블록으로 나눠야 한다(pipeline/clip_finder.py). 클라우드 서비스는 항상 False를 반환한다.
     """
     if normalize_preset_key(settings.get("llm_provider_preset")) or normalize_preset_key(settings.get("connection_provider")):
         return True
@@ -85,7 +85,7 @@ def is_local_model(settings: Mapping[str, Any]) -> bool:
 
 
 def context_hint_for(settings: Mapping[str, Any]) -> str:
-    """本地模型的上下文提示（预设自己的，或通用的一条）；云端返回空串。"""
+    """로컬 모델의 컨텍스트 안내(프리셋 고유 항목 또는 범용 항목). 클라우드는 빈 문자열을 반환한다."""
     if not is_local_model(settings):
         return ""
     preset = LOCAL_PRESETS.get(normalize_preset_key(settings.get("llm_provider_preset"))

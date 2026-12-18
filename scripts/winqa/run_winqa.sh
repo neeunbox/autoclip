@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# AutoClip Windows 安装包自动验收（命令行部分）。从一台 Linux/macOS 机器通过 SSH 驱动专用 Windows 验收机。
-# 用法见同目录 README.md；主机、账号、SSH 身份、模型地址和 key 只从环境变量/参数读，仓库里不放任何默认值：
-#   ./run_winqa.sh --prev <上一正式版 setup.exe> --candidate <候选 setup.exe> --version X.Y.Z [选项]
+# AutoClip Windows 설치 패키지 자동 검수(명령줄 부분). Linux/macOS 기기에서 SSH로 전용 Windows 검수기를 구동한다.
+# 사용법은 같은 디렉터리의 README.md를 참고. 호스트, 계정, SSH 신원, 모델 주소, key는 환경 변수/인자에서만 읽으며 저장소에는 기본값을 두지 않는다:
+#   ./run_winqa.sh --prev <이전 정식 버전 setup.exe> --candidate <후보 setup.exe> --version X.Y.Z [옵션]
 set -uo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 HOST="${WINQA_HOST:-}"
 USER_="${WINQA_USER:-}"
-IDENTITY="${WINQA_SSH_IDENTITY:-}"   # 可选：SSH 私钥文件路径；不设则用 ssh-agent / ~/.ssh/config
+IDENTITY="${WINQA_SSH_IDENTITY:-}"   # 선택: SSH 개인 키 파일 경로, 설정하지 않으면 ssh-agent / ~/.ssh/config 사용
 REPO="${WINQA_REPO:-$(cd "$HERE/../.." && pwd)}"
 MODEL_BASE_URL="${WINQA_MODEL_BASE_URL:-}"; MODEL="${WINQA_MODEL:-}"; MODEL_PROVIDER="${WINQA_MODEL_PROVIDER:-dashscope}"
 MODEL_API_KEY="${WINQA_MODEL_API_KEY:-${AUTOCLIP_QA_DASHSCOPE_KEY:-}}"
@@ -17,27 +17,27 @@ UPDATER_URL='https://github.com/zhouxiaoka/autoclip/releases/latest/download/lat
 SMOKE=1; WITH_ASR=0; FAILURE=1; OUTDIR=""; FROM=0; TO=99; REAL=0; HF_MIRROR=0; BILI_URL=""; LOCAL_SECONDS=150
 
 usage() { sed -n '2,4p' "$0"; cat <<'U'
-  --prev FILE            上一个正式版安装包（先干净安装它，再覆盖升级）
-  --candidate FILE       本次候选安装包
-  --version X.Y.Z        候选版本号（安装后注册表/后端上报必须等于它）
-  --prev-version X.Y.Z   上一版版本号（默认从文件名猜）
-  --marker PATH          只在候选版存在的文件（相对安装目录），证明覆盖写入了新文件
-  --updater-url URL      应用内更新读取的 latest.json
-  --no-smoke             不跑 CI 同款 verify_windows_install.py
-  --with-asr             额外跑 verify_sensevoice.py / verify_whisper_recovery.py（会下载运行时和模型，较慢）
-  --no-failure           不跑失败事件/回退探针
-  --out DIR              证据目录（默认 ${WINQA_EVIDENCE_ROOT:-/tmp/autoclip-winqa}/evidence-<时间戳>；不要放进仓库）
-  --from-step N          从第 N 步续跑（0-14，需配合 --out 指向原证据目录；已完成的步骤不重跑）
-  --to-step N            跑到第 N 步为止（之后仍会做第 8/9 步的收集与汇总）
-  --real                 跑第 10-14 步真实模型场景（会产生模型费用，需授权）：key 只从环境变量 WINQA_MODEL_API_KEY 读、只经 stdin 传给验收机
-  --model-base-url URL   第 10 步保存的模型接口地址（或 WINQA_MODEL_BASE_URL）
-  --model ID             第 10 步的分析模型（或 WINQA_MODEL）
-  --model-provider NAME  第 10 步的提供商（或 WINQA_MODEL_PROVIDER，默认 dashscope）
-  --hf-mirror            第 11 步 Whisper 模型从 huggingface.co 下载失败时，临时设用户级 HF_ENDPOINT=hf-mirror.com 并重启应用再试（绕过办法，不算产品通过；第 14 步撤销）
-  --bili-url URL         第 13 步用的 B 站公开短视频链接（<5 分钟）；不给则跳过
-  --local-seconds N      第 12 步本地视频截取秒数（默认 150）
-  必需环境变量：WINQA_HOST（验收机地址）、WINQA_USER（验收机上已登录交互桌面的 Windows 账号）
-  可选环境变量：WINQA_SSH_IDENTITY、WINQA_REPO（默认本仓库根目录）、WINQA_EVIDENCE_ROOT
+  --prev FILE            이전 정식 버전 설치 패키지(먼저 클린 설치한 뒤 덮어쓰기 업그레이드)
+  --candidate FILE       이번 후보 설치 패키지
+  --version X.Y.Z        후보 버전 번호(설치 후 레지스트리/백엔드 보고가 이와 같아야 함)
+  --prev-version X.Y.Z   이전 버전 번호(기본값은 파일 이름에서 추정)
+  --marker PATH          후보 버전에만 있는 파일(설치 폴더 기준 상대 경로), 덮어쓰기로 새 파일이 기록되었음을 증명
+  --updater-url URL      앱 내 업데이트가 읽는 latest.json
+  --no-smoke             CI와 같은 verify_windows_install.py를 실행하지 않음
+  --with-asr             verify_sensevoice.py / verify_whisper_recovery.py를 추가로 실행(런타임과 모델을 내려받아 느림)
+  --no-failure           실패 이벤트/폴백 프로브를 실행하지 않음
+  --out DIR              증거 디렉터리(기본값  ${WINQA_EVIDENCE_ROOT:-/tmp/autoclip-winqa}/evidence-<타임스탬프>, 저장소에 넣지 마세요)
+  --from-step N          N단계부터 이어서 실행(0-14, --out으로 원래 증거 디렉터리를 지정해야 하며 이미 끝난 단계는 다시 실행하지 않음)
+  --to-step N            N단계까지 실행(그 뒤에도 8/9단계의 수집과 요약은 수행)
+  --real                 10-14단계 실제 모델 시나리오 실행(모델 비용이 발생하므로 승인 필요): key는 환경 변수 WINQA_MODEL_API_KEY에서만 읽고 stdin으로만 검수기에 전달
+  --model-base-url URL   10단계에서 저장할 모델 API 주소(또는 WINQA_MODEL_BASE_URL)
+  --model ID             10단계의 분석 모델(또는 WINQA_MODEL)
+  --model-provider NAME  10단계의 제공사(또는 WINQA_MODEL_PROVIDER, 기본값 dashscope)
+  --hf-mirror            11단계에서 Whisper 모델을 huggingface.co에서 내려받지 못하면 사용자 수준 HF_ENDPOINT=hf-mirror.com을 임시로 설정하고 앱을 재시작해 다시 시도(우회 방법이며 제품 통과로 치지 않음, 14단계에서 되돌림)
+  --bili-url URL         13단계에서 쓸 B 站 공개 숏 영상 링크(5분 미만), 지정하지 않으면 건너뜀
+  --local-seconds N      12단계 로컬 영상 잘라낼 초 수(기본값 150)
+  필수 환경 변수: WINQA_HOST(검수기 주소), WINQA_USER(검수기에서 대화형 데스크톱에 로그인된 Windows 계정)
+  선택 환경 변수: WINQA_SSH_IDENTITY, WINQA_REPO(기본값은 이 저장소 루트), WINQA_EVIDENCE_ROOT
 U
 }
 while [ $# -gt 0 ]; do
@@ -50,8 +50,8 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -f "$PREV" ] && [ -f "$CAND" ] && [ -n "$VERSION" ] || { usage; exit 2; }
-[ -n "$HOST" ] && [ -n "$USER_" ] || { echo "需要环境变量 WINQA_HOST 和 WINQA_USER"; exit 2; }
-[ "$FROM" -gt 0 ] && [ -z "$OUTDIR" ] && { echo "--from-step 需要 --out 指向原证据目录"; exit 2; }
+[ -n "$HOST" ] && [ -n "$USER_" ] || { echo "환경 변수 WINQA_HOST와 WINQA_USER가 필요합니다"; exit 2; }
+[ "$FROM" -gt 0 ] && [ -z "$OUTDIR" ] && { echo "--from-step에는 원래 증거 디렉터리를 가리키는 --out이 필요합니다"; exit 2; }
 [ -n "$PREV_VERSION" ] || PREV_VERSION="$(basename "$PREV" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="${OUTDIR:-${WINQA_EVIDENCE_ROOT:-${TMPDIR:-/tmp}/autoclip-winqa}/evidence-$TS}"
@@ -65,35 +65,35 @@ SCP=(scp -q ${ID_OPT[@]+"${ID_OPT[@]}"} -o BatchMode=yes -o ConnectTimeout=20)
 PS='powershell -NoProfile -ExecutionPolicy Bypass -File'
 step() { echo; echo "==== [$(date +%H:%M:%S)] $*"; }
 remote() { "${SSH[@]}" "$@"; }
-rps() { "${SSH[@]}" 'powershell -NoProfile -ExecutionPolicy Bypass -Command -'; }  # PowerShell 脚本从 stdin 传，避免远端默认 shell 展开 $
-record() { echo "$1=$2" >> "$OUT/steps.txt"; echo "-> $1: $2"; }  # 追加写，续跑时保留之前步骤的结果
+rps() { "${SSH[@]}" 'powershell -NoProfile -ExecutionPolicy Bypass -Command -'; }  # PowerShell 스크립트를 stdin으로 전달해 원격 기본 shell이 $를 확장하지 않게 한다
+record() { echo "$1=$2" >> "$OUT/steps.txt"; echo "-> $1: $2"; }  # 이어 쓰기, 재개 시 이전 단계의 결과를 보존
 want() { [ "$FROM" -le "$1" ] && [ "$1" -le "$TO" ]; }
 pull() { "${SCP[@]}" "$USER_@$HOST:C:/winqa/out/$1" "$OUT/" 2>/dev/null || true; }
 pull_all() { "${SCP[@]}" -r "$USER_@$HOST:C:/winqa/out/*" "$OUT/" 2>/dev/null || true; }
 
-step "0. 本地准备  prev=$PREV ($PREV_VERSION)  candidate=$CAND ($VERSION)"
+step "0. 로컬 준비  prev=$PREV ($PREV_VERSION)  candidate=$CAND ($VERSION)"
 PREV_SHA=$(sha256sum "$PREV" | cut -d' ' -f1); CAND_SHA=$(sha256sum "$CAND" | cut -d' ' -f1)
 want 0 && printf '{"prev":{"file":"%s","version":"%s","sha256":"%s"},"candidate":{"file":"%s","version":"%s","sha256":"%s"},"repo_commit":"%s","started_at":"%s"}\n' \
   "$(basename "$PREV")" "$PREV_VERSION" "$PREV_SHA" "$(basename "$CAND")" "$VERSION" "$CAND_SHA" \
   "$(git -C "$REPO" rev-parse HEAD 2>/dev/null)" "$(date -Iseconds)" > "$OUT/inputs.json"
 cat "$OUT/inputs.json"
-remote 'hostname' >/dev/null || { echo "SSH 不通（检查 WINQA_HOST / WINQA_USER / WINQA_SSH_IDENTITY）"; exit 3; }
+remote 'hostname' >/dev/null || { echo "SSH가 연결되지 않습니다(WINQA_HOST / WINQA_USER / WINQA_SSH_IDENTITY 확인)"; exit 3; }
 
 if want 1; then
-step "1. 上传脚本、安装包和 CI 冒烟用到的仓库文件"
+step "1. 스크립트, 설치 패키지, CI 스모크에 쓰는 저장소 파일 업로드"
 remote 'powershell -NoProfile -Command "New-Item -ItemType Directory -Force C:\winqa\ps,C:\winqa\py,C:\winqa\inst,C:\winqa\out,C:\winqa\repo | Out-Null"'
 "${SCP[@]}" "$HERE"/ps/*.ps1 "$USER_@$HOST:C:/winqa/ps/"
 "${SCP[@]}" "$HERE"/py/*.py "$USER_@$HOST:C:/winqa/py/"
 remote_hash() { remote "powershell -NoProfile -Command \"if (Test-Path C:\\winqa\\inst\\$1) { (Get-FileHash C:\\winqa\\inst\\$1).Hash.ToLower() }\"" | tr -d '\r'; }
-# copy /b 的分片列表：C:\winqa\inst\parts-<dst>\p00+...。以前用 sed "s|^|...\\|"，结尾的 \| 把分隔符转义掉了
-# （unterminated s command），列表为空，拼接后的哈希永远对不上（RC156 Win QA #16）。printf 不经过 sed 的转义。
+# copy /b의 조각 목록: C:\winqa\inst\parts-<dst>\p00+... 예전에는 sed "s|^|...\\|"를 썼는데 끝의 \|가 구분자를 이스케이프해 버렸다
+# (unterminated s command) 목록이 비어 이어 붙인 뒤 해시가 영원히 맞지 않았다(RC156 Win QA #16). printf는 sed의 이스케이프를 거치지 않는다.
 windows_parts() { ls "$1" | while IFS= read -r n; do printf 'C:\\winqa\\inst\\parts-%s\\%s\n' "$2" "$n"; done | paste -sd+; }
-upload_installer() { # 已在机器上且哈希一致就不重传；否则分 12 片、3 路并发、sftp reput 可续传，再在验收机上拼接
+upload_installer() { # 이미 기기에 있고 해시가 같으면 다시 올리지 않는다. 아니면 12조각, 3중 병렬, sftp reput으로 이어 올린 뒤 검수기에서 이어 붙인다
   local src="$1" dst="$2" sha="$3"
   if [ "$(remote_hash "$dst")" = "$sha" ]; then echo "$dst already on VM (hash ok)"; return 0; fi
   local tmp="/tmp/winqa-chunks/$dst"; rm -rf "$tmp"; mkdir -p "$tmp"
   split -n 12 -d -a 2 "$src" "$tmp/p"
-  # 先在验收机上建空分片，reput 就总能从已传字节处续传
+  # 먼저 검수기에 빈 조각을 만들어 두면 reput이 항상 이미 올린 바이트부터 이어 올릴 수 있다
   rps <<PS
 New-Item -ItemType Directory -Force C:\\winqa\\inst\\parts-$dst | Out-Null
 foreach (\$n in '$(ls "$tmp" | paste -sd,)'.Split(',')) { \$f = 'C:\\winqa\\inst\\parts-$dst\\' + \$n; if (-not (Test-Path \$f)) { New-Item -ItemType File \$f | Out-Null } }
@@ -117,14 +117,14 @@ remote 'tar -xf C:\winqa\repo.tar -C C:\winqa\repo'
 fi
 
 if want 2; then
-step "2. 清理旧安装与用户数据（幂等）"
+step "2. 구 설치와 사용자 데이터 정리(멱등)"
 remote "$PS C:\\winqa\\ps\\clean.ps1" && record clean ok || record clean FAIL
 remote "$PS C:\\winqa\\ps\\env.ps1 -PrevInstaller C:\\winqa\\inst\\prev-setup.exe -CandInstaller C:\\winqa\\inst\\candidate-setup.exe"
 pull clean.json; pull env.json
 fi
 
 if want 3; then
-step "3. 干净安装上一正式版 $PREV_VERSION 并在交互桌面启动"
+step "3. 이전 정식 버전 클린 설치  $PREV_VERSION 후 대화형 데스크톱에서 시작"
 remote "$PS C:\\winqa\\ps\\seed_privacy.ps1"
 remote "$PS C:\\winqa\\ps\\install.ps1 -Installer C:\\winqa\\inst\\prev-setup.exe -Label prev -ExpectVersion $PREV_VERSION" && record install_prev ok || record install_prev FAIL
 remote "$PS C:\\winqa\\ps\\launch.ps1 -Label prev" && record launch_prev ok || record launch_prev FAIL
@@ -134,19 +134,19 @@ pull_all
 fi
 
 if want 4; then
-step "4. 旧版仍在运行 + 模拟残留 python 占住 _asyncio.pyd，静默覆盖安装候选 $VERSION"
+step "4. 구버전 실행 중 + 잔존 python이 _asyncio.pyd를 점유하는 상황 모사, 후보를 무인 덮어쓰기 설치  $VERSION"
 remote "$PS C:\\winqa\\ps\\install.ps1 -Installer C:\\winqa\\inst\\candidate-setup.exe -Label upgrade -ExpectVersion $VERSION -Marker '$MARKER' -LockLeftover -Interactive" && record upgrade ok || record upgrade FAIL
 pull install-upgrade.json
 fi
 
 if want 5; then
-step "5. 启动候选版并检查版本/健康/Celery/设置/预检/更新清单/项目列表"
+step "5. 후보 버전 시작 후 버전/헬스/Celery/설정/프리체크/업데이트 매니페스트/프로젝트 목록 확인"
 remote "$PS C:\\winqa\\ps\\launch.ps1 -Label candidate" && record launch_candidate ok || record launch_candidate FAIL
 remote "$PS C:\\winqa\\ps\\ui_probe.ps1 -Label candidate" >/dev/null
 remote "$PS C:\\winqa\\ps\\runpy.ps1 C:\\winqa\\py\\winqa_probe.py check --label candidate --expect-version $VERSION --updater-url $UPDATER_URL" && record check_candidate ok || record check_candidate FAIL
 fi
 if [ "$FAILURE" = 1 ] && want 6; then
-  step "6. 失败事件字段与预检回退（本机 loopback fixture / 关闭端口，零费用）"
+  step "6. 실패 이벤트 필드와 프리체크 폴백(로컬 loopback fixture / 닫힌 포트, 비용 없음)"
   remote "$PS C:\\winqa\\ps\\runpy.ps1 C:\\winqa\\py\\winqa_probe.py failure" && record failure_probe ok || record failure_probe FAIL
 fi
 if want 6; then
@@ -156,7 +156,7 @@ fi
 want 6 && pull_all
 
 if [ "$SMOKE" = 1 ] && want 7; then
-  step "7. CI 同款安装后冒烟：自带 Python 跑 verify_windows_install.py --launch-desktop"
+  step "7. CI와 같은 설치 후 스모크: 내장 Python으로 verify_windows_install.py --launch-desktop 실행"
   A=""; [ "$WITH_ASR" = 1 ] && A="-WithAsr"
   remote "$PS C:\\winqa\\ps\\smoke.ps1 -LaunchDesktop $A" && record smoke ok || record smoke FAIL
   remote "$PS C:\\winqa\\ps\\stop.ps1 -Label smoke" >/dev/null
@@ -165,20 +165,20 @@ fi
 if [ "$REAL" = 1 ]; then
 RP="$PS C:\\winqa\\ps\\runpy.ps1 C:\\winqa\\py\\winqa_real.py"
 if want 10; then
-  step "10. 真实模型：保存模型连接 + 连接测试 + #266 空 key 重存 + 预检（key 只经 stdin）"
-  [ -n "$MODEL_API_KEY" ] || { echo "缺少 WINQA_MODEL_API_KEY"; exit 2; }
-  [ -n "$MODEL_BASE_URL" ] && [ -n "$MODEL" ] || { echo "第 10 步需要 --model-base-url 和 --model（或 WINQA_MODEL_BASE_URL / WINQA_MODEL）"; exit 2; }
+  step "10. 실제 모델: 모델 연결 저장 + 연결 테스트 + #266 빈 key 재저장 + 프리체크(key는 stdin으로만)"
+  [ -n "$MODEL_API_KEY" ] || { echo "WINQA_MODEL_API_KEY가 없습니다"; exit 2; }
+  [ -n "$MODEL_BASE_URL" ] && [ -n "$MODEL" ] || { echo "10단계에는 --model-base-url과 --model이 필요합니다(또는 WINQA_MODEL_BASE_URL / WINQA_MODEL)"; exit 2; }
   "${SCP[@]}" "$HERE/py/winqa_real.py" "$USER_@$HOST:C:/winqa/py/winqa_real.py"
   remote "$PS C:\\winqa\\ps\\launch.ps1 -Label real" && record launch_real ok || record launch_real FAIL
   printf '%s\n' "$MODEL_API_KEY" | remote "$RP model --key-stdin --base-url '$MODEL_BASE_URL' --model '$MODEL' --provider '$MODEL_PROVIDER'" && record real_model ok || record real_model FAIL
 fi
 if want 11; then
-  step "11. Whisper：安装前导入是否被预检拦住 → 走应用自己的安装路由 → 下载模型"
+  step "11. Whisper: 설치 전 가져오기가 프리체크에 막히는지 → 앱 자체 설치 라우트 사용 → 모델 다운로드"
   "${SCP[@]}" "$HERE/py/winqa_real.py" "$USER_@$HOST:C:/winqa/py/winqa_real.py"; "${SCP[@]}" "$HERE/ps/hf_mirror.ps1" "$HERE/ps/clean.ps1" "$USER_@$HOST:C:/winqa/ps/"
   if remote "$RP whisper"; then record real_whisper ok; else
     record real_whisper FAIL
     if [ "$HF_MIRROR" = 1 ]; then
-      step "11b. 绕过：HF_ENDPOINT=https://hf-mirror.com（用户级）→ 重启应用 → 再下载 Whisper 模型"
+      step "11b. 우회: HF_ENDPOINT=https://hf-mirror.com(사용자 수준) → 앱 재시작 → Whisper 모델 다시 다운로드"
       remote "$PS C:\\winqa\\ps\\hf_mirror.ps1 -On"
       remote "$PS C:\\winqa\\ps\\stop.ps1 -Label real-before-hf" >/dev/null
       remote "$PS C:\\winqa\\ps\\launch.ps1 -Label real-hf" && record launch_real_hf ok || record launch_real_hf FAIL
@@ -187,16 +187,16 @@ if want 11; then
   fi
 fi
 if want 12; then
-  step "12. 本地视频（无字幕，${LOCAL_SECONDS}s）→ Whisper 转写 → 真实模型出片 → 导出 + ffprobe"
+  step "12. 로컬 영상(자막 없음, ${LOCAL_SECONDS}s) → Whisper 전사 → 실제 모델 출력 → 내보내기 + ffprobe"
   "${SCP[@]}" "$HERE/py/winqa_real.py" "$USER_@$HOST:C:/winqa/py/winqa_real.py"
   remote "$RP local --seconds $LOCAL_SECONDS" && record real_local ok || record real_local FAIL
 fi
 if want 13 && [ -n "$BILI_URL" ]; then
-  step "13. B 站链接导入 → 进度 → 出片  $BILI_URL"
+  step "13. B 站 링크 가져오기 → 진행 → 출력   $BILI_URL"
   remote "$RP link --url '$BILI_URL'" && record real_link ok || record real_link FAIL
 fi
 if want 14; then
-  step "14. 首页/项目列表无卡住的 processing；截图；停止应用"
+  step "14. 홈/프로젝트 목록에 멈춘 processing 없음, 스크린샷, 앱 중지"
   remote "$RP final" && record real_final ok || record real_final FAIL
   remote "$PS C:\\winqa\\ps\\ui_probe.ps1 -Label real" >/dev/null
   remote "$PS C:\\winqa\\ps\\stop.ps1 -Label real" >/dev/null
@@ -204,11 +204,11 @@ if want 14; then
 fi
 fi
 
-step "8. 收集日志（脱敏）"
+step "8. 로그 수집(민감 정보 제거)"
 remote "powershell -NoProfile -Command \"Remove-Item -Recurse -Force C:\\winqa\\out\\media,C:\\winqa\\out\\real\\media -ErrorAction SilentlyContinue\""
-# 以前这里用 `powershell -Command -` 从 stdin 跑跨多行的 if 块：结尾没有空行时 PowerShell 不会执行它（stdin 模式的已知行为，
-# 最可能的原因），错误又被 catch/2>/dev/null 吞掉，app-logs 回来是空的。
-# 改成 -File 跑 ps/collect_logs.ps1（共享读方式复制后端与桌面壳日志，打包成 app-logs.zip，并写 collect-logs-final.json）
+# 예전에는 여기서 `powershell -Command -`로 stdin에서 여러 줄 if 블록을 실행했다. 끝에 빈 줄이 없으면 PowerShell이 실행하지 않는다(stdin 모드의 알려진 동작,
+# 가장 가능성 높은 원인). 오류는 catch/2>/dev/null에 삼켜져 app-logs가 비어서 돌아왔다.
+# -File로 ps/collect_logs.ps1을 실행하도록 바꿨다(공유 읽기 방식으로 백엔드와 데스크톱 셸 로그를 복사해 app-logs.zip으로 묶고 collect-logs-final.json을 쓴다)
 remote "$PS C:\\winqa\\ps\\collect_logs.ps1 -Label final" || echo "WARN: collect_logs.ps1 failed"
 pull_all
 mkdir -p "$OUT/app-logs"
@@ -216,13 +216,13 @@ if [ -f "$OUT/app-logs.zip" ]; then
   python3 -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$OUT/app-logs.zip" "$OUT/app-logs" && rm -f "$OUT/app-logs.zip"
 fi
 [ -n "$(ls -A "$OUT/app-logs")" ] || echo "WARN: app-logs is empty; see $OUT/collect-logs-final.json"
-# 脱敏：密钥、Bearer、用户目录
+# 민감 정보 제거: 키, Bearer, 사용자 디렉터리
 find "$OUT" -type f \( -name '*.log' -o -name '*.json' -o -name '*.err' -o -name '*.txt' \) -print0 | xargs -0 -r sed -i -E \
   -e 's/(^|[^A-Za-z0-9])sk-[A-Za-z0-9_-]{6,}/\1sk-***/g' -e 's/(Bearer )[A-Za-z0-9._-]+/\1***/g'
 rm -rf "$OUT/media" "$OUT/real/media"
-WINQA_MODEL_API_KEY="$MODEL_API_KEY" python3 "$HERE/redact.py" "$OUT"  # 按环境变量里的真实 key 精确替换，并抹掉应用的打码形式
+WINQA_MODEL_API_KEY="$MODEL_API_KEY" python3 "$HERE/redact.py" "$OUT"  # 환경 변수의 실제 key로 정확히 치환하고 앱의 마스킹 형태도 지운다
 
-step "9. 汇总"
+step "9. 요약"
 sort -t= -k1,1 -u "$OUT/steps.txt" -o "$OUT/steps.txt" 2>/dev/null || true
 python3 "$HERE/summarize.py" "$OUT" | tee "$OUT/summary.md"
 grep -q FAIL "$OUT/steps.txt" && exit 1 || exit 0

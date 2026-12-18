@@ -25,7 +25,7 @@ def test_prerender_disk_guard_raises_enospc_when_output_drive_is_low(tmp_path, m
 
     assert caught.value.errno == errno.ENOSPC
     assert studio_error_code(caught.value) == 'disk'
-    assert '磁盘' in user_visible_error(caught.value) or '空间' in user_visible_error(caught.value)
+    assert "디스크" in user_visible_error(caught.value) or "공간" in user_visible_error(caught.value)
 
 
 def test_prerender_disk_guard_allows_sufficient_space_and_fails_open_on_stat_error(tmp_path, monkeypatch):

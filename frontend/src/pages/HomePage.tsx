@@ -65,20 +65,20 @@ export default function HomePage() {
     if (step.failed) setLiveFailure(step.failed)
   }, [projects])
 
-  // 使用项目轮询Hook
+  // 프로젝트 폴링 Hook 사용
   const { refreshNow } = useProjectPolling({
     onProjectsUpdate: (updatedProjects) => {
       setProjects(updatedProjects || [])
       setLoading(false)
     },
     enabled: true,
-    interval: 30000, // 30秒轮询一次，减少频繁请求
+    interval: 30000, // 30초마다 폴링, 잦은 요청 줄임
     // Mirror studio useWorkspace (#502): shell backend-started → refresh list now.
     // Module fn keeps the subscribe identity stable across HomePage re-renders.
     subscribeRestart: subscribeBackendRestart,
   })
 
-  // 全局保险：当没有运行中的项目时，强制停止进度轮询并清空缓存
+  // 전역 안전장치: 실행 중인 프로젝트가 없으면 진행률 폴링을 강제로 멈추고 캐시를 비움
   useEffect(() => {
     const hasActive = projects.some(p => p.status === 'processing' || p.status === 'pending')
     if (!hasActive) {
@@ -86,9 +86,9 @@ export default function HomePage() {
         const { stopPolling, clearAllProgress } = useSimpleProgressStore.getState()
         stopPolling()
         clearAllProgress()
-        console.log('无运行项目，已全局停止进度轮询并清空进度缓存')
+        console.log('실행 중인 프로젝트가 없어 전체 진행률 조회를 멈추고 캐시를 비움')
       } catch (e) {
-        console.warn('停止全局进度轮询时出现问题:', e)
+        console.warn('전체 진행률 조회를 멈추는 중 문제 발생:', e)
       }
     }
   }, [projects])
@@ -97,15 +97,15 @@ export default function HomePage() {
     // Returning from a project should refresh in the background, not turn the cached list into a spinner.
     setLoading(useProjectStore.getState().projects.length === 0)
     try {
-      // 从后端API获取真实项目数据
+      // 백엔드 API에서 실제 프로젝트 데이터 가져오기
       const projects = await projectApi.getProjects()
-      // 确保projects是数组类型
+      // projects가 배열 타입인지 확인
       const safeProjects = Array.isArray(projects) ? projects : []
       setProjects(safeProjects)
     } catch (error) {
-      acToast.error(t("加载项目失败"))
+      acToast.error(t("프로젝트를 불러오지 못했습니다"))
       console.error('Load projects error:', error)
-      // 如果API调用失败，设置空数组
+      // API 호출이 실패하면 빈 배열로 설정
       setProjects([])
     } finally {
       setLoading(false)
@@ -116,17 +116,17 @@ export default function HomePage() {
     try {
       await projectApi.deleteProject(id)
       deleteProject(id)
-      acToast.success(t("项目删除成功"))
+      acToast.success(t("프로젝트를 삭제했습니다"))
     } catch (error) {
-      acToast.error(t("删除项目失败"))
+      acToast.error(t("프로젝트를 삭제하지 못했습니다"))
       console.error('Delete project error:', error)
     }
   }
 
-  // 由 ProjectCard 在「用户手动点重试」且重试请求已成功后调用。
-  // ProjectCard.handleRetry 已经发过 start/retryProcessing 请求，这里只负责
-  // 提示 + 刷新列表，绝不能再发一次重试请求（会和卡片自身的请求叠加，并制造
-  // loadProjects→重挂载→自动启动 的循环）。
+  // ProjectCard에서 「사용자가 직접 재시도를 누르고」 재시도 요청이 이미 성공한 뒤에 호출함.
+  // ProjectCard.handleRetry가 이미 start/retryProcessing 요청을 보냈으므로, 여기서는
+  // 안내 + 목록 새로고침만 담당하며, 재시도 요청을 다시 보내면 안 됨(카드 자체의 요청과 겹치고
+  // loadProjects→재마운트→자동 시작 루프가 생김).
   useEffect(() => {
     let live = true
     modelSettingsApi.get().then(value => { if (live) setAiSettings(value) }).catch(() => { if (live) setAiSettings(null) })
@@ -148,7 +148,7 @@ export default function HomePage() {
     const nextModel = choice || recommendTimelineReplacement(aiSettings)
     const project = projects.find(item => item.id === projectId)
     if (!aiSettings || !nextModel || !project) {
-      acToast.error(t("重试失败，请稍后再试"))
+      acToast.error(t("재시도에 실패했습니다. 나중에 다시 시도하세요."))
       return
     }
     const managed = !!(project.settings?.smart_import || project.processing_config?.smart_import)
@@ -168,7 +168,7 @@ export default function HomePage() {
       else await projectApi.retryProcessing(projectId)
       await handleRetryProject()
     } catch (error) {
-      acToast.error(t("重试失败，请稍后再试"))
+      acToast.error(t("재시도에 실패했습니다. 나중에 다시 시도하세요."))
       console.error('Switch model and retry error:', error)
     }
   }
@@ -188,7 +188,7 @@ export default function HomePage() {
       await startExampleProject(navigate)
       void loadProjects().catch(() => undefined)
     } catch (error) {
-      acToast.error(t("示例项目暂时不可用"))
+      acToast.error(t("예시 프로젝트를 지금은 사용할 수 없습니다"))
       console.error('Example project error:', error)
     } finally {
       setExampleBusy(false)
@@ -196,13 +196,13 @@ export default function HomePage() {
   }
 
   const handleProjectCardClick = (project: Project) => {
-    // 导入中状态的项目不能点击进入详情页
+    // 가져오는 중 상태의 프로젝트는 클릭해서 상세 페이지로 들어갈 수 없음
     if (project.status === 'pending' && !project.settings?.smart_import && !project.processing_config?.smart_import) {
-      acToast.warning(t("项目正在导入中，请稍后再查看详情"))
+      acToast.warning(t("가져오는 중입니다. 완료 후 상세 정보를 확인하세요."))
       return
     }
     
-    // 其他状态可以正常进入详情页
+    // 그 외 상태는 정상적으로 상세 페이지로 진입 가능
     navigate(`/project/${project.id}`)
   }
 
@@ -215,7 +215,7 @@ export default function HomePage() {
       return matchesStatus
     })
     .sort((a, b) => {
-      // 按创建时间倒序排列，最新的在前面
+      // 생성 시간 역순으로 정렬, 최신이 맨 앞
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     })
   const interruptedProjects = filteredProjects.filter(
@@ -232,7 +232,7 @@ export default function HomePage() {
       else await projectApi.retryProcessing(project.id)
       await handleRetryProject()
     } catch {
-      acToast.error(t('重试失败，请稍后再试'))
+      acToast.error(t('재시도에 실패했습니다. 나중에 다시 시도하세요.'))
     } finally {
       setResumingId('')
     }
@@ -248,17 +248,17 @@ export default function HomePage() {
           {liveFailure && <FailureHint active project={liveFailure} />}
           <FirstRunSetup onStatus={setSetupNeeded} openRequest={setupRequest} />
           <div ref={importArea}><CreativeImport onImported={loadProjects} blocked={setupNeeded === true} onBlocked={() => setSetupRequest(n => n + 1)} onExample={() => void openExample()} exampleBusy={exampleBusy} /></div>
-          {pendingImports.length>0&&<div className="studio-import-resume"><b>{t('未完成的导入')}</b>{pendingImports.map(p=><button key={p.id} className="studio-link" onClick={()=>navigate(`/import/${p.id}`)}>{p.name} · {t('继续导入确认')}</button>)}</div>}
-          {interruptedProjects.length>0&&<div className="studio-import-resume" role="status" data-testid="interrupted-projects-resume"><b>{t('上次重启中断的制作')}</b>{interruptedProjects.slice(0, 3).map(p=><button key={p.id} type="button" className="studio-link" disabled={!!resumingId} onClick={()=>void resumeInterrupted(p)}>{p.name} · {resumingId === p.id ? t('正在恢复…') : t('继续制作')}</button>)}</div>}
+          {pendingImports.length>0&&<div className="studio-import-resume"><b>{t('미완료 가져오기')}</b>{pendingImports.map(p=><button key={p.id} className="studio-link" onClick={()=>navigate(`/import/${p.id}`)}>{p.name} · {t('가져오기 확인 계속')}</button>)}</div>}
+          {interruptedProjects.length>0&&<div className="studio-import-resume" role="status" data-testid="interrupted-projects-resume"><b>{t('재시작으로 중단된 작업')}</b>{interruptedProjects.slice(0, 3).map(p=><button key={p.id} type="button" className="studio-link" disabled={!!resumingId} onClick={()=>void resumeInterrupted(p)}>{p.name} · {resumingId === p.id ? t('재개 중…') : t('계속 만들기')}</button>)}</div>}
 
           {!(setupNeeded && !projects.length) && <>
-          {/* 项目管理区域 */}
+          {/* 프로젝트 관리 영역 */}
           <div style={{
             background: 'transparent',
             padding: '0',
             marginBottom: '32px'
           }}>
-            {/* 项目列表标题区域 */}
+            {/* 프로젝트 목록 제목 영역 */}
             <div style={{
               display: 'flex',
               justifyContent: 'space-between',
@@ -270,20 +270,20 @@ export default function HomePage() {
                 <Title
                   level={2}
                   style={{ margin: 0, color: 'var(--ac-ink)', fontSize: '16px', fontWeight: 600 }}
-                >{t("我的项目")}</Title>
+                >{t("내 프로젝트")}</Title>
                 <Text style={{ color: 'var(--ac-muted)', fontSize: '13px' }}>
                   {filteredProjects.length}
                 </Text>
               </div>
               
-              {/* 状态筛选移到右侧 */}
+              {/* 상태 필터를 오른쪽으로 이동 */}
               <div style={{ 
                 display: 'flex', 
                 alignItems: 'center'
               }}>
                 <Select
                   className="ac-status-filter-select"
-                  placeholder={t("全部状态")}
+                  placeholder={t("모든 상태")}
                   value={statusFilter}
                   onChange={setStatusFilter}
                   variant="borderless"
@@ -295,30 +295,30 @@ export default function HomePage() {
                   }
                   allowClear
                 >
-                  <Option value="all">{t("全部状态")}</Option>
+                  <Option value="all">{t("모든 상태")}</Option>
                   <Option value="completed">{t("已完成")}</Option>
-                  <Option value="processing">{t("处理中")}</Option>
-                  <Option value="error">{t("处理失败")}</Option>
+                  <Option value="processing">{t("처리 중")}</Option>
+                  <Option value="error">{t("처리 실패")}</Option>
                 </Select>
               </div>
             </div>
 
-            {/* 项目列表内容 */}
+            {/* 프로젝트 목록 내용 */}
              <div aria-busy={loading || undefined}>
                {showProjectListLoading ? (
-                 <SkeletonGrid count={3} variant="project" ariaLabel={t("正在加载项目列表…")} />
+                 <SkeletonGrid count={3} variant="project" ariaLabel={t("프로젝트 불러오는 중…")} />
                ) : filteredProjects.length === 0 ? (
                  projects.length === 0 ? (
-                   /* 空态按 DESIGN.md：一句话 + 一件可做的事。示例项目不需要 Key，先看效果再导入自己的视频。 */
+                   /* 빈 상태는 DESIGN.md 기준: 한 문장 + 할 수 있는 한 가지. 예시 프로젝트는 Key가 필요 없으니, 먼저 결과를 보고 나서 내 영상을 가져오게 함. */
                    <div className="ac-empty">
-                     <b>{t("还没有项目")}</b>
-                     <span>{t("从上方导入一段视频，或者先用示例项目看看出片效果。")}</span>
+                     <b>{t("아직 프로젝트가 없습니다")}</b>
+                     <span>{t("위에서 영상을 가져오거나, 먼저 예시 프로젝트로 결과를 확인해 보세요.")}</span>
                      <div style={{ marginTop: 18 }}>
-                       <Btn size="sm" loading={exampleBusy} onClick={() => void openExample()}>{t("用示例项目看看效果")}</Btn>
+                       <Btn size="sm" loading={exampleBusy} onClick={() => void openExample()}>{t("예시 프로젝트 보기")}</Btn>
                      </div>
                    </div>
                  ) : (
-                   <div className="ac-empty"><b>{t("没有找到匹配的项目")}</b></div>
+                   <div className="ac-empty"><b>{t("일치하는 프로젝트가 없습니다")}</b></div>
                  )
                ) : (
                  <div className="ac-project-grid" style={{

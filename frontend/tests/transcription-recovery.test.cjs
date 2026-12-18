@@ -164,30 +164,30 @@ test('the view: each phase has its exit (install / cloud, progress + settings, c
   const base = { busy: false, onInstall: () => log.push('install'), onRetry: () => log.push('retry'), onContinue: () => log.push('continue'), navigate: to => log.push(to) }
   let v = render({ ...base, state: { phase: 'install_required', percent: null } })
   assert.match(v.host.textContent, /220 MB/)
-  assert.match(v.host.textContent, /视频没有字幕，需要本地转写组件（约 220 MB，国内约 15 分钟），或改用云端转写。/)
-  assert.equal(v.host.textContent.split('改用云端转写').length - 1, 2)
-  assert.doesNotMatch(v.host.textContent, /不想等可以改用云端转写/)
-  act(() => v.button('一键安装').click()); act(() => v.button('改用云端转写').click()); v.unmount()
+  assert.match(v.host.textContent, /이 영상에는 자막이 없어 로컬 받아쓰기 구성요소\(약 220 MB, 네트워크가 느리면 약 15분\)가 필요하거나 클라우드 받아쓰기로 바꿀 수 있습니다\./)
+  assert.equal(v.host.textContent.split('클라우드 받아쓰기로').length - 1, 2)
+  assert.doesNotMatch(v.host.textContent, /자막이 없는 영상은 처음에 로컬 받아쓰기 구성요소를 다운로드해야 합니다\(약 220 MB, 네트워크가 느리면 약 15분\)\. 기다리기 싫으면 클라우드 받아쓰기로 바꿀 수 있습니다\./)
+  act(() => v.button('지금 설치').click()); act(() => v.button('클라우드 받아쓰기로 바꾸기').click()); v.unmount()
   v = render({ ...base, state: { phase: 'downloading', percent: 42 } })
   assert.equal(v.host.querySelector('[role=progressbar]').getAttribute('aria-valuenow'), '42')
-  assert.match(v.host.textContent, /正在下载转写模型/)
+  assert.match(v.host.textContent, /전사 모델을 다운로드하는 중입니다/)
   assert.match(v.host.textContent, /220 MB/)
-  assert.doesNotMatch(v.host.textContent, /不想等可以改用云端转写/)
-  act(() => v.button('打开转写设置').click()); v.unmount()
+  assert.doesNotMatch(v.host.textContent, /기다리기 싫으면 클라우드 받아쓰기로 바꿀 수 있습니다/)
+  act(() => v.button('전사 설정 열기').click()); v.unmount()
   v = render({ ...base, state: { phase: 'ready', percent: 100 } })
-  act(() => v.button('继续导入').click()); v.unmount()
-  for (const phase of ['failed', 'timeout']) { v = render({ ...base, state: { phase, percent: null } }); act(() => v.button('重试').click()); v.unmount() }
+  act(() => v.button('가져오기 계속').click()); v.unmount()
+  for (const phase of ['failed', 'timeout']) { v = render({ ...base, state: { phase, percent: null } }); act(() => v.button('재시도').click()); v.unmount() }
   v = render({ ...base, state: { phase: 'idle', percent: null } }); assert.equal(v.host.innerHTML, ''); v.unmount()
   assert.deepEqual(log, ['install', '/settings?section=speech&provider=cloud', '/settings?section=speech', 'continue', 'retry', 'retry'])
 })
 
 test('install prompt copy exists in all 8 languages', () => {
-  const keys = ['需要先安装本地转写', '视频没有字幕，需要本地转写组件（约 220 MB，国内约 15 分钟），或改用云端转写。', '一键安装', '改用云端转写',
-    '等待安装完成', '本地 Whisper 正在安装，装好后再开始。', '正在下载转写模型，下载完成后即可继续。', '本地转写已就绪，可以继续导入。', '继续导入',
-    '安装或模型下载失败，可以重试，或到转写设置里查看。', '安装长时间没有进展，可以重试，或到转写设置里查看。', '打开转写设置', '已完成 {{percent}}%',
-    '没有字幕的视频，第一次要下载本地转写组件（约 220 MB，国内网络约 15 分钟）。不想等可以改用云端转写。',
-    '没有字幕的视频，第一次要下载本地转写组件（约 220 MB，国内网络约 15 分钟）。']
-    const slowNetwork = ['视频没有字幕，需要本地转写组件（约 220 MB，国内约 15 分钟），或改用云端转写。', ...keys.slice(-2)]
+  const keys = ['먼저 로컬 받아쓰기를 설치해야 합니다', '이 영상에는 자막이 없어 로컬 받아쓰기 구성요소(약 220 MB, 네트워크가 느리면 약 15분)가 필요하거나 클라우드 받아쓰기로 바꿀 수 있습니다.', '지금 설치', '클라우드 받아쓰기로 바꾸기',
+    '설치 완료를 기다리는 중', '로컬 Whisper를 설치하는 중입니다. 설치가 끝나면 시작하세요.', '전사 모델을 다운로드하는 중입니다. 완료되면 계속할 수 있습니다.', '로컬 전사가 준비되었습니다. 가져오기를 계속할 수 있습니다.', '가져오기 계속',
+    '설치 또는 모델 다운로드에 실패했습니다. 다시 시도하거나 전사 설정을 확인하세요.', '설치가 한동안 진행되지 않았습니다. 다시 시도하거나 전사 설정을 확인하세요.', '전사 설정 열기', '{{percent}}% 완료',
+    '자막이 없는 영상은 처음에 로컬 받아쓰기 구성요소를 다운로드해야 합니다(약 220 MB, 네트워크가 느리면 약 15분). 기다리기 싫으면 클라우드 받아쓰기로 바꿀 수 있습니다.',
+    '자막이 없는 영상은 처음에 로컬 받아쓰기 구성요소를 다운로드해야 합니다(약 220 MB, 네트워크가 느리면 약 15분).']
+    const slowNetwork = ['이 영상에는 자막이 없어 로컬 받아쓰기 구성요소(약 220 MB, 네트워크가 느리면 약 15분)가 필요하거나 클라우드 받아쓰기로 바꿀 수 있습니다.', ...keys.slice(-2)]
   for (const lang of ['zh', 'zh-TW', 'en', 'ja', 'ko', 'es', 'pt', 'ru', 'fr', 'id', 'tr', 'vi', 'de', 'it', 'pl', 'th', 'nl', 'uk', 'hi', 'ar']) {
     const data = JSON.parse(fs.readFileSync(path.resolve(__dirname, `../src/i18n/locales/${lang}.json`), 'utf8'))
     for (const key of keys) assert.ok(typeof data[key] === 'string' && data[key].length > 0, `${lang}: ${key}`)
@@ -357,10 +357,10 @@ test('prompt: silent background warmup stays hidden even on failure; user-trigge
   for (const state of [{ phase: 'failed', percent: null }, { phase: 'timeout', percent: null }, { phase: 'failed', percent: null, offline: true }]) {
     const view = await show(state)
     assert.ok(view.querySelector('[role=alertdialog]'), JSON.stringify(state))
-    assert.ok([...view.querySelectorAll('button')].some(b => b.textContent === '重试'), JSON.stringify(state))
+    assert.ok([...view.querySelectorAll('button')].some(b => b.textContent === '재시도'), JSON.stringify(state))
   }
-  assert.match((await show({ phase: 'failed', percent: null, offline: true })).textContent, /后端恢复后会自动继续/)
-  assert.match((await show({ phase: 'installing', percent: 10, unreachable: true })).textContent, /暂时连不上本地后端，正在重试/)
+  assert.match((await show({ phase: 'failed', percent: null, offline: true })).textContent, /지금은 로컬 백엔드에 연결할 수 없습니다\. 백엔드가 복구되면 자동으로 이어서 진행하며, 다시 시도할 수도 있습니다\./)
+  assert.match((await show({ phase: 'installing', percent: 10, unreachable: true })).textContent, /지금은 로컬 백엔드에 연결할 수 없어 다시 시도하는 중…/)
   await act(async () => root.unmount())
 })
 
@@ -1534,7 +1534,7 @@ async function typeUrl(host, value) {
   const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set
   await act(async () => { setter.call(area, value); area.dispatchEvent(new window.Event('input', { bubbles: true })) })
 }
-const startButton = host => [...host.querySelectorAll('button')].find(b => /生成成片|正在生成/.test(b.textContent))
+const startButton = host => [...host.querySelectorAll('button')].find(b => /영상 생성|생성 중/.test(b.textContent))
 const axios422 = detail => Object.assign(new Error('Request failed with status code 422'), { response: { status: 422, data: { detail } } })
 
 test('R20 #166: while submit re-probes readiness the form is locked and nothing is sent yet', async () => {
@@ -1562,7 +1562,7 @@ test('R20 #166: while submit re-probes readiness the form is locked and nothing 
   act(() => view.root.unmount())
 })
 
-for (const [code, label] of [['whisper_not_installed', '选择字幕来源'], ['whisper_installing', '等待安装完成']]) {
+for (const [code, label] of [['whisper_not_installed', '자막 소스 선택'], ['whisper_installing', '설치 완료를 기다리는 중']]) {
   test(`R20 #167: a coded 422 (${code}) renders the ${label} dialog in the page`, async () => {
     // The backend still reports the refused state on the next poll (a ready poll would continue by itself, #232).
     const view = await render({ readiness: thenReport(() => check(code)), importImpl: async () => { throw axios422({ code, message: 'whatever the backend says' }) } })
@@ -1654,7 +1654,7 @@ test('R22 #209: real paste-to-start: an idle paste swaps the source, a paste dur
   const probe = hangingProbe()
   const view = await render({ readiness: probe.readiness, importImpl: async () => { throw axios422('视频文件为空，请重新选择') }, dropZone: true, autostart: true })
   await dropFile(view.host, 'first.mp4')
-  await act(async () => { [...view.host.querySelectorAll('button')].find(b => b.textContent === '撤销')?.click() })
+  await act(async () => { [...view.host.querySelectorAll('button')].find(b => b.textContent === '실행 취소')?.click() })
   await act(async () => { startButton(view.host).click() })
   assert.equal(probe.pending.length, 1, 'submit is waiting on its readiness re-check')
   await pasteText('https://youtube.com/watch?v=busy')
@@ -1670,7 +1670,7 @@ test('R22 #209: real paste-to-start: an idle paste swaps the source, a paste dur
   // F4: autostart arms only after inspect preview is ready
   await act(async () => {})
   await act(async () => {})
-  assert.ok([...view.host.querySelectorAll('button')].some(b => b.textContent === '撤销'), 'idle paste arms auto start')
+  assert.ok([...view.host.querySelectorAll('button')].some(b => b.textContent === '실행 취소'), 'idle paste arms auto start')
   act(() => view.root.unmount())
 })
 
@@ -1701,7 +1701,7 @@ async function openWaiting(view) {
   await act(async () => {}); await act(async () => {}); await act(async () => {})
   const dialog = view.host.querySelector('[role=alertdialog]')
   assert.ok(dialog, 'waiting dialog rendered')
-  assert.equal(dialog.getAttribute('aria-label'), '等待安装完成')
+  assert.equal(dialog.getAttribute('aria-label'), '설치 완료를 기다리는 중')
   return dialog
 }
 
@@ -1715,13 +1715,13 @@ test('#232: the model download dialog shows live progress, then continues the sa
     importImpl: async body => { imports.push(body); if (imports.length === 1) throw axios422({ code: 'whisper_model_downloading', message: 'x' }); return { project_id: 'p' } } })
   await openWaiting(view)
   assert.equal(view.host.querySelector('[role=progressbar]').getAttribute('aria-valuenow'), '35')
-  assert.match(view.host.textContent, /已完成 35%/)
-  assert.match(view.host.textContent, /正在下载转写模型/, 'a download is not shown as an install')
-  assert.doesNotMatch(view.host.textContent, /正在安装/)
+  assert.match(view.host.textContent, /35% 완료/)
+  assert.match(view.host.textContent, /받아쓰기 모델을 다운로드하는 중…/, 'a download is not shown as an install')
+  assert.doesNotMatch(view.host.textContent, /설치 중…/)
   percent = 80
   await clock.advance(2000)
   assert.equal(view.host.querySelector('[role=progressbar]').getAttribute('aria-valuenow'), '80')
-  assert.equal(button(view.host, '继续导入'), undefined, 'no continue while still downloading')
+  assert.equal(button(view.host, '가져오기 계속'), undefined, 'no continue while still downloading')
   report = READY
   await clock.advance(2000); await act(async () => {}); await act(async () => {})
   assert.equal(imports.length, 2, 'download done -> the same import is re-sent by itself, no click (#232)')
@@ -1739,16 +1739,16 @@ test('R24 #232: a failed install offers retry (restarts it and waits again) and 
     speech: { getRuntimeStatus: async () => runtime, installRuntime: async () => { installs.push(1); runtime = { status: 'installing', progress: 1 }; return {} } },
     importImpl: async () => { throw axios422({ code: 'whisper_installing', message: 'x' }) } })
   await openWaiting(view)
-  assert.match(view.host.textContent, /已完成 20%/)
+  assert.match(view.host.textContent, /20% 완료/)
   runtime = { status: 'error', progress: 20 }
   await clock.advance(2000)
-  assert.match(view.host.textContent, /安装或模型下载失败/)
-  await act(async () => { button(view.host, '打开转写设置').click() })
+  assert.match(view.host.textContent, /설치 또는 모델 다운로드에 실패했습니다\. 다시 시도하거나 전사 설정을 확인하세요\./)
+  await act(async () => { button(view.host, '전사 설정 열기').click() })
   assert.deepEqual(went, ['/settings?section=speech&return_import=1'])
-  await act(async () => { button(view.host, '重试').click() }); await act(async () => {}); await act(async () => {})
+  await act(async () => { button(view.host, '재시도').click() }); await act(async () => {}); await act(async () => {})
   assert.equal(installs.length, 1, 'retry restarts the install')
-  assert.equal(button(view.host, '重试'), undefined, 'back to waiting after retry')
-  assert.match(view.host.textContent, /已完成 1%/)
+  assert.equal(button(view.host, '재시도'), undefined, 'back to waiting after retry')
+  assert.match(view.host.textContent, /1% 완료/)
   act(() => view.root.unmount())
 })
 
@@ -1760,17 +1760,17 @@ test('R24 #232: a stalled download times out into retry (model download again) o
     importImpl: async () => { throw axios422({ code: 'whisper_model_downloading', message: 'x' }) } })
   await openWaiting(view)
   for (let i = 0; i < 5; i++) await clock.advance(2000)
-  assert.equal(button(view.host, '重试'), undefined, 'not a timeout yet')
+  assert.equal(button(view.host, '재시도'), undefined, 'not a timeout yet')
   // the clock jumps 10 minutes at once (no polls in between: unobserved) -> NO timeout, polling goes on
   await clock.advance(10 * 60 * 1000)
   await clock.advance(2000)
   assert.doesNotMatch(view.host.textContent, /长时间没有进展/, 'a 10-minute jump is not 10 observed minutes')
-  assert.equal(button(view.host, '重试'), undefined)
+  assert.equal(button(view.host, '재시도'), undefined)
   // ...and the stall time keeps counting afterwards: 10 awake minutes of 2s polls without progress are a timeout
   for (let i = 0; i < 301; i++) await clock.advance(2000)
-  assert.match(view.host.textContent, /长时间没有进展/)
-  assert.ok(button(view.host, '打开转写设置'))
-  await act(async () => { button(view.host, '重试').click() }); await act(async () => {}); await act(async () => {})
+  assert.match(view.host.textContent, /설치가 한동안 진행되지 않았습니다\. 다시 시도하거나 전사 설정을 확인하세요\./)
+  assert.ok(button(view.host, '전사 설정 열기'))
+  await act(async () => { button(view.host, '재시도').click() }); await act(async () => {}); await act(async () => {})
   assert.deepEqual(downloads, ['small'])
   act(() => view.root.unmount())
 })
@@ -1785,12 +1785,12 @@ test('#349: from model_missing (no READY first): 一键安装 -> download -> don
     importImpl: async body => { imports.push(body); return { project_id: 'p' } } })
   await dropFile(view.host, 'talk.mp4')
   await act(async () => { startButton(view.host).click() }); await act(async () => {})
-  assert.equal(view.host.querySelector('[role=alertdialog]').getAttribute('aria-label'), '选择字幕来源')
+  assert.equal(view.host.querySelector('[role=alertdialog]').getAttribute('aria-label'), '자막 소스 선택')
   assert.equal(imports.length, 0)
-  await act(async () => { button(view.host, '一键安装').click() }); await act(async () => {}); await act(async () => {})
+  await act(async () => { button(view.host, '지금 설치').click() }); await act(async () => {}); await act(async () => {})
   assert.deepEqual(downloads, ['small'])
   await clock.advance(2000)
-  assert.match(view.host.textContent, /正在下载转写模型/)
+  assert.match(view.host.textContent, /받아쓰기 모델을 다운로드하는 중…/)
   report = READY
   await clock.advance(2000); await act(async () => {}); await act(async () => {}); await act(async () => {})
   assert.equal(imports.length, 1, 'the import request is sent after the download (was 0: stale readiness reopened the prompt)')
@@ -1807,13 +1807,13 @@ test('#353: the readiness list install button runs through the one recovery cont
     speech: { installRuntime: async () => { installs.push('runtime'); report = check('whisper_installing'); return {} }, getRuntimeStatus: async () => ({ status: 'installing', progress: 30 }) },
     importImpl: async () => ({ project_id: 'p' }) })
   await dropFile(view.host, 'talk.mp4')
-  const listButton = view.host.querySelector('[data-testid="calm-asr-local-btn"]') || [...view.host.querySelectorAll('button')].find(b => b.textContent === '一键安装' || b.textContent === '安装 Whisper')
+  const listButton = view.host.querySelector('[data-testid="calm-asr-local-btn"]') || [...view.host.querySelectorAll('button')].find(b => b.textContent === '지금 설치' || b.textContent === 'Whisper 설치')
   assert.ok(listButton, 'on-demand ASR choice card offers local install')
   await act(async () => { listButton.click() }); await act(async () => {}); await act(async () => {})
   assert.deepEqual(installs, ['runtime'])
   await clock.advance(2000)
-  assert.equal(view.host.querySelector('[role=alertdialog]').getAttribute('aria-label'), '等待安装完成', 'the controller dialog waits with progress')
-  assert.match(view.host.textContent, /已完成 30%/)
+  assert.equal(view.host.querySelector('[role=alertdialog]').getAttribute('aria-label'), '설치 완료를 기다리는 중', 'the controller dialog waits with progress')
+  assert.match(view.host.textContent, /30% 완료/)
   act(() => view.root.unmount())
 })
 
@@ -1825,7 +1825,7 @@ test('#370: 下载转写模型 from the list without 生成成片 does not send 
     speech: { getModels: async () => [{ name: 'small', status: 'downloading', downloadProgress: 50 }], downloadModel: async model => { report = check('whisper_model_downloading', { model }); return {} } },
     importImpl: async body => { imports.push(body); return { project_id: 'p' } } })
   await dropFile(view.host, 'talk.mp4')
-  const listButton = view.host.querySelector('[data-testid="calm-asr-local-btn"]') || [...view.host.querySelectorAll('button')].find(b => b.textContent === '一键安装' || b.textContent === '下载转写模型')
+  const listButton = view.host.querySelector('[data-testid="calm-asr-local-btn"]') || [...view.host.querySelectorAll('button')].find(b => b.textContent === '지금 설치' || b.textContent === '받아쓰기 모델 다운로드')
   assert.ok(listButton)
   await act(async () => { listButton.click() }); await act(async () => {}); await act(async () => {})
   await clock.advance(2000)
@@ -1849,7 +1849,7 @@ test('#371: link_import_without_whisper background install runs through the cont
   await act(async () => {}); await act(async () => {})
   assert.deepEqual(installs, ['runtime'])
   await clock.advance(2000); await act(async () => {})
-  assert.match(view.host.textContent, /正在安装本地转写/)
+  assert.match(view.host.textContent, /로컬 받아쓰기를 설치하는 중…/)
   assert.equal(view.host.querySelector('[role=alertdialog]'), null, 'background install stays inline')
   report = READY
   await clock.advance(2000); await act(async () => {}); await act(async () => {})
@@ -1885,16 +1885,16 @@ test('#372: model download 500 on the page shows failed with retry; polling does
     importImpl: async () => ({ project_id: 'p' }) })
   await dropFile(view.host, 'talk.mp4')
   await act(async () => { startButton(view.host).click() }); await act(async () => {})
-  await act(async () => { button(view.host, '一键安装').click() }); await act(async () => {}); await act(async () => {})
+  await act(async () => { button(view.host, '지금 설치').click() }); await act(async () => {}); await act(async () => {})
   await clock.advance(2000); await clock.advance(2000)
   assert.deepEqual(downloads, ['small'], 'not resent by polling')
-  assert.doesNotMatch(view.host.textContent, /正在下载转写模型/)
-  assert.ok(button(view.host, '重试'), 'failed offers retry')
+  assert.doesNotMatch(view.host.textContent, /전사 모델을 다운로드하는 중입니다/)
+  assert.ok(button(view.host, '재시도'), 'failed offers retry')
   fail = false
-  await act(async () => { button(view.host, '重试').click() }); await act(async () => {}); await act(async () => {})
+  await act(async () => { button(view.host, '재시도').click() }); await act(async () => {}); await act(async () => {})
   assert.deepEqual(downloads, ['small', 'small'])
   await clock.advance(2000)
-  assert.match(view.host.textContent, /正在下载转写模型/)
+  assert.match(view.host.textContent, /받아쓰기 모델을 다운로드하는 중…/)
   act(() => view.root.unmount())
 })
 })()
@@ -1920,7 +1920,7 @@ async function mount(confirmPlan, poll = {}) {
     '../../publish/connectorsApi': { connectorsApi: { getOverview: async () => { throw new Error('offline') } }, onConnectorsChanged: () => () => {} },
     'react-router-dom': { useNavigate: () => to => navs.push(to) },
     '../../ui': { Btn, Dialog: () => null, Row: ({ children }) => h('div', null, children), Segmented: () => null, fmtDuration: String },
-    './types': { defaultImportOptions: {}, goalLabels: { content: '内容切片', highlight: '高光', promo: '推广' }, languages: [] },
+    './types': { defaultImportOptions: {}, goalLabels: { content: '콘텐츠 클립', highlight: '高光', promo: '推广' }, languages: [] },
     './ImportPreferences': { default: () => null },
     './api': { studioApi: { capabilities: async () => ({ visual_analysis: false, visual_model: '' }), confirmPlan, readiness: poll.readiness || (async () => null), readinessProbe: signal => (poll.readiness || (async () => null))(signal) }, ...realErrorText },
     '../../services/api': { speechApi: { installRuntime: async () => { installs.push('runtime'); return {} }, downloadModel: async m => { installs.push(m); return {} }, getRuntimeStatus: poll.runtime || (async () => ({ status: 'installing', progress: 0 })), getModels: poll.models || (async () => []) } },
@@ -1934,7 +1934,7 @@ async function mount(confirmPlan, poll = {}) {
   await act(async () => { root.render(h(PlanSummary, { projectId: 'p1', plan, status: 'awaiting_confirmation', onChanged() {}, onStarted() {} })) })
   await act(async () => {})
   const button = label => [...host.querySelectorAll('button')].find(b => b.textContent === label)
-  const confirm = async () => { await act(async () => { button('确认并开始制作').click() }); await act(async () => {}) }
+  const confirm = async () => { await act(async () => { button('확인 후 제작 시작').click() }); await act(async () => {}) }
   return { host, button, confirm, installs, navs, unmount: () => act(() => root.unmount()) }
 }
 const dialog = host => host.querySelector('[role=alertdialog]')
@@ -1948,16 +1948,16 @@ test('R24 #281: 一键安装 on the confirm page carries a clean setup through r
   const view = await mount(async () => { confirms++; if (confirms === 1) throw axios422({ code: 'whisper_not_installed', message: '需要先安装本地转写：……' }) },
     { readiness: async () => reports[Math.min(polls++, reports.length - 1)], runtime: async () => ({ status: 'installing', progress: 40 }), models: async () => [{ name: 'base', status: 'downloading', downloadProgress: 60 }] })
   await view.confirm()
-  assert.equal(dialog(view.host).getAttribute('aria-label'), '需要先安装本地转写')
-  await act(async () => { view.button('一键安装').click() })
+  assert.equal(dialog(view.host).getAttribute('aria-label'), '먼저 로컬 받아쓰기를 설치해야 합니다')
+  await act(async () => { view.button('지금 설치').click() })
   await act(async () => {})
   assert.equal(view.installs[0], 'runtime')
-  assert.equal(dialog(view.host).getAttribute('aria-label'), '等待安装完成', 'the prompt stays and waits instead of closing')
+  assert.equal(dialog(view.host).getAttribute('aria-label'), '설치 완료를 기다리는 중', 'the prompt stays and waits instead of closing')
   const until = async (fn, ms = 12000) => { const end = Date.now() + ms; while (!fn() && Date.now() < end) await act(async () => { await new Promise(r => setTimeout(r, 100)) }) }
   await until(() => view.installs.includes('base'))
   assert.deepEqual(view.installs, ['runtime', 'base'], 'runtime done, model missing -> the model download starts by itself')
-  await until(() => /下载转写模型/.test(view.host.textContent))
-  assert.match(view.host.textContent, /正在下载转写模型/)
+  await until(() => /모델을 다운로드하는 중/.test(view.host.textContent))
+  assert.match(view.host.textContent, /모델을 다운로드하는 중/)
   await until(() => confirms === 2)
   assert.equal(confirms, 2, 'download done -> the same plan is confirmed again by itself, no click (#232)')
   assert.equal(dialog(view.host), null)
@@ -1970,8 +1970,8 @@ for (const code of ['whisper_installing', 'whisper_model_downloading']) {
     swallowed.length = 0
     const view = await mount(async () => { throw axios422({ code, message: '等待……' }) })
     await view.confirm()
-    assert.equal(dialog(view.host).getAttribute('aria-label'), '等待安装完成')
-    assert.equal(view.button('一键安装'), undefined)
+    assert.equal(dialog(view.host).getAttribute('aria-label'), '설치 완료를 기다리는 중')
+    assert.equal(view.button('지금 설치'), undefined)
     assert.deepEqual(swallowed, [])
     view.unmount()
   })

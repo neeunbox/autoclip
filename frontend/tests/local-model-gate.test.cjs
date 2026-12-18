@@ -18,7 +18,7 @@ test('belowLocalAnalysisGate uses params and context floors', () => {
 })
 
 test('localModelSizeLabel shows 未知 for LM Studio without size', () => {
-  assert.equal(gate.localModelSizeLabel({ id: 'mystery-chat' }, 'lmstudio'), '未知')
+  assert.equal(gate.localModelSizeLabel({ id: 'mystery-chat' }, 'lmstudio'), '알 수 없음')
   assert.match(gate.localModelSizeLabel({ id: 'qwen2.5:7b', context_tokens: 32768 }, 'ollama'), /7B/)
   assert.match(gate.localModelSizeLabel({ id: 'qwen2.5:7b', context_tokens: 32768 }, 'ollama'), /32k/)
 })
@@ -26,7 +26,7 @@ test('localModelSizeLabel shows 未知 for LM Studio without size', () => {
 test('contextHintFor cites params and context when known', () => {
   const warn = providers.contextHintFor('ollama', 'http://127.0.0.1:11434/v1', { params_b: 3.8, context_tokens: 4096 })
   assert.match(warn, /3\.8B/)
-  assert.match(warn, /大概率解析失败/)
+  assert.match(warn, /파싱 실패 가능성 높음/)
   const ok = providers.contextHintFor('ollama', 'http://127.0.0.1:11434/v1', { params_b: 14, context_tokens: 32768 })
   assert.match(ok, /14B/)
   assert.match(ok, /≥7B/)

@@ -46,7 +46,7 @@ function secondary(tree) {
   const advanced = nodes.find(node => node.type === 'details' && node.props['data-panel'] === 'advanced')
   assert.ok(advanced)
   assert.equal(!!advanced.props.open, false)
-  assert.equal(flatten(advanced).find(node => node.type === 'summary').props.children, '高级')
+  assert.equal(flatten(advanced).find(node => node.type === 'summary').props.children, '고급')
   return flatten(advanced).find(node => node.type === 'request-options')
 }
 
@@ -151,7 +151,7 @@ test('only the selected compatible account can unlock Header-only catalog tests'
     [{ http_headers: { Host: 'fixture.invalid' } }, true],
     [{}, true],
   ]
-  const labels = ['测试并启用', '快速测试', '试跑一段']
+  const labels = ['테스트 및 활성화', '빠른 테스트', '시범 실행']
   for (const [patch, disabled] of cases) {
     const { tree } = renderDetail(preset, [{ ...base, ...patch }])
     for (const label of labels) {

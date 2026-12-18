@@ -1,96 +1,96 @@
-# 1.5.7 出片成功率埋点（线 A）
+# 1.5.7 영상 생성 성공률 이벤트 수집(라인 A)
 
-机读目录：[`event_catalog.json`](event_catalog.json)。未登记事件或缺必填字段，校验测试失败。
+기계 판독용 목록: [`event_catalog.json`](event_catalog.json). 등록되지 않은 이벤트나 필수 필드가 빠지면 검증 테스트가 실패합니다.
 
-事件、查询和验收一起改。字段与枚举以第 0 步契约为准：[`docs/SUCCESS_RATE_CONTRACT.md`](../../docs/SUCCESS_RATE_CONTRACT.md)、`backend/core/upstream_errors.py`、`backend/core/llm_telemetry.py`、`frontend/src/analytics/successRateContract.ts`。
+이벤트, 쿼리, 검수는 함께 고칩니다. 필드와 열거값은 0단계 계약을 기준으로 합니다: [`docs/SUCCESS_RATE_CONTRACT.md`](../../docs/SUCCESS_RATE_CONTRACT.md), `backend/core/upstream_errors.py`, `backend/core/llm_telemetry.py`, `frontend/src/analytics/successRateContract.ts`.
 
-本线只发送事件、把 run 级字段写入 generation / production，并把允许字段并进 `safeStudioProperties`。不上报 key、提示词、字幕、模型原文或完整 URL；`base_url` 只留域名，本机地址记为 `local`。
+이 라인은 이벤트만 보내고, run 수준 필드를 generation / production에 쓰며, 허용된 필드를 `safeStudioProperties`에 합칩니다. key, 프롬프트, 자막, 모델 원문, 전체 URL은 보고하지 않습니다. `base_url`은 도메인만 남기고, 로컬 주소는 `local`로 기록합니다.
 
-## 事件
+## 이벤트
 
-| 事件 | 谁发 | 何时 |
+| 이벤트 | 보내는 쪽 | 시점 |
 | --- | --- | --- |
-| `llm_request_finished` | 后端 `core/llm_emit.py`（经 `llm_telemetry` 导出） | 每个 Provider.`call` 与 studio `vision_call` 的成功和失败 |
-| `studio_generation_finished` | 前端观察 + 后端写入 run 字段 | 自动出片终态 |
-| `studio_production_finished` | 前端观察 + 后端写入 run 字段 | 确认制作终态 |
-| `asr_readiness_checked` | 前端在状态变化时发；后端 inspect 入口仍每次受理导入发一次 | 生成前转写是否就绪 |
-| `provider_validation_finished` | 后端挂钩（线 B 调用） | 设置页接入校验结束 |
+| `llm_request_finished` | 백엔드 `core/llm_emit.py`(`llm_telemetry`로 내보냄) | 각 Provider.`call`과 studio `vision_call`의 성공과 실패 |
+| `studio_generation_finished` | 프런트엔드 관찰 + 백엔드가 run 필드 기록 | 자동 영상 생성 최종 상태 |
+| `studio_production_finished` | 프런트엔드 관찰 + 백엔드가 run 필드 기록 | 제작 확정 최종 상태 |
+| `asr_readiness_checked` | 프런트엔드가 상태가 바뀔 때 보냄. 백엔드 inspect 진입점은 여전히 가져오기를 접수할 때마다 한 번 보냄 | 생성 전 받아쓰기 준비 여부 |
+| `provider_validation_finished` | 백엔드 훅(라인 B가 호출) | 설정 화면 연결 검증 끝 |
 
-`distinct_id` 与界面 PostHog 匿名 ID 相同（`PUT /settings/analytics-identity` → `analytics.json`）。Sentry 只设 `user.id`，不设 IP / email。
+`distinct_id`는 화면 PostHog 익명 ID와 같습니다(`PUT /settings/analytics-identity` → `analytics.json`). Sentry는 `user.id`만 설정하고 IP / email은 설정하지 않습니다.
 
-## 字段
+## 필드
 
-`success_rate_schema_version = 1`。
+`success_rate_schema_version = 1`.
 
 ### `llm_request_finished`
 
-| 字段 | 规则 |
+| 필드 | 규칙 |
 | --- | --- |
-| `provider` | 闭集：dashscope / openai / gemini / deepseek / seed / kimi / glm / grok / infistar / api88 / compatible / ollama / lmstudio / other |
-| `model` | `[\w.\-:/]{1,64}`，不合规则省略 |
-| `base_url_host` | 只域名；环回/内网/`.local` → `local` |
+| `provider` | 닫힌 집합: dashscope / openai / gemini / deepseek / seed / kimi / glm / grok / infistar / api88 / compatible / ollama / lmstudio / other |
+| `model` | `[\w.\-:/]{1,64}`, 규칙에 맞지 않으면 생략 |
+| `base_url_host` | 도메인만. 루프백/내부망/`.local` → `local` |
 | `kind` | `text` / `vision` |
-| `stage` | 请求的细分步骤或 `other`（契约 `LLM_REQUEST_STAGES`）；与 run 的 `failure_stage` 分开 |
-| `http_status` | 100–599 的整数，可空 |
-| `upstream_error_type` | 契约闭集：`invalid_key` / `insufficient_quota` / `permission_denied` / `model_not_found` / `bad_endpoint` / `rate_limited` / `upstream_unavailable` / `timeout` / `connection` / `output_truncated` / `unknown` |
-| `prompt_tokens` / `completion_tokens` / `reasoning_tokens` | 非负计数 |
-| `retry_count` | 非负；本请求在结果重试环中的次数（`invalid_response`/`timeline_empty` 最多 2）；SDK 内部重试记不到 |
-| `degrade_count` | 非负；同服务商候选降级次数。R1 在换下一个候选时调用 `note_same_provider_degrade()` |
-| `duration_ms` | 非负耗时 |
+| `stage` | 요청의 세부 단계 또는 `other`(계약 `LLM_REQUEST_STAGES`). run의 `failure_stage`와 별개 |
+| `http_status` | 100–599 정수, 비어 있을 수 있음 |
+| `upstream_error_type` | 계약 닫힌 집합: `invalid_key` / `insufficient_quota` / `permission_denied` / `model_not_found` / `bad_endpoint` / `rate_limited` / `upstream_unavailable` / `timeout` / `connection` / `output_truncated` / `unknown` |
+| `prompt_tokens` / `completion_tokens` / `reasoning_tokens` | 음수 아닌 개수 |
+| `retry_count` | 음수 아님. 이 요청이 결과 재시도 루프에서 시도한 횟수(`invalid_response`/`timeline_empty` 최대 2). SDK 내부 재시도는 기록되지 않음 |
+| `degrade_count` | 음수 아님. 같은 서비스 제공자 후보로 낮춘 횟수. R1은 다음 후보로 바꿀 때 `note_same_provider_degrade()`를 호출 |
+| `duration_ms` | 음수 아닌 소요 시간 |
 | `outcome` | `success` / `error` |
 | `finish_reason` | `stop` / `length` / `content_filter` / `unknown` |
-| `failure_stage` | 失败必填，∈ `FAILURE_STAGES`（契约请求白名单之外的线 A 扩展，便于和 run 级对齐） |
+| `failure_stage` | 실패 시 필수, ∈ `FAILURE_STAGES`(계약 요청 허용 목록 밖의 라인 A 확장, run 수준과 맞추기 위함) |
 
-### 生成 / 出片 run 级
+### 생성 / 영상 제작 run 수준
 
-挂在现有 `studio_generation_finished` / `studio_production_finished` 上，不改事件名：
+기존 `studio_generation_finished` / `studio_production_finished`에 붙이며 이벤트 이름은 바꾸지 않습니다:
 
-| 字段 | 规则 |
+| 필드 | 규칙 |
 | --- | --- |
-| `provider` / `model` / `base_url_host` | 与上表相同；按本次 run 实际调用 |
-| `http_status` | 失败时 400–599 |
-| `upstream_error_type` | 上表闭集；站点拒绝（`source_blocked`）和找不到片源（`source_not_found`）不标 |
-| `failure_stage` | 失败必填 |
-| `error_code` | 失败必填，∈ 现有 studio 错误码（缺失时后端写成 `unexpected`） |
-| `billable_calls_before_failure` | 失败时必有；成功路径不发 |
-| `retry_count` | 本次 run 累加的请求重试次数（E2：每次逻辑调用的重试增量之和，不是「最后一次」） |
-| `degrade_count` | 本次 run 已发生的同服务商降级次数 |
-| `llm_calls` / `prompt_tokens` / `completion_tokens` | 本次 run 累计，可空 |
+| `provider` / `model` / `base_url_host` | 위 표와 같음. 이번 run에서 실제 호출한 기준 |
+| `http_status` | 실패 시 400–599 |
+| `upstream_error_type` | 위 표의 닫힌 집합. 사이트 거부(`source_blocked`)와 원본 없음(`source_not_found`)은 표시하지 않음 |
+| `failure_stage` | 실패 시 필수 |
+| `error_code` | 실패 시 필수, ∈ 기존 studio 오류 코드(없으면 백엔드가 `unexpected`로 기록) |
+| `billable_calls_before_failure` | 실패 시 반드시 있음. 성공 경로에서는 보내지 않음 |
+| `retry_count` | 이번 run에서 누적한 요청 재시도 횟수(E2: 논리 호출마다 재시도 증가분의 합, "마지막 한 번"이 아님) |
+| `degrade_count` | 이번 run에서 일어난 같은 서비스 제공자 낮춤 횟수 |
+| `llm_calls` / `prompt_tokens` / `completion_tokens` | 이번 run 누적, 비어 있을 수 있음 |
 
-失败的 `llm_request_finished` 总会带上闭集里的 `upstream_error_type`：无法分类的 HTTP 记 `unknown`，没有状态码的超时记 `timeout`，断连记 `connection`。run / generation 的 `http_status` 与 `upstream_error_type` 以最近一次请求为准；连续失败时保留最后一次失败的字段，最近一次缺失的字段不沿用此前失败值。本地失败（没有 HTTP 状态的超时、断连）的快照和持久化字段仍不带 `upstream_error_type`。回归验收覆盖 429 后接 503、无法分类的 HTTP（请求事件为 `unknown`）和无 HTTP 状态的超时（请求事件为 `timeout`，快照仍为空）。
+실패한 `llm_request_finished`는 항상 닫힌 집합의 `upstream_error_type`을 싣습니다: 분류할 수 없는 HTTP는 `unknown`, 상태 코드 없는 시간 초과는 `timeout`, 연결 끊김은 `connection`. run / generation의 `http_status`와 `upstream_error_type`은 가장 최근 요청을 기준으로 합니다. 연속으로 실패하면 마지막 실패의 필드를 남기고, 가장 최근에 빠진 필드는 앞선 실패 값을 이어 쓰지 않습니다. 로컬 실패(HTTP 상태 없는 시간 초과, 연결 끊김)의 스냅샷과 영속 필드에는 여전히 `upstream_error_type`을 싣지 않습니다. 회귀 검수는 429 다음 503, 분류할 수 없는 HTTP(요청 이벤트는 `unknown`), HTTP 상태 없는 시간 초과(요청 이벤트는 `timeout`, 스냅샷은 비어 있음)를 다룹니다.
 
-查询这些字段时以当前尝试为单位；同一项目重新生成不包含历史调用与 tokens。同一 generation 内，初筛和制作的独立 `track_run` 累加调用、prompt/completion/reasoning tokens 与降级次数，请求重试也计入调用数；进度重复写入或保存失败后重试不重复累计。`retry_count` 表示本次 run 内累加的重试次数（E2）：每次逻辑调用只计入相对上次峰值的增量，并行分块不会少算或多算。结果类失败 `invalid_response` / `timeline_empty` 最多再试 2 次（不含首次，合计最多 3 次尝试，见 `backend/core/result_retry.py`）；HTTP/传输类失败不在此重试。零调用 worker 显式写入 0，同一 generation 已累计的调用与 tokens 保留，新 generation 则从 0 开始。没有当前 run 时不回退到项目历史；项目成本报表 `llm_usage.summary(project_id)` 仍累计历史。回归验收：初筛 1 次成功加制作 2 次成功，保存 3 次调用、33 prompt tokens、12 completion tokens；制作改为 1 次失败后重试成功时，保存 3 次调用、22 prompt tokens、8 completion tokens。另验同一项目独立生成、零调用新生成及保存失败重试的计数隔离。
+이 필드들을 조회할 때는 현재 시도를 단위로 합니다. 같은 프로젝트를 다시 생성해도 이전 호출과 tokens는 포함하지 않습니다. 같은 generation 안에서 1차 선별과 제작의 독립 `track_run`은 호출, prompt/completion/reasoning tokens, 낮춤 횟수를 누적하고, 요청 재시도도 호출 수에 넣습니다. 진행 상황을 중복 기록하거나 저장 실패 뒤 재시도해도 중복 누적하지 않습니다. `retry_count`는 이번 run 안에서 누적한 재시도 횟수(E2)입니다: 논리 호출마다 직전 최고치 대비 증가분만 넣으므로 병렬 분할에서도 덜 세거나 더 세지 않습니다. 결과 유형 실패 `invalid_response` / `timeline_empty`는 최대 2번 더 시도합니다(첫 시도 제외, 합계 최대 3번, `backend/core/result_retry.py` 참고). HTTP/전송 유형 실패는 여기서 재시도하지 않습니다. 호출이 0인 worker는 0을 명시적으로 쓰고, 같은 generation에서 이미 누적한 호출과 tokens는 유지하며, 새 generation은 0부터 시작합니다. 현재 run이 없으면 프로젝트 이력으로 물러나지 않습니다. 프로젝트 비용 보고 `llm_usage.summary(project_id)`는 여전히 이력을 누적합니다. 회귀 검수: 1차 선별 1번 성공 + 제작 2번 성공이면 호출 3번, prompt tokens 33, completion tokens 12를 저장합니다. 제작을 1번 실패 후 재시도 성공으로 바꾸면 호출 3번, prompt tokens 22, completion tokens 8을 저장합니다. 같은 프로젝트의 독립 생성, 호출 0인 새 생성, 저장 실패 재시도의 개수 분리도 따로 검증합니다.
 
 ### `asr_readiness_checked`
 
-桌面界面只在 `provider`、`code`、`has_subtitle`、`blocked` 相对上一次发生变化时发送。同一次打开里重复探针、重复提交且状态没变，不再各发一条。后端受理导入（API / MCP / 旧界面）仍按次发送。
+데스크톱 화면은 `provider`, `code`, `has_subtitle`, `blocked`가 직전과 달라졌을 때만 보냅니다. 한 번 연 화면 안에서 탐침을 반복하거나 제출을 반복해도 상태가 같으면 매번 보내지 않습니다. 백엔드가 가져오기를 접수할 때(API / MCP / 기존 화면)는 여전히 횟수마다 보냅니다.
 
-| 字段 | 规则 |
+| 필드 | 규칙 |
 | --- | --- |
 | `provider` | `whisper_local` / `sensevoice_local` / `cloud` |
-| `code` | readiness 闭集（`whisper_not_installed` 等） |
-| `has_subtitle` | 布尔 |
-| `blocked` | 转写未就绪且没有字幕 |
+| `code` | readiness 닫힌 집합(`whisper_not_installed` 등) |
+| `has_subtitle` | 불리언 |
+| `blocked` | 받아쓰기가 준비되지 않았고 자막도 없음 |
 
-### `provider_validation_finished`（预留）
+### `provider_validation_finished`(예약)
 
-| 字段 | 规则 |
+| 필드 | 규칙 |
 | --- | --- |
-| `provider` | 与请求事件相同 |
-| `base_url_host` | 只域名 |
+| `provider` | 요청 이벤트와 같음 |
+| `base_url_host` | 도메인만 |
 | `result` | `success` / `failed` / `skipped` |
-| `upstream_error_type` | 与请求事件相同闭集 |
+| `upstream_error_type` | 요청 이벤트와 같은 닫힌 집합 |
 
-## 查询
+## 쿼리
 
-见 `docs/analytics/release_validation.sql` 末尾「1.5.7 成功率埋点」。失败事件缺 `error_code` 或 `failure_stage` 视为收数缺陷，不是失败原因。
+`docs/analytics/release_validation.sql` 끝의 "1.5.7 성공률 이벤트 수집(1.5.7 成功率埋点)"을 봅니다. 실패 이벤트에 `error_code`나 `failure_stage`가 없으면 수집 결함으로 보며, 실패 원인으로 보지 않습니다.
 
-请求阶段诊断使用 [`request_stage_diagnosis.sql`](request_stage_diagnosis.sql)，固定版本、环境和时间窗分别检查 `clip_finder` / `boundaries` / `packaging` / `post_copy` / `burned_captions` / `cover_frame` / `cover_check` 的次数与耗时。该查询按请求计数，不能当作出片成功率分母；当前请求事件没有 attempt ID，同设备时间窗不能证明精确归属。旧记录的 `other` / `render` 保留未知，不反推或回填。
+요청 단계 진단은 [`request_stage_diagnosis.sql`](request_stage_diagnosis.sql)을 씁니다. 버전, 환경, 시간 창을 고정하고 `clip_finder` / `boundaries` / `packaging` / `post_copy` / `burned_captions` / `cover_frame` / `cover_check`의 횟수와 소요 시간을 각각 확인합니다. 이 쿼리는 요청 단위로 세므로 영상 생성 성공률의 분모로 쓸 수 없습니다. 현재 요청 이벤트에는 attempt ID가 없어 같은 기기의 시간 창으로 정확한 귀속을 증명할 수 없습니다. 기존 기록의 `other` / `render`는 알 수 없음으로 두고, 거꾸로 추정하거나 채우지 않습니다.
 
-源码验收：通过真实 Provider 观察器和异步发送队列，验证成功、失败以及并行分块上下文保留请求步骤；任务失败归因保持原粗粒度；未知步骤、提示词、字幕和密钥不进入载荷。前后端请求枚举及事件目录必须一致。安装包验收：使用隔离 validation 构建，在真实文本和已授权视觉流程执行相应步骤，按上述 SQL 核查实际入库步骤；未执行步骤保持 pending，不能用源码测试代替收数。此次变更不代表线上看板已更新。
+소스 검수: 실제 Provider 관찰자와 비동기 전송 큐로 성공, 실패, 병렬 분할 문맥에서 요청 단계가 유지되는지 검증합니다. 작업 실패 귀속은 원래의 굵은 단위를 유지합니다. 알 수 없는 단계, 프롬프트, 자막, 키는 페이로드에 들어가지 않습니다. 프런트엔드와 백엔드의 요청 열거값과 이벤트 목록은 반드시 같아야 합니다. 설치 패키지 검수: 분리된 validation 빌드로 실제 텍스트와 승인된 시각 흐름에서 해당 단계를 실행하고, 위 SQL로 실제 저장된 단계를 확인합니다. 실행하지 않은 단계는 pending으로 두며, 소스 테스트로 수집을 대신할 수 없습니다. 이번 변경이 운영 대시보드가 갱신됐다는 뜻은 아닙니다.
 
-S5：仅 AUTO 模式的视觉校验失败或初筛不可用时，方案保存 `degrade_reason=vision_unavailable_subtitle_fallback`，`studio_screen_finished` 与 `studio_generation_finished` 从该方案读取并按尝试去重。此字段只接受这个固定代码，不发送原因正文；不计入同服务商模型候选切换的 `degrade_count`。用户手动选择视觉仍阻断，不切换服务商。
+S5: AUTO 모드에서만 시각 검증이 실패하거나 1차 선별을 쓸 수 없으면, 계획에 `degrade_reason=vision_unavailable_subtitle_fallback`을 저장하고, `studio_screen_finished`와 `studio_generation_finished`가 그 계획에서 읽어 시도 단위로 중복을 없앱니다. 이 필드는 이 고정 코드만 받고 원인 본문은 보내지 않습니다. 같은 서비스 제공자 모델 후보 전환의 `degrade_count`에는 넣지 않습니다. 사용자가 직접 시각을 고르면 여전히 막고, 서비스 제공자를 바꾸지 않습니다.
 
-R11：`degrade_reason` 闭集扩为四个固定代码（`event_catalog.json` 的 `enums.degrade_reason`）：上面的 `vision_unavailable_subtitle_fallback`、解析失败的 `vision_invalid_subtitle_fallback`、本地抽帧失败（错误码 `frame_extract_failed`，不算视觉服务不可用）后改走字幕的 `frame_extract_subtitle_fallback`、素材超过 120 分钟直接走字幕的 `source_too_long_subtitle_route`。都使用原分析服务商，都不是失败；均不计入 `degrade_count`。
+R11: `degrade_reason` 닫힌 집합을 고정 코드 네 개로 넓힙니다(`event_catalog.json`의 `enums.degrade_reason`): 위의 `vision_unavailable_subtitle_fallback`, 해석 실패인 `vision_invalid_subtitle_fallback`, 로컬 프레임 추출 실패(오류 코드 `frame_extract_failed`, 시각 서비스를 쓸 수 없는 경우로 치지 않음) 뒤 자막으로 바꾸는 `frame_extract_subtitle_fallback`, 소재가 120분을 넘어 바로 자막으로 가는 `source_too_long_subtitle_route`. 모두 원래 분석 서비스 제공자를 쓰며 실패가 아닙니다. 어느 것도 `degrade_count`에 넣지 않습니다.
 
-验收：模拟校验失败和连接不可用，核对 AUTO 使用原分析连接走字幕出片、八语界面显示切换提示、重复观察仅上报一次固定代码，未知代码及正文被丢弃；手动视觉仍被阻断。安装包 validation 收数使用下述 S5 查询，按事件分别核对路线与终态，不把降级本身当成制作失败。
+검수: 검증 실패와 연결 불가를 흉내 내서, AUTO가 원래 분석 연결로 자막 경로 영상을 만드는지, 8개 언어 화면에 전환 안내가 뜨는지, 반복 관찰해도 고정 코드를 한 번만 보고하는지, 알 수 없는 코드와 본문은 버리는지 확인합니다. 직접 고른 시각은 여전히 막힙니다. 설치 패키지 validation 수집은 아래 S5 쿼리로 이벤트별 경로와 최종 상태를 확인하며, 낮춤 자체를 제작 실패로 보지 않습니다.

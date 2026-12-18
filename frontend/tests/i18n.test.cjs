@@ -69,13 +69,13 @@ test('every catalog covers exactly the same messages and preserves interpolation
 test('language changes update lookups without changing interpolated user content', async () => {
   const instance=createInstance()
   await instance.init({resources:Object.fromEntries(langs.map(l=>[l,{translation:catalogs[l]}])),lng:'en',fallbackLng:'en',keySeparator:false,nsSeparator:false,interpolation:{escapeValue:false}})
-  assert.equal(instance.t('我的项目'), 'My projects')
+  assert.equal(instance.t('내 프로젝트'), 'My projects')
   const userTitle='<img src=x> 原始标题 & título'
   for (const lang of langs) {
     await instance.changeLanguage(lang)
-    assert.equal(instance.t('我的项目'), catalogs[lang]['我的项目'])
-    assert.ok(instance.t('已删除 {{value1}}', {value1:userTitle}).includes(userTitle))
-    for (const count of [0,1,2,5,21]) assert.ok(instance.t('切片数量',{count}).includes(String(count)))
+    assert.equal(instance.t('내 프로젝트'), catalogs[lang]['내 프로젝트'])
+    assert.ok(instance.t('{{value1}} 삭제 완료', {value1:userTitle}).includes(userTitle))
+    for (const count of [0,1,2,5,21]) assert.ok(instance.t('클립: {{count}}',{count}).includes(String(count)))
   }
 })
 test('every static translation call has a catalog entry', () => {
@@ -97,17 +97,17 @@ test('Studio result states translate on language changes while retaining titles 
   const instance=createInstance()
   await instance.init({resources:Object.fromEntries(langs.map(l=>[l,{translation:catalogs[l]}])),lng:'en',fallbackLng:'en',keySeparator:false,nsSeparator:false,interpolation:{escapeValue:false}})
   const sourceTitle='贴壁过弯 <V2> & café'
-  const states=['草稿 · 待导出','排队中','正在导出','已导出 · 可下载','导出失败','已修改 · 需重新导出','导出记录','发布这版成片']
+  const states=['초안 · 내보내기 전','排队中','내보내는 중','내보내기 완료 · 다운로드 가능','내보내기 실패','수정됨 · 다시 내보내기 필요','내보내기 기록','이 버전 게시']
   for(const lang of langs) {
     await instance.changeLanguage(lang)
     for(const state of states) {
       assert.ok(Object.hasOwn(catalogs[lang],state), `${lang}: ${state}`)
       assert.equal(instance.t(state),catalogs[lang][state])
-      if(lang!=='zh') assert.notEqual(instance.t(state),state)
+      if(lang!=='zh'&&lang!=='ko') assert.notEqual(instance.t(state),state)
     }
-    assert.ok(instance.t('预览 {{title}}',{title:sourceTitle}).includes(sourceTitle))
-    assert.ok(instance.t('当前 V{{revision}} 成片画面',{revision:12}).includes('V12'))
-    assert.ok(instance.t('{{count}} 段',{count:3}).includes('3'))
+    assert.ok(instance.t('{{title}} 미리보기',{title:sourceTitle}).includes(sourceTitle))
+    assert.ok(instance.t('내보낸 영상 V{{revision}}',{revision:12}).includes('V12'))
+    assert.ok(instance.t('장면 {{count}}개',{count:3}).includes('3'))
   }
 })
 
@@ -142,7 +142,7 @@ test('Studio dynamic label maps and validation messages have translations in all
 })
 
 test('feedback dialog discloses developer delivery in every locale', () => {
-  const key = '内容和联系方式会发送给开发者，用于回复和创建 GitHub Issue。'
+  const key = '내용과 연락처는 개발자에게 전송되며, 답장과 GitHub Issue 작성에 사용됩니다.'
   for (const lang of langs) {
     assert.ok(Object.hasOwn(catalogs[lang], key), `${lang}: ${key}`)
     assert.ok(catalogs[lang][key].trim(), `${lang}: ${key}`)
@@ -155,33 +155,33 @@ test('reverted caption-correction copy stays out while diagnostics copy stays in
   const kept = [
     'settings.diagnostics.report',
     'settings.diagnostics.report_hint',
-    '我们会收集本次错误信息，帮助改善体验，可在设置中关闭。',
-    '这次不会自动发送内容。可以在设置中打开。',
+    '이번 오류 정보를 모아 경험을 개선합니다. 설정에서 끌 수 있습니다.',
+    '이번에는 자동으로 보내지 않습니다. 설정에서 켤 수 있습니다.',
     'settings.diagnostics.clip',
     'settings.diagnostics.clip_hint',
     'settings.diagnostics.original',
     'settings.diagnostics.original_hint',
     'settings.diagnostics.privacy', 'settings.diagnostics.privacy_use', 'settings.diagnostics.privacy_content', 'settings.diagnostics.privacy_video', 'settings.diagnostics.privacy_stop',
-    '提交诊断',
-    '看看将要发送的内容。这一次的素材需要逐项勾选，不会自动带上。本地视频在确认说明之后会压缩并上传短片段；完整原片默认关闭。视频链接只发送清洗后的链接，不发送下载下来的视频。已上传的诊断会在 14 天后自动删除。用于排查和改进，不会用于训练模型。',
-    '短片段（压缩后约 60 秒，有失败时间就围着它截取）',
-    '本地视频默认会压缩并上传这次失败附近的短片段。没有失败时间时，用片头约 60 秒。短片段可能包含私人内容。完整原片默认不上传，需要你打开开关。如果这次用的是视频链接，只发送清洗后的链接，不发送下载下来的视频。字幕正文不会自动上传。',
-    '完整原片（这一次需要勾选）',
-    '字幕文本（默认不发送）',
-    '保存到本机',
-    '已保存到本机。',
-    '诊断已排队',
-    '诊断没有提交',
-    '已取消上传',
-    '删除已上传的诊断',
-    '以后的失败也自动发送脱敏诊断',
-    '只对打开这项之后的新失败生效，不会补传以前的失败。',
+    '진단 보내기',
+    '보낼 내용을 확인하세요. 이번 한 번의 소재는 직접 선택하기 전에는 포함되지 않습니다. 안내를 확인한 뒤의 자동 전송에서 로컬 영상은 압축한 짧은 조각을 보냅니다. 원본 전체는 기본으로 꺼져 있습니다. 영상 링크는 정리한 링크만 보내고, 받아 둔 영상은 보내지 않습니다. 업로드된 진단은 14일 후 자동으로 삭제됩니다. 문제를 조사하고 제품을 개선하기 위한 것이며 모델 학습에는 쓰지 않습니다.',
+    '압축한 약 60초 (실패 시각이 있으면 그 주변)',
+    '로컬 영상은 실패 지점 근처를 압축한 짧은 조각을 기본적으로 보냅니다. 실패 시각이 없으면 앞부분 약 60초입니다. 조각에는 사적인 내용이 들어 있을 수 있습니다. 원본 전체는 직접 켜기 전에는 보내지 않습니다. 영상 링크로 시작한 경우에는 정리한 링크만 보내고, 받아 둔 영상은 보내지 않습니다. 자막 본문은 자동으로 보내지 않습니다.',
+    '원본 전체 (이번에는 체크 필요)',
+    '자막 텍스트 (선택하기 전에는 보내지 않음)',
+    '이 컴퓨터에 저장',
+    '이 컴퓨터에 저장했습니다.',
+    '진단을 대기열에 넣었습니다',
+    '진단을 보내지 못했습니다',
+    '업로드를 취소했습니다',
+    '올린 진단 삭제',
+    '이후 실패에도 민감 정보를 뺀 진단을 자동으로 보내기',
+    '이 옵션을 켠 뒤의 새 실패에만 적용됩니다. 이전 실패는 보내지 않습니다.',
     'settings.diagnostics.disabled',
-    '我将对照清单再提交',
-    '这次失败没有可关联的尝试编号，仍然可以写下反馈。',
-    '将随诊断一起发送的字段',
-    '不含 API 密钥、字幕正文、项目名或个人路径。自动发送的是脱敏诊断；完整原片和短片段可以单独关闭。',
-    '诊断设置没有保存，请重试。',
+    '내용을 확인하고 보내기',
+    '이 실패에는 연결할 시도 번호가 없습니다. 피드백은 여전히 보낼 수 있습니다.',
+    '진단과 함께 보낼 항목',
+    'API 키, 자막 본문, 프로젝트 이름, 개인 경로는 포함하지 않습니다. 자동으로 보내는 것은 민감 정보를 뺀 진단입니다. 원본 전체와 짧은 조각은 따로 끌 수 있습니다.',
+    '진단 설정을 저장하지 못했습니다. 다시 시도하세요.',
   ]
   const removed = [
     '字幕翻译尚未完成，请检查后再发布',
@@ -211,10 +211,10 @@ test('reverted caption-correction copy stays out while diagnostics copy stays in
 
 test('feedback disclosure tells every locale that send goes through PostHog', () => {
   const keys = [
-    '已收到。这句话会先到 PostHog，再公开出现在 GitHub。',
-    '发送后会先到 PostHog，再公开到 GitHub；邮箱不会公开。',
-    '联系方式（可选，邮箱，只经 PostHog 送达，不会公开）',
-    '在应用内写一句话即可。会先经 PostHog 送达；故障进 GitHub Issue，想法进 Discussions。',
+    '받았습니다. 이 내용은 먼저 PostHog로 전달된 뒤 GitHub에 공개됩니다.',
+    '보내면 먼저 PostHog로 간 뒤 GitHub에 공개됩니다. 이메일은 공개되지 않습니다.',
+    '연락처(선택, 이메일. PostHog로만 전달되며 공개되지 않습니다)',
+    '앱에서 한 줄만 적으면 됩니다. 먼저 PostHog로 전달되고, 문제는 GitHub Issue, 아이디어는 Discussions로 갑니다.',
   ]
   for (const key of keys) {
     for (const lang of langs) {

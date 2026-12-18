@@ -1,6 +1,6 @@
 """
-任务模型
-定义后台任务的基本信息和执行状态
+작업 모델
+백그라운드 작업의 기본 정보와 실행 상태를 정의한다
 """
 
 import enum
@@ -10,116 +10,116 @@ from sqlalchemy.orm import relationship
 from .base import BaseModel, TimestampMixin
 
 class TaskStatus(str, enum.Enum):
-    """任务状态枚举"""
-    PENDING = "pending"           # 等待中
-    RUNNING = "running"           # 运行中
-    COMPLETED = "completed"       # 已完成
-    FAILED = "failed"            # 失败
-    CANCELLED = "cancelled"      # 已取消
+    """작업 상태 열거형"""
+    PENDING = "pending"           # 대기 중
+    RUNNING = "running"           # 실행 중
+    COMPLETED = "completed"       # 완료됨
+    FAILED = "failed"            # 실패
+    CANCELLED = "cancelled"      # 취소됨
 
 class TaskType(str, enum.Enum):
-    """任务类型枚举"""
-    VIDEO_PROCESSING = "video_processing"    # 视频处理
-    CLIP_GENERATION = "clip_generation"      # 切片生成
-    COLLECTION_CREATION = "collection_creation"  # 合集创建
-    EXPORT = "export"                        # 导出
-    CLEANUP = "cleanup"                      # 清理
+    """작업 유형 열거형"""
+    VIDEO_PROCESSING = "video_processing"    # 영상 처리
+    CLIP_GENERATION = "clip_generation"      # 클립 생성
+    COLLECTION_CREATION = "collection_creation"  # 컬렉션 생성
+    EXPORT = "export"                        # 내보내기
+    CLEANUP = "cleanup"                      # 정리
 
 class Task(BaseModel, TimestampMixin):
-    """任务模型"""
+    """작업 모델"""
     
     __tablename__ = "tasks"
     
-    # 基本信息
+    # 기본 정보
     name = Column(
         String(255), 
         nullable=False, 
-        comment="任务名称"
+        comment="작업 이름"
     )
     description = Column(
         Text, 
         nullable=True, 
-        comment="任务描述"
+        comment="작업 설명"
     )
     
-    # 状态信息
+    # 상태 정보
     status = Column(
         Enum(TaskStatus), 
         default=TaskStatus.PENDING,
         nullable=False,
-        comment="任务状态"
+        comment="작업 상태"
     )
     task_type = Column(
         Enum(TaskType), 
         nullable=False,
-        comment="任务类型"
+        comment="작업 유형"
     )
     
-    # 进度信息
-    progress = Column(Float, default=0.0, comment="进度百分比")
+    # 진행 정보
+    progress = Column(Float, default=0.0, comment="진행률(%)")
     current_step = Column(
         String(100), 
         nullable=True, 
-        comment="当前步骤"
+        comment="현재 단계"
     )
     total_steps = Column(
         Integer, 
         default=1,
-        comment="总步骤数"
+        comment="전체 단계 수"
     )
     priority = Column(
         Integer, 
         default=0,
-        comment="任务优先级"
+        comment="작업 우선순위"
     )
     
-    # 执行信息
+    # 실행 정보
     started_at = Column(
         DateTime, 
         nullable=True, 
-        comment="开始时间"
+        comment="시작 시간"
     )
     completed_at = Column(
         DateTime, 
         nullable=True, 
-        comment="完成时间"
+        comment="완료 시간"
     )
     error_message = Column(
         Text, 
         nullable=True, 
-        comment="错误信息"
+        comment="오류 정보"
     )
     
-    # Celery任务信息
+    # Celery 작업 정보
     celery_task_id = Column(
         String(255), 
         nullable=True, 
-        comment="Celery任务ID"
+        comment="Celery 작업 ID"
     )
     
-    # 配置信息
+    # 설정 정보
     task_config = Column(
         JSON, 
         nullable=True, 
-        comment="任务配置"
+        comment="작업 설정"
     )
     result_data = Column(
         JSON, 
         nullable=True, 
-        comment="结果数据"
+        comment="결과 데이터"
     )
     task_metadata = Column(
         JSON, 
         nullable=True, 
-        comment="任务元数据"
+        comment="작업 메타데이터"
     )
     
-    # 关联关系
+    # 연관 관계
     project_id = Column(
         String(36), 
         ForeignKey("projects.id"),
         nullable=False,
-        comment="关联项目ID"
+        comment="연관 프로젝트 ID"
     )
     project = relationship(
         "Project", 
@@ -131,22 +131,22 @@ class Task(BaseModel, TimestampMixin):
     
     @property
     def is_running(self):
-        """是否正在运行"""
+        """실행 중인지"""
         return self.status == TaskStatus.RUNNING
     
     @property
     def is_completed(self):
-        """是否已完成"""
+        """완료되었는지"""
         return self.status == TaskStatus.COMPLETED
     
     @property
     def has_error(self):
-        """是否有错误"""
+        """오류가 있는지"""
         return self.status == TaskStatus.FAILED
     
     @property
     def duration(self):
-        """任务持续时间（秒）"""
+        """작업 지속 시간(초)"""
         if self.started_at and self.completed_at:
             return (self.completed_at - self.started_at).total_seconds()
         elif self.started_at:
@@ -154,13 +154,13 @@ class Task(BaseModel, TimestampMixin):
         return 0
     
     def start(self):
-        """开始任务"""
+        """작업을 시작한다"""
         self.status = TaskStatus.RUNNING
         self.started_at = datetime.utcnow()
         self.progress = 0.0
     
     def complete(self, result_data=None):
-        """完成任务"""
+        """작업을 완료한다"""
         self.status = TaskStatus.COMPLETED
         self.completed_at = datetime.utcnow()
         self.progress = 100.0
@@ -168,36 +168,36 @@ class Task(BaseModel, TimestampMixin):
             self.result_data = result_data
     
     def fail(self, error_message):
-        """任务失败"""
+        """작업 실패 처리"""
         self.status = TaskStatus.FAILED
         self.completed_at = datetime.utcnow()
         self.error_message = error_message
     
     def cancel(self):
-        """取消任务"""
+        """작업을 취소한다"""
         self.status = TaskStatus.CANCELLED
         self.completed_at = datetime.utcnow()
     
     def update_progress(self, progress, current_step=None):
-        """更新进度"""
+        """진행률을 갱신한다"""
         self.progress = min(100.0, max(0.0, progress))
         if current_step:
             self.current_step = current_step
     
     def is_completed(self):
-        """检查是否完成"""
+        """완료되었는지 확인한다"""
         return self.status in [TaskStatus.COMPLETED, TaskStatus.FAILED, TaskStatus.CANCELLED]
     
     def is_running(self):
-        """检查是否运行中"""
+        """실행 중인지 확인한다"""
         return self.status == TaskStatus.RUNNING
     
     def is_pending(self):
-        """检查是否待处理"""
+        """대기 중인지 확인한다"""
         return self.status == TaskStatus.PENDING
     
     def get_duration(self):
-        """获取任务持续时间"""
+        """작업 지속 시간을 가져온다"""
         if not self.started_at:
             return None
         
@@ -205,7 +205,7 @@ class Task(BaseModel, TimestampMixin):
         return (end_time - self.started_at).total_seconds()
     
     def to_dict(self):
-        """转换为字典"""
+        """딕셔너리로 변환한다"""
         return {
             "id": self.id,
             "name": self.name,

@@ -44,7 +44,7 @@ def _local_sentence_code(error):
     if isinstance(error, subprocess.CalledProcessError): return "frame_extract_failed"
     if type(error) is RuntimeError and str(error).startswith("渲染镜头失败"): return "frame_extract_failed"
     return None
-_BARE = frozenset({"错误", "失败", "Error", "error", "处理失败", "处理失败：错误"})
+_BARE = frozenset({"错误", "失败", "Error", "error", "처리 실패", "处理失败：错误"})
 
 
 def _shown(text, code):

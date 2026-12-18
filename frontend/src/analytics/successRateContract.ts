@@ -1,6 +1,6 @@
 /**
- * 1.5.7 成功率契约：与 backend/core/upstream_errors.py、llm_telemetry.py 对齐。
- * 只提供枚举、事件名和脱敏。不改现有 capture / safeStudioProperties 行为。
+ * 1.5.7 성공률 계약: backend/core/upstream_errors.py, llm_telemetry.py 와 맞춘다.
+ * enum, 이벤트 이름, 민감정보 제거만 제공한다. 기존 capture / safeStudioProperties 동작은 바꾸지 않는다.
  */
 import { USER_MESSAGES } from './failureCodes'
 export const SUCCESS_RATE_SCHEMA_VERSION = 1

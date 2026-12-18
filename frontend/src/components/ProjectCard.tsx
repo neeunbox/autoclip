@@ -65,7 +65,7 @@ interface ProjectCardProps {
 }
 
 function suggestLine(name: string) {
-  const text = t('建议换用 {{model}} 后重试', { model: name })
+  const text = t('{{model}}(으)로 바꿔 다시 시도', { model: name })
   const at = text.indexOf(name)
   if (at < 0) return text
   return <>{text.slice(0, at)}<strong>{name}</strong>{text.slice(at + name.length)}</>
@@ -87,36 +87,36 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
   const [switchOpen, setSwitchOpen] = useState(false)
   const [liveProgress, setLiveProgress] = useState<StudioProgressView | null>(null)
 
-  // 获取分类信息
+  // 분류 정보 가져오기
   const isExample = !!(project.settings?.example || project.processing_config?.example)
   const getCategoryInfo = (category?: string) => {
     const categoryMap: Record<string, string> = {
-      default: t("默认"), knowledge: t("知识科普"), business: t("商业财经"),
-      opinion: t("观点评论"), experience: t("经验分享"), speech: t("演讲脱口秀"),
-      content_review: t("内容解说"), entertainment: t("娱乐内容"),
+      default: t("기본값"), knowledge: t("교육·과학"), business: t("경제·금융"),
+      opinion: t("의견·논평"), experience: t("경험 공유"), speech: t("강연·토크쇼"),
+      content_review: t("해설"), entertainment: t("娱乐内容"),
     }
     return categoryMap[category || 'default'] || categoryMap.default
   }
 
-  // 缩略图缓存管理
+  // 썸네일 캐시 관리
   const thumbnailCacheKey = `thumbnail_${project.id}`
   
-  // 生成项目视频缩略图（带缓存）
+  // 프로젝트 영상 썸네일 생성(캐시 포함)
   useEffect(() => {
     const generateThumbnail = async () => {
-      // 优先使用后端提供的缩略图
+      // 백엔드가 제공하는 썸네일을 우선 사용
       if (project.thumbnail) {
         setVideoThumbnail(project.thumbnail)
-        console.log(`使用后端提供的缩略图: ${project.id}`)
+        console.log(`백엔드가 준 썸네일 사용: ${project.id}`)
         return
       }
       
       if (!project.video_path) {
-        console.log('项目没有视频路径:', project.id)
+        console.log('프로젝트에 영상 경로가 없음:', project.id)
         return
       }
       
-      // 检查缓存
+      // 캐시 확인
       const cachedThumbnail = localStorage.getItem(thumbnailCacheKey)
       if (cachedThumbnail) {
         setVideoThumbnail(cachedThumbnail)
@@ -131,7 +131,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
         video.muted = true
         video.preload = 'metadata'
         
-        // 尝试多个可能的视频文件路径
+        // 가능한 여러 영상 파일 경로를 시도
         const possiblePaths = [studioApi.source(project.id)]
         
         let videoLoaded = false
@@ -141,17 +141,17 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
           
           try {
             const videoUrl = path
-            console.log('尝试加载视频:', videoUrl)
+            console.log('영상 불러오기 시도:', videoUrl)
             
             await new Promise((resolve, reject) => {
               const timeoutId = setTimeout(() => {
-                reject(new Error(t("视频加载超时")))
-              }, 10000) // 10秒超时
+                reject(new Error(t("동영상 로딩 시간 초과")))
+              }, 10000) // 10초 타임아웃
               
               video.onloadedmetadata = () => {
                 clearTimeout(timeoutId)
-                console.log('视频元数据加载成功:', videoUrl)
-                video.currentTime = Math.min(5, video.duration / 4) // 取视频1/4处或5秒处的帧
+                console.log('영상 메타데이터 불러오기 성공:', videoUrl)
+                video.currentTime = Math.min(5, video.duration / 4) // 영상 1/4 지점 또는 5초 지점의 프레임을 가져옴
               }
               
               video.onseeked = () => {
@@ -160,11 +160,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
                   const canvas = document.createElement('canvas')
                   const ctx = canvas.getContext('2d')
                   if (!ctx) {
-                    reject(new Error(t("无法获取canvas上下文")))
+                    reject(new Error(t("Canvas 컨텍스트를 가져올 수 없습니다")))
                     return
                   }
                   
-                  // 设置合适的缩略图尺寸
+                  // 적절한 썸네일 크기 설정
                   const maxWidth = 320
                   const maxHeight = 180
                   const aspectRatio = video.videoWidth / video.videoHeight
@@ -185,13 +185,13 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
                   const thumbnail = canvas.toDataURL('image/jpeg', 0.7)
                   setVideoThumbnail(thumbnail)
                   
-                  // 缓存缩略图
+                  // 썸네일 캐시
                   try {
                     localStorage.setItem(thumbnailCacheKey, thumbnail)
                   } catch (e) {
-                    // 如果localStorage空间不足，清理旧缓存
+                    // localStorage 공간이 부족하면 오래된 캐시를 정리
                     const keys = Object.keys(localStorage).filter(key => key.startsWith('thumbnail_'))
-                    if (keys.length > 50) { // 保留最多50个缩略图缓存
+                    if (keys.length > 50) { // 썸네일 캐시를 최대 50개까지 유지
                       keys.slice(0, 10).forEach(key => localStorage.removeItem(key))
                       localStorage.setItem(thumbnailCacheKey, thumbnail)
                     }
@@ -206,25 +206,25 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
               
               video.onerror = (error) => {
                 clearTimeout(timeoutId)
-                console.error('视频加载失败:', videoUrl, error)
+                console.error('영상 불러오기 실패:', videoUrl, error)
                 reject(error)
               }
               
               video.src = videoUrl
             })
             
-            break // 如果成功加载，跳出循环
+            break // 성공적으로 로드되면 반복문을 빠져나감
           } catch (error) {
-            console.warn(`路径 ${path} 加载失败:`, error)
-            continue // 尝试下一个路径
+            console.warn(`경로 ${path} 불러오기 실패:`, error)
+            continue // 다음 경로를 시도
           }
         }
         
         if (!videoLoaded) {
-          console.error('所有视频路径都加载失败')
+          console.error('모든 영상 경로 불러오기 실패')
         }
       } catch (error) {
-        console.error('生成缩略图时发生错误:', error)
+        console.error('썸네일 생성 중 오류:', error)
       } finally {
         setThumbnailLoading(false)
       }
@@ -233,8 +233,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
     generateThumbnail()
   }, [project.id, project.video_path, project.thumbnail, thumbnailCacheKey])
 
-  // 片源进度在接口的 settings 上（后端字段名 processing_config）。
-  // 读错字段时进度恒为 0，下面会把所有 pending 画成 5%。
+  // 소스 진행률은 API의 settings에 있다(백엔드 필드 이름은 processing_config).
+  // 필드를 잘못 읽으면 진행률이 항상 0이 되어, 아래에서 모든 pending을 5%로 그리게 된다.
   const downloadProgress = readDownloadProgress(project)
   const isDownloading = isSourceDownloading(project)
   const awaitingConfirmation = project.status === 'pending' && !!(project.settings?.awaiting_confirmation || project.processing_config?.awaiting_confirmation)
@@ -243,12 +243,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
   // RC156 #13) is regenerated from the project page (Studio retry → /studio/{id}/analyze, or
   // per-version retry), not by re-running the import screening.
   
-  // 状态标准化处理
+  // 상태 정규화 처리
   const normalizedStatus = project.status === 'error' ? 'failed' : 
                           isDownloading ? 'downloading' :
                           isImporting ? 'importing' : project.status
   
-  // 调试信息
+  // 디버그 정보
   console.log('ProjectCard Debug:', {
     projectId: project.id,
     projectStatus: project.status,
@@ -259,12 +259,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
     processingConfig: project.processing_config
   })
 
-  // 自动启动 pending 状态的项目（但不包括下载中的项目）。
-  // 关键：每个项目最多只自动尝试一次，且失败时不弹 toast。
-  // 之前这里把 isRetrying 放进依赖、又在 handleRetry 里翻转 isRetrying，
-  // 导致 effect 反复触发 → 对一个还没下载完的 B站项目疯狂 POST /process（返回
-  // 400 "Video file not found"）→ 满屏「重试失败」。下载完成后后端会自动启动
-  // 流水线，所以这里只需做一次「尽力而为」的启动即可。
+  // pending 상태의 프로젝트를 자동으로 시작한다(다운로드 중인 프로젝트는 제외).
+  // 핵심: 프로젝트마다 자동 시도는 최대 한 번이며, 실패해도 toast를 띄우지 않는다.
+  // 예전에는 여기서 isRetrying을 의존성에 넣고 handleRetry 안에서 isRetrying을 뒤집어서,
+  // effect가 반복 실행되었고 → 아직 다운로드가 끝나지 않은 Bilibili 프로젝트에 POST /process 를 마구 보내(반환:
+  // 400 "Video file not found") → 화면 가득 「重试失败」가 떴다. 다운로드가 끝나면 백엔드가 자동으로
+  // 파이프라인을 시작하므로, 여기서는 한 번 「최선을 다하는」 시작만 하면 된다.
   useEffect(() => {
     if (
       !isManaged && project.status === 'pending' &&
@@ -281,11 +281,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
     }
   }, [project.status, project.id, isDownloading, isManaged])
   
-  // 计算进度百分比
+  // 진행률 퍼센트 계산
   const progressPercent = project.status === 'completed' ? 100 : 
                          project.status === 'failed' ? 0 :
-                         isDownloading ? downloadProgress : // 下载中显示实际下载进度
-                         isImporting ? 5 : // pending状态显示5%进度，表示等待处理
+                         isDownloading ? downloadProgress : // 다운로드 중에는 실제 다운로드 진행률을 표시
+                         isImporting ? 5 : // pending 상태는 5% 진행률로 표시해 처리 대기 중임을 나타냄
                          project.current_step && project.total_steps ? 
                          Math.round((project.current_step / project.total_steps) * 100) : 
                          project.status === 'processing' ? 10 : 0
@@ -398,11 +398,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
       return
     }
     if (!isManaged && project.status === 'pending') {
-      acToast.warning(t("项目正在导入中，请稍后再查看详情"))
+      acToast.warning(t("가져오는 중입니다. 완료 후 상세 정보를 확인하세요."))
       return
     }
     if (!isManaged && project.status === 'processing') {
-      acToast.warning(t("项目处理中，请完成后再查看"))
+      acToast.warning(t("처리가 완료된 후 프로젝트를 여세요."))
       return
     }
     if (onClick) onClick()
@@ -412,14 +412,14 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
   const failed = normalizedStatus === 'failed'
   const isManagedRunning = isManaged && project.status === 'processing' && !awaitingConfirmation && !failed
   const primary = weakLocalTimeline && switchOptions?.length && !preservedCount
-    ? { id: 'switch_model', label: '切换并重试' } as const
+    ? { id: 'switch_model', label: '전환 후 다시 시도' } as const
     : failureView.primary
   const completedCountLabel = (() => {
     if (normalizedStatus !== 'completed') return null
     const draftCount = project.settings?.studio_draft_count || project.processing_config?.studio_draft_count || 0
     const outputCount = isVisual ? draftCount : (draftCount || project.total_clips || 0)
     if (!isVisual && outputCount <= 0) return null
-    return isVisual ? t('成片草稿数量', { count: draftCount }) : t('成片数量', { count: outputCount })
+    return isVisual ? t('영상 초안: {{count}}개', { count: draftCount }) : t('완성 영상: {{count}}', { count: outputCount })
   })()
 
   return (
@@ -434,14 +434,14 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
           {(!failed || !weakLocalTimeline) && (
             <button type="button" className="ac-project-open" aria-label={project.name} onClick={(e) => { e.stopPropagation(); openProject() }}>
               {!videoThumbnail && !isManagedRunning && !thumbnailLoading && <Icon.Play size={30} />}
-              {thumbnailLoading && <span className="ac-project-thumb-shimmer" aria-label={t("生成封面中…")} />}
+              {thumbnailLoading && <span className="ac-project-thumb-shimmer" aria-label={t("썸네일 생성 중…")} />}
             </button>
           )}
           {isManagedRunning && (
             <div className="ac-project-thumb-veil" aria-hidden="true">
               <span className="ac-project-thumb-pill ac-mono">
                 {liveProgress && !liveProgress.indeterminate ? `${Math.max(0, Math.min(99, Math.round(liveProgress.percent)))}% · ` : ''}
-                {liveProgress?.label ? t(liveProgress.label) : t('素材准备')}
+                {liveProgress?.label ? t(liveProgress.label) : t('미디어 준비')}
               </span>
               <div className={`ac-thumb-progress-track${(!liveProgress || liveProgress.indeterminate) ? ' is-indeterminate' : ''}`}>
                 <div
@@ -452,7 +452,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
             </div>
           )}
           <div className="ac-project-tags">
-            {isExample && <span className="ac-tag ac-tag--sans">{t("示例")}</span>}
+            {isExample && <span className="ac-tag ac-tag--sans">{t("예시")}</span>}
             {project.video_category && project.video_category !== 'default' && <span className="ac-tag ac-tag--sans">{getCategoryInfo(project.video_category)}</span>}
           </div>
           {completedCountLabel && (
@@ -467,7 +467,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
           {failed ? (
             <div className="ac-failure-heading">
               <h3 className="ac-card-title" title={project.name}>{project.name}</h3>
-              <StatusDot tone="error" label={t("处理失败")} />
+              <StatusDot tone="error" label={t("처리 실패")} />
             </div>
           ) : (
             <button type="button" className="ac-project-title" onClick={(e) => { e.stopPropagation(); openProject() }} title={project.name}>
@@ -475,7 +475,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
             </button>
           )}
           {normalizedStatus !== 'failed' && awaitingConfirmation && (
-            <div className="ac-project-status" onClick={(e) => e.stopPropagation()}><StatusDot tone="muted" label={t("待确认制作类型")} /><Btn size="sm" onClick={openProject}>{t("查看建议")}</Btn></div>
+            <div className="ac-project-status" onClick={(e) => e.stopPropagation()}><StatusDot tone="muted" label={t("제작 유형 확인 대기")} /><Btn size="sm" onClick={openProject}>{t("제안 보기")}</Btn></div>
           )}
           {failed && (
             <div className="ac-failure-summary" role="alert">
@@ -490,18 +490,18 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
               <div className="ac-failure-actions" aria-busy={isRetrying}>
                 {primary && <Btn variant="cta" size="sm" loading={isRetrying} onClick={() => runPrimary(primary)}>{t(primary.label)}</Btn>}
                 {primary?.id === 'view_results' && <Btn variant="text" size="sm" disabled={isRetrying} onClick={() => runPrimary(failureView.recovery)}>{t(failureView.recovery.label)}</Btn>}
-                {primary?.id !== 'view_results' && failureView.briefValues && onChangeVideo && <Btn variant="text" size="sm" onClick={onChangeVideo}>{t("换一个视频")}</Btn>}
+                {primary?.id !== 'view_results' && failureView.briefValues && onChangeVideo && <Btn variant="text" size="sm" onClick={onChangeVideo}>{t("다른 동영상 사용")}</Btn>}
               </div>
               <div className="ac-failure-meta">
                 <time className="meta" dateTime={project.created_at}>{dayjs(project.created_at).fromNow()}</time>
                 <Dropdown trigger={['click']} placement="bottomRight" menu={{ items: [
-                  { key: 'details', label: t('查看详情'), onClick: () => setDiagnoseOpen(true) },
-                  { key: 'diagnostics', label: t('提交诊断'), onClick: () => setDiagnosticsOpen(true) },
-                  { key: 'feedback', label: t('反馈'), onClick: () => setFeedbackOpen(true) },
+                  { key: 'details', label: t('상세 보기'), onClick: () => setDiagnoseOpen(true) },
+                  { key: 'diagnostics', label: t('진단 보내기'), onClick: () => setDiagnosticsOpen(true) },
+                  { key: 'feedback', label: t('피드백'), onClick: () => setFeedbackOpen(true) },
                   { type: 'divider' },
-                  { key: 'delete', label: t('删除'), danger: true, onClick: () => setDeleteOpen(true) },
+                  { key: 'delete', label: t('삭제'), danger: true, onClick: () => setDeleteOpen(true) },
                 ] }}>
-                  <button type="button" className="ac-failure-more" aria-label={t('更多选项')} title={t('更多选项')}>···</button>
+                  <button type="button" className="ac-failure-more" aria-label={t('더 많은 옵션')} title={t('더 많은 옵션')}>···</button>
                 </Dropdown>
               </div>
             </div>
@@ -536,13 +536,13 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
                     {t('studio.workbench.view_studio')}
                   </Btn>
                 )}
-                {(normalizedStatus === 'processing' || normalizedStatus === 'importing') && !isManaged && <Btn variant="text" size="sm" loading={isRetrying} onClick={() => handleRetry()} title={t("重新提交任务")}><Icon.Refresh /></Btn>}
+                {(normalizedStatus === 'processing' || normalizedStatus === 'importing') && !isManaged && <Btn variant="text" size="sm" loading={isRetrying} onClick={() => handleRetry()} title={t("작업 다시 제출")}><Icon.Refresh /></Btn>}
                 <button
                   type="button"
                   className="ac-project-delete-btn"
                   onClick={() => setDeleteOpen(true)}
-                  title={t("删除")}
-                  aria-label={t("删除")}
+                  title={t("삭제")}
+                  aria-label={t("삭제")}
                 >
                   <Icon.Trash size={14} />
                 </button>
@@ -551,8 +551,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onDelete, onRetry, o
           )}
         </div>
       </article>
-      <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)} title={t("确定要删除这个项目吗？")} description={t("删除后无法恢复")}
-        footer={<div className="right"><Btn onClick={() => setDeleteOpen(false)}>{t("取消")}</Btn><Btn variant="danger" onClick={() => { setDeleteOpen(false); onDelete(project.id) }}>{t("确定")}</Btn></div>} />
+      <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)} title={t("이 프로젝트를 삭제할까요?")} description={t("이 작업은 되돌릴 수 없습니다")}
+        footer={<div className="right"><Btn onClick={() => setDeleteOpen(false)}>{t("취소")}</Btn><Btn variant="danger" onClick={() => { setDeleteOpen(false); onDelete(project.id) }}>{t("확인")}</Btn></div>} />
       <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} context={failureContext} />
       <DiagnosticsDialog open={diagnosticsOpen} onClose={() => setDiagnosticsOpen(false)} projectId={project.id} />
       <DiagnosePanel open={diagnoseOpen} onClose={() => setDiagnoseOpen(false)} info={{ error: rawFailure, error_code: project.error_code, upstream_error_type: upstreamType, failure_stage: project.processing_config?.failure_stage || project.settings?.failure_stage, llm_calls: Number.isFinite(requestCount) ? requestCount : undefined, billable_calls_before_failure: Number.isFinite(billableCount) ? billableCount : undefined }} reason={failureView.reason} onSettings={destination => navigate(destination)} />

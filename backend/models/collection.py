@@ -1,6 +1,6 @@
 """
-合集模型
-定义视频合集的基本信息和组织方式
+컬렉션 모델
+영상 컬렉션의 기본 정보와 구성 방식을 정의한다
 """
 
 import enum
@@ -10,133 +10,133 @@ from sqlalchemy.orm import relationship
 from .base import BaseModel
 
 class CollectionStatus(str, enum.Enum):
-    """合集状态枚举"""
-    CREATED = "created"           # 已创建
-    PROCESSING = "processing"     # 处理中
-    COMPLETED = "completed"       # 已完成
-    ERROR = "error"              # 错误
-    DELETED = "deleted"          # 已删除
+    """컬렉션 상태 열거형"""
+    CREATED = "created"           # 생성됨
+    PROCESSING = "processing"     # 처리 중
+    COMPLETED = "completed"       # 완료됨
+    ERROR = "error"              # 오류
+    DELETED = "deleted"          # 삭제됨
 
-# 切片和合集的多对多关系表
+# 클립과 컬렉션의 다대다 관계 테이블
 clip_collection = Table(
     'clip_collection',
     BaseModel.metadata,
     Column('clip_id', String(36), ForeignKey('clips.id', ondelete='CASCADE'), primary_key=True),
     Column('collection_id', String(36), ForeignKey('collections.id', ondelete='CASCADE'), primary_key=True),
-    Column('order_index', Integer, nullable=False, default=0, comment="在合集中的顺序")
+    Column('order_index', Integer, nullable=False, default=0, comment="컬렉션 내 순서")
 )
 
 class Collection(BaseModel):
-    """合集模型"""
+    """컬렉션 모델"""
     
     __tablename__ = "collections"
     
-    # 基本信息
+    # 기본 정보
     name = Column(
         String(255), 
         nullable=False, 
-        comment="合集名称"
+        comment="컬렉션 이름"
     )
     description = Column(
         Text, 
         nullable=True, 
-        comment="合集描述"
+        comment="컬렉션 설명"
     )
     
-    # 状态信息
+    # 상태 정보
     status = Column(
         Enum(CollectionStatus), 
         default=CollectionStatus.CREATED,
         nullable=False,
-        comment="合集状态"
+        comment="컬렉션 상태"
     )
     
-    # 主题信息
+    # 주제 정보
     theme = Column(
         String(255), 
         nullable=True, 
-        comment="合集主题"
+        comment="컬렉션 주제"
     )
     tags = Column(
         JSON, 
         nullable=True, 
-        comment="合集标签"
+        comment="컬렉션 태그"
     )
     
-    # 统计信息
+    # 통계 정보
     total_duration = Column(
         Integer, 
         nullable=True, 
-        comment="合集总时长（秒）"
+        comment="컬렉션 총 길이(초)"
     )
     clips_count = Column(
         Integer, 
         default=0, 
-        comment="切片数量"
+        comment="클립 수"
     )
     
-    # 文件信息
+    # 파일 정보
     video_path = Column(
         String(500), 
         nullable=True, 
-        comment="合集视频文件路径"
+        comment="컬렉션 영상 파일 경로"
     )
     thumbnail_path = Column(
         String(500), 
         nullable=True, 
-        comment="合集缩略图路径"
+        comment="컬렉션 썸네일 경로"
     )
     
-    # 处理信息
+    # 처리 정보
     processing_result = Column(
         JSON, 
         nullable=True, 
-        comment="处理结果数据"
+        comment="처리 결과 데이터"
     )
     
-    # 导出信息
+    # 내보내기 정보
     export_path = Column(
         String(500), 
         nullable=True, 
-        comment="合集导出文件路径"
+        comment="컬렉션 내보내기 파일 경로"
     )
     
-    # 元数据
+    # 메타데이터
     collection_metadata = Column(
         JSON, 
         nullable=True, 
-        comment="合集元数据（精简版，完整数据存储在文件系统）"
+        comment="컬렉션 메타데이터(간소화 버전, 전체 데이터는 파일 시스템에 저장)"
     )
     
-    # 添加计算属性
+    # 계산 속성을 추가한다
     @property
     def metadata_file_path(self) -> Optional[str]:
-        """获取完整元数据文件路径"""
+        """전체 메타데이터 파일 경로를 가져온다"""
         if self.collection_metadata and 'metadata_file' in self.collection_metadata:
             return self.collection_metadata['metadata_file']
         return None
     
     @property
     def has_full_content(self) -> bool:
-        """是否有完整内容文件"""
+        """전체 내용 파일이 있는지"""
         return self.metadata_file_path is not None
     
     @property
     def clip_ids(self) -> List[str]:
-        """获取切片ID列表"""
+        """클립 ID 목록을 가져온다"""
         if self.collection_metadata and 'clip_ids' in self.collection_metadata:
             return self.collection_metadata['clip_ids']
         return []
     
-    # 外键关联
+    # 외래 키 연관
     project_id = Column(
         String(36), 
         ForeignKey("projects.id", ondelete="CASCADE"),
         nullable=False,
-        comment="所属项目ID"
+        comment="소속 프로젝트 ID"
     )
     
-    # 关联关系
+    # 연관 관계
     project = relationship(
         "Project", 
         back_populates="collections"
@@ -153,36 +153,36 @@ class Collection(BaseModel):
     
     @property
     def is_processing(self):
-        """是否正在处理"""
+        """처리 중인지"""
         return self.status == CollectionStatus.PROCESSING
     
     @property
     def is_completed(self):
-        """是否已完成"""
+        """완료되었는지"""
         return self.status == CollectionStatus.COMPLETED
     
     @property
     def has_error(self):
-        """是否有错误"""
+        """오류가 있는지"""
         return self.status == CollectionStatus.ERROR
     
     def add_clip(self, clip, order_index=None):
-        """添加切片到合集"""
+        """클립을 컬렉션에 추가한다"""
         if order_index is None:
             order_index = self.clips_count
         
-        # 使用关联表添加切片
+        # 연관 테이블을 사용해 클립을 추가한다
         stmt = clip_collection.insert().values(
             clip_id=clip.id,
             collection_id=self.id,
             order_index=order_index
         )
-        # 这里需要在数据库会话中执行
+        # 여기서는 데이터베이스 세션 안에서 실행해야 한다
         self.clips_count += 1
         return stmt
     
     def remove_clip(self, clip):
-        """从合集中移除切片"""
+        """컬렉션에서 클립을 제거한다"""
         stmt = clip_collection.delete().where(
             clip_collection.c.clip_id == clip.id,
             clip_collection.c.collection_id == self.id
@@ -192,7 +192,7 @@ class Collection(BaseModel):
         return stmt
     
     def calculate_total_duration(self):
-        """计算合集总时长"""
+        """컬렉션 총 길이를 계산한다"""
         total = 0
         for clip in self.clips:
             if clip.duration:

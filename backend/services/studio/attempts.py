@@ -1,4 +1,4 @@
-"""Business attempts are owned by the backend (1.5.7 #419 rewrite, design-retro "Attempt 回执模型").
+"""Business attempts are owned by the backend (1.5.7 #419 rewrite, design-retro "Attempt 영수증 모델").
 
 One AttemptReceipt per v4 success-rate attempt, persisted in the project's studio.json in the same atomic
 write as the business state it describes:
@@ -13,7 +13,7 @@ Rules (invariants):
   cleared browser storage cannot change lineage.
 - A retry's parent must be a failed/partial v4 attempt of the same project; retry_of and flow_id are copied
   from it here. One open attempt per project (serial retries): another analysis retry is refused, a second
-  「重试这条」 joins the open variant-retry attempt. An idempotency key returns the same receipt.
+  「이 건 재시도」 joins the open variant-retry attempt. An idempotency key returns the same receipt.
 - A receipt settles once (``reconcile`` in store.write): its causes are a structured list and its primary
   cause is chosen by backend.core.failure_attribution (catalog tiers, product first) - never 'multiple'.
 - No user content: ids are random tokens, causes carry enums only.
@@ -159,12 +159,12 @@ def check_parent(data, parent_attempt_id):
         return None
     parent = find(data, parent_attempt_id)
     if not parent or parent.get('kind') not in KINDS:
-        raise RetryRejected('要重试的那次制作不存在')
+        raise RetryRejected('재시도할 제작 건이 존재하지 않습니다')
     if parent.get('state') not in RETRYABLE_PARENT:
-        raise RetryRejected('只有失败或部分完成的制作可以重试')
+        raise RetryRejected('실패했거나 부분적으로 완료된 제작 건만 재시도할 수 있습니다')
     newer = [a for a in receipts(data) if a.get('sequence', 0) > parent.get('sequence', 0) and (a.get('state') in TERMINAL or (a.get('state') == 'open' and not unbound(a)))]
     if newer:
-        raise RetryRejected('这次制作已经重试过了')
+        raise RetryRejected('이 제작 건은 이미 재시도되었습니다')
     return parent
 
 
@@ -179,9 +179,9 @@ def check_join(data, receipt, parent_attempt_id, key=None):
     if parent_attempt_id:
         parent = find(data, parent_attempt_id)
         if not parent or parent.get('kind') not in KINDS:
-            raise RetryRejected('要重试的那次制作不存在')
+            raise RetryRejected('재시도할 제작 건이 존재하지 않습니다')
         if parent_attempt_id != receipt.get('retry_of'):
-            raise RetryRejected('这次制作已经重试过了')
+            raise RetryRejected('이 제작 건은 이미 재시도되었습니다')
     if key and key != receipt.get('idempotency_key') and key not in (receipt.get('joined_keys') or []):
         receipt.setdefault('joined_keys', []).append(key)
     return receipt
@@ -416,7 +416,7 @@ def generation_summary(data, variants=None, started=None) -> dict:
 
 def round_outputs(data):
     """THE one scope rule, shared by store.settle_generation and the receipt summary. Only outputs stamped by THIS
-    attempt - produced by it, or redone by it (「重试这条」 stamps redone_by_attempt). Returns:
+    attempt - produced by it, or redone by it (「이 건 재시도」 stamps redone_by_attempt). Returns:
     - those stamped outputs (on_demand included), which may be empty;
     - [] when the attempt record exists but stamped nothing: settle must not borrow other rounds (a shared
       generation.status of rendering/screening is not evidence this attempt succeeded);

@@ -36,11 +36,11 @@ export const FALLBACK_CARDS: PlatformConnectorCard[] = [
 ]
 
 export function connectorName(platform: string): string {
-  if (platform === 'douyin') return t('抖音')
-  if (platform === 'xiaohongshu') return t('小红书')
-  if (platform === 'wechat_channels') return t('微信视频号')
-  if (platform === 'kuaishou') return t('快手')
-  if (platform === 'bilibili') return t('B站')
+  if (platform === 'douyin') return t('Douyin')
+  if (platform === 'xiaohongshu') return t('Xiaohongshu')
+  if (platform === 'wechat_channels') return t('위챗 채널')
+  if (platform === 'kuaishou') return t('콰이쇼우')
+  if (platform === 'bilibili') return t('Bilibili')
   return platformLabel(platform)
 }
 

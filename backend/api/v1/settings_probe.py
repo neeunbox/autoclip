@@ -176,7 +176,7 @@ def test_connection_assignment(body: ConnectionTestRequest):
 
 
 async def test_api_connection(request: TestApiRequest):
-    """测试API连接"""
+    """API 연결 테스트"""
     try:
         from backend.core.cloud_presets import resolve_cloud_preset
         from backend.core.llm_providers import (
@@ -184,7 +184,7 @@ async def test_api_connection(request: TestApiRequest):
             normalize_base_url,
         )
         from backend.core.local_presets import resolve_provider
-        # ollama / lmstudio 预设 → openai + 默认地址
+        # ollama / lmstudio 프리셋 → openai + 기본 주소
         requested_provider = request.provider
         cloud = resolve_cloud_preset(request.provider, request.base_url)
         if cloud:
@@ -196,27 +196,27 @@ async def test_api_connection(request: TestApiRequest):
         if custom_base_url == OPENAI_OFFICIAL_BASE_URL:
             custom_base_url = ""
 
-        # 官方服务才做 key 格式校验；自建 OpenAI 兼容服务（Ollama / vLLM 等）常常不需要 key
+        # 공식 서비스에서만 key 형식을 검증한다. 자체 구축한 OpenAI 호환 서비스(Ollama / vLLM 등)는 key가 필요 없는 경우가 많다
         if not custom_base_url:
             if not request.api_key or len(request.api_key.strip()) < 10:
                 return {
                     "success": False,
-                    "error": "API Key为空或过短，请检查输入",
+                    "error": "API Key가 비어 있거나 너무 짧습니다. 입력을 확인하세요",
                     "provider": request.provider,
                 }
             if request.provider in ["dashscope", "openai"] and not request.api_key.startswith("sk-"):
                 return {
                     "success": False,
-                    "error": f"{request.provider} API Key格式可能不正确，通常以'sk-'开头",
+                    "error": f"{request.provider} API Key 형식이 올바르지 않을 수 있습니다. 보통 'sk-'로 시작합니다",
                     "provider": request.provider,
                 }
 
         model_kwargs = {"model_name": request.model} if request.model else {}
 
-        # 根据提供商测试API连接
+        # 제공자에 따라 API 연결 테스트
         if request.provider == "dashscope":
             from backend.core.llm_providers import DashScopeProvider
-            # 国际站地址走兼容模式（#45）；空 = 中国站 native SDK
+            # 해외 사이트 주소는 호환 모드로 처리한다(#45). 비어 있으면 중국 사이트 native SDK
             dashscope_base_url = normalize_base_url(request.base_url) or None
             provider_instance = DashScopeProvider(api_key=request.api_key, base_url=dashscope_base_url, **model_kwargs)
         elif request.provider == "openai":
@@ -229,27 +229,27 @@ async def test_api_connection(request: TestApiRequest):
             from backend.core.llm_providers import SiliconFlowProvider
             provider_instance = SiliconFlowProvider(api_key=request.api_key, **model_kwargs)
         else:
-            raise HTTPException(status_code=400, detail="不支持的API提供商")
+            raise HTTPException(status_code=400, detail="지원하지 않는 API 제공자입니다")
 
-        # 测试连接（放到线程池避免阻塞 asyncio 事件循环和 /health 探针）
+        # 연결 테스트(스레드 풀에서 실행해 asyncio 이벤트 루프와 /health 프로브가 막히지 않게 함)
         from starlette.concurrency import run_in_threadpool
         test_result = await run_in_threadpool(provider_instance.test_connection)
 
         if test_result:
             return {
                 "success": True,
-                "message": "API连接测试成功",
+                "message": "API 연결 테스트 성공",
                 "provider": requested_provider,
             }
-        error_msg = "API连接测试失败"
+        error_msg = "API 연결 테스트에 실패했습니다"
         if request.provider == "dashscope":
-            error_msg += "。请检查API Key是否正确，DashScope API Key通常以'sk-'开头"
+            error_msg += ". API Key가 올바른지 확인하세요. DashScope API Key는 보통 'sk-'로 시작합니다"
         elif request.provider == "openai" and custom_base_url:
-            error_msg += f"。请检查接口地址 {custom_base_url} 是否可达、模型名是否存在，以及该服务是否需要 API Key"
+            error_msg += f". API 주소 {custom_base_url}에 접속할 수 있는지, 모델 이름이 존재하는지, 해당 서비스에 API Key가 필요한지 확인하세요"
         elif request.provider == "openai":
-            error_msg += "。请检查API Key是否正确，OpenAI API Key通常以'sk-'开头"
+            error_msg += ". API Key가 올바른지 확인하세요. OpenAI API Key는 보통 'sk-'로 시작합니다"
         elif request.provider in ("gemini", "siliconflow"):
-            error_msg += "。请检查API Key是否正确"
+            error_msg += ". API Key가 올바른지 확인하세요"
         return {
             "success": False,
             "error": error_msg,
@@ -257,10 +257,10 @@ async def test_api_connection(request: TestApiRequest):
         }
 
     except Exception as e:
-        logger.error("API连接测试异常: %s", sanitize_exception_text(type(e).__name__))
+        logger.error("API 연결 테스트 예외: %s", sanitize_exception_text(type(e).__name__))
         return {
             "success": False,
-            "error": f"API连接测试失败: {e!s}",
+            "error": f"API 연결 테스트에 실패했습니다: {e!s}",
             "provider": request.provider,
         }
 
@@ -293,10 +293,10 @@ async def get_available_models(
     refresh: bool = False,
 ):
     """
-    云端提供商的模型下拉。
+    클라우드 제공자의 모델 드롭다운.
 
-    没密钥时返回内置常用名单；有密钥（请求参数或已保存的 settings）时
-    打服务商 `/models`，把账号此刻能用的型号合并进来。`refresh=1` 跳过缓存。
+    키가 없으면 내장된 자주 쓰는 목록을 반환하고, 키가 있으면(요청 파라미터 또는 저장된 settings)
+    서비스 제공자의 `/models`를 호출해 계정에서 지금 사용할 수 있는 모델을 합친다. `refresh=1`이면 캐시를 건너뛴다.
     """
     try:
         from backend.api.v1 import settings as settings_module
@@ -309,13 +309,22 @@ async def get_available_models(
                 key = _saved_provider_api_key(settings, provider).strip()
             except Exception:  # noqa: BLE001
                 key = ""
+            if key:
+                # 저장된 키는 요청이 준 base_url로 보내지 않는다: GET 한 번으로 키를 외부 주소에 넘길 수 있기 때문.
+                # 저장된 주소와 같을 때만 쓰고, 아니면 제공자 공식/프리셋 주소로 간다.
+                effective = settings_module._effective_llm_settings()
+                saved_url = ""
+                if str(effective.get("provider") or "").strip().lower() == provider.strip().lower():
+                    saved_url = str(effective.get("base_url") or "")
+                if (base_url or "").strip().rstrip("/") != saved_url.strip().rstrip("/"):
+                    base_url = ""
         result = await list_available_models(
             provider=provider,
             api_key=key,
             base_url=base_url,
             refresh=refresh,
         )
-        # 旧调用方只认 {models: {provider: [{name, ...}]}}；新字段并排返回
+        # 기존 호출자는 {models: {provider: [{name, ...}]}} 형식만 인식하므로 새 필드는 나란히 반환한다
         legacy = {
             name: [{"name": model, "display_name": model} for model in models]
             for name, models in result.catalog.items()
@@ -324,11 +333,11 @@ async def get_available_models(
         payload["models_by_provider"] = legacy
         return payload
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"获取模型列表失败: {sanitize_exception_text(e)}")
+        raise HTTPException(status_code=500, detail=f"모델 목록 조회 실패: {sanitize_exception_text(e)}")
 
 
 async def get_local_presets():
-    """本地模型预设（Ollama / LM Studio）：默认地址、默认模型、提示文案。"""
+    """로컬 모델 프리셋(Ollama / LM Studio): 기본 주소, 기본 모델, 안내 문구."""
     from backend.core.local_presets import presets_as_dicts
     return {"presets": presets_as_dicts()}
 
@@ -341,15 +350,15 @@ def get_provider_quality():
 
 async def list_compatible_models(base_url: str = "", provider: str = "openai", api_key: str = ""):
     """
-    列出一个 OpenAI 兼容服务（Ollama / LM Studio / vLLM…）实际提供的模型（GET {base_url}/models）。
-    设置页选本地预设时用它填模型下拉，免得用户手敲 `qwen2.5:7b` 这种名字。
+    OpenAI 호환 서비스(Ollama / LM Studio / vLLM…)가 실제로 제공하는 모델을 나열한다(GET {base_url}/models).
+    설정 페이지에서 로컬 프리셋을 선택할 때 모델 드롭다운을 채우는 데 쓰며, 사용자가 `qwen2.5:7b` 같은 이름을 직접 입력하지 않아도 된다.
     """
     from backend.core.llm_providers import is_local_url, normalize_base_url
     from backend.core.local_presets import resolve_provider
     _provider, resolved_base_url, _preset = resolve_provider(provider, base_url)
     url = normalize_base_url(resolved_base_url)
     if not url:
-        raise HTTPException(status_code=400, detail="缺少 base_url")
+        raise HTTPException(status_code=400, detail="base_url이 없습니다")
     try:
         from starlette.concurrency import run_in_threadpool
 

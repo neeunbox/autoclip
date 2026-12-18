@@ -39,17 +39,17 @@ test('OutputVariantCard wires card dislike button and all 20 locales carry feedb
   assert.match(card, /trigger=\{feedbackMode\}/)
 
   const keys = [
-    '效果不好？点此反馈',
-    '哪里不够理想？（可多选）',
-    '字幕/标题叠字',
-    '封面文字有误',
-    '画面裁切不当',
-    '切片选段不准',
-    '字幕/音画问题',
-    '补充一句具体问题（选填）',
-    '不含视频与字幕内容',
+    '결과가 아쉬운가요? 피드백 보내기',
+    '어떤 점이 아쉬웠나요? (복수 선택 가능)',
+    '자막/제목 겹침',
+    '썸네일 문구 오류',
+    '화면 크롭/구도 어색함',
+    '클립 구간 선택 아쉬움',
+    '자막/음성 싱크 문제',
+    '구체적인 내용을 남겨주세요 (선택)',
+    '영상과 자막 내용은 전송되지 않습니다',
     '提交反馈',
-    '已收到反馈，将用于优化模板与剪辑策略',
+    '피드백이 접수되었습니다. 템플릿과 편집 품질 개선에 반영하겠습니다.',
   ]
   const localesDir = path.join(ROOT, 'src/i18n/locales')
   const files = fs.readdirSync(localesDir).filter(f => f.endsWith('.json'))

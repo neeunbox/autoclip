@@ -174,7 +174,7 @@ Podcast · Shorts · EN<br>
 <tr>
 <td align="center" valign="top" width="50%">
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-tongliya/01.mp4?v=2026-10-01g"><img src="../images/demos/luyu-tongliya-01.jpg" width="360" alt="Tong Liya × Lu Yu"></a><br>
-<strong>佟丽娅 × 鲁豫</strong> · 16:9 · Bilibili · ZH<br>
+<strong>Tong Liya × Lu Yu</strong> · 16:9 · Bilibili · ZH<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-tongliya/01.mp4?v=2026-10-01g">▶ Afspelen 1:41</a> · <a href="https://www.bilibili.com/video/BV1qheu6kEFV/">Bron</a>
 </td>
 <td align="center" valign="top" width="50%">
@@ -198,13 +198,13 @@ Podcast · TikTok · EN<br>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-xiaoqi/02.mp4?v=2026-10-01g"><img src="../images/demos/luyu-xiaoqi-02.jpg" width="180" alt="Xiao Qi × Lu Yu"></a><br>
-<strong>小奇 × 鲁豫</strong><br>
+<strong>Xiao Qi × Lu Yu</strong><br>
 Interview · Douyin · ZH<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-xiaoqi/02.mp4?v=2026-10-01g">▶ Afspelen 0:50</a> · <a href="https://www.bilibili.com/video/BV1ighy6AEPz/">Bron</a>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-guokeyu/01.mp4?v=2026-10-01g"><img src="../images/demos/luyu-guokeyu-01.jpg" width="180" alt="Guo Keyu × Lu Yu"></a><br>
-<strong>郭柯宇 × 鲁豫</strong><br>
+<strong>Guo Keyu × Lu Yu</strong><br>
 Interview · Douyin · ZH<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-guokeyu/01.mp4?v=2026-10-01g">▶ Afspelen 1:11</a> · <a href="https://www.bilibili.com/video/BV1LDYV6HEXR/">Bron</a>
 </td>
@@ -218,7 +218,7 @@ Podcast · TikTok · EN<br>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/tim-luoyonghao/01.mp4?v=2026-10-01g"><img src="../images/demos/tim-luoyonghao-01.jpg" width="180" alt="TIM × Luo Yonghao"></a><br>
-<strong>TIM × 罗永浩</strong><br>
+<strong>TIM × Luo Yonghao</strong><br>
 Interview · Douyin · ZH<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/tim-luoyonghao/01.mp4?v=2026-10-01g">▶ Afspelen 1:05</a> · <a href="https://www.bilibili.com/video/BV1B5xkzPEhx/">Bron</a>
 </td>

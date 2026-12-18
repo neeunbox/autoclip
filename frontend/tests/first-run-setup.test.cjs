@@ -129,17 +129,17 @@ test('first-run does not promote Infistar; the saved preset and other providers 
   assert.equal(infistar.providers.PROVIDERS.infistar.cloud.baseUrl, 'https://infistar.cc/v1')
 
   const other = renderFirstRun()
-  radios(flatten(other.render())).find(node => textOf(node).includes('其他')).props.onClick()
+  radios(flatten(other.render())).find(node => textOf(node).includes('다른 서비스')).props.onClick()
   const chosen = flatten(other.render())
-  assert.match(chosen.filter(n => typeof n === 'string').join(''), /建议先连接 DeepSeek/)
-  const settingsButton = chosen.find(n => n?.type === 'button' && String(n.props?.children).includes('去设置选择其他服务商'))
+  assert.match(chosen.filter(n => typeof n === 'string').join(''), /DeepSeek부터 연결해 보세요/)
+  const settingsButton = chosen.find(n => n?.type === 'button' && String(n.props?.children).includes('설정에서 다른 서비스 선택'))
   assert.ok(settingsButton)
   settingsButton.props.onClick()
   assert.equal(other.navigations[0], '/settings?section=ai&return_import=1')
   assert.equal(other.events.some(e => e.event === 'setup_action' && e.props.action === 'open_settings'), true)
 
   const connect = renderFirstRun()
-  radios(flatten(connect.render())).find(node => textOf(node).includes('其他')).props.onClick()
+  radios(flatten(connect.render())).find(node => textOf(node).includes('다른 서비스')).props.onClick()
   flatten(connect.render()).filter(n => n?.type === 'button').at(-1).props.onClick()
   assert.equal(connect.links.length, 0)
   assert.equal(connect.navigations.length, 0)
@@ -272,11 +272,11 @@ test('mounted first-run keeps a hand-selected provider when a healthy snapshot d
     assert.equal(selected.textContent.includes('APIMart'), true)
     assert.equal(selected.textContent.includes('推荐'), false)
     assert.equal(selected.textContent.includes('赞助'), false)
-    assert.equal(selected.textContent.includes('获取 API Key'), false)
-    assert.match(selected.textContent, /兼容网关/)
-    assert.equal(radios().some(node => node.textContent.includes('其他')), true)
+    assert.equal(selected.textContent.includes('API 키 받기'), false)
+    assert.match(selected.textContent, /호환 게이트웨이/)
+    assert.equal(radios().some(node => node.textContent.includes('다른 서비스')), true)
     assert.match(mounted.host.textContent, /已撤下推荐/)
-    await mounted.act(async () => { button(mounted.host, '下一步').click() })
+    await mounted.act(async () => { button(mounted.host, '다음').click() })
     assert.deepEqual(mounted.links, [])
     assert.deepEqual(mounted.calls, ['apimart'])
     assert.equal(mounted.host.querySelector('[data-fields]').getAttribute('data-fields'), 'apimart')
@@ -306,7 +306,7 @@ test('mounted first-run does not open a stale register link after out_of_service
     assert.equal(selected.textContent.includes('APIMart'), true)
     assert.equal(selected.textContent.includes('推荐'), false)
     assert.equal(selected.textContent.includes('赞助'), false)
-    await mounted.act(async () => { button(mounted.host, '下一步').click() })
+    await mounted.act(async () => { button(mounted.host, '다음').click() })
     assert.deepEqual(mounted.links, [])
     assert.deepEqual(mounted.calls, ['apimart'])
     assert.equal(mounted.store.settings.connections[0].api_key, 'fixture-kept-key')
@@ -318,7 +318,7 @@ test('mounted first-run does not open a stale register link after out_of_service
 test('mounted key step keeps the saved provider after the recommendation is withdrawn', async () => {
   const mounted = await mountFirstRun()
   try {
-    await mounted.act(async () => { button(mounted.host, '通过 APIMart 一键获取').click() })
+    await mounted.act(async () => { button(mounted.host, 'APIMart에서 바로 받기').click() })
     assert.equal(mounted.links[0], mounted.state.promotionRegisterUrl('apimart', 'https://go.apimart.ai/tw-autoclip') || 'https://go.apimart.ai/tw-autoclip')
     assert.equal(mounted.links.length, 1)
     assert.deepEqual(mounted.calls, ['apimart'])
@@ -342,7 +342,7 @@ test('mounted key step keeps the saved provider after the recommendation is with
     assert.equal(mounted.host.querySelector('[data-fields]').getAttribute('data-key'), 'fixture-kept-key')
     assert.equal(mounted.host.querySelector('[data-fields]').getAttribute('data-base'), 'https://api.apimart.ai/v1')
     assert.equal(mounted.store.settings.connections[0].provider, 'apimart')
-    await mounted.act(async () => { button(mounted.host, '返回').click() })
+    await mounted.act(async () => { button(mounted.host, '뒤로').click() })
     const back = [...mounted.host.querySelectorAll('[role="radio"]')]
     const selected = back.find(node => node.getAttribute('aria-checked') === 'true')
     assert.equal(selected.textContent.includes('APIMart'), true)
@@ -364,7 +364,7 @@ test('an unselected withdrawn recommendation leaves the first-run list and can r
   const mounted = await mountFirstRun()
   try {
     const radios = () => [...mounted.host.querySelectorAll('[role="radio"]')]
-    await mounted.act(async () => { radios().find(node => node.textContent.includes('其他')).click() })
+    await mounted.act(async () => { radios().find(node => node.textContent.includes('다른 서비스')).click() })
     await mounted.act(async () => {
       mounted.state.writePromoSnapshot({
         choices: ['other'],
@@ -376,7 +376,7 @@ test('an unselected withdrawn recommendation leaves the first-run list and can r
     })
     assert.equal(radios().some(node => node.textContent.includes('APIMart')), false)
     assert.equal(radios().some(node => node.textContent.includes('推荐')), false)
-    assert.equal(radios().find(node => node.getAttribute('aria-checked') === 'true').textContent.includes('其他'), true)
+    assert.equal(radios().find(node => node.getAttribute('aria-checked') === 'true').textContent.includes('다른 서비스'), true)
     await mounted.act(async () => {
       mounted.state.writePromoSnapshot({
         choices: ['apimart', 'other'],
@@ -390,8 +390,8 @@ test('an unselected withdrawn recommendation leaves the first-run list and can r
     const apimart = restored.find(node => node.textContent.includes('APIMart'))
     assert.ok(apimart)
     assert.match(apimart.textContent, /推荐/)
-    assert.equal(restored.find(node => node.getAttribute('aria-checked') === 'true').textContent.includes('其他'), true)
-    await mounted.act(async () => { button(mounted.host, '连接 DeepSeek').click() })
+    assert.equal(restored.find(node => node.getAttribute('aria-checked') === 'true').textContent.includes('다른 서비스'), true)
+    await mounted.act(async () => { button(mounted.host, 'DeepSeek 연결').click() })
     assert.deepEqual(mounted.calls, ['deepseek'])
     assert.deepEqual(mounted.links, [])
   } finally {
@@ -421,7 +421,7 @@ test('first_run_choices hides settings-only sponsors from the first-run modal wh
     assert.equal(labels.some(text => text.includes('APIMart')), true)
     assert.equal(labels.some(text => text.includes('CometAPI')), false)
     assert.equal(labels.some(text => text.includes('Novita')), false)
-    assert.equal(labels.some(text => text.includes('其他')), true)
+    assert.equal(labels.some(text => text.includes('다른 서비스')), true)
     assert.equal(mounted.state.promotionCurrentlyPromoted('cometapi'), true)
     assert.equal(mounted.state.promotionRegisterUrl('cometapi', ''), 'https://www.cometapi.com/?ref=kris')
   } finally {

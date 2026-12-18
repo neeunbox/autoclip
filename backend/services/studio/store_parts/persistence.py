@@ -111,7 +111,7 @@ def write(project_id, data, *, restore=False):
     checkpoint(project_id)
     root = s.directory(project_id)
     if not root.is_dir():
-        raise FileNotFoundError('项目目录不存在')
+        raise FileNotFoundError('프로젝트 폴더가 없습니다')
     path = root / 'metadata' / 'studio.json'
     path.parent.mkdir(parents=True, exist_ok=True)
     # Preserve content-free execution receipts in the same atomic write as business state.
@@ -331,11 +331,11 @@ def save_draft(project_id, draft, *, create=False):
     def mutate(data):
         existing = next((d for d in data['drafts'] if d['id'] == draft.id), None)
         if create and existing:
-            raise ConflictError('草稿已存在')
+            raise ConflictError('초안이 이미 있습니다')
         if not create and not existing:
-            raise FileNotFoundError('草稿不存在')
+            raise FileNotFoundError("초안을 찾을 수 없습니다")
         if existing and existing['revision'] != draft.revision:
-            raise ConflictError('草稿已在另一窗口修改，请重新加载后再保存')
+            raise ConflictError('초안이 다른 창에서 수정되었습니다. 다시 불러온 뒤 저장해 주세요')
         value = draft.model_dump()
         if 'html_template' not in draft.model_fields_set:
             from backend.services.studio.template_choice import manual_draft_template
@@ -373,9 +373,9 @@ def duplicate_draft(project_id, request):
     def mutate(data):
         parent = next((d for d in data['drafts'] if d['id'] == request.draft.id), None)
         if parent is None:
-            raise FileNotFoundError('来源草稿不存在')
+            raise FileNotFoundError('원본 초안이 없습니다')
         if request.draft.revision > parent['revision']:
-            raise ConflictError('来源版本无效，请重新加载后再试')
+            raise ConflictError('원본 버전이 올바르지 않습니다. 다시 불러온 뒤 시도해 주세요')
         value = request.draft.model_dump()
         if 'html_template' not in request.draft.model_fields_set:
             value['html_template'] = parent.get('html_template')

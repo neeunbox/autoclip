@@ -74,8 +74,8 @@ def test_minimum_sentence_matches_the_short_profile():
     # Every source shorter than its minimum is in the short tier, so the fixed sentence holds.
     assert profile_for(19.9).min_clip_sec == media_precheck.SUBTITLE_MIN_SOURCE_SEC == 10
     assert profile_for(20.084).min_clip_sec == profile_for(19.88).min_clip_sec == 10
-    assert '10 秒' in media_precheck.TOO_SHORT_MESSAGE
-    assert '20 秒' not in media_precheck.TOO_SHORT_MESSAGE
+    assert "10초" in media_precheck.TOO_SHORT_MESSAGE
+    assert "20초" not in media_precheck.TOO_SHORT_MESSAGE
     assert media_precheck.too_short(9.5) and not media_precheck.too_short(10.0)
     assert not media_precheck.too_short(19.88) and not media_precheck.too_short(20.084)
     assert not media_precheck.too_short(None) and not media_precheck.too_short(0)
@@ -124,7 +124,7 @@ def test_silent_source_without_visual_route_is_blocked_before_screening(tmp_path
         with pytest.raises(PipelineFailure) as caught:
             planning.recommend(video, ImportOptions(auto_start=True, goal=goal))
         assert caught.value.code == 'source_no_audio', (mode, ready, goal)
-        assert '设置 → 默认模型 → 语音转字幕' not in caught.value.user_message()
+        assert "설정 → 기본 모델 → 음성을 자막으로" not in caught.value.user_message()
 
 
 def test_silent_source_with_srt_keeps_the_subtitle_route(tmp_path, monkeypatch):
@@ -153,7 +153,7 @@ def test_silent_source_goes_visual_when_screening_picks_a_visual_goal(tmp_path, 
     monkeypatch.setattr(intelligence, 'vision_call', vision_call)
     plan = planning.recommend(video, ImportOptions(auto_start=True))
     assert plan['recommended_analysis'] == 'visual' and 'content' not in plan['suggested_goals']
-    assert '没有音轨' in prompts[0]
+    assert '오디오 트랙이 없어' in prompts[0]
     # Screening still chose the subtitle route: fail with the after-screening sentence.
     answer['goal'] = 'content'
     with pytest.raises(PipelineFailure) as caught:
@@ -254,14 +254,14 @@ def test_transcription_refuses_a_silent_video_before_any_provider(tmp_path, monk
     assert str(caught.value) == media_precheck.NO_AUDIO_MESSAGE
     failure = failure_from_speech_error(str(caught.value))
     assert failure.code == 'source_no_audio' and failure.hint == ''
-    assert '设置 → 默认模型 → 语音转字幕' not in failure.user_message()
+    assert "설정 → 기본 모델 → 음성을 자막으로" not in failure.user_message()
 
 
 def test_whisper_failure_text_never_names_the_exception():
     from backend.utils.speech_recognizer import describe_whisper_failure
     message = describe_whisper_failure(IndexError('tuple index out of range'))
     assert 'IndexError' not in message and 'tuple index' not in message
-    assert '本地 Whisper 生成字幕失败。' in message
+    assert "로컬 Whisper가 자막을 생성하지 못했습니다." in message
 
 
 # --------------------------------------------------------------- sentry ---

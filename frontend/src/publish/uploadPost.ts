@@ -1,4 +1,4 @@
-/** 海外发布（Upload-Post）的纯逻辑。与后端 pick_preset / 私密字段约定保持一致。 */
+/** 해외 게시(Upload-Post)의 순수 로직. 백엔드 pick_preset / 비공개 필드 규약과 일치시킴. */
 
 export const VERTICAL_PLATFORMS = ['tiktok', 'instagram', 'youtube', 'facebook', 'threads', 'pinterest'] as const
 
@@ -18,7 +18,7 @@ export const PLATFORM_LABEL: Record<string, string> = {
   google_business: 'Google Business',
   mastodon: 'Mastodon',
   wordpress: 'WordPress',
-  bilibili: 'B站',
+  bilibili: 'Bilibili',
 }
 
 export type PublishVisibility = 'private' | 'public'
@@ -27,14 +27,14 @@ export function platformLabel(platform: string): string {
   return PLATFORM_LABEL[platform] || platform
 }
 
-/** 没指定预设时的规则：有竖屏平台就用 9:16 shorts，否则原画。命令行未写 --preset 时用这个。 */
+/** 프리셋을 지정하지 않았을 때의 규칙: 세로형 플랫폼이 있으면 9:16 shorts, 없으면 원본 화면. 명령줄에 --preset이 없을 때 이것을 사용. */
 export function pickPreset(platforms: string[]): 'shorts' | 'original' {
   return platforms.some((p) => (VERTICAL_PLATFORMS as readonly string[]).includes(p)) ? 'shorts' : 'original'
 }
 
 /**
- * 发布页的成片规格跟着要发的账号。
- * 竖屏用 9:16 且不截断（douyin）；只发 B 站时用横屏；只有横屏海外账号时按原画。
+  * 게시 페이지의 완성본 규격은 게시할 계정을 따름.
+  * 세로형은 9:16이며 잘라내지 않음(douyin). B站에만 게시할 때는 가로형, 가로형 해외 계정만 있으면 원본 화면.
  */
 export function renderPreset(platforms: string[]): 'douyin' | 'bilibili' | 'original' {
   if (!platforms.length) return 'douyin'
@@ -43,14 +43,14 @@ export function renderPreset(platforms: string[]): 'douyin' | 'bilibili' | 'orig
   return 'original'
 }
 
-/** 发布页上能勾的目的地：Upload-Post 已连接的，再加上已配置的 B 站。 */
+/** 게시 페이지에서 체크할 수 있는 목적지: Upload-Post에 연결된 것에, 설정된 B站를 더함. */
 export function publishDestinations(connected: string[], bilibili: boolean): string[] {
   const list = connected.filter((p) => p !== 'bilibili')
   if (bilibili) list.push('bilibili')
   return list
 }
 
-/** 默认勾选已连接的竖屏平台；一个都没有时勾选全部已连接平台。 */
+/** 연결된 세로형 플랫폼을 기본 체크하고, 하나도 없으면 연결된 플랫폼 전체를 체크. */
 export function defaultPlatforms(connected: string[]): string[] {
   const vertical = connected.filter((p) => (VERTICAL_PLATFORMS as readonly string[]).includes(p))
   return vertical.length ? vertical : connected.slice()
@@ -58,14 +58,14 @@ export function defaultPlatforms(connected: string[]): string[] {
 
 export const PRIVATE_CAPABLE_PLATFORMS = new Set(['youtube', 'tiktok', 'bilibili'])
 
-/** 返回在「仅自己」模式下不支持私密发布的平台列表（Fail-Closed 白名单校验）。 */
+/** 「나만 보기」 모드에서 비공개 게시를 지원하지 않는 플랫폼 목록을 반환(Fail-Closed 화이트리스트 검증). */
 export function unsupportedPrivatePlatforms(platforms: string[]): string[] {
   return platforms.filter((p) => !PRIVATE_CAPABLE_PLATFORMS.has(p))
 }
 
 /**
- * 「仅自己」只带文档里约定的字段：TikTok privacy_level=SELF_ONLY，YouTube privacyStatus=private。
- * 公开不附加字段，避免把无关平台的私密参数一并送出去。
+  * 「나만 보기」는 문서에서 약속한 필드만 포함: TikTok privacy_level=SELF_ONLY, YouTube privacyStatus=private.
+  * 공개는 필드를 덧붙이지 않아, 관련 없는 플랫폼에 비공개 파라미터가 함께 나가지 않게 함.
  */
 export function privateExtra(platforms: string[], visibility: PublishVisibility): Record<string, string> {
   if (visibility !== 'private') return {}
@@ -79,7 +79,7 @@ export type ScheduleResult =
   | { ok: true; scheduled_date?: string; timezone?: string }
   | { ok: false; reason: 'empty' | 'past' }
 
-/** 现在发不带时间。定时要求本地时间晚于现在，秒数补成 ISO，时区交给调用方。 */
+/** 지금 게시는 시간을 붙이지 않음. 예약은 로컬 시간이 현재보다 늦어야 하므로 초를 ISO로 채우고, 시간대는 호출자에게 맡김. */
 export function buildSchedule(when: 'now' | 'later', localValue: string, timeZone: string, nowMs: number): ScheduleResult {
   if (when === 'now') return { ok: true }
   const value = localValue.trim()
@@ -94,12 +94,12 @@ export function buildSchedule(when: 'now' | 'later', localValue: string, timeZon
 }
 
 export function recordStatusKey(status: string | undefined): string {
-  if (status === 'scheduled') return '已排期'
-  if (status === 'cancelled') return '已取消'
+  if (status === 'scheduled') return '예약됨'
+  if (status === 'cancelled') return '취소됨'
   if (status === 'partial' || status === 'partial_failed') return 'publish.calendar.status_partial'
-  if (status === 'failed' || status === 'not_found') return '发布失败'
-  if (status === 'completed') return '已发出'
-  return '处理中'
+  if (status === 'failed' || status === 'not_found') return '게시에 실패했습니다'
+  if (status === 'completed') return '게시됨'
+  return '처리 중'
 }
 
 const WEEK_OFFSETS = [0, 2, 4]
@@ -145,7 +145,7 @@ export function recordInstant(record: { scheduled_date?: string | null; submitte
   return Number.isNaN(date.getTime()) ? null : date
 }
 
-/** 周一开头的六周格子。month 从 0 起。 */
+/** 월요일로 시작하는 6주 격자. month는 0부터 시작. */
 export function monthCells(year: number, month: number): { date: Date; inMonth: boolean }[] {
   const first = new Date(year, month, 1)
   const offset = (first.getDay() + 6) % 7
@@ -174,7 +174,7 @@ function slotsFromMonday(monday: Date): Date[] {
   })
 }
 
-/** 这一周还没到的周一、三、五 09:00。都过了就用下一周。 */
+/** 이번 주에 아직 오지 않은 월·수·금 09:00. 모두 지났으면 다음 주를 사용. */
 export function upcomingWeekSlots(now: Date): Date[] {
   const monday = mondayOf(now)
   const current = slotsFromMonday(monday).filter((slot) => slot.getTime() > now.getTime())
@@ -192,13 +192,13 @@ function sameMinute(left: Date, right: Date): boolean {
     && left.getMinutes() === right.getMinutes()
 }
 
-/** 还没发出、也没在排期里的切片。失败和已取消的可以再排。 */
+/** 아직 게시되지 않았고 일정에도 없는 클립. 실패·취소된 것은 다시 예약 가능. */
 export function remainingClips(clips: WeekClip[], records: WeekRecord[]): WeekClip[] {
   const busyIds = new Set(records.filter((record) => BUSY_RECORD.has(record.status || '') && record.clip_id).map((record) => record.clip_id as string))
   return clips.filter((clip) => clip.id && !busyIds.has(clip.id))
 }
 
-/** 月历默认停在下一条未来排期所在的月份；没有就停在今天。month 从 0 起。 */
+/** 월간 달력은 기본적으로 다음 미래 일정이 있는 달에 머무르고, 없으면 오늘에 머무름. month는 0부터 시작. */
 export function focusMonth(records: WeekRecord[], now: Date): { year: number; month: number } {
   const upcoming = records
     .filter((record) => record.status === 'scheduled')
@@ -209,7 +209,7 @@ export function focusMonth(records: WeekRecord[], now: Date): { year: number; mo
   return { year: focus.getFullYear(), month: focus.getMonth() }
 }
 
-/** 高分优先。已经发过或排过的切片不再占用空档；撞上已有排期的时间留空给那条记录。 */
+/** 고득점 우선. 이미 게시했거나 예약한 클립은 빈 시간대를 차지하지 않으며, 기존 일정과 겹치는 시간은 그 기록에 비워 둠. */
 export function planWeek(clips: WeekClip[], records: WeekRecord[], now: Date): WeekSlotPlan[] {
   const ranked = remainingClips(clips, records)
     .sort((a, b) => (b.score || 0) - (a.score || 0) || a.title.localeCompare(b.title))

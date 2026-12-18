@@ -112,11 +112,11 @@ def test_vad_failure_is_classified_without_treating_encode_as_vad():
 def test_install_error_is_not_reported_as_not_installed(monkeypatch):
     """设置页靠 status=error 显示「重试安装」。轮询不能把它盖成 not_installed。"""
     monkeypatch.setattr(whisper_runtime, "is_installed", lambda: False)
-    whisper_runtime._set_state(status="error", progress=12, message="安装失败（pip 退出码 1）", log_tail="boom")
+    whisper_runtime._set_state(status="error", progress=12, message="설치 실패(pip 종료 코드 1)", log_tail="boom")
     try:
         status = whisper_runtime.get_status()
         assert status["status"] == "error"
-        assert "退出码" in status["message"]
+        assert "종료 코드" in status["message"]
     finally:
         whisper_runtime._set_state(status="unknown", progress=0, message="", log_tail="")
 
@@ -124,7 +124,7 @@ def test_install_error_is_not_reported_as_not_installed(monkeypatch):
 @pytest.mark.own_whisper_status  # simulates its own Whisper runtime / model state (#165)
 def test_installed_runtime_still_reports_installed_after_a_previous_error(monkeypatch):
     monkeypatch.setattr(whisper_runtime, "is_installed", lambda: True)
-    whisper_runtime._set_state(status="error", progress=12, message="安装失败", log_tail="")
+    whisper_runtime._set_state(status="error", progress=12, message="설치 실패", log_tail="")
     try:
         assert whisper_runtime.get_status()["status"] == "installed"
     finally:
@@ -136,11 +136,11 @@ def test_install_error_is_remembered_after_the_process_forgets(tmp_path, monkeyp
     monkeypatch.setattr(whisper_runtime, "_data_dir", lambda: tmp_path)
     monkeypatch.setattr(whisper_runtime, "is_installed", lambda: False)
     whisper_runtime._set_state(status="unknown", progress=0, message="", log_tail="")
-    whisper_runtime._write_install_error("安装失败（pip 退出码 1）")
+    whisper_runtime._write_install_error("설치 실패(pip 종료 코드 1)")
     try:
         status = whisper_runtime.get_status()
         assert status["status"] == "error"
-        assert "退出码" in status["message"]
+        assert "종료 코드" in status["message"]
     finally:
         whisper_runtime._clear_install_error()
         whisper_runtime._set_state(status="unknown", progress=0, message="", log_tail="")
@@ -153,7 +153,7 @@ def test_missing_runtime_points_at_transcription_settings(tmp_path, monkeypatch)
     video.write_bytes(b"x")
     with pytest.raises(SpeechRecognitionError) as exc:
         recognizer._generate_subtitle_whisper_local(video, tmp_path / "clip.srt", SpeechRecognitionConfig())
-    assert "设置 → 默认模型 → 语音转字幕" in str(exc.value)
+    assert "설정 → 기본 모델 → 음성을 자막으로" in str(exc.value)
     assert "语音识别" not in str(exc.value)
     assert ".srt" in str(exc.value)
 
@@ -162,18 +162,18 @@ def test_failure_text_has_no_local_path():
     message = describe_whisper_failure(RuntimeError(r"failed to open C:\Users\secret\clip.mp4"))
     assert "secret" not in message
     assert "clip.mp4" not in message
-    assert "设置 → 默认模型 → 语音转字幕" in message
+    assert "설정 → 기본 모델 → 음성을 자막으로" in message
 
 
 @pytest.mark.parametrize("error,expected", [
-    (ImportError(r"DLL load failed C:\Users\secret\runtime.pyd"), "依赖加载失败"),
-    (MemoryError("allocation failed"), "内存不足"),
-    (RuntimeError("Unable to open model.bin"), "模型文件缺失或不完整"),
-    (ConnectionError("https://huggingface.co/model.bin?token=secret"), "下载连接失败"),
-    (PermissionError(r"C:\Users\secret\model.bin"), "访问权限"),
-    (ValueError("File does not have any audio stream"), "音轨"),
-    (RuntimeError("unknown error secret"), "本地 Whisper 生成字幕失败。"),
-    (IndexError("tuple index out of range"), "本地 Whisper 生成字幕失败。"),
+    (ImportError(r"DLL load failed C:\Users\secret\runtime.pyd"), "의존성을 불러오지 못했습니다"),
+    (MemoryError("allocation failed"), "메모리가 부족"),
+    (RuntimeError("Unable to open model.bin"), "모델 파일이 없거나 불완전"),
+    (ConnectionError("https://huggingface.co/model.bin?token=secret"), "다운로드 연결에 실패"),
+    (PermissionError(r"C:\Users\secret\model.bin"), "접근 권한"),
+    (ValueError("File does not have any audio stream"), "오디오 트랙"),
+    (RuntimeError("unknown error secret"), "로컬 Whisper가 자막을 생성하지 못했습니다."),
+    (IndexError("tuple index out of range"), "로컬 Whisper가 자막을 생성하지 못했습니다."),
 ])
 def test_whisper_failure_has_actionable_category_without_raw_details(error, expected):
     message = describe_whisper_failure(error)
@@ -252,8 +252,8 @@ def test_failed_model_download_is_a_readable_settings_error(tmp_path, monkeypatc
     video.write_bytes(b"video")
     with pytest.raises(SpeechRecognitionError) as caught:
         _recognizer()._generate_subtitle_whisper_local(video, tmp_path / "clip.srt", SpeechRecognitionConfig())
-    assert "设置 → 默认模型 → 语音转字幕" in str(caught.value)
-    assert "未安装" not in str(caught.value)
+    assert "설정 → 기본 모델 → 음성을 자막으로" in str(caught.value)
+    assert "설치되지 않았" not in str(caught.value)
 
 
 def _recognizer():
@@ -306,7 +306,7 @@ def test_cpu_encode_error_becomes_readable_and_is_not_logged_with_traceback(tmp_
             _recognizer()._generate_subtitle_whisper_local(video, output, SpeechRecognitionConfig())
 
     assert calls == [("cpu", "int8")]
-    assert "显卡" in str(exc.value)
+    assert "GPU" in str(exc.value)
     assert not output.exists()
     assert all(record.exc_info in (None, (None, None, None)) for record in caplog.records)
 
@@ -344,7 +344,7 @@ def test_vad_fail_retries_without_filter_and_still_writes_srt(tmp_path, monkeypa
 def test_generate_subtitle_accepts_import_keyword_arguments(tmp_path):
     """导入任务会传入时间戳、超时和密钥。这些参数不能在进到 Whisper 之前变成 TypeError。"""
     missing = tmp_path / "missing.mp4"
-    with pytest.raises(SpeechRecognitionError, match="视频文件不存在"):
+    with pytest.raises(SpeechRecognitionError, match="동영상 파일이 존재하지 않습니다"):
         generate_subtitle_for_video(
             missing,
             language="auto",
@@ -355,7 +355,7 @@ def test_generate_subtitle_accepts_import_keyword_arguments(tmp_path):
             enable_speaker_diarization=False,
             timeout=1800,
         )
-    with pytest.raises(SpeechRecognitionError, match="视频文件不存在"):
+    with pytest.raises(SpeechRecognitionError, match="동영상 파일이 존재하지 않습니다"):
         generate_subtitle_for_video(
             missing,
             method="openai_api",
@@ -385,7 +385,7 @@ def test_blank_segments_are_not_written_as_success(tmp_path, monkeypatch):
     video.write_bytes(b"video")
     output = tmp_path / "clip.srt"
 
-    with pytest.raises(SpeechRecognitionError, match="未识别出任何语音"):
+    with pytest.raises(SpeechRecognitionError, match="음성을 인식하지 못했"):
         _recognizer()._generate_subtitle_whisper_local(video, output, SpeechRecognitionConfig())
 
     assert not output.exists()

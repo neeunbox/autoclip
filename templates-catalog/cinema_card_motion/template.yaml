@@ -1,7 +1,7 @@
 id: cinema_card_motion
 version: 2
 motion_runtime: gsap
-name: { zh: "流光卡片", en: "Motion Card" }
+name: { zh: "流光卡片", en: "Motion Card", locales: {ko: "모션 카드"}}
 fit:
   formats: {vlog: 1.0, sit_down_interview: 1.0, podcast_studio: 0.95, keynote_stage: 0.9}
   needs_face: false
@@ -39,7 +39,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: "GSAP 时间轴引擎驱动：暗色磨砂卡片滑入 + 底部流光进度线 + 柔焦字幕浮现", en: "GSAP paused-timeline motion: frosted dark glass header card with animated accent sweep and soft-focus captions"}
+  desc: {zh: "GSAP 时间轴引擎驱动：暗色磨砂卡片滑入 + 底部流光进度线 + 柔焦字幕浮现", en: "GSAP paused-timeline motion: frosted dark glass header card with animated accent sweep and soft-focus captions", locales: {ko: "GSAP 타임라인 엔진 구동: 어두운 반투명 유리 카드가 미끄러져 들어오고 + 하단에 빛이 흐르는 진행선 + 소프트 포커스 자막이 떠오릅니다"}}
   tags: [gsap, editorial, glass, card, animated]
   category: general
   order: 67
@@ -51,10 +51,10 @@ variables:
   - key: accent_color
     kind: color
     default: "#34D399"
-    label: {zh: "主色", en: "Accent"}
+    label: {zh: "主色", en: "Accent", locales: {ko: "강조색"}}
   - key: font_scale
     kind: select
     default: "M"
     options: ["S", "M", "L"]
-    label: {zh: "字号", en: "Size"}
+    label: {zh: "字号", en: "Size", locales: {ko: "글자 크기"}}
 qa: {}

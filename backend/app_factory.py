@@ -1,6 +1,6 @@
 """
-统一的后端应用工厂函数
-支持 web 和 desktop 两种模式
+통합 백엔드 애플리케이션 팩토리 함수
+web과 desktop 두 가지 모드를 지원
 """
 import logging
 import os
@@ -33,12 +33,12 @@ WEB_DIST_DIR = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 
 def create_app(mode: str = "web") -> FastAPI:
     """
-    创建 FastAPI 应用实例
+    FastAPI 애플리케이션 인스턴스 생성
     
     Args:
-        mode: 运行模式，支持 "web" 或 "desktop"
+        mode: 실행 모드, "web" 또는 "desktop" 지원
     """
-    # 设置模式环境变量
+    # 모드 환경 변수 설정
     os.environ["AUTOCLIP_MODE"] = mode
 
     if mode == "desktop":
@@ -49,9 +49,9 @@ def create_app(mode: str = "web") -> FastAPI:
         from backend.core.sentry_setup import init_sentry
         init_sentry(mode)
     except Exception as e:  # noqa: BLE001
-        logger.warning(f"Sentry 初始化失败（忽略）: {e}")
+        logger.warning(f"Sentry 초기화 실패(무시): {e}")
     
-    # 配置日志
+    # 로그 설정
     logging_config = get_logging_config()
     logging.basicConfig(
         level=getattr(logging, logging_config["level"]),
@@ -64,16 +64,16 @@ def create_app(mode: str = "web") -> FastAPI:
     from backend.core.log_redaction import install_log_redaction
     install_log_redaction()
     
-    # 创建 FastAPI 应用
+    # FastAPI 애플리케이션 생성
     app = FastAPI(
         title="AutoClip API",
-        description="AI视频切片处理API",
+        description="AI 영상 클립 처리 API",
         version=__version__,
         docs_url="/docs",
         redoc_url="/redoc"
     )
     
-    # 设置应用状态
+    # 애플리케이션 상태 설정
     app.state.mode = mode
     if mode == "desktop":
         from backend.api.v1.replay_channels import router as replay_router
@@ -83,8 +83,8 @@ def create_app(mode: str = "web") -> FastAPI:
         app.state.obs = Monitor()
         app.include_router(obs_router, prefix="/api/v1/obs")
     
-    # 来源守卫在内、CORS 在外：预检由 CORS 应答，其他网页的写请求由守卫拦下。
-    # 以前是 allow_origins=["*"] + allow_credentials，任意网页都能读设置里的 API Key。
+    # Origin 가드는 안쪽, CORS는 바깥쪽에 둔다. 사전 요청(preflight)은 CORS가 응답하고, 다른 웹 페이지의 쓰기 요청은 가드가 차단한다.
+    # 예전에는 allow_origins=["*"] + allow_credentials였기 때문에 어떤 웹 페이지든 설정에 있는 API Key를 읽을 수 있었다.
     from backend.core.api_auth import ApiTokenAuthMiddleware
 
     origins = allowed_origins()
@@ -98,39 +98,39 @@ def create_app(mode: str = "web") -> FastAPI:
         allow_headers=["*"],
     )
     
-    # 注册全局异常处理器（RequestValidationError / HTTPException 必须单独挂上，
-    # 否则 FastAPI 默认 handler 会把 detail[].input 里的 api_key 原样回给客户端）
+    # 전역 예외 핸들러 등록(RequestValidationError / HTTPException은 따로 연결해야 한다.
+    # 그렇지 않으면 FastAPI 기본 handler가 detail[].input 안의 api_key를 그대로 클라이언트에 돌려준다)
     app.add_exception_handler(RequestValidationError, validation_exception_handler)
     app.add_exception_handler(HTTPException, http_exception_handler_safe)
     app.add_exception_handler(Exception, global_exception_handler)
     
-    # 启动事件
+    # 시작 이벤트
     @app.on_event("startup")
     async def startup_event():
-        logger.info(f"启动 AutoClip API 服务 (模式: {mode})...")
+        logger.info(f"AutoClip API 서비스 시작 (모드: {mode})...")
         from backend.core.settings_auth import warn_if_non_loopback_without_token
         warn_if_non_loopback_without_token()
         try:
             from backend.core.secret_store import migrate_plaintext_secrets_on_startup
             migrate_plaintext_secrets_on_startup()
         except Exception:  # noqa: BLE001
-            logger.warning("启动期 API Key 加密迁移跳过")
+            logger.warning("시작 시 API Key 암호화 마이그레이션 건너뜀")
         
-        # 确保数据库表已创建
+        # 데이터베이스 테이블이 생성되었는지 확인
         Base.metadata.create_all(bind=engine)
-        logger.info("数据库表创建完成")
+        logger.info("데이터베이스 테이블 생성 완료")
         try:
             from backend.services.publish_runner import get_publish_runner
             get_publish_runner().reconcile_interrupted_jobs()
         except Exception:  # noqa: BLE001
-            logger.warning("发布任务启动恢复跳过")
+            logger.warning("게시 작업 시작 시 복구 건너뜀")
         try:
             from backend.core.project_enum_migration import normalize_legacy_project_enums
             changed = normalize_legacy_project_enums(engine)
             if changed:
-                logger.info("已将 %s 条项目记录中的旧枚举值改写为当前版本可识别的值", changed)
+                logger.info("프로젝트 기록 %s건의 이전 열거형 값을 현재 버전에서 인식할 수 있는 값으로 고쳤습니다", changed)
         except Exception:
-            logger.exception("清洗项目枚举旧值失败，列表读取会使用降级值")
+            logger.exception("프로젝트 열거형 이전 값 정리 실패, 목록 조회 시 대체 값을 사용합니다")
         queue_reconciled = False
         try:
             # Read the dead instance's shutdown marker before project recovery
@@ -139,59 +139,59 @@ def create_app(mode: str = "web") -> FastAPI:
             import_queue.reconcile_startup()
             queue_reconciled = True
         except Exception:
-            logger.exception("持久批量导入队列恢复失败；队列文件已保留")
+            logger.exception("영구 일괄 가져오기 대기열 복구 실패, 대기열 파일은 유지되었습니다")
         recovered_projects: list[str] = []
         try:
-            # 上次进程被结束时还在跑的 Studio 任务不会再继续：标为失败并写明原因（RC156 #13）
+            # 이전 프로세스가 종료될 때 실행 중이던 Studio 작업은 더 이상 이어지지 않는다. 실패로 표시하고 원인을 기록한다(RC156 #13)
             from backend.services.studio.restart_recovery import reconcile_interrupted_projects
             recovered_projects = reconcile_interrupted_projects()
         except Exception:
-            logger.exception("Studio 重启恢复失败，打开项目时会再次尝试")
+            logger.exception("Studio 재시작 복구 실패, 프로젝트를 열 때 다시 시도합니다")
         try:
             from backend.services.studio.terminal_outbox import replay_unsent
             replay_unsent()
         except Exception:
-            logger.exception("未发出的终态事件补发失败")
+            logger.exception("미전송 종료 상태 이벤트 재전송 실패")
         try:
-            # 只清 projects 根下、库里没有对应行的残留目录；库读失败则什么都不删（RC156 PR4）
+            # projects 루트 아래에서 DB에 해당 행이 없는 잔여 디렉터리만 정리한다. DB 읽기에 실패하면 아무것도 삭제하지 않는다(RC156 PR4)
             from backend.services.project_orphan_cleanup import cleanup_orphan_project_directories
             cleanup_orphan_project_directories()
         except Exception:
-            logger.exception("清理无数据库行的残留项目目录失败")
+            logger.exception("DB 행이 없는 잔여 프로젝트 디렉터리 정리 실패")
         try:
             from backend.services import video_encoder
             video_encoder.warm_up_encoder_probe()
         except Exception:
-            logger.debug("跳过硬件编码器后台预探测", exc_info=True)
+            logger.debug("하드웨어 인코더 백그라운드 사전 탐색 건너뜀", exc_info=True)
         
-        # 加载 API 密钥到环境变量
+        # API 키를 환경 변수로 로드
         api_key = get_api_key()
         if api_key:
             os.environ["DASHSCOPE_API_KEY"] = api_key
-            logger.info("API 密钥已加载到环境变量")
+            logger.info("API 키를 환경 변수에 로드했습니다")
         else:
-            logger.warning("未找到 API 密钥配置")
+            logger.warning("API 키 설정을 찾을 수 없습니다")
         
-        # 单内核持久队列与中断任务自动恢复（Desktop 与 Web/Docker 统一启用）
+        # 단일 코어 영구 대기열 및 중단된 작업 자동 복구(Desktop과 Web/Docker 모두 동일하게 활성화)
         if queue_reconciled:
             try:
                 from backend.services.studio import import_queue
                 import_queue.start_background()
             except Exception:
-                logger.exception("持久批量导入队列调度启动失败；队列文件已保留")
+                logger.exception("영구 일괄 가져오기 대기열 스케줄러 시작 실패, 대기열 파일은 유지되었습니다")
         if recovered_projects:
             try:
                 from backend.services.studio.restart_recovery import auto_resume_in_background
                 auto_resume_in_background(recovered_projects)
             except Exception:
-                logger.exception("Studio 中断任务自动续跑失败，用户可在界面手动重试")
+                logger.exception("Studio 중단 작업 자동 재개 실패, 사용자가 화면에서 직접 재시도할 수 있습니다")
         try:
             from backend.pipeline.runner import reconcile_startup_tasks
             reconcile_startup_tasks()
         except Exception:
-            logger.exception("单内核遗留流水线任务恢复失败")
+            logger.exception("단일 코어 잔여 파이프라인 작업 복구 실패")
 
-        # 桌面专属设备与诊断初始化
+        # 데스크톱 전용 장치 및 진단 초기화
         if mode == "desktop":
             import asyncio
             from backend.services.diagnostics import queue, upload
@@ -199,39 +199,39 @@ def create_app(mode: str = "web") -> FastAPI:
             try:
                 queue.clean_unclaimed_excerpts()
             except (OSError, ValueError):
-                logger.warning("无法核对旧诊断片段，已保留本地文件")
+                logger.warning("이전 진단 조각을 확인할 수 없어 로컬 파일은 유지했습니다")
             if any(row.get("status") in queue.OPEN or row.get("status") == "delete_pending"
                    for row in queue.list_items()):
                 upload.wake()
             app.state.replay_validation = asyncio.create_task(maintain_twitch())
             app.state.obs.start()
-            logger.info("桌面模式：使用本地队列和 SQLite")
+            logger.info("데스크톱 모드: 로컬 대기열과 SQLite 사용")
         else:
-            logger.info("Web/Docker 单内核模式：使用本地 SQLite 持久队列与有界线程池")
+            logger.info("Web/Docker 단일 코어 모드: 로컬 SQLite 영구 대기열과 제한된 스레드 풀 사용")
         
-        logger.info("WebSocket 网关服务已禁用，使用新的简化进度系统")
+        logger.info("WebSocket 게이트웨이 서비스가 비활성화되었으며 새로운 간소화 진행률 시스템을 사용합니다")
     
-    # 关闭事件
+    # 종료 이벤트
     @app.on_event("shutdown")
     async def shutdown_event():
-        logger.info("正在关闭 AutoClip API 服务...")
+        logger.info("AutoClip API 서비스를 종료하는 중...")
         try:
             if mode != "desktop":
                 try:
                     from backend.services.studio import shutdown_marker
                     shutdown_marker.mark("user_quit")
                 except Exception:
-                    logger.warning("记录 Web/Docker 优雅停机标记失败", exc_info=True)
+                    logger.warning("Web/Docker 정상 종료 표시 기록 실패", exc_info=True)
             try:
                 from backend.services.studio import import_queue
                 import_queue.stop_background()
             except Exception:
-                logger.warning("停止持久批量导入队列失败", exc_info=True)
+                logger.warning("영구 일괄 가져오기 대기열 중지 실패", exc_info=True)
             try:
                 from backend.pipeline.runner import shutdown_pipeline_runner
                 shutdown_pipeline_runner(timeout=2.0)
             except Exception:
-                logger.warning("停止单内核流水线执行器失败", exc_info=True)
+                logger.warning("단일 코어 파이프라인 실행기 중지 실패", exc_info=True)
             if mode == "desktop":
                 import asyncio
                 from backend.services import replay_channels
@@ -247,67 +247,67 @@ def create_app(mode: str = "web") -> FastAPI:
         finally:
             from backend.services import child_guard
             child_guard.kill_all()
-            logger.info("WebSocket 网关服务已禁用")
+            logger.info("WebSocket 게이트웨이 서비스가 비활성화되었습니다")
     
-    # 注册路由
+    # 라우트 등록
     app.include_router(health_router, prefix="/api/health", tags=["health"])
     app.include_router(api_router, prefix="/api/v1")
     # local-only shutdown intent from the desktop shell (token-guarded).
     from backend.api.internal import router as internal_router
     app.include_router(internal_router, tags=["internal"])
     
-    # 添加 video-categories 路由（统一到 api_router 中）
+    # video-categories 라우트 추가(api_router에 통합)
     @app.get("/api/v1/video-categories")
     async def get_video_categories():
-        """获取视频分类配置."""
+        """영상 분류 설정을 가져옵니다."""
         return {
             "categories": [
                 {
                     "value": "default",
                     "name": "默认",
-                    "description": "通用视频内容处理",
+                    "description": "일반 영상 콘텐츠 처리",
                     "icon": "🎬",
                     "color": "#4facfe"
                 },
                 {
                     "value": "knowledge",
                     "name": "知识科普",
-                    "description": "科学、技术、历史、文化等知识类内容",
+                    "description": "과학, 기술, 역사, 문화 등 지식 콘텐츠",
                     "icon": "📚",
                     "color": "#52c41a"
                 },
                 {
                     "value": "entertainment",
                     "name": "娱乐",
-                    "description": "游戏、音乐、电影等娱乐内容",
+                    "description": "게임, 음악, 영화 등 엔터테인먼트 콘텐츠",
                     "icon": "🎮",
                     "color": "#722ed1"
                 },
                 {
                     "value": "business",
                     "name": "商业",
-                    "description": "商业、创业、投资等商业内容",
+                    "description": "비즈니스, 창업, 투자 등 비즈니스 콘텐츠",
                     "icon": "💼",
                     "color": "#fa8c16"
                 },
                 {
                     "value": "experience",
                     "name": "经验分享",
-                    "description": "个人经历、生活感悟等经验内容",
+                    "description": "개인 경험, 삶의 깨달음 등 경험 콘텐츠",
                     "icon": "🌟",
                     "color": "#eb2f96"
                 },
                 {
                     "value": "opinion",
                     "name": "观点评论",
-                    "description": "时事评论、观点分析等评论内容",
+                    "description": "시사 논평, 의견 분석 등 논평 콘텐츠",
                     "icon": "💭",
                     "color": "#13c2c2"
                 },
                 {
                     "value": "speech",
                     "name": "演讲",
-                    "description": "公开演讲、讲座等演讲内容",
+                    "description": "공개 강연, 강좌 등 강연 콘텐츠",
                     "icon": "🎤",
                     "color": "#f5222d"
                 }
@@ -315,7 +315,7 @@ def create_app(mode: str = "web") -> FastAPI:
             "default_category": "default"
         }
     
-    # 根健康检查
+    # 루트 헬스 체크
     @app.get("/health")
     async def root_health():
         try:

@@ -38,8 +38,8 @@ test('Bailian shows the author referral beside Get API key, and the console link
     onEdit() {},
   }))
   const text = nodes.filter(node => typeof node === 'string').join(' ')
-  assert.ok(text.includes('获取 API Key'))
-  assert.ok(text.includes('作者推荐链接'))
+  assert.ok(text.includes('API 키 받기'))
+  assert.ok(text.includes('작성자 추천인 링크'))
   assert.equal(text.includes('赞助'), false)
   const referral = nodes.find(node => node?.props?.['data-author-referral'] === '1')
   assert.equal(referral.props.href, preset.referralUrl)

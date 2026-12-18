@@ -70,7 +70,7 @@ test('UX-1: TranscriptionGatePrompt suppresses silent background warmup failures
     navigate: () => {},
   })
   assert.ok(explicitFailure, 'user-triggered failure must be shown')
-  assert.match(textOf(explicitFailure), /安装或模型下载失败/)
+  assert.match(textOf(explicitFailure), /安装或模型다운로드 실패/)
 })
 
 test('UX-2: UrlPreview without onConfirm avoids competing dual primary CTAs while preserving dismiss & 30m option', () => {
@@ -94,9 +94,9 @@ test('UX-2: UrlPreview without onConfirm avoids competing dual primary CTAs whil
   })
   const buttons = flatten(tree).filter(n => n.type === 'button' || typeof n.type === 'function')
   const labels = buttons.map(b => textOf(b))
-  assert.ok(!labels.includes('确认并开始下载'), 'no redundant solid-black confirm button when parent owns submit CTA')
-  assert.ok(labels.includes('只处理前 30 分钟'), 'secondary 30m option still renders for long local ASR')
-  assert.ok(labels.includes('换一个链接'), 'dismiss button stays available')
+  assert.ok(!labels.includes('확인하고 다운로드 시작'), 'no redundant solid-black confirm button when parent owns submit CTA')
+  assert.ok(labels.includes('처음 30분만'), 'secondary 30m option still renders for long local ASR')
+  assert.ok(labels.includes('다른 링크'), 'dismiss button stays available')
 })
 
 test('UX-3b: validationCopy avoids telling users to go to Settings while already in Settings', () => {
@@ -105,7 +105,7 @@ test('UX-3b: validationCopy avoids telling users to go to Settings while already
   }, path.join(src, 'features/settings'))
 
   const msg1 = access.validationCopy('invalid_key')
-  const msg2 = access.validationCopy('invalid_key', 'API Key 无效或已过期，请到设置里更新后再试')
+  const msg2 = access.validationCopy('invalid_key', 'API 키가 잘못되었거나 만료되었습니다. 설정에서 업데이트한 뒤 다시 시도하세요.')
   assert.equal(msg1, 'settings.providers.invalid_key_inline')
   assert.equal(msg2, 'settings.providers.invalid_key_inline')
   assert.doesNotMatch(msg1, /到设置里/)
@@ -116,11 +116,11 @@ test('UX-3d/3e/3a/3c: Settings source contracts (cover gap, arch unknown, return
   assert.match(settingsPage, /runtime\.arch !== 'unknown'/, 'SettingsPage omits /unknown arch')
 
   const defaultModels = fs.readFileSync(path.join(src, 'features/settings/DefaultModels.tsx'), 'utf8')
-  assert.match(defaultModels, /gap:\s*8.*封面制作方式/, 'cover design mode label has horizontal gap')
+  assert.match(defaultModels, /gap:\s*8.*표지 제작 방식/, 'cover design mode label has horizontal gap')
 
   const aiSettings = fs.readFileSync(path.join(src, 'features/settings/AIModelSettings.tsx'), 'utf8')
   assert.match(aiSettings, /const prioritizeCatalog = !hasConfiguredProvider/)
-  assert.match(aiSettings, /请先测试并启用一家 AI 服务商，或选择默认分析模型后再继续导入。/)
+  assert.match(aiSettings, /가져오기를 계속하려면 먼저 AI 서비스를 테스트해 활성화하거나 기본 분석 모델을 선택하세요\./)
 })
 
 test('UX-4b: ProviderFields hides dead-end Add Provider hint in home_setup onboarding modal, keeps it in settings', () => {
@@ -160,8 +160,8 @@ test('UX-4b: ProviderFields hides dead-end Add Provider hint in home_setup onboa
       onEdit: () => {},
     })
     const onboardingText = textOf(onboardingTree)
-    assert.match(onboardingText, /此服务商使用官方接口。/)
-    assert.doesNotMatch(onboardingText, /添加服务商/, 'onboarding modal must not reference nonexistent Add Provider button')
+    assert.match(onboardingText, /이 서비스는 공식 API를 사용합니다\./)
+    assert.doesNotMatch(onboardingText, /서비스 추가/, 'onboarding modal must not reference nonexistent Add Provider button')
 
     const settingsTree = ProviderFields({
       connection,
@@ -170,13 +170,13 @@ test('UX-4b: ProviderFields hides dead-end Add Provider hint in home_setup onboa
       onChoose: () => {},
       onEdit: () => {},
     })
-    assert.match(textOf(settingsTree), /添加服务商/, 'settings page keeps Add Provider hint')
+    assert.match(textOf(settingsTree), /서비스 추가/, 'settings page keeps Add Provider hint')
   } finally {
     React.useState = origUseState
   }
 
   const firstRunSrc = fs.readFileSync(path.join(src, 'features/settings/FirstRunSetup.tsx'), 'utf8')
-  assert.match(firstRunSrc, /connecting && sponsorName\s*\?\s*t\('连接 \{\{name\}\}'/, 'Onboarding step 2 title shows selected provider name')
+  assert.match(firstRunSrc, /connecting && sponsorName\s*\?\s*t\('\{\{name\}\} 연결'/, 'Onboarding step 2 title shows selected provider name')
 })
 
 test('UX-5: selected template card does not apply vertical translateY shift in quick-output.css', () => {
@@ -240,12 +240,12 @@ test('UX-6: FullTranscriptEditor hides left timestamp gutter when no timestamps 
 
 test('UX-7: legacy copy cleaned up, splitter grip added, and all 20 locales carry new keys', () => {
   const projectCard = fs.readFileSync(path.join(src, 'components/ProjectCard.tsx'), 'utf8')
-  assert.doesNotMatch(projectCard, /t\("切片数量"|t\("合集数量"/, 'ProjectCard drops legacy 切片/合集 counts')
-  assert.match(projectCard, /t\('成片数量'/)
+  assert.doesNotMatch(projectCard, /t\("클립: {{count}}"|t\("모음: {{count}}"/, 'ProjectCard drops legacy 切片/合集 counts')
+  assert.match(projectCard, /t\('완성 영상: {{count}}'/)
 
   const publishList = fs.readFileSync(path.join(src, 'pages/PublishListPage.tsx'), 'utf8')
-  assert.doesNotMatch(publishList, /从切片上打开发布。/)
-  assert.match(publishList, /从成片上打开发布。/)
+  assert.doesNotMatch(publishList, /클립을 열어 거기에서 게시하세요\./)
+  assert.match(publishList, /완성 영상에서 게시를 여세요\./)
 
   const divider = fs.readFileSync(path.join(src, 'features/studio/editor/EditorPanelDivider.tsx'), 'utf8')
   assert.match(divider, /studio-wb-panel-divider-grip/)
@@ -255,10 +255,10 @@ test('UX-7: legacy copy cleaned up, splitter grip added, and all 20 locales carr
   assert.equal(localeFiles.length, 21)
   const requiredKeys = [
     'settings.providers.invalid_key_inline',
-    '此服务商使用官方接口。',
-    '请先测试并启用一家 AI 服务商，或选择默认分析模型后再继续导入。',
-    '成片数量',
-    '从成片上打开发布。',
+    '이 서비스는 공식 API를 사용합니다.',
+    '가져오기를 계속하려면 먼저 AI 서비스를 테스트해 활성화하거나 기본 분석 모델을 선택하세요.',
+    '완성 영상: {{count}}',
+    '완성 영상에서 게시를 여세요.',
   ]
   for (const file of localeFiles) {
     const data = JSON.parse(fs.readFileSync(path.join(localesDir, file), 'utf8'))

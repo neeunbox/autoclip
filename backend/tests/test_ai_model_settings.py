@@ -216,7 +216,7 @@ def test_changed_endpoint_cannot_reuse_hidden_key():
     response = ai.save(example())
     response['connections'][0]['base_url'] = 'https://new.example/v1'
     before = ai.path().read_bytes()
-    with pytest.raises(ValueError, match='重新填写'):
+    with pytest.raises(ValueError, match="다시 입력"):
         ai.save(ai.ModelSettings.model_validate(response))
     assert ai.path().read_bytes() == before
 
@@ -226,7 +226,7 @@ def test_invalid_binding_does_not_partially_save():
     before = ai.path().read_bytes()
     raw = example().model_dump()
     raw['connections'].pop()
-    with pytest.raises(ValidationError, match='引用的服务'):
+    with pytest.raises(ValidationError, match='참조하는 서비스'):
         ai.ModelSettings.model_validate(raw)
     assert ai.path().read_bytes() == before
 
@@ -552,7 +552,7 @@ def test_public_catalog_outage_preserves_preview(monkeypatch):
     result = asyncio.run(registry.discover(connection))
     assert result['preview']
     assert len([m for m in result['models'] if m['image']]) > 1
-    assert '缓存' in result['warning']
+    assert '캐시' in result['warning']
 
 
 def test_dashscope_sync_asr_missing_from_models_stays_selectable(monkeypatch):
@@ -716,7 +716,7 @@ def test_cloud_transcription_binding_is_validated():
     assert value.transcription.connection_id == 'asr'
     with pytest.raises(ValidationError):
         ModelSettings(transcription=Transcription(provider='cloud', model='whisper-1', connection_id='gone'))
-    with pytest.raises(ValueError, match='转写'):
+    with pytest.raises(ValueError, match='전사'):
         ai.save(ModelSettings(connections=[connection], transcription=Transcription(provider='cloud', model='gpt-4o-transcribe', connection_id='asr')))
 
 
@@ -1160,7 +1160,7 @@ def test_save_rejects_image_model_in_analysis(tmp_path, monkeypatch):
         analysis=ai.Assignment(connection_id='c1', model='doubao-seedream-5-0-flash-260915'),
         transcription=ai.Transcription(provider='whisper_local', model='base'),
     )
-    with pytest.raises(ValueError, match='生图模型'):
+    with pytest.raises(ValueError, match="이미지 모델"):
         ai.save(settings)
 
 

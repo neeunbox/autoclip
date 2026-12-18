@@ -1,6 +1,6 @@
 id: meme_setup
 version: 2
-name: { zh: "反转梗图", en: "Plot Twist" }
+name: { zh: "反转梗图", en: "Plot Twist", locales: {ko: "반전 밈"}}
 fit:
   formats: {gaming_stream: 1.0, live_replay: 1.0, vlog: 0.9}
   needs_face: false
@@ -38,7 +38,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: "顶部亮黄圆角情境大标题卡 + 粗黑边大字幕，专为抖音/B站游戏搞笑与情景反转切片打造", en: "Bold yellow rounded setup card on top + thick-stroked punchline captions for viral gaming & comedy clips"}
+  desc: {zh: "顶部亮黄圆角情境大标题卡 + 粗黑边大字幕，专为抖音/B站游戏搞笑与情景反转切片打造", en: "Bold yellow rounded setup card on top + thick-stroked punchline captions for viral gaming & comedy clips", locales: {ko: "상단의 밝은 노랑 둥근 상황 제목 카드 + 굵은 검정 테두리 큰 자막으로, 더우인/비리비리 게임 개그와 상황 반전 클립 전용입니다"}}
   tags: [gaming, comedy, meme, viral, bilibili, douyin]
   category: gaming
   order: 43

@@ -22,7 +22,7 @@ class SyncRecordsBody(BaseModel):
 
 
 class RetryRecordBody(BaseModel):
-    platforms: list[str] | None = Field(None, description="可选：仅重试指定失败平台；不填则自动重试所有失败平台")
+    platforms: list[str] | None = Field(None, description="선택: 지정한 실패 플랫폼만 재시도. 비워 두면 실패한 모든 플랫폼을 자동 재시도")
     project_id: str | None = None
 
 
@@ -120,5 +120,5 @@ async def create_batch_schedule(body: BatchScheduleBody):
 async def get_batch_schedule_status(batch_id: str):
     data = get_publish_runner().get_batch_status(batch_id)
     if data is None:
-        raise HTTPException(status_code=404, detail="批量排期任务不存在")
+        raise HTTPException(status_code=404, detail="일괄 예약 작업이 존재하지 않습니다")
     return data

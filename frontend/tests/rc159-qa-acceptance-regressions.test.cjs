@@ -44,9 +44,9 @@ test('selecting a cover model switches cover_design_mode to editorial_edit while
 
 test('DefaultModels clarifies cover-only frame consent scope and warns when cover model will not be called', () => {
   const src = fs.readFileSync(path.resolve(__dirname, '../src/features/settings/DefaultModels.tsx'), 'utf8')
-  assert.match(src, /允许向封面生图模型上传参考帧/)
-  assert.match(src, /当前为「原帧排版」，不会调用所选生图模型/)
-  assert.match(src, /已关闭向封面生图模型上传参考帧/)
+  assert.match(src, /커버 이미지 모델에 참고 프레임 업로드 허용/)
+  assert.match(src, /현재 「원본 프레임 편집」 모드여서 선택한 이미지 모델이 호출되지 않습니다\. 「모델 편집」으로 전환하면 적용됩니다\./)
+  assert.match(src, /커버 이미지 모델의 참고 프레임 업로드가 꺼져 있어 로컬 레이아웃만 사용됩니다\(화면 이해에는 영향 없음\)\./)
 })
 
 test('DraftResultCard exposes distinct title-scoped accessible labels and testids for pending export and edit actions', () => {
@@ -55,6 +55,6 @@ test('DraftResultCard exposes distinct title-scoped accessible labels and testid
   assert.match(src, /data-draft-status=\{status\}/)
   assert.match(src, /data-testid="draft-export-btn"/)
   assert.match(src, /data-testid="draft-edit-btn"/)
-  assert.match(src, /aria-label=\{`\$\{t\(status === 'failed' \? '重试导出' : '导出成片'\)\} · \$\{draft\.title\}`\}/)
-  assert.match(src, /aria-label=\{`\$\{t\('预览与修改'\)\} · \$\{draft\.title\}`\}/)
+  assert.match(src, /aria-label=\{`\$\{t\(status === 'failed' \? '내보내기 재시도' : '영상 내보내기'\)\} · \$\{draft\.title\}`\}/)
+  assert.match(src, /aria-label=\{`\$\{t\('미리보기 및 수정'\)\} · \$\{draft\.title\}`\}/)
 })

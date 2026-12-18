@@ -86,17 +86,17 @@ export const PlatformAuthDialog: React.FC<{
       open={open}
       onClose={onClose}
       closable
-      closeLabel={t('关闭')}
+      closeLabel={t('닫기')}
       className="ac-auth-dialog"
       title={dialogTitle}
       description={dialogDesc}
       footer={
         <>
           <Btn size="sm" variant="text" onClick={() => void openExternalLink(publishGuideHref(i18n.language))}>
-            {t('操作教程')}<Icon.External size={12} />
+            {t('사용 방법')}<Icon.External size={12} />
           </Btn>
           <div className="right">
-            <Btn size="sm" onClick={onClose}>{t('关闭')}</Btn>
+            <Btn size="sm" onClick={onClose}>{t('닫기')}</Btn>
           </div>
         </>
       }
@@ -167,7 +167,7 @@ export const PlatformConnectors: React.FC<{
       const data = await connectorsApi.getOverview(true)
       setOverview(data)
     } catch (err) {
-      setError(readApiDetail(err, t('发布失败')))
+      setError(readApiDetail(err, t('게시에 실패했습니다')))
     } finally {
       setLoading(false)
       setRefreshing(false)
@@ -208,7 +208,7 @@ export const PlatformConnectors: React.FC<{
           {isLocal ? (
             <span className="ac-connector-pill ac-connector-pill--ok">{t('publish.connectors.local_ready_badge')}</span>
           ) : card.connected ? (
-            <span className="ac-connector-pill ac-connector-pill--ok">{gwLabel || t('已连接')}</span>
+            <span className="ac-connector-pill ac-connector-pill--ok">{gwLabel || t('연결됨')}</span>
           ) : isDirect ? (
             <span className="ac-connector-pill">{t('publish.connectors.mode_direct')}</span>
           ) : null}
@@ -219,16 +219,16 @@ export const PlatformConnectors: React.FC<{
             {isLocal ? (
               <StatusDot tone="ok" label={t('publish.connectors.local_zero_risk')} />
             ) : loading ? (
-              <StatusDot tone="muted" label={t('还在处理中')} />
+              <StatusDot tone="muted" label={t('처리 중입니다')} />
             ) : card.connected ? (
               <StatusDot
                 tone="ok"
-                label={card.account_label ? t('已连接 {{name}}', { name: card.account_label }) : t('已连接')}
+                label={card.account_label ? t('연결됨 · {{name}}', { name: card.account_label }) : t('연결됨')}
               />
             ) : card.needs_reconnect ? (
               <StatusDot tone="error" label={t('publish.connectors.needs_reconnect')} />
             ) : (
-              <StatusDot tone="muted" label={t('未连接')} />
+              <StatusDot tone="muted" label={t('연결 안 됨')} />
             )}
           </div>
           <div className="ac-connector-actions">
@@ -272,7 +272,7 @@ export const PlatformConnectors: React.FC<{
           </Btn>
           {variant === 'settings' && (
             <Btn size="sm" onClick={() => void openExternalLink(publishGuideHref(i18n.language))}>
-              {t('操作教程')}<Icon.External size={12} />
+              {t('사용 방법')}<Icon.External size={12} />
             </Btn>
           )}
         </div>
@@ -366,14 +366,14 @@ export const PlatformConnectorsDialog: React.FC<{
       open={open}
       onClose={onClose}
       closable
-      closeLabel={t('关闭')}
+      closeLabel={t('닫기')}
       className="ac-connectors-dialog"
       title={t('publish.connectors.dialog_title')}
       description={t('publish.connectors.dialog_desc')}
       footer={
         <>
           <Btn size="sm" variant="text" onClick={() => void openExternalLink(publishGuideHref(i18n.language))}>
-            {t('操作教程')}<Icon.External size={12} />
+            {t('사용 방법')}<Icon.External size={12} />
           </Btn>
           <div className="right">
             <Btn size="sm" variant="cta" onClick={onClose}>{t('完成')}</Btn>

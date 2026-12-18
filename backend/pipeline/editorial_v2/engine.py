@@ -70,7 +70,7 @@ def find_editorial_clips(
     index_elapsed = round(time.monotonic() - t0, 3)
 
     if not doc.rows:
-        raise ClipFinderError("没有可用字幕行")
+        raise ClipFinderError("사용 가능한 자막 행이 없습니다")
 
     t1 = time.monotonic()
     aligned_candidates, discovery_report = _discover_candidates(
@@ -156,7 +156,7 @@ def find_editorial_clips(
             )
 
     if not step4_dicts:
-        raise ClipFinderError("没有片段通过校验与筛选")
+        raise ClipFinderError("검증과 선별을 통과한 클립이 없습니다")
 
     logger.info(
         "Editorial v2: genre=%s, aligned=%d, shifted=%d, rolled_back=%d, rejected=%d, final=%d",

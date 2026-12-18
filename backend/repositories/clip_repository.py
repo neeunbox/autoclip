@@ -1,6 +1,6 @@
 """
-切片Repository
-提供切片相关的数据访问操作
+클립 Repository
+클립 관련 데이터 접근 작업을 제공한다
 """
 
 from typing import List, Optional, Dict, Any
@@ -11,59 +11,59 @@ from .base import BaseRepository
 from ..models.clip import Clip, ClipStatus
 
 class ClipRepository(BaseRepository[Clip]):
-    """切片Repository类"""
+    """클립 Repository 클래스"""
     
     def __init__(self, db: Session):
         super().__init__(Clip, db)
     
     def get_by_project(self, project_id: str) -> List[Clip]:
         """
-        获取项目的所有切片
+        프로젝트의 모든 클립를 가져온다
         
         Args:
-            project_id: 项目ID
+            project_id: 프로젝트 ID
             
         Returns:
-            切片列表
+            클립 목록
         """
         return self.find_by(project_id=project_id)
     
     def get_by_status(self, status: ClipStatus) -> List[Clip]:
         """
-        根据状态获取切片列表
+        상태로 클립 목록을 가져온다
         
         Args:
-            status: 切片状态
+            status: 클립 상태
             
         Returns:
-            切片列表
+            클립 목록
         """
         return self.find_by(status=status)
     
     def get_by_project_and_status(self, project_id: str, status: ClipStatus) -> List[Clip]:
         """
-        根据项目和状态获取切片列表
+        프로젝트와 상태로 클립 목록을 가져온다
         
         Args:
-            project_id: 项目ID
-            status: 切片状态
+            project_id: 프로젝트 ID
+            status: 클립 상태
             
         Returns:
-            切片列表
+            클립 목록
         """
         return self.find_by(project_id=project_id, status=status)
     
     def get_high_score_clips(self, project_id: str, min_score: float = 0.7, limit: int = 10) -> List[Clip]:
         """
-        获取高分切片
+        고득점 클립을 가져온다
         
         Args:
-            project_id: 项目ID
-            min_score: 最低评分
-            limit: 返回数量限制
+            project_id: 프로젝트 ID
+            min_score: 최저 점수
+            limit: 반환 개수 제한
             
         Returns:
-            高分切片列表
+            고득점 클립 목록
         """
         return self.db.query(self.model).filter(
             self.model.project_id == project_id,
@@ -73,22 +73,22 @@ class ClipRepository(BaseRepository[Clip]):
     
     
     def create_clip(self, clip_data: Dict[str, Any]) -> Clip:
-        """创建切片记录（分离存储模式）"""
+        """클립 레코드를 생성한다(분리 저장 모드)"""
         from ..services.storage_service import StorageService
         import uuid
         
-        # 生成切片ID（如果没有提供）
+        # 클립 ID를 생성한다(제공되지 않은 경우)
         if "id" not in clip_data:
             clip_data["id"] = str(uuid.uuid4())
         
-        # 1. 保存切片文件到文件系统
+        # 1. 클립 파일을 파일 시스템에 저장한다
         storage_service = StorageService(clip_data["project_id"])
         video_path = storage_service.save_clip_file(clip_data, clip_data["id"])
         
-        # 2. 保存完整数据到文件系统
+        # 2. 전체 데이터를 파일 시스템에 저장한다
         metadata_path = storage_service.save_metadata(clip_data, f"clip_{clip_data['id']}")
         
-        # 3. 保存元数据到数据库（只存储路径引用）
+        # 3. 메타데이터를 데이터베이스에 저장한다(경로 참조만 저장)
         clip = Clip(
             id=clip_data["id"],
             project_id=clip_data["project_id"],
@@ -98,9 +98,9 @@ class ClipRepository(BaseRepository[Clip]):
             end_time=clip_data["end_time"],
             duration=clip_data["duration"],
             score=clip_data.get("score"),
-            video_path=video_path,  # 只存储路径
+            video_path=video_path,  # 경로만 저장
             clip_metadata={
-                'metadata_file': metadata_path,  # 完整数据文件路径
+                'metadata_file': metadata_path,  # 전체 데이터 파일 경로
                 'clip_id': clip_data["id"],
                 'created_at': clip_data.get("created_at")
             }
@@ -112,12 +112,12 @@ class ClipRepository(BaseRepository[Clip]):
     
     
     def get_clip_content(self, clip_id: str) -> Optional[Dict[str, Any]]:
-        """获取切片完整内容"""
+        """클립의 전체 내용을 가져온다"""
         clip = self.get_by_id(clip_id)
         if not clip:
             return None
         
-        # 从文件系统获取完整数据
+        # 파일 시스템에서 전체 데이터를 가져온다
         if clip.clip_metadata and 'metadata_file' in clip.clip_metadata:
             from ..services.storage_service import StorageService
             storage_service = StorageService(clip.project_id)
@@ -127,14 +127,14 @@ class ClipRepository(BaseRepository[Clip]):
     
     def search_clips(self, project_id: str, keyword: str) -> List[Clip]:
         """
-        搜索切片
+        클립을 검색한다
         
         Args:
-            project_id: 项目ID
-            keyword: 搜索关键词
+            project_id: 프로젝트 ID
+            keyword: 검색 키워드
             
         Returns:
-            匹配的切片列表
+            일치하는 클립 목록
         """
         return self.db.query(self.model).filter(
             self.model.project_id == project_id,
@@ -145,13 +145,13 @@ class ClipRepository(BaseRepository[Clip]):
     
     def get_clips_statistics(self, project_id: str) -> dict:
         """
-        获取切片统计信息
+        클립 통계 정보를 가져온다
         
         Args:
-            project_id: 项目ID
+            project_id: 프로젝트 ID
             
         Returns:
-            统计信息字典
+            통계 정보 딕셔너리
         """
         total_clips = self.db.query(self.model).filter(
             self.model.project_id == project_id

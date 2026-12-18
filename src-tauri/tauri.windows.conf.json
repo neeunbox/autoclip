@@ -11,12 +11,13 @@
       "nsis": {
         "installerIcon": "icons/icon.ico",
         "installMode": "currentUser",
-        "languages": ["SimpChinese", "English"],
+        "languages": ["SimpChinese", "English", "Korean"],
         "displayLanguageSelector": true,
         "installerHooks": "windows/installer-hooks.nsh",
         "customLanguageFiles": {
           "SimpChinese": "windows/lang/SimpChinese.nsh",
-          "English": "windows/lang/English.nsh"
+          "English": "windows/lang/English.nsh",
+          "Korean": "windows/lang/Korean.nsh"
         }
       }
     }

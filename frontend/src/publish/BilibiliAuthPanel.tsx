@@ -50,7 +50,7 @@ export const BilibiliAuthPanel: React.FC<{
       setQrStatus('pending')
     } catch (err) {
       if (qrStartRef.current !== startGen) return
-      setError(readApiDetail(err, t('发布失败')))
+      setError(readApiDetail(err, t('게시에 실패했습니다')))
     } finally {
       if (qrStartRef.current === startGen) setQrLoading(false)
     }
@@ -82,7 +82,7 @@ export const BilibiliAuthPanel: React.FC<{
           setQrSessionId(null)
           setQrImage(null)
           setQrStatus('idle')
-          acToast.success(t('publish.bili.qr_success', { name: res.nickname || t('B站') }))
+          acToast.success(t('publish.bili.qr_success', { name: res.nickname || t('Bilibili') }))
           notifyConnectorsChanged()
           const next = await refreshOverview()
           onAuthorized?.('bilibili', next ?? undefined)
@@ -97,7 +97,7 @@ export const BilibiliAuthPanel: React.FC<{
         timer = setTimeout(() => { void tick() }, 2000)
       } catch (err) {
         if (qrPollRef.current !== run) return
-        setError(readApiDetail(err, t('发布失败')))
+        setError(readApiDetail(err, t('게시에 실패했습니다')))
         setQrStatus('expired')
       }
     }
@@ -111,7 +111,7 @@ export const BilibiliAuthPanel: React.FC<{
   const saveBiliCookie = async () => {
     const val = biliCookie.trim()
     if (!val) {
-      setError(t('登录 B 站后，打开开发者工具 Application → Cookies，复制 SESSDATA、bili_jct、DedeUserID。只保存在这台机器上。'))
+      setError(t('Bilibili에 로그인한 뒤 개발자 도구 Application → Cookies에서 SESSDATA, bili_jct, DedeUserID를 복사하세요. 이 기기에만 저장됩니다.'))
       return
     }
     setSavingBili(true)
@@ -120,13 +120,13 @@ export const BilibiliAuthPanel: React.FC<{
       const saved = await bilibiliApi.saveConfig({ cookie: val })
       setBiliCookie('')
       stopQr()
-      acToast.success(saved.nickname ? `${t('Cookie 已校验并保存')} · ${saved.nickname}` : t('Cookie 已校验并保存'))
+      acToast.success(saved.nickname ? `${t('쿠키를 확인하고 저장했습니다')} · ${saved.nickname}` : t('쿠키를 확인하고 저장했습니다'))
       notifyConnectorsChanged()
       const next = await refreshOverview()
       onAuthorized?.('bilibili', next ?? undefined)
       onClose()
     } catch (err) {
-      setError(readApiDetail(err, t('发布失败')))
+      setError(readApiDetail(err, t('게시에 실패했습니다')))
     } finally {
       setSavingBili(false)
     }
@@ -138,11 +138,11 @@ export const BilibiliAuthPanel: React.FC<{
     try {
       stopQr()
       await bilibiliApi.clearConfig()
-      acToast.success(t('已清除本机保存的 B 站账号'))
+      acToast.success(t('이 기기에 저장된 Bilibili 계정을 지웠습니다'))
       notifyConnectorsChanged()
       await refreshOverview()
     } catch (err) {
-      setError(readApiDetail(err, t('发布失败')))
+      setError(readApiDetail(err, t('게시에 실패했습니다')))
     } finally {
       setClearingBili(false)
     }
@@ -152,10 +152,10 @@ export const BilibiliAuthPanel: React.FC<{
     <div className="ac-auth-panel">
       {channel?.configured && (
         <div className="ac-auth-actions ac-auth-actions--spread">
-          <StatusDot tone="ok" label={t('已连接 {{name}}', { name: channel.nickname || t('B站') })} />
+          <StatusDot tone="ok" label={t('연결됨 · {{name}}', { name: channel.nickname || t('Bilibili') })} />
           {channel.source === 'file' && (
             <Btn size="sm" variant="danger" loading={clearingBili} onClick={() => void clearBili()}>
-              {t('清除本机保存的账号')}
+              {t('저장된 계정 지우기')}
             </Btn>
           )}
         </div>
@@ -170,7 +170,7 @@ export const BilibiliAuthPanel: React.FC<{
           />
         ) : (
           <div className="ac-auth-qr-img" style={{ display: 'grid', placeItems: 'center', color: 'var(--ac-muted)', fontSize: 12 }}>
-            {qrLoading ? t('还在处理中') : t('publish.bili.qr_label')}
+            {qrLoading ? t('처리 중입니다') : t('publish.bili.qr_label')}
           </div>
         )}
         <div className="ac-auth-qr-meta">
@@ -178,7 +178,7 @@ export const BilibiliAuthPanel: React.FC<{
             tone={qrStatus === 'expired' ? 'error' : qrStatus === 'scanned' ? 'ok' : 'accent'}
             label={
               qrLoading
-                ? t('还在处理中')
+                ? t('처리 중입니다')
                 : qrStatus === 'scanned'
                   ? t('publish.bili.qr_scanned')
                   : qrStatus === 'expired'
@@ -198,22 +198,22 @@ export const BilibiliAuthPanel: React.FC<{
         <summary>{t('publish.bili.cookie_fallback')}</summary>
         <div className="ac-auth-panel" style={{ marginTop: 10 }}>
           <div className="ac-auth-field">
-            <label htmlFor="ac-bili-cookie-input">{t('B 站 Cookie')}</label>
-            <small>{t('登录 B 站后，打开开发者工具 Application → Cookies，复制 SESSDATA、bili_jct、DedeUserID。只保存在这台机器上。')}</small>
+            <label htmlFor="ac-bili-cookie-input">{t('Bilibili 쿠키')}</label>
+            <small>{t('Bilibili에 로그인한 뒤 개발자 도구 Application → Cookies에서 SESSDATA, bili_jct, DedeUserID를 복사하세요. 이 기기에만 저장됩니다.')}</small>
             <textarea
               id="ac-bili-cookie-input"
               className="ac-input ac-textarea"
               style={{ minHeight: 72 }}
               autoComplete="off"
               spellCheck={false}
-              aria-label={t('B 站 Cookie')}
+              aria-label={t('Bilibili 쿠키')}
               value={biliCookie}
               onChange={(e) => setBiliCookie(e.target.value)}
             />
           </div>
           <div className="ac-auth-actions">
             <Btn size="sm" variant="cta" loading={savingBili} onClick={() => void saveBiliCookie()}>
-              {t('保存并校验')}
+              {t('저장하고 확인')}
             </Btn>
           </div>
         </div>

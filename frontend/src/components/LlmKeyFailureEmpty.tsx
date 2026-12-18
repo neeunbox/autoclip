@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { t } from '../i18n'
 import { Btn } from '../ui'
 
-/** 失败空态：一句原因、自备密钥的下一步、打开「设置 → 服务商与模型」的主按钮。 */
+/** 실패 빈 상태: 원인 한 줄, 자체 키를 쓸 때의 다음 단계, 「설정 → 서비스 제공자 및 모델」을 여는 주 버튼. */
 const LlmKeyFailureEmpty: React.FC<{
   errorMessage?: string
   onOpenSettings: () => void
@@ -11,9 +11,9 @@ const LlmKeyFailureEmpty: React.FC<{
   useTranslation()
   return (
     <div className="ac-empty" style={{ marginTop: 32 }}>
-      <b>{t("还没有可用的模型")}</b>
+      <b>{t("사용할 수 있는 모델이 없습니다")}</b>
       <span style={{ display: 'block', maxWidth: 520, margin: '6px auto 0', lineHeight: 1.5 }}>
-        {t("切片分析需要你自己的 API Key。打开「设置 → 服务商与模型」，填上提供商、密钥和模型名，再点「测试连接」。密钥在该提供商的控制台申请，只保存在这台机器上。")}
+        {t("API 키는 직접 준비해야 합니다. 설정 → 서비스 제공자 및 모델에서 제공자, 키, 모델 이름을 입력한 뒤 연결 테스트를 실행하세요. 키는 해당 제공자 콘솔에서 발급하며 이 기기에만 저장됩니다.")}
       </span>
       {errorMessage && (
         <span className="ac-mono" style={{ display: 'block', marginTop: 10, color: 'var(--ac-muted)', wordBreak: 'break-word' }}>
@@ -21,7 +21,7 @@ const LlmKeyFailureEmpty: React.FC<{
         </span>
       )}
       <div style={{ marginTop: 16 }}>
-        <Btn variant="cta" size="sm" onClick={onOpenSettings}>{t("打开模型设置")}</Btn>
+        <Btn variant="cta" size="sm" onClick={onOpenSettings}>{t("모델 설정 열기")}</Btn>
       </div>
     </div>
   )

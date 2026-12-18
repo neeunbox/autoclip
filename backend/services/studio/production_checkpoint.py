@@ -25,7 +25,7 @@ from backend.services.studio import pipeline_resume, store
 logger = logging.getLogger(__name__)
 
 CHECKPOINT_NAME = 'production_checkpoint.json'
-FALLBACK_BADGE_LABEL = '快速保底成片 · 可编辑导出'
+FALLBACK_BADGE_LABEL = "빠른 대체 컷 · 편집 및 내보내기 가능"
 MIN_REAL_RESCUE_DURATION_SEC = 8.0
 
 

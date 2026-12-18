@@ -27,7 +27,7 @@ def test_ranked_whole_ranges_deduplicate_and_cap():
 
 
 def test_invalid_results_do_not_fabricate_full_length_highlight():
-    with pytest.raises(ValueError,match='没有可用'):
+    with pytest.raises(ValueError,match='사용 가능한 자막 하이라이트가 없습니다'):
         make_highlights([{},clip(2,1),clip(0,40),clip(1,2,float('nan'))],Preferences(),30)
 
 

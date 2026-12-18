@@ -23,5 +23,5 @@ test('validation array: the specific field hint beats the generic envelope (F2)'
 test('envelope only, then axios message fallback', () => {
   assert.equal(errorText(fail({ error: { message: '连接未通过校验' } })), '连接未通过校验')
   assert.equal(errorText(fail({})), 'Request failed with status code 422')
-  assert.equal(errorText(null), '请求失败，请重试')
+  assert.equal(errorText(null), '요청에 실패했습니다. 다시 시도하세요.')
 })

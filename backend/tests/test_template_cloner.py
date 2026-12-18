@@ -174,6 +174,7 @@ def test_shared_sdk_labels_support_japanese_and_international_fallback():
         f'  en: ctx.ACTemplate.labels({{ audience_language: "en" }}),'
         f'  ja: ctx.ACTemplate.labels({{ audience_language: "ja" }}),'
         f'  ko: ctx.ACTemplate.labels({{ audience_language: "ko" }}),'
+        f'  de: ctx.ACTemplate.labels({{ audience_language: "de" }}),'
         f'  legacy: ctx.ACTemplate.labels({{}})'
         f'}}));'
     )
@@ -183,7 +184,8 @@ def test_shared_sdk_labels_support_japanese_and_international_fallback():
     assert res['en']['host'] == 'Host: '
     assert res['ja']['host'] == '司会：'
     assert res['ja']['guest'] == 'ゲスト：'
-    assert res['ko'] == res['en']
+    assert res['ko']['host'] == '진행자: '
+    assert res['de'] == res['en']
     assert res['legacy'] == res['zh']
 
 

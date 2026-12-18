@@ -39,7 +39,7 @@ const lists = {
 test('four purpose slots and no video purpose', () => {
   assert.deepEqual(plain(slots.PURPOSE_IDS), ['analysis', 'vision', 'transcription', 'cover'])
   assert.equal(slots.PURPOSE_IDS.includes('video'), false)
-  assert.deepEqual(plain(slots.COMING_SOON), ['配音 · 语音合成', '配乐 · 音乐'])
+  assert.deepEqual(plain(slots.COMING_SOON), ['더빙 · 음성 합성', '배경음악 · 음악'])
 })
 
 test('Bailian account models retain their purpose and fixed account through save', () => {
@@ -112,7 +112,7 @@ test('cloud transcription follows Bailian then OpenAI, and skips 88API and Infis
   const chosen = slots.applyCloudTranscription(settings())
   assert.equal(chosen.kind, 'selected')
   assert.equal(chosen.provider, 'dashscope')
-  assert.equal(chosen.providerLabel, '阿里云百炼')
+  assert.equal(chosen.providerLabel, '알리바바 클라우드 바이롄')
   assert.equal(chosen.model, 'qwen-audio-3.1-asr-flash')
   assert.equal(chosen.settings.transcription.provider, 'cloud')
   assert.equal(chosen.settings.transcription.connection_id, 'ds')
@@ -242,7 +242,7 @@ test('fixed selection pins the chosen connection and marks user', () => {
   const next = slots.applyFixedSelection(settings(), 'analysis', 'qwen-plus', 'ds')
   assert.equal(next.analysis.model_source, 'user')
   assert.equal(next.analysis.connection_id, 'ds')
-  assert.equal(slots.isFixedSelected(next, 'analysis', 'qwen-plus', { modelId: 'qwen-plus', provider: 'dashscope', connectionId: 'ds', connected: true, displayName: '阿里云百炼' }), true)
+  assert.equal(slots.isFixedSelected(next, 'analysis', 'qwen-plus', { modelId: 'qwen-plus', provider: 'dashscope', connectionId: 'ds', connected: true, displayName: '알리바바 클라우드 바이롄' }), true)
 })
 
 test('vision follow warns only when the followed model is known to lack vision', () => {

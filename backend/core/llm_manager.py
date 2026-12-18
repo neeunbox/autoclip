@@ -1,5 +1,5 @@
 """
-LLM管理器 - 统一管理多个模型提供商（Facade，核心实现按职责拆至 llm_manager_parts/）
+LLM 관리자 - 여러 모델 제공자를 통합 관리(Facade, 핵심 구현은 역할별로 llm_manager_parts/에 분리)
 """
 import hashlib
 import json
@@ -36,7 +36,7 @@ _settings_lock = threading.RLock()
 
 
 class LLMManager:
-    """LLM管理器"""
+    """LLM 관리자"""
 
     _ENV_KEY_FALLBACKS = _settings.ENV_KEY_FALLBACKS
 
@@ -97,7 +97,7 @@ class LLMManager:
         return _provider_ops.get_provider_kwargs(self, provider_type)
 
     def get_processing_setting(self, name: str, default: Any = None) -> Any:
-        """设置页「切片参数」（min_score_threshold / chunk_size / max_clips_per_collection），随 settings.json 热重载"""
+        """설정 페이지의 「切片参数」(min_score_threshold / chunk_size / max_clips_per_collection). settings.json과 함께 핫 리로드된다"""
         self._reload_if_settings_changed()
         value = self.settings.get(name)
         return default if value is None else value
@@ -109,7 +109,7 @@ class LLMManager:
         return _provider_ops.get_api_key_for_provider(self, provider_type)
 
     def update_settings(self, new_settings: Dict[str, Any]):
-        """更新设置"""
+        """설정을 업데이트한다"""
         with _settings_lock:
             self.settings.update(new_settings)
             self._save_settings()
@@ -190,7 +190,7 @@ class LLMManager:
         return _provider_ops.get_all_available_models()
 
     def parse_json_response(self, response: str) -> Any:
-        """解析JSON响应（保持与原LLMClient的兼容性）"""
+        """JSON 응답을 파싱한다(기존 LLMClient와의 호환성 유지)"""
         if not self.current_provider:
             raise ValueError("未配置LLM提供商")
         from ..utils.llm_client import LLMClient
@@ -209,7 +209,7 @@ def note_same_provider_degrade() -> int:
 
 
 def _llm_cache_path(prompt: str, input_data: Any) -> Optional[Path]:
-    """AUTOCLIP_LLM_CACHE_DIR 设了才启用；CI / eval 回放用。"""
+    """AUTOCLIP_LLM_CACHE_DIR을 설정했을 때만 활성화된다. CI / eval 재생용."""
     root = os.getenv("AUTOCLIP_LLM_CACHE_DIR")
     if not root:
         return None
@@ -221,7 +221,7 @@ _llm_manager: Optional[LLMManager] = None
 
 
 def get_llm_manager() -> LLMManager:
-    """获取全局LLM管理器实例"""
+    """전역 LLM 관리자 인스턴스를 가져온다"""
     global _llm_manager
     if _llm_manager is None:
         _llm_manager = LLMManager()
@@ -229,7 +229,7 @@ def get_llm_manager() -> LLMManager:
 
 
 def initialize_llm_manager(settings_file: Optional[Path] = None) -> LLMManager:
-    """初始化LLM管理器"""
+    """LLM 관리자를 초기화한다"""
     global _llm_manager
     _llm_manager = LLMManager(settings_file)
     return _llm_manager

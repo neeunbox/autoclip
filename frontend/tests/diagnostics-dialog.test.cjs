@@ -225,17 +225,17 @@ function button(document, label) {
 async function submitFrom(entry, render) {
   const page = await mount(entry, render)
   try {
-    const more = page.document.querySelector('button[aria-label="更多选项"]')
+    const more = page.document.querySelector('button[aria-label="더 많은 옵션"]')
     if (more) {
       await React.act(async () => { more.click() })
       await page.settle()
     }
-    const open = button(page.document, '提交诊断') || [...page.document.querySelectorAll('[role="menuitem"]')]
-      .find(item => item.textContent === '提交诊断')
+    const open = button(page.document, '진단 보내기') || [...page.document.querySelectorAll('[role="menuitem"]')]
+      .find(item => item.textContent === '진단 보내기')
     assert.ok(open, `${entry} renders 提交诊断`)
     await React.act(async () => { open.click() })
     await page.settle()
-    const submit = button(page.document, '我将对照清单再提交')
+    const submit = button(page.document, '내용을 확인하고 보내기')
     assert.ok(submit, `${entry} opens the real dialog`)
     assert.equal(submit.disabled, false)
     await React.act(async () => { submit.click() })
@@ -262,7 +262,7 @@ test('saving locally displays the completed export path from the worker', async 
   const page = await mount('features/diagnostics/DiagnosticsDialog.tsx', (Dialog) =>
     React.createElement(Dialog, { open: true, onClose() {}, projectId: 'proj' }))
   try {
-    await React.act(async () => { button(page.document, '保存到本机').click() })
+    await React.act(async () => { button(page.document, '이 컴퓨터에 저장').click() })
     await page.settle()
     assert.equal(page.submitted[0].save_local, true)
     assert.match(page.document.body.textContent, /diagnostics-export-folder/)

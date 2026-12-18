@@ -1,28 +1,28 @@
-# 从 Discussion 晋升为 Issue 时使用的正文
+# Discussion을 Issue로 올릴 때 쓰는 본문
 
-标题用 `[Feature] ` 开头，后面写能力，不写方案口号。
+제목은 `[Feature] `로 시작하고, 뒤에는 기능을 적습니다. 해결책 구호는 적지 않습니다.
 
 ```markdown
-## 背景
+## 배경
 
-这条需求为什么值得做。用一两段话转述讨论里的场景。
+이 요구를 왜 해야 하는지 적습니다. 토론에 나온 상황을 한두 단락으로 옮겨 적습니다.
 
-## 用户场景
+## 사용자 상황
 
-谁在什么情况下会碰到。
+누가 어떤 상황에서 겪는지 적습니다.
 
-## 验收
+## 완료 조건
 
 - [ ]
 
-## 相关讨论
+## 관련 토론
 
-- https://github.com/zhouxiaoka/autoclip/discussions/编号
+- https://github.com/zhouxiaoka/autoclip/discussions/번호
 
-## 不做
+## 하지 않는 것
 
-这次明确不包含什么。
+이번에 분명히 포함하지 않는 것을 적습니다.
 ```
 
-讨论帖里补一条评论，链回这个 Issue，并写上它在路线图的哪一列。
-没有人点头之前，列只允许是 Exploring 或 Researching。
+토론 글에 댓글을 하나 달아 이 Issue를 링크하고, 로드맵의 어느 열에 있는지 적습니다.
+누군가 승인하기 전에는 열을 Exploring이나 Researching으로만 둡니다.

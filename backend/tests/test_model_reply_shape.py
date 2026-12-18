@@ -117,7 +117,7 @@ def test_subtitle_translation_fewer_cues_keeps_the_source_line(monkeypatch, capl
     assert len(calls) == 2
     assert 'source_count=2 returned_count=1 missing_count=1' in logged
     assert 'hello' not in logged and '世界' not in logged and SECRET not in logged
-    assert warnings == ['部分字幕未能翻译，已保留原文']
+    assert warnings == ['일부 자막을 번역하지 못해 원문을 유지했습니다.']
 
 
 def test_blank_translation_keeps_the_opening_title_and_source_line(monkeypatch, caplog):
@@ -127,7 +127,7 @@ def test_blank_translation_keeps_the_opening_title_and_source_line(monkeypatch, 
 
     assert (hook, [entry['text'] for entry in entries]) == ('Opening', ['hello', '世界'])
     assert len(calls) == 2
-    assert warnings == ['部分字幕未能翻译，已保留原文']
+    assert warnings == ['일부 자막을 번역하지 못해 원문을 유지했습니다.']
 
 
 def test_subtitle_translation_more_cues_ignores_the_extra(monkeypatch, caplog):
@@ -150,7 +150,7 @@ def test_subtitle_translation_merged_line_keeps_the_other_source(monkeypatch, ca
     assert len(calls) == 2
     assert 'returned_count=1 missing_count=1' in logged
     assert '你好世界' not in logged and 'world' not in logged
-    assert warnings == ['部分字幕未能翻译，已保留原文']
+    assert warnings == ['일부 자막을 번역하지 못해 원문을 유지했습니다.']
 
 
 def test_subtitle_translation_retries_once_then_falls_back(monkeypatch, caplog):
@@ -163,5 +163,5 @@ def test_subtitle_translation_retries_once_then_falls_back(monkeypatch, caplog):
     assert len(calls) == 2
     assert 'source_count=2 returned_count=0 missing_count=2' in logged
     assert SECRET not in hook and SECRET not in logged
-    assert warnings == ['部分字幕未能翻译，已保留原文']
+    assert warnings == ['일부 자막을 번역하지 못해 원문을 유지했습니다.']
     assert '2' not in warnings[0] and SECRET not in warnings[0]

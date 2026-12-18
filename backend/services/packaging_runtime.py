@@ -1,20 +1,20 @@
-"""高级包装组件（桌面模式，按需安装）。
+"""고급 패키징 구성 요소(데스크톱 모드, 필요할 때 설치).
 
-杂志风 / 街头模板要用 Playwright 抓 HTML 叠加层。播客模板不在这一版。桌面安装包默认不带这份运行时
-（Python 包约 40 MB，无头 Chromium 再加大约 100 MB）。没装好时成片走 classic（ASS），
-出片不被挡住。
+매거진 / 스트리트 템플릿은 Playwright로 HTML 오버레이를 캡처해야 합니다. 팟캐스트 템플릿은 이 버전에 없습니다. 데스크톱 설치 패키지에는 기본적으로 이 런타임이 들어 있지 않습니다
+(Python 패키지 약 40 MB, 헤드리스 Chromium이 추가로 약 100 MB). 설치되지 않았을 때는 완성본이 classic(ASS)으로 처리되어
+영상 출력이 막히지 않습니다.
 
-安装位置和 Whisper / 人物识别同一套约定：
+설치 위치는 Whisper / 인물 인식과 같은 규칙을 따릅니다:
 
-- 装到用户可写目录 `<data_dir>/packaging-runtime`，不写进 .app（避免只读和破坏签名）。
-- 用当前后端的 Python（`sys.executable`）做 `pip install --target`。
-- 浏览器二进制放在该目录下的 `browsers/`，并设置 `PLAYWRIGHT_BROWSERS_PATH`。
-- pip 源看 `AUTOCLIP_PIP_INDEX`（默认 `auto`）：先连官方 PyPI，静默超时再改清华镜像。
-  `pypi` 只用官方，`mirror` 只用镜像。已经设置 `PIP_INDEX_URL` 时尊重它，不再自动切换。
-- 浏览器下载看 `AUTOCLIP_PLAYWRIGHT_DOWNLOAD_SOURCE`（默认 `auto`）：先官方 CDN，超时再改
-  npmmirror。`PLAYWRIGHT_DOWNLOAD_HOST` 或 `AUTOCLIP_PLAYWRIGHT_DOWNLOAD_HOST` 钉死地址时
-  不再切换。系统里已有 Chrome 或 Edge 就用 `channel='chrome'/'msedge'`，不再下载
-  chromium-headless-shell，也不会访问下载镜像。Windows 优先 Edge，其他系统优先 Chrome。
+- 사용자가 쓸 수 있는 디렉터리 `<data_dir>/packaging-runtime`에 설치하며 .app에는 쓰지 않습니다(읽기 전용 문제와 서명 손상을 방지).
+- 현재 백엔드의 Python(`sys.executable`)으로 `pip install --target`을 실행합니다.
+- 브라우저 바이너리는 해당 디렉터리 아래 `browsers/`에 두고 `PLAYWRIGHT_BROWSERS_PATH`를 설정합니다.
+- pip 소스는 `AUTOCLIP_PIP_INDEX`(기본값 `auto`)를 따릅니다: 먼저 공식 PyPI에 연결하고, 무응답 타임아웃이 나면 칭화 미러로 바꿉니다.
+  `pypi`는 공식만, `mirror`는 미러만 사용합니다. `PIP_INDEX_URL`이 이미 설정되어 있으면 그 값을 존중하며 자동 전환하지 않습니다.
+- 브라우저 다운로드는 `AUTOCLIP_PLAYWRIGHT_DOWNLOAD_SOURCE`(기본값 `auto`)를 따릅니다: 먼저 공식 CDN을 쓰고, 타임아웃이 나면
+  npmmirror로 바꿉니다. `PLAYWRIGHT_DOWNLOAD_HOST` 또는 `AUTOCLIP_PLAYWRIGHT_DOWNLOAD_HOST`로 주소를 고정하면
+  더 이상 전환하지 않습니다. 시스템에 Chrome 또는 Edge가 이미 있으면 `channel='chrome'/'msedge'`를 사용하며 다운로드하지 않습니다.
+  chromium-headless-shell도 받지 않고 다운로드 미러에도 접속하지 않습니다. Windows는 Edge를, 그 외 시스템은 Chrome을 우선합니다.
 """
 from __future__ import annotations
 
@@ -37,15 +37,15 @@ logger = logging.getLogger(__name__)
 PACKAGES = ["playwright>=1.49,<2"]
 IMPORT_NAME = "playwright"
 BROWSER_PACKAGE = "chromium-headless-shell"
-# Playwright 文档里的下载根。npmmirror 按 `<host>/<revision>/<browser>` 提供同一套构建。
+# Playwright 문서의 다운로드 루트. npmmirror는 `<host>/<revision>/<browser>` 경로로 같은 빌드를 제공합니다.
 CN_DOWNLOAD_HOST = "https://npmmirror.com/mirrors/playwright"
 OFFICIAL_PIP_INDEX = "https://pypi.org/simple"
-# 桌面构建脚本的默认 pip 源。大陆机器连不上 pypi.org 时用它做回退。
+# 데스크톱 빌드 스크립트의 기본 pip 소스. 중국 본토 머신이 pypi.org에 연결하지 못할 때 대체로 사용합니다.
 CN_PIP_INDEX = "https://pypi.tuna.tsinghua.edu.cn/simple"
 PIP_INDEX_MODES = ("auto", "pypi", "mirror")
 PLAYWRIGHT_DOWNLOAD_MODES = ("auto", "official", "mirror")
-# 大陆到官方源的路由会黑洞。pip 自己的重试可以空转十几分钟且没有任何输出。
-# 官方源一旦静默就改走镜像；镜像侧留出真正下载的时间。
+# 중국 본토에서 공식 소스로 가는 경로는 블랙홀이 됩니다. pip 자체 재시도는 출력 없이 십수 분을 헛돌 수 있습니다.
+# 공식 소스가 무응답이면 곧바로 미러로 바꾸고, 미러 쪽에는 실제 다운로드 시간을 충분히 줍니다.
 PIP_OFFICIAL_STALL_SECONDS = 40
 PIP_OFFICIAL_TIMEOUT_SECONDS = 90
 PIP_MIRROR_STALL_SECONDS = 120
@@ -59,7 +59,7 @@ PIP_RETRIES = "1"
 TIMEOUT_EXIT = 124
 HTML_TEMPLATES = frozenset(_HTML_TEMPLATE_IDS)
 CLASSIC = "classic"
-# 旧版式仍然是 ASS，读到它们时不要误当成 HTML 模板。
+# 구 레이아웃은 여전히 ASS이므로, 읽을 때 HTML 템플릿으로 오인하지 마세요.
 _CLASSIC_ALIASES = frozenset({"", CLASSIC, "interview_zh", "podcast_en", "landscape", "none", "auto"})
 _SHELL_PREFIXES = ("chromium_headless_shell-", "chromium-")
 _SHELL_BINARIES = {
@@ -86,7 +86,7 @@ def _data_dir() -> Path:
 
 
 def install_root() -> Path:
-    """安装目录。探测时不创建，避免只读数据目录把状态轮询变成一次写入。"""
+    """설치 디렉터리. 탐지할 때는 만들지 않아, 읽기 전용 데이터 디렉터리에서 상태 폴링이 쓰기가 되는 일을 방지합니다."""
     return _data_dir() / "packaging-runtime"
 
 
@@ -121,9 +121,9 @@ def _write_install_error(message: str) -> None:
     try:
         path = _error_path()
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text((message or "安装失败")[:500], encoding="utf-8")
+        path.write_text((message or "설치 실패")[:500], encoding="utf-8")
     except Exception as exc:  # noqa: BLE001
-        logger.warning("记录包装组件安装失败原因失败: %s", type(exc).__name__)
+        logger.warning("패키징 구성 요소 설치 실패 원인 기록 실패: %s", type(exc).__name__)
 
 
 def _clear_install_error() -> None:
@@ -147,10 +147,10 @@ def pip_index_mode() -> str:
 
 
 def pip_index_plan(explicit: str | None = None) -> list[tuple[str, str]]:
-    """[(label, index url)]，按尝试顺序。
+    """[(label, index url)], 시도 순서대로.
 
-    和 Whisper 的下载计划同一形状：显式模式优先；用户设置了 PIP_INDEX_URL 时只用它；
-    auto 先官方索引，再清华镜像。
+    Whisper의 다운로드 계획과 같은 형태: 명시한 모드가 우선; 사용자가 PIP_INDEX_URL을 설정했으면 그것만 사용;
+    auto는 공식 인덱스를 먼저, 그다음 칭화 미러.
     """
     if explicit and explicit.strip():
         return [("custom", explicit.strip())]
@@ -182,7 +182,7 @@ def playwright_download_mode() -> str:
 
 
 def browser_download_plan() -> list[tuple[str, str | None]]:
-    """[(label, PLAYWRIGHT_DOWNLOAD_HOST)]。官方 CDN 的 host 是 None。"""
+    """[(label, PLAYWRIGHT_DOWNLOAD_HOST)]. 공식 CDN의 host는 None입니다."""
     explicit = (os.getenv("PLAYWRIGHT_DOWNLOAD_HOST") or "").strip()
     override = (os.getenv("AUTOCLIP_PLAYWRIGHT_DOWNLOAD_HOST") or "").strip()
     pinned = explicit or override
@@ -197,7 +197,7 @@ def browser_download_plan() -> list[tuple[str, str | None]]:
 
 
 def download_host() -> str | None:
-    """钉死的浏览器下载根。auto 会逐个尝试，这里返回 None，避免还没试官方源就写上镜像。"""
+    """고정된 브라우저 다운로드 루트. auto는 하나씩 시도하므로 여기서는 None을 반환해, 공식 소스를 시도하기도 전에 미러가 설정되는 것을 막습니다."""
     plan = browser_download_plan()
     if len(plan) == 1:
         return plan[0][1]
@@ -205,7 +205,7 @@ def download_host() -> str | None:
 
 
 def ensure_environment() -> dict[str, Any]:
-    """把浏览器缓存和国内镜像收口到数据目录。抓帧前调用一次即可。"""
+    """브라우저 캐시와 국내 미러 설정을 데이터 디렉터리로 모읍니다. 프레임 캡처 전에 한 번만 호출하면 됩니다."""
     browsers = get_browsers_dir()
     os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(browsers)
     host = download_host()
@@ -222,7 +222,7 @@ def ensure_on_path() -> None:
 
 
 def bundled_package_present() -> bool:
-    """1.5.7 起桌面安装包自带 playwright Python 包（不带浏览器，W157-F7）。"""
+    """1.5.7부터 데스크톱 설치 패키지에 playwright Python 패키지가 포함됩니다(브라우저는 미포함, W157-F7)."""
     try:
         import importlib.util
         spec = importlib.util.find_spec(IMPORT_NAME)
@@ -248,9 +248,9 @@ def _playwright_importable() -> bool:
     except Exception as exc:
         missing = isinstance(exc, ModuleNotFoundError) and exc.name == IMPORT_NAME
         if not missing and not _runtime_import_error:
-            logger.warning("包装运行时导入失败: %s", type(exc).__name__)
+            logger.warning("패키징 런타임 import 실패: %s", type(exc).__name__)
         _runtime_import_error = "" if missing else (
-            "包装运行时依赖加载失败。请重新安装高级包装组件后重启 AutoClip。"
+            "패키징 런타임 의존성을 불러오지 못했습니다. 고급 패키징 구성 요소를 다시 설치한 뒤 AutoClip을 재시작하세요."
         )
         return False
     _runtime_import_error = ""
@@ -264,14 +264,14 @@ def _running_as_root() -> bool:
 
 def chromium_args() -> list[str]:
     args = ["--disable-dev-shm-usage", "--disable-extensions"]
-    # 容器里若必须以 root 跑，Chromium 沙箱会直接拒绝启动。普通桌面用户保持沙箱。
+    # 컨테이너에서 반드시 root로 실행해야 하면 Chromium 샌드박스가 시작을 거부합니다. 일반 데스크톱 사용자는 샌드박스를 유지합니다.
     if _running_as_root():
         args.append("--no-sandbox")
     return args
 
 
 def _channel_order(platform: str) -> list[str]:
-    # Windows 桌面一定有 Edge；macOS / Linux 上 Chrome 更常见。
+    # Windows 데스크톱에는 Edge가 반드시 있고, macOS / Linux에서는 Chrome이 더 흔합니다.
     if platform == "win32":
         return ["msedge", "chrome"]
     return ["chrome", "msedge"]
@@ -304,7 +304,7 @@ def find_system_browser(
     exists: Callable[[Path], bool] | None = None,
     which: Callable[[str], str | None] | None = None,
 ) -> dict[str, str] | None:
-    """系统 Chrome / Edge。找到就不必下载 chromium-headless-shell。"""
+    """시스템 Chrome / Edge. 찾으면 chromium-headless-shell을 다운로드할 필요가 없습니다."""
     system = platform or sys.platform
     exists = exists or (lambda path: path.is_file())
     which = which or shutil.which
@@ -373,19 +373,19 @@ def browser_plan() -> dict[str, Any]:
 
 
 def launch_kwargs() -> dict[str, Any]:
-    """给 `playwright.chromium.launch` 的参数。系统浏览器优先。"""
+    """`playwright.chromium.launch`에 넘기는 인자. 시스템 브라우저가 우선입니다."""
     plan = browser_plan()
     kwargs: dict[str, Any] = {"headless": True, "args": chromium_args()}
     if plan["mode"] == "channel" and plan.get("channel"):
         kwargs["channel"] = plan["channel"]
-        # Mac 上 Chrome 可能装在 ~/Applications；channel 只认默认位置，所以把探测到的路径一起传。
+        # Mac에서는 Chrome이 ~/Applications에 설치되어 있을 수 있음; channel은 기본 위치만 인식하므로 탐지한 경로를 함께 전달.
         if plan.get("executable"):
             kwargs["executable_path"] = plan["executable"]
     return kwargs
 
 
 def missing_browser() -> bool:
-    """playwright 可用但本机没有 Chrome / Edge（也没有下载过的 headless shell）。"""
+    """playwright는 사용할 수 있지만 이 컴퓨터에 Chrome / Edge가 없음(다운로드한 headless shell도 없음)."""
     try:
         if not package_present() or not _playwright_importable():
             return False
@@ -394,12 +394,12 @@ def missing_browser() -> bool:
         return False
 
 
-NO_BROWSER_WARNING = "未找到 Chrome 或 Edge 浏览器，杂志风/街头样式已改用经典样式。安装 Google Chrome 后重新导出即可。"
-NO_RUNTIME_WARNING = "高级包装组件不可用，杂志风/街头样式已改用经典样式。"
+NO_BROWSER_WARNING = "Chrome 또는 Edge를 찾지 못해 매거진/스트리트 스타일을 클래식으로 바꿨습니다. Google Chrome을 설치한 뒤 다시 내보내세요."
+NO_RUNTIME_WARNING = "고급 꾸밈 구성 요소를 사용할 수 없어 매거진/스트리트 스타일을 클래식으로 바꿨습니다."
 
 
 def downgrade_warning(reason: str | None) -> str | None:
-    """missing_runtime 降级时给用户看的提示（前端按中文键翻译成 8 种语言）。"""
+    """missing_runtime으로 강등될 때 사용자에게 보여 주는 안내(프런트엔드가 중국어 키를 8개 언어로 번역)."""
     if reason != "missing_runtime":
         return None
     return NO_BROWSER_WARNING if missing_browser() else NO_RUNTIME_WARNING
@@ -412,20 +412,20 @@ def is_installed() -> bool:
 
 
 def effective_template(requested: str | None) -> str:
-    """组件没就绪时改走 classic。任何探测失败都退回 classic，不把异常抛给出片。"""
+    """구성 요소가 준비되지 않았을 때 classic으로 전환합니다. 탐지가 어떤 이유로든 실패하면 classic으로 되돌리며 예외를 영상 출력으로 전달하지 않습니다."""
     name = (requested or "").strip().lower()
     if name in _CLASSIC_ALIASES or name not in HTML_TEMPLATES:
         return CLASSIC
     try:
         ready = is_installed()
     except Exception:
-        logger.exception("包装运行时状态探测失败，改用 classic")
+        logger.exception("패키징 런타임 상태 탐지 실패, classic 사용")
         return CLASSIC
     return name if ready else CLASSIC
 
 
 def blocks_output() -> bool:
-    """高级包装是可选的。缺组件只降级模板，不阻断出片。"""
+    """고급 패키징은 선택 사항입니다. 구성 요소가 없으면 템플릿만 강등하고 영상 출력은 막지 않습니다."""
     return False
 
 
@@ -435,7 +435,7 @@ def _set_state(**kwargs: Any) -> None:
 
 
 def _public_failure(message: str) -> str:
-    # 设置页轮询会拿到 message。异常原文里常有本机路径，只写进日志。
+    # 설정 페이지 폴링이 message를 받아 감. 예외 원문에는 로컬 경로가 있는 경우가 많으므로 로그에만 기록.
     return message
 
 
@@ -446,10 +446,10 @@ def get_status() -> dict[str, Any]:
         try:
             ready = is_installed()
         except Exception:
-            logger.exception("包装运行时状态探测失败")
+            logger.exception("패키징 런타임 상태 탐지 실패")
             ready = False
             status["status"] = "error"
-            status["message"] = _public_failure("包装组件状态读取失败。请重新安装高级包装组件。")
+            status["message"] = _public_failure("패키징 구성 요소 상태를 읽지 못했습니다. 고급 패키징 구성 요소를 다시 설치하세요.")
         if ready:
             status["status"] = "installed"
             status["progress"] = 100
@@ -465,13 +465,13 @@ def get_status() -> dict[str, Any]:
     try:
         plan = browser_plan()
     except Exception:
-        logger.exception("包装浏览器探测失败")
+        logger.exception("패키징 브라우저 탐지 실패")
         plan = {"ready": False, "mode": BROWSER_PACKAGE, "channel": None, "executable": None, "needs_download": True}
     host = None
     try:
         host = download_host()
     except Exception:
-        logger.exception("包装下载镜像探测失败")
+        logger.exception("패키징 다운로드 미러 탐지 실패")
     status["platform_supported"] = True
     status["packages"] = list(PACKAGES)
     status["browser_package"] = BROWSER_PACKAGE
@@ -500,7 +500,7 @@ def _child_env() -> dict[str, str]:
 def pip_command(index_url: str | None) -> list[str]:
     command = [
         sys.executable, "-m", "pip", "install", "--upgrade", "--disable-pip-version-check",
-        # 套接字超时挡不住被黑洞的 DNS / TCP。进程级静默超时在 _stream 里兜底。
+        # 소켓 타임아웃으로는 블랙홀에 빠진 DNS / TCP를 막을 수 없음. 프로세스 수준의 무응답 타임아웃을 _stream에서 최종적으로 처리.
         "--timeout", PIP_SOCKET_TIMEOUT, "--retries", PIP_RETRIES,
         "--target", str(get_install_dir()), *PACKAGES,
     ]
@@ -562,12 +562,12 @@ def _stream(
     timeout: float | None = None,
     stall_timeout: float | None = None,
 ) -> int:
-    # 没传超时也要停。大陆网络上一次没有输出的 pip 可以空转到十几分钟。
+    # 타임아웃을 넘기지 않아도 멈춰야 함. 중국 본토 네트워크에서는 출력 없는 pip이 십수 분까지 헛돌 수 있음.
     if timeout is None:
         timeout = PIP_MIRROR_TIMEOUT_SECONDS
     if stall_timeout is None:
         stall_timeout = PIP_MIRROR_STALL_SECONDS
-    logger.info("包装组件: %s", " ".join(command))
+    logger.info("패키징 구성 요소: %s", " ".join(command))
     proc = subprocess.Popen(
         command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         text=True, encoding="utf-8", errors="replace", bufsize=1, env=env,
@@ -580,7 +580,7 @@ def _stream(
             for line in iter(proc.stdout.readline, ""):
                 lines_out.put(line)
         except Exception:
-            logger.debug("包装组件输出读取中断", exc_info=True)
+            logger.debug("패키징 구성 요소 출력 읽기 중단", exc_info=True)
         finally:
             lines_out.put(None)
 
@@ -597,13 +597,13 @@ def _stream(
             waits.append(last_output + stall_timeout - now)
         wait = min(waits) if waits else None
         if wait is not None and wait <= 0:
-            logger.warning("包装组件命令静默超时，已终止")
+            logger.warning("패키징 구성 요소 명령이 무응답 타임아웃으로 종료됨")
             _stop_process(proc)
             return TIMEOUT_EXIT
         try:
             item = lines_out.get(timeout=wait)
         except queue.Empty:
-            logger.warning("包装组件命令静默超时，已终止")
+            logger.warning("패키징 구성 요소 명령이 무응답 타임아웃으로 종료됨")
             _stop_process(proc)
             return TIMEOUT_EXIT
         if item is None:
@@ -638,12 +638,12 @@ def _run_plan(
             command = pip_command(value if isinstance(value, str) else None)
             attempt_env = env
         if index and failures:
-            logger.warning("包装组件 %s 从 %s 失败（%s），改用 %s", kind, plan[index - 1][0], failures[-1], label)
-            _set_state(message="官方源无响应，改用国内镜像…")
+            logger.warning("패키징 구성 요소 %s가 %s에서 실패(%s), %s로 전환", kind, plan[index - 1][0], failures[-1], label)
+            _set_state(message="공식 소스가 응답하지 않아 국내 미러로 전환합니다…")
         code = _stream(command, attempt_env, progress, timeout=hard, stall_timeout=stall)
         if code == 0:
             return 0, failures
-        reason = "超时" if code == TIMEOUT_EXIT else f"退出码 {code}"
+        reason = "시간 초과" if code == TIMEOUT_EXIT else f"종료 코드 {code}"
         failures.append(f"{label}: {reason}")
     return code, failures
 
@@ -652,15 +652,15 @@ def _failure_message(kind: str, code: int, failures: list[str]) -> str:
     timed_out = code == TIMEOUT_EXIT
     if len(failures) > 1:
         if kind == "browser":
-            return "浏览器下载失败（官方源无响应，国内镜像也失败）"
-        return "安装失败（官方 PyPI 无响应，国内镜像也失败）"
+            return "브라우저 다운로드 실패(공식 소스가 응답하지 않고 국내 미러도 실패)"
+        return "설치 실패(공식 PyPI가 응답하지 않고 국내 미러도 실패)"
     if kind == "browser":
-        return "浏览器下载失败（超时）" if timed_out else f"浏览器下载失败（退出码 {code}）"
-    return "安装失败（pip 超时）" if timed_out else f"安装失败（pip 退出码 {code}）"
+        return "브라우저 다운로드 실패(시간 초과)" if timed_out else f"브라우저 다운로드 실패(종료 코드 {code})"
+    return "설치 실패(pip 시간 초과)" if timed_out else f"설치 실패(pip 종료 코드 {code})"
 
 
 def _do_install(index_url: str | None) -> None:
-    _set_state(status="installing", progress=5, message="正在准备高级包装组件…", log_tail="")
+    _set_state(status="installing", progress=5, message="고급 패키징 구성 요소를 준비하는 중…", log_tail="")
     try:
         env = _child_env()
         if not package_present() or not _playwright_importable():
@@ -669,29 +669,29 @@ def _do_install(index_url: str | None) -> None:
                 message = _public_failure(_failure_message("pip", code, failures))
                 _write_install_error(message)
                 _set_state(status="error", message=message)
-                logger.error("包装组件 pip 安装失败: %s", "; ".join(failures) or code)
+                logger.error("패키징 구성 요소 pip 설치 실패: %s", "; ".join(failures) or code)
                 return
         plan = browser_plan()
         if plan["needs_download"]:
-            _set_state(progress=65, message="正在下载无头浏览器…")
+            _set_state(progress=65, message="헤드리스 브라우저를 내려받는 중…")
             code, failures = _run_plan("browser", browser_download_plan(), env, (65, 95))
             if code != 0:
                 message = _public_failure(_failure_message("browser", code, failures))
                 _write_install_error(message)
                 _set_state(status="error", message=message)
-                logger.error("chromium-headless-shell 安装失败: %s", "; ".join(failures) or code)
+                logger.error("chromium-headless-shell 설치 실패: %s", "; ".join(failures) or code)
                 return
         if is_installed():
             _clear_install_error()
-            _set_state(status="installed", progress=100, message="安装完成")
-            logger.info("高级包装组件安装完成，浏览器模式 %s", browser_plan()["mode"])
+            _set_state(status="installed", progress=100, message="설치 완료")
+            logger.info("고급 패키징 구성 요소 설치 완료, 브라우저 모드 %s", browser_plan()["mode"])
         else:
-            message = _public_failure("安装结束，但包装组件仍不可用")
+            message = _public_failure("설치가 끝났지만 패키징 구성 요소를 아직 사용할 수 없습니다")
             _write_install_error(message)
             _set_state(status="error", message=message)
     except Exception as exc:  # noqa: BLE001
-        logger.error("安装高级包装组件异常: %s", exc, exc_info=True)
-        message = _public_failure("安装异常。请稍后重试，或继续使用经典模板出片。")
+        logger.error("고급 패키징 구성 요소 설치 중 예외: %s", exc, exc_info=True)
+        message = _public_failure("설치 중 오류가 발생했습니다. 잠시 후 다시 시도하거나 클래식 템플릿으로 계속 영상을 만드세요.")
         _write_install_error(message)
         _set_state(status="error", message=message)
 
@@ -699,20 +699,20 @@ def _do_install(index_url: str | None) -> None:
 def start_install(index_url: str | None = None) -> dict[str, Any]:
     with _state_lock:
         if _state["status"] == "installing":
-            return {"started": False, "message": "正在安装中"}
-        _state.update(status="installing", progress=0, message="正在检查运行时…", log_tail="")
+            return {"started": False, "message": "설치 중입니다"}
+        _state.update(status="installing", progress=0, message="런타임을 확인하는 중…", log_tail="")
     if is_installed():
-        _set_state(status="installed", progress=100, message="已安装")
-        return {"started": False, "message": "已安装"}
-    # None 交给 pip_index_plan：auto 先官方再镜像，PIP_INDEX_URL 则只用用户指定的源。
+        _set_state(status="installed", progress=100, message="설치됨")
+        return {"started": False, "message": "설치됨"}
+    # None은 pip_index_plan에 맡김: auto는 공식 소스를 먼저, 그다음 미러; PIP_INDEX_URL이 있으면 사용자가 지정한 소스만 사용.
     threading.Thread(target=_do_install, args=(index_url,), name="packaging-install", daemon=True).start()
-    return {"started": True, "message": "已开始安装"}
+    return {"started": True, "message": "설치 시작됨"}
 
 
 def install_blocking(index_url: str | None = None) -> dict[str, Any]:
-    """测速和修复脚本用的同步安装。设置页走 `start_install`。"""
+    """속도 측정과 복구 스크립트용 동기 설치. 설정 페이지는 `start_install`을 사용합니다."""
     if is_installed():
-        _set_state(status="installed", progress=100, message="已安装")
+        _set_state(status="installed", progress=100, message="설치됨")
         return get_status()
     _do_install(index_url)
     return get_status()
@@ -721,12 +721,12 @@ def install_blocking(index_url: str | None = None) -> dict[str, Any]:
 def uninstall() -> dict[str, Any]:
     with _state_lock:
         if _state["status"] == "installing":
-            return {"success": False, "message": "正在安装中，无法卸载"}
+            return {"success": False, "message": "설치 중이라 제거할 수 없습니다"}
     root = install_root()
     try:
         shutil.rmtree(root, ignore_errors=True)
         if root.exists():
-            return {"success": False, "message": "卸载失败"}
+            return {"success": False, "message": "제거 실패"}
         removed = str(root)
         while removed in sys.path:
             sys.path.remove(removed)
@@ -735,8 +735,8 @@ def uninstall() -> dict[str, Any]:
         _clear_install_error()
         global _runtime_import_error
         _runtime_import_error = ""
-        _set_state(status="not_installed", progress=0, message="已卸载", log_tail="")
-        return {"success": True, "message": "已卸载高级包装组件"}
+        _set_state(status="not_installed", progress=0, message="제거 완료", log_tail="")
+        return {"success": True, "message": "고급 패키징 구성 요소를 제거했습니다"}
     except Exception as exc:  # noqa: BLE001
-        logger.error("卸载高级包装组件失败: %s", type(exc).__name__)
-        return {"success": False, "message": "卸载失败"}
+        logger.error("고급 패키징 구성 요소 제거 실패: %s", type(exc).__name__)
+        return {"success": False, "message": "제거 실패"}

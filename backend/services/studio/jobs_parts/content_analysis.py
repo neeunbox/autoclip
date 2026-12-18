@@ -74,7 +74,7 @@ def run_content(project_id, video, platform_min_sec=None, platform_min_label='',
     finally:
         unbind_clip_job(token)
     if not result or not result.get('success'):
-        message = (result or {}).get('error') or '内容切片未完成，请检查语音与文字模型设置后重试'
+        message = (result or {}).get('error') or '콘텐츠 분할이 완료되지 않았습니다. 음성 및 텍스트 모델 설정을 확인한 뒤 다시 시도해 주세요'
         failure = (result or {}).get('result') or {}
         # The original exception does not survive apply().get(): the adapter records the provider
         # HTTP status in the result dict and it is carried back here (RC156 Win QA #1).
@@ -133,7 +133,7 @@ def run_content(project_id, video, platform_min_sec=None, platform_min_label='',
     except Exception as exc:  # noqa: BLE001 - telemetry must not fail the pipeline
         logger.debug('clip engine telemetry note skipped (%s)', type(exc).__name__)
     if not clips:
-        raise UserFacingError('没有提取到可用内容片段，请检查语音/字幕，或修改方案为精彩高光', code='timeline_empty')
+        raise UserFacingError('사용 가능한 콘텐츠 구간을 추출하지 못했습니다. 음성/자막을 확인하거나 방식을 하이라이트로 바꿔 주세요', code='timeline_empty')
 
     return clips
 
@@ -522,15 +522,15 @@ def _content_drafts(project_id, plan, video, platforms=()):
                     reason='empty_drafts',
                 )
             if not drafts:
-                raise UserFacingError('没有提取到可渲染的内容片段，请检查字幕或重新导入', code='timeline_empty')
+                raise UserFacingError('렌더링할 수 있는 콘텐츠 구간을 추출하지 못했습니다. 자막을 확인하거나 다시 가져와 주세요', code='timeline_empty')
             return drafts
     if route != 'visual':
-        raise UserFacingError('没有可用的自动分析路径，请检查模型设置后重试', code='llm_not_configured')
+        raise UserFacingError('사용 가능한 자동 분석 경로가 없습니다. 모델 설정을 확인한 뒤 다시 시도해 주세요', code='llm_not_configured')
     if not _j.intelligence.ready():
         # When vision is unavailable (e.g. chatgpt_subscription without vision support),
         # degrade cleanly to the native subtitle/text LLM route if subtitles or ASR are ready
         # instead of failing or dropping directly into local_quick_cut.
-        vision_err = UserFacingError('视觉理解暂不可用，切换为字幕分析', code='vision_unavailable_subtitle_fallback')
+        vision_err = UserFacingError('시각적 이해를 일시적으로 사용할 수 없어 자막 분석으로 전환합니다', code='vision_unavailable_subtitle_fallback')
         if _j._can_fallback_visual_to_subtitle(vision_err, video, plan):
             logger.warning(
                 'Visual model not ready on %s; switching to native subtitle LLM route (vision_unavailable_subtitle_fallback)',
@@ -552,7 +552,7 @@ def _content_drafts(project_id, plan, video, platforms=()):
             if fallback_drafts:
                 plan['degrade_reason'] = 'vision_unavailable_subtitle_fallback'
                 return fallback_drafts
-        raise UserFacingError('请先在设置中配置视觉理解模型', code='llm_not_configured')
+        raise UserFacingError('먼저 설정에서 시각적 이해 모델을 구성해 주세요', code='llm_not_configured')
     try:
         window = (plan.get('overrides') or {}).get('source_window')
         analyze_kwargs = {'window': window} if isinstance(window, dict) and window.get('end') is not None else {}
@@ -588,7 +588,7 @@ def _content_drafts(project_id, plan, video, platforms=()):
         if not drafts:
             # Before dropping into local_quick_cut, try the native text-LLM subtitle route when available
             # (fixes chatgpt_subscription vision_unavailable / empty visual events falling straight to LQC).
-            empty_vision_err = UserFacingError('画面分析未产出片段', code='vision_unavailable_subtitle_fallback')
+            empty_vision_err = UserFacingError('화면 분석에서 구간이 나오지 않았습니다', code='vision_unavailable_subtitle_fallback')
             if _j._can_fallback_visual_to_subtitle(empty_vision_err, video, plan):
                 try:
                     from backend.services.platform_strategy import long_form_minimum
@@ -661,7 +661,7 @@ def _content_drafts(project_id, plan, video, platforms=()):
                 or upstream_code in ('vision_unsupported', 'provider_model_mismatch')
             ):
                 raise UserFacingError(
-                    '当前视觉模型不支持图片输入，请在「设置 → 服务商与模型」更换支持画面理解的多模态模型，或提供字幕后改用字幕分析。',
+                    '현재 비전 모델은 이미지 입력을 지원하지 않습니다. 「설정 → 서비스 제공자 및 모델」에서 화면 이해를 지원하는 멀티모달 모델로 바꾸거나, 자막을 제공한 뒤 자막 분석으로 전환해 주세요.',
                     code='vision_unsupported',
                 ) from error
         if _should_rescue_visual_with_local_quick_cut(error):
@@ -729,9 +729,9 @@ def _caption_mask(project_id, strategy_id, *, requested_language=None):
 
 
 BURNED_LANGUAGE_PROMPT = (
-    '这几张图是同一个视频画面的底部区域。判断画面上有没有烧录的对白字幕（随说话变化的字幕条），以及它是哪种语言。'
-    '台标、角标、logo、产品名、幻灯片或屏幕上的文字都不算字幕。'
-    '只返回 JSON：{"language":"zh|en|ja|fa|ko|other|none"}（none 表示没有对白字幕）。'
+    '이 이미지들은 같은 영상 화면의 하단 영역입니다. 화면에 하드코딩된 대사 자막(말에 따라 바뀌는 자막 바)이 있는지, 있다면 어떤 언어인지 판단하세요. '
+    '방송사 로고, 모서리 표시, logo, 제품명, 슬라이드나 화면 속 글자는 자막으로 치지 않습니다. '
+    'JSON만 반환하세요: {"language":"zh|en|ja|fa|ko|other|none"} (none은 대사 자막이 없음을 뜻합니다).'
 )
 
 

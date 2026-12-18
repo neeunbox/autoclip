@@ -123,7 +123,7 @@ def list_recordings(
         return {
             "ok": False,
             "error_code": "invalid_input",
-            "error": "未找到可用的录屏目录，请显式传入 directory 参数（例如 OBS 设置中的录像路径）。",
+            "error": "사용 가능한 화면 녹화 디렉터리를 찾지 못했습니다. directory 인자를 명시적으로 전달하세요(예: OBS 설정의 녹화 경로).",
             "recordings": [],
         }
 
@@ -271,7 +271,7 @@ def _job_update(project_id: str, **fields: Any) -> None:
 
 
 def _run_job(req: RunRequest, override: LLMOverride, link: bool) -> Dict[str, Any]:
-    """阻塞执行；在线程里调用。"""
+    """블로킹 실행. 스레드 안에서 호출한다."""
     from backend.services.local_runner import configure_llm, prepare_project, run_pipeline, summarize_project
     from backend.services.studio.preflight import SourceRejected
     from backend.services.studio.readiness import TranscriptionNotReady
@@ -296,7 +296,7 @@ def _run_job(req: RunRequest, override: LLMOverride, link: bool) -> Dict[str, An
                     req.project_id,
                     status="failed",
                     error_code=normalize_error(result.get("error_code"), ok=False),
-                    error=result.get("error") or "处理失败",
+                    error=result.get("error") or "처리 실패",
                 )
                 return m._jobs[req.project_id]
             summary = summarize_project(req.project_id)
@@ -317,7 +317,7 @@ def _run_job(req: RunRequest, override: LLMOverride, link: bool) -> Dict[str, An
             m._job_update(req.project_id, status="failed", error_code="invalid_input", error=str(e)[:500])
             return m._jobs[req.project_id]
         except Exception as e:  # noqa: BLE001
-            logger.exception("MCP 任务失败")
+            logger.exception("MCP 작업 실패")
             m._job_update(req.project_id, status="failed", error_code="failed", error=str(e)[:500])
             return m._jobs[req.project_id]
 
@@ -379,7 +379,7 @@ async def clip_video(
             "ok": False,
             "project_id": req.project_id,
             "error_code": job.get("error_code") or "failed",
-            "error": job.get("error", "处理失败"),
+            "error": job.get("error", "처리 실패"),
         }
     return {"ok": True, **job["result"], "llm": job.get("llm")}
 
@@ -402,7 +402,7 @@ def start_clip_job(
         return {
             "ok": False,
             "error_code": "invalid_input",
-            "error": f"视频不存在: {req.video}",
+            "error": f"영상이 없음: {req.video}",
             **mcp_jobs.progress_fields(status="failed"),
         }
     override = m._make_override(provider, model, base_url)
@@ -415,7 +415,7 @@ def start_clip_job(
     return {
         "ok": True,
         "project_id": req.project_id,
-        "hint": "用 get_job_status 轮询，间隔见 poll_after_sec。",
+        "hint": "get_job_status로 폴링하세요. 간격은 poll_after_sec를 참고하세요.",
         **mcp_jobs.progress_fields(status="queued", progress=0, stage="queued", started_at=record.get("started_at")),
     }
 
@@ -467,49 +467,49 @@ def list_providers() -> Dict[str, Any]:
 
 
 def register_core_tools(server: Any) -> None:
-    server.tool(name="get_version", description="读取 AutoClip CLI / MCP 的版本号，核对同事的测试环境。")(get_version)
+    server.tool(name="get_version", description="AutoClip CLI / MCP의 버전 번호를 읽어 동료의 테스트 환경과 대조합니다.")(get_version)
     server.tool(
         name="prepare_media",
-        description="零 API Key 预处理（不调用任何 LLM）：导入本地视频或 HTTPS YouTube/B 站链接，执行本地转写并返回 project_id、视频时长、srt_path 与字幕分段，供当前 Agent 用自身订阅额度分析高光后再调用 render_from_plan 出片。",
+        description="API Key 불필요 전처리(LLM을 전혀 호출하지 않음): 로컬 영상 또는 HTTPS YouTube/Bilibili 링크를 가져와 로컬 전사를 수행하고 project_id, 영상 길이, srt_path, 자막 구간을 반환합니다. 현재 Agent가 자신의 구독 한도로 하이라이트를 분석한 뒤 render_from_plan을 호출해 영상을 만들 수 있게 합니다.",
     )(prepare_media_tool)
     server.tool(
         name="render_from_plan",
-        description="零 API Key 出片（不调用任何 LLM）：接收当前 Agent 生成的 clips 切片方案（每条含 title、start、end 或 scenes，以及可选 hook/cover_title/caption/tags），按 platforms 与 template 本地渲染成片、默认排版封面与 ZIP 发布包。portrait_layout（auto/crop/blur）：blur 保留完整画面，适合录屏、PPT、图表。",
+        description="API Key 불필요 영상 제작(LLM을 전혀 호출하지 않음): 현재 Agent가 만든 clips 클립 계획(각 항목에 title, start, end 또는 scenes, 선택 항목으로 hook/cover_title/caption/tags 포함)을 받아 platforms와 template에 따라 영상, 기본 레이아웃 커버, ZIP 게시 패키지를 로컬에서 렌더링합니다. portrait_layout(auto/crop/blur): blur는 전체 화면을 보존하므로 화면 녹화, PPT, 차트에 적합합니다.",
     )(render_from_plan_tool)
     server.tool(
         name="list_recordings",
-        description="只读扫描本机 OBS 录屏或指定目录下的视频文件，按修改时间倒序返回绝对路径、大小与时长线索。适合「扫描昨晚的 OBS 录屏」等一句话场景。",
+        description="로컬 OBS 녹화 또는 지정한 디렉터리의 영상 파일을 읽기 전용으로 스캔해, 수정 시각 역순으로 절대 경로, 크기, 길이 단서를 반환합니다. 「어젯밤 OBS 녹화 스캔」 같은 한 문장 요청에 적합합니다.",
     )(list_recordings)
     server.tool(
         name="start_quick_output",
-        description="一键出片：本地视频或 HTTPS 的 YouTube / B 站链接，按 platforms 自动制作视频、封面和发布文案。支持 goal（auto/content/highlight/promo）、replay_source（obs/twitch_file 等游戏直播录屏源）、max_clips（1-20 数量上限）、start_sec/end_sec（超长录屏时间窗口）、portrait_layout（auto/crop/blur）以及 template（editorial/street/news/cinema/classic 及云端已安装模板，需 mcp_v2_tools 打开）。立即返回 project_id，之后用 get_quick_output_status 查询。",
+        description="원클릭 영상 제작: 로컬 영상 또는 HTTPS YouTube / Bilibili 링크를 platforms에 맞춰 영상, 커버, 게시 문구로 자동 제작합니다. goal(auto/content/highlight/promo), replay_source(obs/twitch_file 등 게임 방송 녹화 소스), max_clips(1-20개 상한), start_sec/end_sec(매우 긴 녹화의 시간 구간), portrait_layout(auto/crop/blur), template(editorial/street/news/cinema/classic 및 클라우드에서 설치한 템플릿, mcp_v2_tools를 켜야 함)을 지원합니다. 즉시 project_id를 반환하며, 이후 get_quick_output_status로 조회합니다.",
     )(start_quick_output)
     server.tool(
         name="get_quick_output_status",
-        description="查询一键出片状态。返回 progress、stage、eta、poll_after_sec，以及各平台的视频、封面和文案。完成后用 export_kits=true 获取发布包 ZIP 路径。查不到的任务是 unknown，进程不在是 interrupted。此工具不调用模型或启动制作。",
+        description="원클릭 영상 제작 상태를 조회합니다. progress, stage, eta, poll_after_sec와 플랫폼별 영상, 커버, 문구를 반환합니다. 완료 후 export_kits=true로 게시 패키지 ZIP 경로를 받으세요. 찾을 수 없는 작업은 unknown, 프로세스가 없으면 interrupted입니다. 이 도구는 모델을 호출하거나 제작을 시작하지 않습니다.",
     )(get_quick_output_status)
     server.tool(
         name="clip_video",
         description=(
-            "把一条本地视频切成高光片段（同步，耗时数分钟到数十分钟，期间会发进度）。"
-            "返回切片列表（标题 / 起止时间 / 评分 / mp4 路径）与合集。"
-            "provider 可选 dashscope / openai / gemini / deepseek / seed / kimi / glm / grok / infistar / api88 / apimart / ollama / lmstudio；不填用桌面应用里已配置的模型。"
+            "로컬 영상 하나를 하이라이트 클립으로 자릅니다(동기 방식, 수 분에서 수십 분 소요되며 그동안 진행률을 보냅니다). "
+            "클립 목록(제목 / 시작·종료 시간 / 점수 / mp4 경로)과 모음집을 반환합니다. "
+            "provider는 dashscope / openai / gemini / deepseek / seed / kimi / glm / grok / infistar / api88 / apimart / ollama / lmstudio 중에서 선택할 수 있으며, 비워 두면 데스크톱 앱에 설정된 모델을 사용합니다."
         ),
     )(clip_video)
     server.tool(
         name="start_clip_job",
-        description="后台开始出片，立刻返回 project_id；之后用 get_job_status 轮询进度和结果。适合客户端对单次工具调用有超时限制的情况。",
+        description="백그라운드에서 영상 제작을 시작하고 즉시 project_id를 반환합니다. 이후 get_job_status로 진행률과 결과를 폴링하세요. 클라이언트가 도구 호출 한 번에 타임아웃 제한을 두는 경우에 적합합니다.",
     )(start_clip_job)
     server.tool(
         name="get_job_status",
-        description="查询 start_clip_job 开始的任务。返回 progress、stage、eta、poll_after_sec。没有记录是 unknown，工作进程不在是 interrupted，不会把查不到的项目报成 completed。",
+        description="start_clip_job으로 시작한 작업을 조회합니다. progress, stage, eta, poll_after_sec를 반환합니다. 기록이 없으면 unknown, 작업 프로세스가 없으면 interrupted이며, 찾을 수 없는 프로젝트를 completed로 보고하지 않습니다.",
     )(get_job_status)
     server.tool(
         name="get_project",
-        description="读取一个已处理项目的切片（标题 / 时间 / 评分 / 文件）、合集与输出目录。",
+        description="처리가 끝난 프로젝트의 클립(제목 / 시간 / 점수 / 파일), 모음집, 출력 디렉터리를 읽습니다.",
     )(get_project)
-    server.tool(name="list_projects", description="列出最近的 AutoClip 项目（与桌面应用共用数据目录）。")(list_projects)
+    server.tool(name="list_projects", description="최근 AutoClip 프로젝트를 나열합니다(데스크톱 앱과 데이터 디렉터리를 공유).")(list_projects)
     server.tool(
         name="list_providers",
-        description="可用的模型提供商与本地预设（ollama / lmstudio 的默认地址与模型），以及当前正在用的配置。",
+        description="사용 가능한 모델 제공자와 로컬 프리셋(ollama / lmstudio의 기본 주소와 모델), 그리고 현재 사용 중인 설정을 반환합니다.",
     )(list_providers)

@@ -2,7 +2,7 @@
   "mcpServers": {
     "autoclip": {
       "command": "uvx",
-      "args": ["autoclip-mcp"],
+      "args": ["--from", "C:/Claude/autoclip", "autoclip-mcp"],
       "env": {
         "AUTOCLIP_API_KEY": "${AUTOCLIP_API_KEY}"
       },

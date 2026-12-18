@@ -16,7 +16,7 @@ interface SpeechRecognitionConfigProps {
   active?: boolean
 }
 
-// Whisper 运行时 + 模型管理 — Calm Premium 行式布局（见 DESIGN.md）
+// Whisper 런타임 + 모델 관리 — Calm Premium 행 방식 레이아웃(DESIGN.md 참고)
 const SpeechRecognitionConfig: React.FC<SpeechRecognitionConfigProps> = ({ selectedModel = 'base', onModelChange, hideProvider = false, active = true }) => {
   useTranslation()
   const [runtime, setRuntime] = useState<WhisperRuntimeStatus | null>(null)
@@ -32,7 +32,7 @@ const SpeechRecognitionConfig: React.FC<SpeechRecognitionConfigProps> = ({ selec
   const changeModelSource = async (source: WhisperModelSource) => {
     const previous = modelSource
     setModelSource(source)
-    try { await speechApi.setModelSource(source) } catch { setModelSource(previous); acToast.error(t('保存失败，请重试')) }
+    try { await speechApi.setModelSource(source) } catch { setModelSource(previous); acToast.error(t('저장하지 못했습니다. 다시 시도하세요.')) }
   }
 
   const refresh = useCallback(async () => {
@@ -47,7 +47,7 @@ const SpeechRecognitionConfig: React.FC<SpeechRecognitionConfigProps> = ({ selec
     }
   }, [])
 
-  // 安装中或有模型下载中时，加快轮询
+  // 설치 중이거나 모델을 다운로드 중일 때는 폴링을 빠르게 한다
   const needsFastPoll = (rt: WhisperRuntimeStatus | null, ms: WhisperModel[]) =>
     rt?.status === 'installing' || ms.some((m) => m.status === 'downloading')
 
@@ -86,23 +86,23 @@ const SpeechRecognitionConfig: React.FC<SpeechRecognitionConfigProps> = ({ selec
         await refresh()
         return
       }
-      acToast.info(t("已开始安装"))
+      acToast.info(t("설치 시작됨"))
       setRuntime((p) => (p ? { ...p, status: 'installing', progress: 5 } : p))
       refresh()
     } catch (e: any) {
       pendingModel.current = null
       setPreparing(false)
-      acToast.error(e?.response?.data?.detail || t("安装失败"))
+      acToast.error(e?.response?.data?.detail || t("설치 실패"))
     }
   }
 
   const handleUninstall = async () => {
     try {
       await speechApi.uninstallRuntime()
-      acToast.success(t("已卸载"))
+      acToast.success(t("제거 완료"))
       refresh()
     } catch {
-      acToast.error(t("卸载失败"))
+      acToast.error(t("제거 실패"))
     }
   }
 
@@ -116,22 +116,22 @@ const SpeechRecognitionConfig: React.FC<SpeechRecognitionConfigProps> = ({ selec
         return
       }
       if (result?.status !== 'installed') {
-        acToast.info(t("开始下载 {{value1}}", { value1: model }))
+        acToast.info(t("{{value1}} 다운로드 시작", { value1: model }))
         setModels((prev) => prev.map((m) => (m.name === model ? { ...m, status: 'downloading' } : m)))
       }
       refresh()
     } catch (e: any) {
-      acToast.error(e?.response?.data?.detail || t("下载失败"))
+      acToast.error(e?.response?.data?.detail || t("다운로드 실패"))
     }
   }
 
   const handleDelete = async (model: string) => {
     try {
       await speechApi.deleteModel(model)
-      acToast.success(t("已删除 {{value1}}", { value1: model }))
+      acToast.success(t("{{value1}} 삭제 완료", { value1: model }))
       refresh()
     } catch {
-      acToast.error(t("删除失败"))
+      acToast.error(t("삭제 실패"))
     }
   }
 
@@ -182,13 +182,13 @@ const SpeechRecognitionConfig: React.FC<SpeechRecognitionConfigProps> = ({ selec
   }
 
   return <div className="ac-rows">
-    {!hideProvider && <Row label={t('提供商')} hint={t('在本机把音频转成字幕，不上传音频，无需 API Key。')}>
-      <span>{t('Whisper · 本地')}</span>
+    {!hideProvider && <Row label={t('提供商')} hint={t('이 컴퓨터에서 오디오를 자막으로 변환합니다. 오디오를 업로드하지 않으며 API 키가 필요 없습니다.')}>
+      <span>{t('Whisper · 로컬')}</span>
     </Row>}
-    <Row wide label={t('转写模型')} hint={t('视频没有字幕时使用。模型越大通常越准确，也需要更多时间和内存。')}>
-      <Select aria-label={t('转写模型')} style={{ width: '100%' }} value={selectedModel} loading={loading} disabled={preparing || installing || downloading}
+    <Row wide label={t('받아쓰기 모델')} hint={t('영상에 자막이 없을 때 사용합니다. 모델이 클수록 대체로 정확하지만 시간과 메모리가 더 필요합니다.')}>
+      <Select aria-label={t('받아쓰기 모델')} style={{ width: '100%' }} value={selectedModel} loading={loading} disabled={preparing || installing || downloading}
         options={(models.length
-          ? models.map(m => ({ value: m.name, label: `${m.name} · ${m.size}${m.recommended ? ` · ${t('本机推荐')}` : ''}` }))
+          ? models.map(m => ({ value: m.name, label: `${m.name} · ${m.size}${m.recommended ? ` · ${t('이 기기에 추천')}` : ''}` }))
           : ['tiny', 'base', 'small', 'medium', 'large-v3-turbo', 'large-v3'].map(name => ({ value: name, label: name })))}
         onChange={onModelChange} />
     </Row>
@@ -196,23 +196,23 @@ const SpeechRecognitionConfig: React.FC<SpeechRecognitionConfigProps> = ({ selec
       ready={ready}
       preparing={installing || downloading || preparing}
       progress={installing ? runtime?.progress ?? 5 : selected?.downloadProgress ?? 0}
-      hint={runtime?.status === 'error' ? pipInstallErrorText(t, runtime) : selected?.status === 'error' && installed ? whisperModelErrorText(t, selected) : t('没有字幕的视频，第一次要下载本地转写组件（约 220 MB，国内网络约 15 分钟）。不想等可以改用云端转写。')}
-      busyHint={installing ? t('正在准备组件…') : t('正在下载模型…')}
+      hint={runtime?.status === 'error' ? pipInstallErrorText(t, runtime) : selected?.status === 'error' && installed ? whisperModelErrorText(t, selected) : t('자막이 없는 영상은 처음에 로컬 받아쓰기 구성요소를 다운로드해야 합니다(약 220 MB, 네트워크가 느리면 약 15분). 기다리기 싫으면 클라우드 받아쓰기로 바꿀 수 있습니다.')}
+      busyHint={installing ? t('구성 요소를 준비하는 중…') : t('모델을 다운로드하는 중…')}
       disabled={runtime?.platform_supported === false || loading || !runtime}
       onPrepare={() => void prepare()}
       onCancel={() => void handleCancel()}
       cancelling={cancelling} />
-    {!runtime && !loading && <p className="ac-note">{t('暂时无法读取本地模型状态。')} <Btn variant="text" size="sm" onClick={() => void refresh()}>{t('重试')}</Btn></p>}
-    <details className="ac-disclosure"><summary>{t('本地模型管理')}</summary>
-      <Row label={t('模型下载源')} hint={t('自动：官方源连不上时改用 hf-mirror 镜像。')}>
-        <Select aria-label={t('模型下载源')} style={{ minWidth: 180 }} value={modelSource} disabled={downloading}
-          options={[{ value: 'auto', label: t('自动') }, { value: 'huggingface', label: 'Hugging Face' }, { value: 'hf-mirror', label: t('hf-mirror 镜像') }]}
+    {!runtime && !loading && <p className="ac-note">{t('로컬 모델 상태를 일시적으로 읽을 수 없습니다.')} <Btn variant="text" size="sm" onClick={() => void refresh()}>{t('재시도')}</Btn></p>}
+    <details className="ac-disclosure"><summary>{t('로컬 모델 관리')}</summary>
+      <Row label={t('모델 다운로드 소스')} hint={t('자동: 공식 소스에 연결할 수 없으면 hf-mirror 미러를 사용합니다.')}>
+        <Select aria-label={t('모델 다운로드 소스')} style={{ minWidth: 180 }} value={modelSource} disabled={downloading}
+          options={[{ value: 'auto', label: t('자동') }, { value: 'huggingface', label: 'Hugging Face' }, { value: 'hf-mirror', label: t('hf-mirror (미러)') }]}
           onChange={value => void changeModelSource(value as WhisperModelSource)} />
       </Row>
       {models.filter(m => m.status === 'downloaded').map(m => <Row key={m.name} label={`${m.name} · ${m.size}`}>
-        <Popconfirm title={t('删除模型 {{value1}}？', { value1: m.name })} onConfirm={() => handleDelete(m.name)} okText={t('删除')} cancelText={t('取消')}><Btn variant="danger" size="sm">{t('删除')}</Btn></Popconfirm>
+        <Popconfirm title={t('{{value1}} 모델을 삭제할까요?', { value1: m.name })} onConfirm={() => handleDelete(m.name)} okText={t('삭제')} cancelText={t('취소')}><Btn variant="danger" size="sm">{t('삭제')}</Btn></Popconfirm>
       </Row>)}
-      {installed && <Row label={t('本地转写组件')}><Popconfirm title={t('卸载 Whisper 运行时？已下载的模型不会被删除。')} onConfirm={handleUninstall} okText={t('卸载')} cancelText={t('取消')}><Btn variant="danger" size="sm">{t('卸载')}</Btn></Popconfirm></Row>}
+      {installed && <Row label={t('로컬 받아쓰기 구성 요소')}><Popconfirm title={t('Whisper 런타임을 제거할까요? 다운로드한 모델은 유지됩니다.')} onConfirm={handleUninstall} okText={t('卸载')} cancelText={t('취소')}><Btn variant="danger" size="sm">{t('卸载')}</Btn></Popconfirm></Row>}
       {runtime?.log_tail && <pre className="ac-note" style={{ maxHeight: 120, overflow: 'auto', whiteSpace: 'pre-wrap' }}>{runtime.log_tail}</pre>}
     </details>
   </div>

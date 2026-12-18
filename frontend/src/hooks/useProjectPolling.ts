@@ -13,15 +13,15 @@ export function bindRestartRefresh(
 }
 
 interface UseProjectPollingOptions {
-  interval?: number // 轮询间隔，默认10秒
+  interval?: number // 폴링 간격, 기본 10초
   onProjectsUpdate?: (projects: Project[]) => void
-  enabled?: boolean // 是否启用轮询
+  enabled?: boolean // 폴링 사용 여부
   /** Same shape as studio observeWorkspace: fire when the shell has a ready backend again. */
   subscribeRestart?: (onRestart: () => void) => () => void
 }
 
 export const useProjectPolling = ({
-  interval = 30000, // 默认30秒，减少频繁请求
+  interval = 30000, // 기본 30초, 잦은 요청 줄임
   onProjectsUpdate,
   enabled = true,
   subscribeRestart,
@@ -37,10 +37,10 @@ export const useProjectPolling = ({
     
     const poll = async () => {
       try {
-        // 实时获取isDragging状态
+        // isDragging 상태를 실시간으로 가져옴
         const currentIsDragging = useProjectStore.getState().isDragging
         
-        // 如果正在拖拽，跳过这次轮询
+        // 드래그 중이면 이번 폴링은 건너뜀
         if (currentIsDragging) {
           console.log('Skipping poll: dragging in progress')
           return
@@ -50,7 +50,7 @@ export const useProjectPolling = ({
         const projects = await projectApi.getProjects()
         console.log('Polled projects:', projects)
         
-        // 确保projects是数组类型
+        // projects가 배열 타입인지 확인
         const safeProjects = Array.isArray(projects) ? projects : []
         const hasProcessingProjects = safeProjects.some(p => p.status === 'processing')
         
@@ -61,20 +61,20 @@ export const useProjectPolling = ({
         
         setLastUpdateTime(Date.now())
         
-        // 智能轮询：如果没有正在处理的项目，增加轮询间隔
+        // 스마트 폴링: 처리 중인 프로젝트가 없으면 폴링 간격을 늘림
         if (!hasProcessingProjects) {
-          // 如果没有活跃项目，可以进一步减少轮询频率
-          console.log('无活跃项目，将减少轮询频率')
+          // 활성 프로젝트가 없으면 폴링 빈도를 더 줄일 수 있음
+          console.log('활성 프로젝트가 없어 조회 빈도를 줄임')
         }
       } catch (error) {
         console.error('Polling error:', error)
       }
     }
 
-    // 立即执行一次
+    // 즉시 한 번 실행
     poll()
     
-    // 设置定时器
+    // 타이머 설정
     intervalRef.current = window.setInterval(poll, interval)
   }
 
@@ -89,7 +89,7 @@ export const useProjectPolling = ({
   const refreshNow = async () => {
     try {
       const projects = await projectApi.getProjects()
-      // 确保projects是数组类型
+      // projects가 배열 타입인지 확인
       const safeProjects = Array.isArray(projects) ? projects : []
       if (onProjectsUpdate) {
         onProjectsUpdate(safeProjects)

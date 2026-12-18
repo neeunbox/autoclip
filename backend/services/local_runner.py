@@ -1,18 +1,19 @@
 """
-本地运行器：不起 FastAPI、不起 Celery，在当前进程里把一条视频跑完整条流水线。
+로컬 러너: FastAPI도 Celery도 띄우지 않고, 현재 프로세스 안에서 영상 한 편을 전체 파이프라인으로 끝까지 실행합니다.
 
-给 `autoclip` CLI（backend/cli.py）和 MCP server（backend/mcp_server.py）共用。
-复用的是桌面端真正在用的 `SimplePipelineAdapter`，产物目录、metadata、SQLite 记录
-都和桌面应用一致——CLI 出的片，打开桌面应用也能看到。
+`autoclip` CLI(backend/cli.py)와 MCP server(backend/mcp_server.py)가 함께 사용합니다.
+데스크톱 앱이 실제로 쓰는 `SimplePipelineAdapter`를 재사용하므로 산출물 디렉터리, metadata, SQLite 기록이
+모두 데스크톱 앱과 일치합니다. CLI로 만든 클립은 데스크톱 앱을 열어도 볼 수 있습니다.
 
-注意：`configure_environment()` 必须在 import 任何 `backend.core.database` 相关模块之前调用，
-因为 SQLAlchemy engine 在 import 时就按 `DATABASE_URL` 建好了。
+주의: `configure_environment()`는 `backend.core.database` 관련 모듈을 import 하기 전에 반드시 호출해야 합니다.
+SQLAlchemy engine은 import 시점에 `DATABASE_URL`을 기준으로 이미 만들어지기 때문입니다.
 """
 from __future__ import annotations
 
 import asyncio
 import json
 import logging
+import atexit
 import os
 import platform
 import re
@@ -32,7 +33,7 @@ PROVIDER_CHOICES = ("dashscope", "openai", "gemini", "deepseek", "seed", "kimi",
 
 # ---------------------------------------------------------------- environment ---
 def default_app_dir() -> Path:
-    """与桌面应用一致的数据目录：mac 为 ~/Library/Application Support/AutoClip。"""
+    """데스크톱 앱과 같은 데이터 디렉터리: mac은 ~/Library/Application Support/AutoClip."""
     env = os.getenv("AUTOCLIP_DATA_DIR") or os.getenv("AUTOCLIP_APP_DIR")
     if env:
         return Path(env).expanduser()
@@ -48,8 +49,8 @@ def default_app_dir() -> Path:
 
 def configure_environment(data_dir: Optional[Path] = None, quiet: bool = True) -> Path:
     """
-    设定数据目录 / 数据库 / 日志相关环境变量。返回实际数据目录。
-    必须在 import backend.core.database 之前调用。
+    데이터 디렉터리 / 데이터베이스 / 로그 관련 환경 변수를 설정합니다. 실제 데이터 디렉터리를 반환합니다.
+    backend.core.database를 import 하기 전에 호출해야 합니다.
     """
     # Headless model/MCP connections need the same reset cleanup as the desktop
     # runtime. The shim is idempotent and applies only to Windows CPython 3.13.
@@ -62,10 +63,10 @@ def configure_environment(data_dir: Optional[Path] = None, quiet: bool = True) -
     os.environ["AUTOCLIP_DATA_DIR"] = str(target)
     os.environ.setdefault("DATABASE_URL", f"sqlite:///{target / 'autoclip.db'}")
     os.environ.setdefault("LOG_FILE", str(target / "logs" / "cli.log"))
-    # 流水线内部日志很吵；CLI 默认只看进度，日志落文件
+    # 파이프라인 내부 로그는 시끄러움; CLI는 기본적으로 진행률만 보여 주고 로그는 파일에 기록
     if quiet:
         os.environ.setdefault("AUTOCLIP_CLI_QUIET", "1")
-    # 让 `backend.*` 可 import（从任意 cwd 运行 `python -m backend.cli`）
+    # `backend.*`를 import 할 수 있게 함(어느 cwd에서든 `python -m backend.cli` 실행 가능)
     root = str(Path(__file__).resolve().parent.parent.parent)
     if root not in sys.path:
         sys.path.insert(0, root)
@@ -73,7 +74,7 @@ def configure_environment(data_dir: Optional[Path] = None, quiet: bool = True) -
 
 
 def setup_logging(verbose: bool = False) -> None:
-    """CLI 日志策略：文件里全量，终端只在 --verbose 时输出 backend 日志。"""
+    """CLI 로그 정책: 파일에는 전체를 기록하고, 터미널에는 --verbose일 때만 backend 로그를 출력합니다."""
     log_file = os.getenv("LOG_FILE")
     handlers: List[logging.Handler] = []
     if log_file:
@@ -90,7 +91,7 @@ def setup_logging(verbose: bool = False) -> None:
     from backend.core.log_redaction import install_log_redaction
     install_log_redaction()
     if not verbose:
-        # 第三方库的 WARNING 也不要刷屏
+        # 서드파티 라이브러리의 WARNING도 화면을 도배하지 않게 함
         for noisy in ("httpx", "openai", "urllib3", "faster_whisper", "sqlalchemy"):
             logging.getLogger(noisy).setLevel(logging.ERROR)
 
@@ -109,10 +110,10 @@ class LLMOverride:
 
 def configure_llm(override: LLMOverride) -> Dict[str, Any]:
     """
-    应用命令行给的 provider / model / base_url / api_key。
-    没给任何覆盖 → 直接用桌面应用的 settings.json。
-    给了 → 在数据目录下写一份 `cli-settings.json`（平铺格式，不动用户的正式设置），
-          用它初始化全局 LLMManager。返回当前 provider 信息。
+    명령줄로 받은 provider / model / base_url / api_key를 적용합니다.
+    덮어쓸 값이 없으면 → 데스크톱 앱의 settings.json을 그대로 사용합니다.
+    값이 있으면 → 데이터 디렉터리 아래에 `cli-settings-<pid>.json`을 씁니다(평면 형식, 키는 암호화, 사용자의 정식 설정은 건드리지 않음).
+          이 파일로 전역 LLMManager를 초기화합니다. 현재 provider 정보를 반환합니다.
     """
     from backend.core.llm_manager import get_llm_manager, initialize_llm_manager
     from backend.core.local_presets import resolve_provider, LOCAL_PRESETS
@@ -122,7 +123,7 @@ def configure_llm(override: LLMOverride) -> Dict[str, Any]:
     if override.is_empty():
         return get_llm_manager().get_current_provider_info()
 
-    base = get_llm_manager()  # 读取用户正式设置作为底稿（key 等）
+    base = get_llm_manager()  # 사용자의 정식 설정(key 등)을 기본값으로 읽음
     settings = dict(base.settings)
     settings.pop("llm_provider_preset", None)
     settings.pop("cloud_preset", None)
@@ -159,20 +160,31 @@ def configure_llm(override: LLMOverride) -> Dict[str, Any]:
             if key_field:
                 settings[key_field] = override.api_key
 
-    cli_settings = get_data_directory() / "cli-settings.json"
-    cli_settings.write_text(json.dumps(settings, ensure_ascii=False, indent=2), encoding="utf-8")
+    from backend.core.secret_store import seal_secret
+
+    data_dir = get_data_directory()
+    # 키는 평문으로 남기지 않는다(로더가 *_api_key를 복호화함). 동시에 도는 CLI/MCP가 서로 덮어쓰지 않게 프로세스마다 다른 파일을 쓴다.
+    sealed = {
+        k: (seal_secret(v, data_dir=data_dir) if k.endswith("_api_key") and isinstance(v, str) else v)
+        for k, v in settings.items()
+    }
+    cli_settings = data_dir / f"cli-settings-{os.getpid()}.json"
+    tmp = cli_settings.with_suffix(".tmp")
+    tmp.write_text(json.dumps(sealed, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, cli_settings)
+    atexit.register(cli_settings.unlink, missing_ok=True)  # 실행마다 봉인된 키 사본이 쌓이지 않게 종료 때 지움
     manager = initialize_llm_manager(cli_settings)
     info = manager.get_current_provider_info()
     if not info.get("available"):
         raise RuntimeError(
-            f"LLM 提供商 {info.get('provider')} 未就绪：需要自备 API Key（或本机服务地址）。"
-            f" 用 --api-key / --base-url 指定，或到桌面应用「设置 → 服务商与模型」填写后点测试连接。"
+            f"LLM 제공업체 {info.get('provider')}가 준비되지 않았습니다. 직접 마련한 API Key(또는 로컬 서비스 주소)가 필요합니다."
+            f" --api-key / --base-url로 지정하거나, 데스크톱 앱의 「설정 → 서비스 제공자 및 모델」에서 입력한 뒤 연결 테스트를 눌러 주세요."
         )
     return info
 
 
 def check_llm_connection() -> Dict[str, Any]:
-    """用当前全局 LLMManager 发一条最短请求，返回 {ok, provider, model, error}."""
+    """현재 전역 LLMManager로 가장 짧은 요청을 보내고 {ok, provider, model, error}를 반환합니다."""
     from backend.core.llm_manager import get_llm_manager
     m = get_llm_manager()
     info = m.get_current_provider_info()
@@ -180,11 +192,11 @@ def check_llm_connection() -> Dict[str, Any]:
         return {
             "ok": False,
             **info,
-            "error": "未配置 API Key。需要自备密钥，到「设置 → 服务商与模型」填写提供商、密钥和模型名后再测试连接。",
+            "error": "API Key가 설정되지 않았습니다. 직접 마련한 키가 필요합니다. 「설정 → 서비스 제공자 및 모델」에서 제공업체, 키, 모델 이름을 입력한 뒤 연결을 테스트해 주세요.",
         }
     base_url = info.get("base_url")
     if base_url:
-        # 本地 / 自建服务先探一下地址，避免 SDK 重试半天只留下一句「连接失败」
+        # 로컬 / 자체 구축 서비스는 먼저 주소를 확인해, SDK가 오래 재시도한 끝에 「연결 실패」 한 줄만 남기는 일을 방지
         try:
             import httpx
             from backend.core.llm_providers import is_local_url
@@ -193,8 +205,8 @@ def check_llm_connection() -> Dict[str, Any]:
         except Exception as e:  # noqa: BLE001
             from backend.core.local_presets import LOCAL_PRESETS
             preset = LOCAL_PRESETS.get(info.get("provider") or "")
-            tip = f"请先启动 {preset.display_name.split('（')[0]}（{preset.docs_url}）" if preset else "请检查地址是否正确、服务是否已启动"
-            return {"ok": False, **info, "error": f"{base_url} 不可达：{type(e).__name__}。{tip}"}
+            tip = f"먼저 {preset.display_name.split('（')[0]}을(를) 시작해 주세요({preset.docs_url})" if preset else "주소가 올바른지, 서비스가 시작되었는지 확인해 주세요"
+            return {"ok": False, **info, "error": f"{base_url}에 연결할 수 없습니다: {type(e).__name__}. {tip}"}
     from backend.core.local_presets import context_hint_for
     hint = context_hint_for(m.settings)
     try:
@@ -202,7 +214,7 @@ def check_llm_connection() -> Dict[str, Any]:
         return {
             "ok": ok,
             **info,
-            "error": None if ok else "连接测试失败。请到「设置 → 服务商与模型」核对自备的密钥和模型名后再试。",
+            "error": None if ok else "연결 테스트에 실패했습니다. 「설정 → 서비스 제공자 및 모델」에서 직접 마련한 키와 모델 이름을 확인한 뒤 다시 시도해 주세요.",
             **({"context_hint": hint} if hint else {}),
         }
     except Exception as e:  # noqa: BLE001
@@ -223,10 +235,10 @@ class RunRequest:
 
 
 def _write_project_json(project_dir: Path, req: RunRequest, extra: Optional[Dict[str, Any]] = None) -> None:
-    """`DataSyncService` 会读 project.json 拿名字；顺手把来源记下来。"""
+    """`DataSyncService`는 project.json에서 이름을 읽으므로, 겸사겸사 출처도 기록해 둡니다."""
     meta = {
         "project_name": req.name or req.video.stem,
-        "description": f"由 autoclip CLI 从 {req.video} 创建",
+        "description": f"autoclip CLI가 {req.video}에서 생성함",
         "created_at": datetime.now().isoformat(),
         "source": {"video": str(req.video), "srt": str(req.srt) if req.srt else None, "via": "cli"},
         "video_category": req.category,
@@ -236,7 +248,7 @@ def _write_project_json(project_dir: Path, req: RunRequest, extra: Optional[Dict
 
 
 def _register_project(req: RunRequest, video_path: Path) -> None:
-    """在 SQLite 里建项目行，这样桌面应用首页能直接看到并进入详情页。"""
+    """SQLite에 프로젝트 행을 만들어, 데스크톱 앱 홈에서 바로 보고 상세 페이지로 들어갈 수 있게 합니다."""
     from backend.core.database import SessionLocal, create_tables
     from backend.models.project import Project, ProjectStatus, ProjectType
 
@@ -251,15 +263,15 @@ def _register_project(req: RunRequest, video_path: Path) -> None:
             ptype = ProjectType.DEFAULT if hasattr(ProjectType, "DEFAULT") else list(ProjectType)[0]
         thumbnail = None
         try:
-            # 桌面首页卡片要缩略图；和上传流程一样用 ffmpeg 抽一帧转 base64
+            # 데스크톱 홈 카드에는 썸네일이 필요함; 업로드 흐름과 똑같이 ffmpeg로 한 프레임을 뽑아 base64로 변환
             from backend.utils.thumbnail_generator import generate_project_thumbnail
             thumbnail = generate_project_thumbnail(req.project_id, video_path)
         except Exception as e:  # noqa: BLE001
-            logger.debug(f"缩略图生成失败: {e}")
+            logger.debug(f"썸네일 생성 실패: {e}")
         project = Project(
             id=req.project_id,
             name=req.name or req.video.stem,
-            description=f"由 autoclip CLI 从 {req.video.name} 创建",
+            description=f"autoclip CLI가 {req.video.name}에서 생성함",
             project_type=ptype,
             status=ProjectStatus.PROCESSING,
             video_path=str(video_path),
@@ -293,8 +305,8 @@ def _set_project_status(project_id: str, status: str, error: Optional[str] = Non
             if status == "completed":
                 p.completed_at = datetime.utcnow()
             if error is not None:
-                # Project 表没有 error_message 列；CLI 路径也不建 Task 行，所以记到 metadata，
-                # ProjectService.latest_error_message 会回退读它，桌面首页 / 详情页照样能看到原因
+                # Project 테이블에는 error_message 컬럼이 없고 CLI 경로는 Task 행도 만들지 않으므로 metadata에 기록하고,
+                # ProjectService.latest_error_message가 이를 대체로 읽으므로 데스크톱 홈 / 상세 페이지에서도 원인을 그대로 볼 수 있음
                 meta = dict(p.project_metadata or {})
                 meta["last_error"] = error[:2000]
                 if error_code:
@@ -304,13 +316,13 @@ def _set_project_status(project_id: str, status: str, error: Optional[str] = Non
         finally:
             db.close()
     except Exception as e:  # noqa: BLE001
-        logger.warning(f"更新项目状态失败: {e}")
+        logger.warning(f"프로젝트 상태 업데이트 실패: {e}")
 
 
 def prepare_project(req: RunRequest, link: bool = True) -> Path:
     """
-    CLI / MCP 建项入口：先跑 1.5.7 门禁（content 路线），再把视频放进 raw/（见 place_video）。
-    返回 raw 里的视频路径。
+    CLI / MCP 프로젝트 생성 진입점: 먼저 1.5.7 게이트(content 경로)를 실행한 뒤 영상을 raw/에 넣습니다(place_video 참고).
+    raw 안의 영상 경로를 반환합니다.
     """
     _resolve_inputs(req)
     from backend.services.studio import preflight
@@ -323,17 +335,17 @@ def prepare_project(req: RunRequest, link: bool = True) -> Path:
 def _resolve_inputs(req: RunRequest) -> None:
     req.video = req.video.expanduser().resolve()
     if not req.video.exists():
-        raise FileNotFoundError(f"视频不存在: {req.video}")
+        raise FileNotFoundError(f"영상이 존재하지 않습니다: {req.video}")
     if req.srt:
         req.srt = req.srt.expanduser().resolve()
         if not req.srt.exists():
-            raise FileNotFoundError(f"字幕不存在: {req.srt}")
+            raise FileNotFoundError(f"자막이 존재하지 않습니다: {req.srt}")
 
 
 def place_video(req: RunRequest, link: bool = True) -> Path:
     """
-    建项目目录、把视频放进 raw/（默认硬链接，失败则复制；`link=False` 强制复制）。不做门禁：
-    调用方（prepare_project、quick output）各自在建项入口判一次（ ）。
+    프로젝트 디렉터리를 만들고 영상을 raw/에 넣습니다(기본은 하드 링크, 실패하면 복사; `link=False`는 강제 복사). 게이트는 실행하지 않음:
+    호출자(prepare_project, quick output)가 각자 프로젝트 생성 진입점에서 한 번 판단합니다( ).
     """
     _resolve_inputs(req)
     return _place_resolved(req, link)
@@ -369,12 +381,12 @@ ProgressFn = Callable[[Dict[str, Any]], None]
 
 
 def run_pipeline(req: RunRequest, video_in_raw: Path, on_progress: Optional[ProgressFn] = None) -> Dict[str, Any]:
-    """同步跑完整条流水线（阻塞）。返回 adapter 的结果 dict（status: succeeded / failed）。"""
+    """전체 파이프라인을 동기 방식으로 실행합니다(블로킹). adapter의 결과 dict를 반환합니다(status: succeeded / failed)."""
     from backend.services.simple_progress import add_progress_listener, remove_progress_listener
     from backend.services.simple_pipeline_adapter import SimplePipelineAdapter
 
     import backend.pipeline.step3_scoring as step3
-    # CLI 显式给的阈值优先于设置页；没给就让 step3 自己读设置页 / 默认值
+    # CLI에서 명시한 임계값이 설정 페이지보다 우선; 없으면 step3가 설정 페이지 / 기본값을 직접 읽도록 함
     step3.MIN_SCORE_OVERRIDE = float(req.min_score) if req.min_score is not None else None
 
     srt_in_raw = video_in_raw.parent / "input.srt"
@@ -410,7 +422,7 @@ def _load_json(path: Path, default: Any) -> Any:
 
 
 def normalize_score(score: Any) -> Optional[int]:
-    """流水线评分有 0–1 / 0–10 两种口径，统一成 0–100 整数（与前端 ClipCard 一致）。"""
+    """파이프라인 점수에는 0–1 / 0–10 두 가지 기준이 있으므로 0–100 정수로 통일합니다(프런트엔드 ClipCard와 일치)."""
     if not isinstance(score, (int, float)):
         return None
     s = float(score)
@@ -422,12 +434,12 @@ def normalize_score(score: Any) -> Optional[int]:
 
 
 def summarize_project(project_id: str) -> Dict[str, Any]:
-    """从项目目录读出切片 / 合集 / 文件路径，给 CLI --json 和 MCP 返回。"""
+    """프로젝트 디렉터리에서 클립 / 컬렉션 / 파일 경로를 읽어 CLI --json과 MCP 반환에 제공합니다."""
     from backend.core.path_utils import get_projects_directory
 
     project_dir = get_projects_directory() / project_id
     if not project_dir.exists():
-        raise FileNotFoundError(f"项目不存在: {project_id}")
+        raise FileNotFoundError(f"프로젝트가 존재하지 않습니다: {project_id}")
     meta_dir = project_dir / "metadata"
     out_dir = project_dir / "output"
     project_meta = _load_json(project_dir / "project.json", {})
@@ -486,7 +498,7 @@ def summarize_project(project_id: str) -> Dict[str, Any]:
 
 
 def _db_projects() -> Dict[str, Dict[str, Any]]:
-    """SQLite 里的项目（桌面应用建的项目没有 project.json，名字 / 状态在这里）。读不到就返回空。"""
+    """SQLite의 프로젝트(데스크톱 앱이 만든 프로젝트에는 project.json이 없고 이름 / 상태가 여기에 있음). 읽지 못하면 빈 값을 반환합니다."""
     try:
         from backend.core.database import SessionLocal
         from backend.models.project import Project
@@ -503,12 +515,12 @@ def _db_projects() -> Dict[str, Dict[str, Any]]:
         finally:
             db.close()
     except Exception as e:  # noqa: BLE001
-        logger.debug(f"读取数据库项目失败: {e}")
+        logger.debug(f"데이터베이스 프로젝트 읽기 실패: {e}")
         return {}
 
 
 def list_projects(limit: int = 50) -> List[Dict[str, Any]]:
-    """数据目录下的项目（按修改时间倒序），名字 / 状态优先取 SQLite，其次看文件。"""
+    """데이터 디렉터리 아래의 프로젝트(수정 시간 역순). 이름 / 상태는 SQLite를 우선하고 그다음 파일을 봅니다."""
     from backend.core.path_utils import get_projects_directory
 
     db_rows = _db_projects()
@@ -553,7 +565,7 @@ def _ffmpeg_has_libass(ffmpeg_bin: str) -> bool:
 
 
 def environment_report() -> Dict[str, Any]:
-    """ffmpeg / whisper 运行时 / LLM 配置 / 数据目录一览，给 `autoclip doctor` 和 MCP 用。"""
+    """ffmpeg / whisper 런타임 / LLM 설정 / 데이터 디렉터리 개요. `autoclip doctor`와 MCP에서 사용합니다."""
     from backend.core.path_utils import get_data_directory
     from backend.services import whisper_runtime
 
@@ -563,7 +575,7 @@ def environment_report() -> Dict[str, Any]:
         ff = get_ffmpeg_path()
         exists = bool(ff and (Path(ff).exists() or shutil.which(ff)))
         if not exists:
-            report["ffmpeg"] = {"ok": False, "path": ff, "libass": False, "error": "未找到 ffmpeg"}
+            report["ffmpeg"] = {"ok": False, "path": ff, "libass": False, "error": "ffmpeg 를 찾지 못함"}
         else:
             has_libass = _ffmpeg_has_libass(ff)
             if has_libass:
@@ -574,8 +586,8 @@ def environment_report() -> Dict[str, Any]:
                     "path": ff,
                     "libass": False,
                     "error": (
-                        f"{ff} 缺少 libass（subtitles/ass 滤镜），无法烧录字幕。"
-                        "macOS 建议下载内置静态 FFmpeg 的 AutoClip 桌面版，或运行 "
+                        f"{ff}에 libass(subtitles/ass 필터)가 없어 자막을 영상에 입힐 수 없습니다."
+                        "macOS에서는 정적 FFmpeg가 내장된 AutoClip 데스크톱 버전을 내려받거나 다음을 실행하세요: "
                         "brew install homebrew-ffmpeg/ffmpeg/ffmpeg --with-libass"
                     ),
                 }

@@ -44,7 +44,7 @@ pub fn set_tray_language(app: AppHandle, language: String) -> Result<(), String>
 }
 
 pub fn setup_system_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
-    // 创建菜单项
+    // 메뉴 항목 생성
     let show = MenuItem::with_id(app, "show", "Show window", true, None::<&str>)?;
     let hide = MenuItem::with_id(app, "hide", "Hide window", true, None::<&str>)?;
     let separator = MenuItem::with_id(app, "separator1", "", false, None::<&str>)?;
@@ -56,7 +56,7 @@ pub fn setup_system_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Erro
     let separator2 = MenuItem::with_id(app, "separator2", "", false, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
 
-    // 构建菜单
+    // 메뉴 구성
     let menu = MenuBuilder::new(app)
         .item(&show)
         .item(&hide)
@@ -70,7 +70,7 @@ pub fn setup_system_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Erro
 
     app.manage(TrayLabels([show, hide, start_backend, stop_backend, restart_backend, quit]));
 
-    // 创建托盘图标
+    // 트레이 아이콘 생성
     let _tray = TrayIconBuilder::with_id("main-tray")
         .icon(app.default_window_icon().unwrap().clone())
         .menu(&menu)
@@ -88,26 +88,26 @@ pub fn setup_system_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Erro
                     }
                 }
                 "start_backend" => {
-                    // 启动后端服务（放到后台线程避免阻塞菜单事件主线程）
+                    // 백엔드 서비스 시작(메뉴 이벤트 메인 스레드가 막히지 않도록 백그라운드 스레드에서 실행)
                     let handle = app.app_handle().clone();
                     std::thread::spawn(move || {
                         let backend_manager = handle.state::<crate::BackendManager>();
                         match backend_manager.start(handle.clone()) {
                             Ok(_) => {
-                                println!("后端服务启动成功");
+                                println!("백엔드 서비스 시작 성공");
                             }
                             Err(e) => {
-                                eprintln!("后端服务启动失败: {}", e);
+                                eprintln!("백엔드 서비스 시작 실패: {}", e);
                             }
                         }
                     });
                 }
                 "stop_backend" => {
-                    // 停止后端服务（若有任务在跑，交由 QuitGuard 二次确认，避免误触中断制作）
+                    // 백엔드 서비스 중지(실행 중인 작업이 있으면 QuitGuard의 재확인에 맡겨 실수로 제작이 중단되는 것을 막음)
                     crate::quit_guard::handle_backend_action_click(app, "stop_backend");
                 }
                 "restart_backend" => {
-                    // 重启后端服务（若有任务在跑，交由 QuitGuard 二次确认，避免误触中断制作）
+                    // 백엔드 서비스 재시작(실행 중인 작업이 있으면 QuitGuard의 재확인에 맡겨 실수로 제작이 중단되는 것을 막음)
                     crate::quit_guard::handle_backend_action_click(app, "restart_backend");
                 }
                 _ => {}

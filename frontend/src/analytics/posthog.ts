@@ -1,13 +1,13 @@
 /**
- * PostHog 产品分析 / 埋点
+ * PostHog 제품 분석 / 트래킹
  *
- * 设计目标（见 ROADMAP.md Phase 0）：匿名、可关、本地缓冲。
- * - 匿名：默认不采集任何 PII，未登录前用匿名设备 ID；person profiles 仅在 identify 后创建。
- * - 可关：用户可在设置里关闭（opt-out），状态持久化在 localStorage，应用重启后仍生效。
- * - 本地缓冲：posthog-js 默认在内存中批量缓冲事件，断网/退出代理时不丢主流程。
+ * 설계 목표(ROADMAP.md Phase 0 참고): 익명, 끌 수 있음, 로컬 버퍼링.
+ * - 익명: 기본적으로 PII를 수집하지 않으며, 로그인 전에는 익명 기기 ID를 쓴다. person profiles는 identify 이후에만 생성된다.
+ * - 끌 수 있음: 사용자가 설정에서 끌 수 있고(opt-out), 상태는 localStorage에 유지되어 앱을 다시 시작해도 적용된다.
+ * - 로컬 버퍼링: posthog-js는 기본적으로 메모리에서 이벤트를 모아 두므로, 네트워크가 끊기거나 프록시를 종료해도 주요 흐름에 영향이 없다.
  *
- * 没有配置 VITE_PUBLIC_POSTHOG_KEY 时，本模块全部为 no-op，
- * 因此 dev 环境（无 key）不会污染线上数据。
+ * VITE_PUBLIC_POSTHOG_KEY가 설정되지 않으면 이 모듈은 전부 no-op이며,
+ * 따라서 dev 환경(key 없음)이 운영 데이터를 오염시키지 않는다.
  */
 import posthog from 'posthog-js'
 import { apiConfigManager } from '../utils/apiConfig'
@@ -19,7 +19,7 @@ export const POSTHOG_HOST =
   (import.meta.env.VITE_PUBLIC_POSTHOG_HOST as string | undefined) ??
   'https://us.i.posthog.com'
 
-/** 用户埋点开关偏好的存储键（true = 已关闭采集）。 */
+/** 사용자 트래킹 스위치 설정의 저장 키(true = 수집 꺼짐). */
 const OPT_OUT_STORAGE_KEY = 'autoclip.analytics.optOut'
 
 let initialized = false
@@ -393,7 +393,7 @@ export function captureBusinessEvent(name: string, properties: Properties = {}):
   } catch { return false }
 }
 
-/** 是否启用了埋点（已配置 key 且用户未关闭）。 */
+/** 트래킹이 활성화되어 있는지(key가 설정되어 있고 사용자가 끄지 않음). */
 export function isAnalyticsEnabled(): boolean {
   if (!POSTHOG_KEY) return false
   if (preferenceOverride !== undefined) return preferenceOverride
@@ -406,8 +406,8 @@ export function isAnalyticsEnabled(): boolean {
 }
 
 /**
- * 初始化 PostHog。应在应用启动时调用一次。
- * 无 key 时直接返回，不做任何网络请求。
+ * PostHog를 초기화한다. 앱 시작 시 한 번 호출해야 한다.
+ * key가 없으면 바로 반환하며 네트워크 요청을 하지 않는다.
  */
 export function initAnalytics(): void {
   if (initialized) return
@@ -415,7 +415,7 @@ export function initAnalytics(): void {
   publishConsent()
   if (!POSTHOG_KEY) {
     if (import.meta.env.DEV) {
-      console.info('[analytics] 未配置 VITE_PUBLIC_POSTHOG_KEY，埋点已禁用')
+      console.info('[analytics] VITE_PUBLIC_POSTHOG_KEY 가 없어 이벤트 수집을 끔')
     }
     return
   }
@@ -425,10 +425,10 @@ export function initAnalytics(): void {
     const id = nativeRuntime().distinct_id
     posthog.init(POSTHOG_KEY, {
     api_host: POSTHOG_HOST,
-    // 桌面端从 file:// / 自定义协议加载，cookie 不可靠，统一用 localStorage 持久化匿名 ID
+    // 데스크톱 앱은 file:// / 사용자 지정 프로토콜로 로드되어 cookie를 믿을 수 없으므로, 익명 ID는 localStorage에 일괄 저장한다
     persistence: 'localStorage',
     ...(id && ANONYMOUS_ID.test(id) ? { bootstrap: { distinctID: id, isIdentifiedID: false } } : {}),
-    // 未登录前不创建 person profile，保持匿名；登录后通过 identify 关联（见 ROADMAP Phase 1）
+    // 로그인 전에는 person profile을 만들지 않아 익명을 유지하고, 로그인 후 identify로 연결한다(ROADMAP Phase 1 참고)
     person_profiles: 'identified_only',
     // posthog-js 1.447 keeps the legacy capture defaults only when `defaults` is omitted.
     // Do not set defaults to 2025-05-24 or later: that turns capture_pageview into
@@ -436,16 +436,16 @@ export function initAnalytics(): void {
     // Business events are explicit; DOM text may contain filenames or subtitles.
     autocapture: false,
     capture_performance: false,
-    // 隐私优先：默认不录屏（PostHog 端也需另行开启）
+    // 개인정보 우선: 기본적으로 화면 녹화를 하지 않는다(PostHog 쪽에서도 따로 켜야 함)
     disable_session_recording: true,
     // Flag requests exist only while analytics is on. Opt-out never initializes the SDK,
     // and turning analytics off pauses any reload that was already started.
     advanced_disable_flags: false,
-    // HashRouter 下手动上报 pageview（见 trackPageview）。桌面 webview 在那里跳过。
+    // HashRouter에서는 pageview를 수동으로 보고한다(trackPageview 참고). 데스크톱 webview는 거기서 건너뛴다.
     capture_pageview: false,
     capture_pageleave: false,
     property_denylist: ['$current_url', '$referrer', '$initial_current_url', '$initial_referrer'],
-    // 尊重用户在本机的关闭偏好
+    // 사용자가 이 기기에서 설정한 끄기 선호를 존중한다
     opt_out_capturing_by_default: !isAnalyticsEnabled(),
     loaded: (ph) => {
       // Runs before posthog-js issues its first flag request, so that request already carries app_version.
@@ -465,14 +465,14 @@ export function initAnalytics(): void {
 }
 
 /**
- * 打开/关闭埋点采集（用于设置页开关）。会持久化到 localStorage。
+ * 트래킹 수집 켜기/끄기(설정 페이지 스위치용). localStorage에 유지된다.
  */
 export function setAnalyticsEnabled(enabled: boolean): void {
   preferenceOverride = enabled
   try {
     localStorage.setItem(OPT_OUT_STORAGE_KEY, enabled ? 'false' : 'true')
   } catch {
-    /* localStorage 不可用时忽略 */
+    /* localStorage를 쓸 수 없으면 무시 */
   }
   for (const listener of preferenceListeners) { try { listener() } catch { /* isolate observers */ } }
   publishConsent()
@@ -502,13 +502,13 @@ export function isDesktopWebview(): boolean {
   }
 }
 
-/** 上报一次 pageview（浏览器路由变化时调用）。桌面 webview 的 HashRouter 跳转不是漏斗，不上报。 */
+/** pageview를 한 번 보고한다(브라우저 라우트가 바뀔 때 호출). 데스크톱 webview의 HashRouter 이동은 퍼널이 아니므로 보고하지 않는다. */
 export function trackPageview(path: string): void {
   if (isDesktopWebview()) return
   captureBusinessEvent('$pageview', { route: routeName(path) })
 }
 
-/** 登录后关联身份（Phase 1 接入账号时使用）。 */
+/** 로그인 후 신원을 연결한다(Phase 1에서 계정을 연동할 때 사용). */
 export function identifyUser(
   distinctId: string,
   properties?: Record<string, unknown>,
@@ -517,7 +517,7 @@ export function identifyUser(
   posthog.identify(distinctId, properties)
 }
 
-/** 登出时重置匿名身份。 */
+/** 로그아웃 시 익명 신원을 초기화한다. */
 export function resetUser(): void {
   if (!initialized) return
   posthog.reset()

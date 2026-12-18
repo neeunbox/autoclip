@@ -115,14 +115,14 @@ test('an unconfirmed target keeps the profile visible and blocks cover generatio
   const calls = await mount({ recover: true, cover: failure(503, 'temporary outage') })
   assert.equal(calls.profiles, 1)
   assert.match(host.textContent, /test-profile/)
-  assert.ok(button('B站'))
+  assert.ok(button('Bilibili'))
   assert.match(host.textContent, /切片列表未加载完整/)
   assert.equal(button('开始发布').disabled, true)
-  assert.equal(button('生成封面')?.disabled ?? true, true)
+  assert.equal(button('커버 생성')?.disabled ?? true, true)
   await React.act(async () => button('开始发布').click())
   assert.deepEqual([calls.coverReads, calls.covers, calls.publishes], [1, 0, 0])
 
-  await React.act(async () => button('重试').click())
+  await React.act(async () => button('재시도').click())
   assert.doesNotMatch(host.textContent, /切片列表未加载完整/)
   assert.deepEqual([calls.lists, calls.profiles, calls.coverReads, calls.covers], [2, 1, 2, 1])
   assert.equal(button('开始发布').disabled, false)
@@ -132,8 +132,8 @@ test('an unconfirmed target keeps the profile visible and blocks cover generatio
 
 test('an unconfigured account can still open account setup alongside the retryable warning', async () => {
   const calls = await mount({ configured: false, cover: failure(503, 'temporary outage') })
-  assert.ok(button('配置发布账号'))
-  assert.ok(button('重试'))
+  assert.ok(button('게시 계정 설정'))
+  assert.ok(button('재시도'))
   assert.deepEqual([calls.profiles, calls.coverReads, calls.covers, calls.publishes], [0, 1, 0, 0])
 })
 
@@ -158,8 +158,8 @@ for (const [name, options, reads] of [
 ]) {
   test(name + ' shows the missing target and blocks cover and publish requests', async () => {
     const calls = await mount(options)
-    assert.match(host.textContent, /该项目中没有这个切片/)
-    assert.equal(button('重试'), undefined)
+    assert.match(host.textContent, /이 프로젝트에 해당 클립이 없습니다\./)
+    assert.equal(button('재시도'), undefined)
     assert.equal(button('开始发布').disabled, true)
     await React.act(async () => button('开始发布').click())
     assert.deepEqual([calls.coverReads, calls.covers, calls.publishes], [reads, 0, 0])
@@ -172,7 +172,7 @@ for (const [name, cover] of [
 ]) {
   test(name + ' leaves an unlisted target unconfirmed and retryable', async () => {
     const calls = await mount({ cover })
-    assert.ok(button('重试'))
+    assert.ok(button('재시도'))
     assert.equal(button('开始发布').disabled, true)
     assert.deepEqual([calls.profiles, calls.coverReads, calls.covers, calls.publishes], [1, 1, 0, 0])
   })
@@ -195,7 +195,7 @@ function deferred() {
 }
 
 const textInput = label => host.querySelector('input[aria-label="' + label + '"]')
-const coverLabels = ['封面标题', '封面副标题', '封面角标']
+const coverLabels = ['커버 제목', '커버 부제', '커버 배지']
 const coverValues = () => coverLabels.map(label => textInput(label).value)
 const savedText = { ...existingCover, title: 'Saved title', subtitle: 'Saved subtitle', badge: 'Saved badge' }
 
@@ -211,13 +211,13 @@ test('late cover text preserves edits in all three fields, including an intentio
   const pending = deferred()
   const calls = await mount({ cover: pending.promise })
   assert.equal(calls.profiles, 1)
-  assert.ok(button('生成封面').disabled)
+  assert.ok(button('커버 생성').disabled)
   assert.ok(button('开始发布').disabled)
-  await editInput('封面标题', 'My title')
-  await editInput('封面副标题', 'Temporary subtitle')
-  await editInput('封面副标题', '')
-  await editInput('封面角标', 'My badge')
-  await React.act(async () => { button('生成封面').click(); button('开始发布').click() })
+  await editInput('커버 제목', 'My title')
+  await editInput('커버 부제', 'Temporary subtitle')
+  await editInput('커버 부제', '')
+  await editInput('커버 배지', 'My badge')
+  await React.act(async () => { button('커버 생성').click(); button('开始发布').click() })
   assert.deepEqual([calls.coverReads, calls.covers, calls.publishes], [1, 0, 0])
   await React.act(async () => pending.resolve(savedText))
   assert.deepEqual(coverValues(), ['My title', '', 'My badge'])
@@ -228,7 +228,7 @@ test('late cover text preserves edits in all three fields, including an intentio
 test('a delayed response populates only untouched fields, including the clip title fallback', async () => {
   const pending = deferred()
   await mount({ rows: [target], cover: pending.promise })
-  await editInput('封面副标题', 'My subtitle')
+  await editInput('커버 부제', 'My subtitle')
   await React.act(async () => pending.resolve({ ...savedText, title: '' }))
   assert.deepEqual(coverValues(), [target.title, 'My subtitle', savedText.badge])
 })
@@ -237,7 +237,7 @@ test('navigating to a new publish route resets edits and ignores the old clip re
   const first = deferred()
   const second = deferred()
   const calls = await mount({ rows: [target, other], routed: true, cover: id => id === target.id ? first.promise : second.promise })
-  await editInput('封面标题', 'First clip edit')
+  await editInput('커버 제목', 'First clip edit')
   await React.act(async () => router.navigate('/project/project/publish/other'))
   await React.act(async () => first.resolve({ ...savedText, title: 'First clip result' }))
   assert.deepEqual(coverValues(), ['', '', ''])
@@ -258,13 +258,13 @@ for (const [name, edits, expectedTitle] of [
     const calls = await mount({ rows: [target], cover: pending.promise })
     assert.equal(calls.profiles, 1)
     await editInput('标题', 'Title for publishing')
-    for (const value of edits) await editInput('封面标题', value)
-    assert.ok(button('生成封面').disabled)
+    for (const value of edits) await editInput('커버 제목', value)
+    assert.ok(button('커버 생성').disabled)
     assert.ok(button('开始发布').disabled)
     assert.deepEqual([calls.coverReads, calls.covers, calls.publishes], [1, 0, 0])
 
     await React.act(async () => pending.resolve(emptyCover))
-    assert.equal(textInput('封面标题').value, edits.length ? edits.at(-1) : target.title)
+    assert.equal(textInput('커버 제목').value, edits.length ? edits.at(-1) : target.title)
     assert.equal(textInput('标题').value, 'Title for publishing')
     assert.deepEqual([calls.covers, calls.publishes], [1, 0])
     assert.equal(Object.hasOwn(calls.coverBodies[0], 'title'), expectedTitle !== undefined)

@@ -54,7 +54,7 @@ def _cut_audio_window(video: Path, start: float, end: float, out_wav: Path) -> P
         cmd, capture_output=True, text=True, encoding='utf-8', errors='ignore', stdin=subprocess.DEVNULL, timeout=600, check=False
     )
     if result.returncode != 0 or not out_wav.is_file():
-        raise PipelineFailure('SUBTITLE', f'按时间窗口提取音频失败: {(result.stderr or "")[-400:]}', code='frame_extract_failed')
+        raise PipelineFailure('SUBTITLE', f'시간 구간별 오디오 추출 실패: {(result.stderr or "")[-400:]}', code='frame_extract_failed')
     return out_wav
 
 
@@ -95,18 +95,18 @@ def _transcription_empty_failure(video_path: Path) -> PipelineFailure:
     mean_db = adapter._probe_audio_mean_volume_db(video_path)
     if mean_db is not None and mean_db < -55.0:
         msg = (
-            '视频音轨几乎没有可识别人声（静音或纯画面）。'
-            '可勾选「无语音 / 游戏纯画面？跳过转写」改用画面分析，或手动上传 SRT 字幕。'
+            '영상 오디오 트랙에 인식할 수 있는 음성이 거의 없습니다(무음 또는 화면만 있음). '
+            '「음성 없음 / 게임 화면만? 전사 건너뛰기」를 선택해 화면 분석으로 전환하거나, SRT 자막을 직접 업로드할 수 있습니다.'
         )
     elif streak >= 2:
         msg = (
-            '该视频连续多次本地转写均未识别出文字，请勿重复重试。'
-            '建议在设置中切换「云端转写」、手动上传 SRT 字幕，或选择「跳过转写（不含字幕）」改用画面分析。'
+            '이 영상은 로컬 전사를 여러 번 연속 시도해도 글자가 인식되지 않았으니 반복해서 재시도하지 마세요. '
+            '설정에서 「클라우드 전사」로 전환하거나, SRT 자막을 직접 업로드하거나, 「전사 건너뛰기(자막 없음)」를 선택해 화면 분석으로 전환하는 것을 권장합니다.'
         )
     else:
         msg = (
-            '视频包含声音但本地转写未能识别出清晰人声（可能为纯音乐、方言或背景噪音偏大）。'
-            '建议切换「云端转写」重试，或上传 SRT 字幕 / 选择「跳过转写」改用画面分析。'
+            '영상에 소리는 있지만 로컬 전사가 또렷한 음성을 인식하지 못했습니다(순수 음악, 사투리 또는 배경 소음이 클 수 있음). '
+            '「클라우드 전사」로 전환해 다시 시도하거나, SRT 자막을 업로드하거나 「전사 건너뛰기」를 선택해 화면 분석으로 전환하는 것을 권장합니다.'
         )
     return PipelineFailure('SUBTITLE', msg, code='transcription_empty')
 

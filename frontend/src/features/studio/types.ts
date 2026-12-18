@@ -27,7 +27,7 @@ export interface OutputLanguageSpec {
 }
 export type SubtitleStyle = 'clean' | 'bold' | 'box' | 'accent'
 export type SubtitleMode = 'single' | 'bilingual'
-export const subtitleStyles: { value: SubtitleStyle; label: string }[] = [{ value: 'clean', label: '简洁描边' }, { value: 'bold', label: '粗体大字' }, { value: 'box', label: '底色字幕条' }, { value: 'accent', label: '醒目黄字' }]
+export const subtitleStyles: { value: SubtitleStyle; label: string }[] = [{ value: 'clean', label: '기본 외곽선' }, { value: 'bold', label: '굵은 큰 글자' }, { value: 'box', label: '배경 자막 바' }, { value: 'accent', label: '눈에 띄는 노란 글자' }]
 export interface SubtitleCue { start: number; end: number; text: string; source_text?: string | null; original?: string; source_page_id?: string }
 export interface FramingStatus { status: 'installed' | 'not_installed' | 'installing' | 'error'; progress: number; message: string; size_mb: number; cooldown_seconds?: number }
 export interface AutoFrameResult { window_fraction: number; scenes: { id: string; crop_x: number | null; crop_track: CropPoint[] | null; faces: number; samples: number; shots: number; fit_shots: number; switches: number }[] }
@@ -207,16 +207,16 @@ export interface Workspace {
   resume_point?: { point: string; label: string } | null
   analysis: null | { run_id?: string; status: 'running' | 'awaiting_confirmation' | 'completed' | 'failed'; phase?: 'screening' | 'production' | 'rendering'; message?: string; percent?: number; progress_percent?: number; progress_stage?: string; progress_approximate?: boolean; progress_since?: number; progress_message?: string; created_at?: string; error?: string; error_code?: string; upstream_error_type?: string; failure_stage?: string; billable_calls_before_failure?: number; quota_precheck?: 'skipped' | 'ok' | 'exhausted' | 'unavailable'; provider?: string; coverage?: { duration?:number; note?: string; sample_interval?: number }; outcome?: 'completed' | 'partial' | 'failed' }
 }
-export const languages = [{ value: 'source', label: '原语言' }, { value: 'zh', label: '简体中文' }, { value: 'en', label: 'English' }, { value: 'ja', label: '日本語' }, { value: 'fa', label: 'فارسی' }] as const
+export const languages = [{ value: 'source', label: '원래 언어' }, { value: 'zh', label: '简体中文' }, { value: 'en', label: 'English' }, { value: 'ja', label: '日本語' }, { value: 'fa', label: 'فارسی' }] as const
 export const emptyWorkspace: Workspace = { drafts: [], events: [], jobs: [], analysis: null }
 export function draftDuration(draft: Draft) { return draft.scenes.reduce((sum, scene) => sum + scene.end - scene.start, 0) }
 export function draftError(draft: Draft, sourceDuration?: number): string | null {
-  if (!draft.title.trim()) return '请填写成片标题'
-  if (!draft.scenes.length) return '至少保留一个镜头'
-  if (draft.scenes.length > 30) return '单条成片最多 30 个镜头'
-  if (draft.scenes.some(s => !Number.isFinite(s.start) || !Number.isFinite(s.end) || s.start < 0 || s.end - s.start < .1)) return '镜头起止无效，每段至少 0.1 秒'
-  if (sourceDuration !== undefined && draft.scenes.some(s => s.end > sourceDuration + .05)) return '镜头终点超出原视频时长'
-  if (draftDuration(draft) > 1800) return '单条成片不能超过 30 分钟'
+  if (!draft.title.trim()) return '영상 제목을 입력하세요'
+  if (!draft.scenes.length) return '장면을 하나 이상 유지하세요'
+  if (draft.scenes.length > 30) return '영상당 최대 30개 장면'
+  if (draft.scenes.some(s => !Number.isFinite(s.start) || !Number.isFinite(s.end) || s.start < 0 || s.end - s.start < .1)) return '잘못된 장면 구간입니다. 각 장면은 최소 0.1초여야 합니다'
+  if (sourceDuration !== undefined && draft.scenes.some(s => s.end > sourceDuration + .05)) return '장면 끝이 원본 영상 길이를 초과합니다'
+  if (draftDuration(draft) > 1800) return '영상은 30분을 초과할 수 없습니다'
   return null
 }
 export function moveScene(draft: Draft, index: number, delta: number): Draft {
@@ -229,7 +229,7 @@ export function moveScene(draft: Draft, index: number, delta: number): Draft {
 
 export function applyCandidate(draft: Draft, candidate: Candidate, target: number | 'append', newId: string): Draft {
   const scene: Scene = { id: newId, label: candidate.label, start: candidate.start, end: candidate.end, evidence: candidate.evidence }
-  if (target !== 'append' && (target < 0 || target >= draft.scenes.length)) throw new Error('要替换的镜头已不存在')
+  if (target !== 'append' && (target < 0 || target >= draft.scenes.length)) throw new Error('교체할 장면이 더 이상 없습니다')
   const scenes = target === 'append' ? [...draft.scenes, scene] : draft.scenes.map((s, i) => i === target ? scene : s)
   const result = { ...draft, scenes }
   const invalid = draftError(result)
@@ -276,4 +276,4 @@ export interface ImportPlan {
   overrides: ImportOptions
 }
 export const defaultImportOptions: ImportOptions = {goal:'auto', language:'source', subtitle_mode:'single', aspect:null, duration:null, instruction:'', portrait_style:'auto'}
-export const goalLabels = {auto:'AI 自动匹配', content:'内容切片', highlight:'精彩高光', promo:'推广成片'} as const
+export const goalLabels = {auto:'AI 자동 선택', content:'콘텐츠 클립', highlight:'하이라이트', promo:'홍보 영상'} as const

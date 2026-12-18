@@ -11,10 +11,10 @@ const EXPECTED_LANGS = [
   'nl', 'pl', 'pt', 'ru', 'th', 'tr', 'uk', 'vi', 'zh-TW', 'zh',
 ]
 const REQUIRED_KEYS = [
-  '文案语言',
-  '按此语言重新生成文案',
-  '已按所选语言重新生成文案',
-  '文案生成失败，请稍后重试',
+  '문구 언어',
+  '이 언어로 문구 다시 생성',
+  '선택한 언어로 문구를 다시 생성했습니다',
+  '문구 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.',
 ]
 
 test('prioritizeOutputLanguages promotes active UI locale to top and keeps all 21 languages', () => {
@@ -47,7 +47,7 @@ test('ImportPreferences, PlanEditDialog, and PublishKit wire dynamic output lang
   const publishKitSrc = fs.readFileSync(path.join(ROOT, 'src/features/studio/PublishKit.tsx'), 'utf8')
   assert.ok(publishKitSrc.includes('regenerateVariantPost'), 'PublishKit must call regenerateVariantPost')
   assert.ok(
-    publishKitSrc.includes("t('publish.composer.regenerate_copy')") || publishKitSrc.includes("t('按此语言重新生成文案')"),
+    publishKitSrc.includes("t('publish.composer.regenerate_copy')") || publishKitSrc.includes("t('이 언어로 문구 다시 생성')"),
     'PublishKit must render copy-language regeneration CTA',
   )
 })

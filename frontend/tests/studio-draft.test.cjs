@@ -20,7 +20,7 @@ test('appending the same source twice gives independent scene identities and enf
  const next=applyCandidate(applyCandidate(draft,candidate,'append','copy1'),candidate,'append','copy2')
  assert.deepEqual(next.scenes.slice(-2).map(s=>s.id),['copy1','copy2'])
  assert.throws(()=>applyCandidate({...draft,scenes:Array(30).fill(draft.scenes[0])},candidate,'append','extra'),/30/)
- assert.throws(()=>applyCandidate(draft,candidate,99,'bad'),/不存在/)
+ assert.throws(()=>applyCandidate(draft,candidate,99,'bad'),/더 이상 없습니다/)
  assert.ok(draftError(next,8));assert.equal(draftError(next,10),null)
 })
 

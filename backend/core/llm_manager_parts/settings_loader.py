@@ -12,8 +12,8 @@ from ..llm_telemetry import sanitize_exception_text
 
 logger = failure_logger("backend.core.llm_manager")
 
-# Docker / 本地脚本模式没有设置页可用，只能靠环境变量（env.example 里也是这么写的），
-# 但此前这里只读 settings.json，导致 API_DASHSCOPE_API_KEY 等变量形同虚设。
+# Docker / 로컬 스크립트 모드에서는 설정 페이지를 쓸 수 없어 환경 변수에만 의존해야 한다(env.example에도 그렇게 적혀 있다).
+# 그런데 이전에는 여기서 settings.json만 읽어서 API_DASHSCOPE_API_KEY 같은 변수가 있으나 마나였다.
 ENV_KEY_FALLBACKS: Dict[str, tuple[str, ...]] = {
     "dashscope_api_key": ("API_DASHSCOPE_API_KEY", "DASHSCOPE_API_KEY"),
     "openai_api_key": ("API_OPENAI_API_KEY", "OPENAI_API_KEY"),
@@ -69,15 +69,15 @@ def current_settings_hash(mgr: Any):
 
 
 def reload_if_settings_changed(mgr: Any) -> None:
-    """设置页保存后 settings.json 会变；API 进程与 Celery worker 都要在下一次调用时拿到新配置，
-    而不是等重启。先构建新配置与提供商再原子切换，避免并发读取看到空值；仅在明确配置无效（ValueError）
-    时清空旧提供商防止继续调用已删除连接，瞬时读取异常（OSError）则保留上一个可用路由。"""
+    """설정 페이지에서 저장하면 settings.json이 바뀐다. API 프로세스와 Celery worker 모두 다음 호출 때 새 설정을 받아야 하며,
+    재시작을 기다리면 안 된다. 새 설정과 제공자를 먼저 만든 뒤 원자적으로 교체해 동시 읽기에서 빈 값이 보이지 않게 한다. 설정이 명백히 잘못된 경우(ValueError)에만
+    이전 제공자를 비워 삭제된 연결을 계속 호출하지 않게 하고, 일시적 읽기 예외(OSError)이면 직전의 사용 가능한 라우트를 유지한다."""
     with _mgr()._settings_lock:
         stat_sig = mgr._current_settings_stat()
         mtime = mgr._current_settings_mtime()
         prev_stat = getattr(mgr, "_settings_stat", None)
         if mtime != mgr._settings_mtime or (prev_stat is not None and stat_sig != prev_stat):
-            logger.info("检测到 settings.json 变化，重新加载 LLM 配置")
+            logger.info("settings.json 변경을 감지하여 LLM 설정을 다시 불러옵니다")
             prev_provider = mgr.current_provider
             prev_settings = mgr.settings
             prev_identity = getattr(mgr, "_route_identity", None)
@@ -105,19 +105,19 @@ def reload_if_settings_changed(mgr: Any) -> None:
 
 
 def get_default_settings_file() -> Path:
-    """获取默认设置文件路径"""
+    """기본 설정 파일 경로를 가져온다"""
     app_dir = os.getenv("AUTOCLIP_APP_DIR")
     if app_dir:
         return Path(app_dir) / "settings.json"
 
-    # 与设置 API 写入的位置保持同一来源（path_utils.get_data_directory），
-    # 否则设置页保存到 A、这里读 B，切换 provider 永远不生效
+    # 설정 API가 기록하는 위치와 같은 출처(path_utils.get_data_directory)를 유지한다.
+    # 그렇지 않으면 설정 페이지는 A에 저장하고 여기서는 B를 읽어 provider 전환이 영영 적용되지 않는다
     try:
         from ..path_utils import get_data_directory
 
         return get_data_directory() / "settings.json"
     except Exception as e:  # noqa: BLE001
-        logger.warning(f"无法通过 path_utils 定位 settings.json，回退到旧逻辑: {sanitize_exception_text(e)}")
+        logger.warning(f"path_utils로 settings.json 위치를 찾지 못해 이전 로직으로 되돌립니다: {sanitize_exception_text(e)}")
 
     default_app_dir = Path.home() / "Library" / "Application Support" / "AutoClip"
     default_settings = default_app_dir / "settings.json"
@@ -133,28 +133,28 @@ def get_default_settings_file() -> Path:
 
 
 def sync_config_if_needed() -> None:
-    """检查并同步配置"""
+    """설정을 확인하고 동기화한다"""
     svc = _mgr().config_sync_service
     try:
         if svc.is_sync_needed():
-            logger.info("检测到客户端配置更新，开始同步...")
+            logger.info("클라이언트 설정 업데이트를 감지하여 동기화를 시작합니다...")
             if svc.sync_from_client():
-                logger.info("配置同步完成")
+                logger.info("설정 동기화 완료")
             else:
-                logger.warning("配置同步失败")
+                logger.warning("설정 동기화 실패")
     except Exception as e:
-        logger.error(f"配置同步检查失败: {sanitize_exception_text(e)}")
+        logger.error(f"설정 동기화 확인 실패: {sanitize_exception_text(e)}")
 
 
 def load_settings(mgr: Any) -> Dict[str, Any]:
-    """加载设置"""
+    """설정을 불러온다"""
     default_settings = {
         "llm_provider": "dashscope",
         "dashscope_api_key": "",
         "openai_api_key": "",
-        # OpenAI 兼容接口地址；空 = 官方。环境变量 OPENAI_BASE_URL 作为兜底
+        # OpenAI 호환 인터페이스 주소. 비어 있으면 공식 주소. 환경 변수 OPENAI_BASE_URL을 폴백으로 쓴다
         "openai_base_url": os.getenv("OPENAI_BASE_URL", ""),
-        # 通义千问国际站（dashscope-intl）；空 = 中国站。Docker 用 DASHSCOPE_BASE_URL
+        # 통의천문 국제 사이트(dashscope-intl). 비어 있으면 중국 사이트. Docker는 DASHSCOPE_BASE_URL을 쓴다
         "dashscope_base_url": os.getenv("DASHSCOPE_BASE_URL", ""),
         "gemini_api_key": "",
         "siliconflow_api_key": "",
@@ -229,7 +229,7 @@ def load_settings(mgr: Any) -> Dict[str, Any]:
                     default_settings.update(unsealed_flat)
 
         except Exception as e:
-            logger.warning(f"加载设置文件失败: {sanitize_exception_text(e)}")
+            logger.warning(f"설정 파일 불러오기 실패: {sanitize_exception_text(e)}")
 
     # The settings editor can migrate inactive, explicitly saved accounts. Do not
     # turn keys supplied only by the process environment into persisted accounts.
@@ -295,7 +295,7 @@ def load_settings(mgr: Any) -> Dict[str, Any]:
 
 
 def apply_local_preset(settings: Dict[str, Any]) -> None:
-    """`ollama` / `lmstudio` 这类本地预设 → openai + 默认 base_url（见 core/local_presets.py）"""
+    """`ollama` / `lmstudio` 같은 로컬 프리셋 → openai + 기본 base_url (core/local_presets.py 참고)"""
     from backend.core.local_presets import LOCAL_PRESETS, resolve_provider
 
     provider, base_url, preset = resolve_provider(settings.get("llm_provider"), settings.get("openai_base_url"))
@@ -310,7 +310,7 @@ def apply_local_preset(settings: Dict[str, Any]) -> None:
 
 
 def apply_cloud_preset(settings: Dict[str, Any]) -> None:
-    """deepseek / seed / kimi / glm / grok / infistar → openai + 官方地址，用各家自己的 key。"""
+    """deepseek / seed / kimi / glm / grok / infistar → openai + 공식 주소, 각 사의 자체 key를 사용한다."""
     from backend.core.cloud_presets import resolve_cloud_preset
     from backend.core.model_catalog import curated_models, default_model_for
 
@@ -353,7 +353,7 @@ def apply_env_fallbacks(mgr: Any, settings: Dict[str, Any]) -> None:
 
 
 def file_specifies(mgr: Any, *field_names: str) -> bool:
-    """settings.json（客户端嵌套格式或旧平铺格式）里是否显式写了某个字段"""
+    """settings.json(클라이언트 중첩 형식 또는 이전 평면 형식)에 특정 필드가 명시적으로 적혀 있는지"""
     try:
         if not mgr.settings_file.exists():
             return False
@@ -366,11 +366,11 @@ def file_specifies(mgr: Any, *field_names: str) -> bool:
 
 
 def save_settings(mgr: Any) -> None:
-    """保存设置"""
+    """설정을 저장한다"""
     mgr.settings_file.parent.mkdir(parents=True, exist_ok=True)
     try:
         with open(mgr.settings_file, "w", encoding="utf-8") as f:
             json.dump(mgr.settings, f, ensure_ascii=False, indent=2)
     except Exception as e:
-        logger.error(f"保存设置失败: {sanitize_exception_text(e)}")
+        logger.error(f"설정 저장 실패: {sanitize_exception_text(e)}")
         raise

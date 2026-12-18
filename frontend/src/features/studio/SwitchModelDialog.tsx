@@ -27,26 +27,26 @@ export default function SwitchModelDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title={t('换模型重试')}
-      description={t('选择一个已通过测试的连接继续制作。默认选中成功率最高的。')}
+      title={t('다른 모델로 다시 시도')}
+      description={t('테스트된 연결을 선택해 계속하세요. 성공률이 가장 높은 항목이 기본 선택됩니다.')}
       footer={
         <div className="studio-actions">
-          <Btn disabled={busy} onClick={onClose}>{t('取消')}</Btn>
+          <Btn disabled={busy} onClick={onClose}>{t('취소')}</Btn>
           <Btn
             variant="cta"
             disabled={busy || !current}
             loading={busy}
             onClick={() => current && onConfirm({ connectionId: current.connectionId, model: current.model })}
           >
-            {t('切换并重试')}
+            {t('전환 후 다시 시도')}
           </Btn>
         </div>
       }
     >
       {!options.length ? (
-        <p className="studio-muted">{t('还没有其他可用连接。请先在设置里添加并测试一个服务商。')}</p>
+        <p className="studio-muted">{t('다른 사용 가능한 연결이 없습니다. 먼저 설정에서 서비스 제공업체를 추가하고 테스트하세요.')}</p>
       ) : (
-        <ul className="studio-switch-model-list" role="listbox" aria-label={t('可用模型')}>
+        <ul className="studio-switch-model-list" role="listbox" aria-label={t('사용 가능한 모델')}>
           {options.map(option => {
             const key = keyOf(option)
             const checked = key === currentKey

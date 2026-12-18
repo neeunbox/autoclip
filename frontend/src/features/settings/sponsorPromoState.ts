@@ -91,7 +91,7 @@ export interface PromoSnapshot {
 }
 
 /** Existing neutral line for a built-in provider that is not in the current promotion. */
-export const NEUTRAL_PROVIDER_COPY = 'OpenAI 兼容网关。使用已保存的接口地址和密钥。'
+export const NEUTRAL_PROVIDER_COPY = 'OpenAI 호환 게이트웨이. 저장된 엔드포인트와 키를 사용합니다.'
 
 /** Register hosts this package already trusts, sourced from provider_presets.json. Not the current promotion list. */
 export const TRUSTED_REGISTER_HOSTS: Record<string, string> = readPolicyHosts(RAW_POLICY.trusted_register_hosts)

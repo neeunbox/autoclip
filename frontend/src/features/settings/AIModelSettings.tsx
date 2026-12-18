@@ -106,7 +106,7 @@ function CustomGatewayRepair({ connection, m, onBack }: { connection: Connection
       <button type="button" className="ac-back" onClick={onBack}>
         <Icon.Back />{t('settings.providers.back')}
       </button>
-      <h3 className="ac-model-section-title">{connection.name || t('自定义 OpenAI 兼容接口')}</h3>
+      <h3 className="ac-model-section-title">{connection.name || t('사용자 지정 OpenAI 호환 API')}</h3>
       <p className="ac-note">{t('settings.providers.repair_custom_hint')}</p>
       <ProviderFields
         connection={connection}
@@ -116,10 +116,10 @@ function CustomGatewayRepair({ connection, m, onBack }: { connection: Connection
         onEdit={patch => m.editConnection(connection, patch)}
       />
       <CustomRequestOptions value={connection} onEdit={patch => m.editConnection(connection, patch)} />
-      <p className="ac-note">{t('自动匹配剪辑、画面理解、转写和封面模型。有云端转写时，音频会发送给这家服务商。')}</p>
-      <Btn variant="cta" size="sm" onClick={() => void m.configureProvider(connection)}>{t('一键配置模型')}</Btn>
+      <p className="ac-note">{t('이 제공업체가 지원하는 편집, 화면 분석, 음성 인식, 표지 모델을 설정합니다. 클라우드 음성 인식 시 오디오가 이 제공업체로 전송됩니다.')}</p>
+      <Btn variant="cta" size="sm" onClick={() => void m.configureProvider(connection)}>{t('모델 자동 설정')}</Btn>
       {isAnalysis && settings.analysis
-        ? <Row wide label={t('settings.providers.using_for_analysis')} hint={t('已为你选好推荐模型，可随时更换。')}>
+        ? <Row wide label={t('settings.providers.using_for_analysis')} hint={t('추천 모델이 선택되었습니다. 언제든 변경할 수 있습니다.')}>
             <ModelPicker
               role="analysis"
               model={settings.analysis.model || ''}
@@ -135,10 +135,10 @@ function CustomGatewayRepair({ connection, m, onBack }: { connection: Connection
               onRefresh={() => void m.discover(connection, true)}
               actions={(
                 <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
-                  <Btn variant="text" size="sm" disabled={!settings.analysis.model} loading={m.testing && m.testingKind === 'quick'} onClick={() => void m.test('analysis', 'quick')}>{t('快速测试')}</Btn>
-                  <Btn variant="text" size="sm" disabled={!settings.analysis.model} loading={m.testing && m.testingKind === 'trial'} onClick={() => void m.test('analysis', 'trial')}>{t('试跑一段')}</Btn>
+                  <Btn variant="text" size="sm" disabled={!settings.analysis.model} loading={m.testing && m.testingKind === 'quick'} onClick={() => void m.test('analysis', 'quick')}>{t('빠른 테스트')}</Btn>
+                  <Btn variant="text" size="sm" disabled={!settings.analysis.model} loading={m.testing && m.testingKind === 'trial'} onClick={() => void m.test('analysis', 'trial')}>{t('시범 실행')}</Btn>
                   {m.testing && m.testingKind === 'trial' && (
-                    <Btn variant="text" size="sm" onClick={() => m.cancelTrial()}>{t('取消试跑')}</Btn>
+                    <Btn variant="text" size="sm" onClick={() => m.cancelTrial()}>{t('시범 실행 취소')}</Btn>
                   )}
                 </span>
               )}
@@ -152,7 +152,7 @@ function CustomGatewayRepair({ connection, m, onBack }: { connection: Connection
                   <p>{analysisImageMisconfigCopy(fix.model, fix.recommend)}</p>
                   {fix.recommend && (
                     <Btn variant="text" size="sm" data-testid="analysis-image-fix" onClick={() => m.update(applyAnalysisImageFix(settings, fix))}>
-                      {t('改用 {{recommend}}', { recommend: fix.recommend })}
+                      {t('{{recommend}}(으)로 바꾸기', { recommend: fix.recommend })}
                     </Btn>
                   )}
                 </div>
@@ -291,10 +291,10 @@ export default function AIModelSettings({ requestedSection, requestedProvider = 
         {m.error ? (
           <>
             <p className="ac-note">{m.error}</p>
-            <Btn onClick={() => void m.load()}>{t('重试')}</Btn>
+            <Btn onClick={() => void m.load()}>{t('재시도')}</Btn>
           </>
         ) : (
-          <SkeletonGrid count={4} variant="row" ariaLabel={t('加载中…')} />
+          <SkeletonGrid count={4} variant="row" ariaLabel={t('불러오는 중…')} />
         )}
       </Section>
     )
@@ -313,7 +313,7 @@ export default function AIModelSettings({ requestedSection, requestedProvider = 
     }
     else if (result.validationFailed) revealAndScroll('ai-defaults', 'smooth')
     else if (returnToImport && result.ok && !result.returned) {
-      m.setError(t('请先测试并启用一家 AI 服务商，或选择默认分析模型后再继续导入。'))
+      m.setError(t('가져오기를 계속하려면 먼저 AI 서비스를 테스트해 활성화하거나 기본 분석 모델을 선택하세요.'))
       document.getElementById('ai-provider-search')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
     }
     return result.ok
@@ -340,8 +340,8 @@ export default function AIModelSettings({ requestedSection, requestedProvider = 
       sensevoiceInstalled={asrReady.sensevoice}
       onChange={next => m.update(next)}
       transcriptionNote={<>
-        {cloudChecking && <p className="ac-note" role="status">{t('正在检查可用的云端转写…')}</p>}
-        {cloudNote && <p className="ac-note" role="status">{t('已改用 {{provider}} 的 {{model}} 做云端转写。音频会上传到云端。', cloudNote)}</p>}
+        {cloudChecking && <p className="ac-note" role="status">{t('사용할 수 있는 클라우드 받아쓰기를 확인하는 중…')}</p>}
+        {cloudNote && <p className="ac-note" role="status">{t('{{provider}}의 {{model}}로 바꿨습니다. 오디오는 클라우드에 업로드됩니다.', cloudNote)}</p>}
       </>}
     />
   )
@@ -375,8 +375,8 @@ export default function AIModelSettings({ requestedSection, requestedProvider = 
   const visionFailed = visionFollowLacksCapability(settings, m.lists)
   const invalid = failedSelection(settings)
   const failed = !!invalid || visionFailed
-  const failureHint = invalid?.account ? t('模型连接未通过校验。请到「设置 → 服务商与模型」按提示改密钥或地址后再生成。')
-    : invalid ? t('型号 {{model}} 未通过校验，请更换型号或重新测试。', { model: invalid.model }) : t(VISION_HINT_KEY)
+  const failureHint = invalid?.account ? t('모델 연결 확인에 실패했습니다. ‘설정 → 서비스 제공자 및 모델’에서 키나 엔드포인트를 고친 뒤 생성하세요.')
+    : invalid ? t('{{model}} 검증에 실패했습니다. 다른 모델을 선택하거나 다시 테스트하세요.', { model: invalid.model }) : t(VISION_HINT_KEY)
   const summary = m.dirty ? undefined : settings.routing_summary
   const connectedProviderName = resolveConnectedProviderName(summary, primaryConn)
   const visionReady = summary
@@ -394,7 +394,7 @@ export default function AIModelSettings({ requestedSection, requestedProvider = 
       <div className="ac-overview-head">
         <span className="ac-overview-title">
           <span className="ac-overview-mark ac-overview-mark--ok" aria-hidden="true">✓</span>
-          {t('settings.overview.connected_provider', { provider: connectedProviderName || t('自定义兼容接口') })}
+          {t('settings.overview.connected_provider', { provider: connectedProviderName || t('사용자 지정 호환 API') })}
         </span>
         <div className="ac-provider-switcher" ref={switchMenuRef}>
           <button
@@ -478,15 +478,15 @@ export default function AIModelSettings({ requestedSection, requestedProvider = 
   return <div className="ac-ai-settings" data-layout="v6">
     <ModelSettingsLeaveGuard dirty={m.dirtyRef} saving={m.saving} onSave={save} />
     {usageNotices.map(notice => {
-      const usageKey = notice.label === 'vision' ? '画面理解' : notice.label === 'cover' ? '封面' : notice.label === 'transcription' ? '转写' : '分析'
+      const usageKey = notice.label === 'vision' ? '화면 이해' : notice.label === 'cover' ? '커버' : notice.label === 'transcription' ? '음성 전사' : '분석'
       const who = PROVIDERS[notice.provider as keyof typeof PROVIDERS]?.short || notice.provider
-      const body = notice.text || t(notice.status === 'out_of_service' ? '该服务商当前暂停服务。已保存的接口和密钥保持不变。' : '该服务商当前不稳定。已保存的接口和密钥保持不变。')
+      const body = notice.text || t(notice.status === 'out_of_service' ? '이 서비스가 중단되었습니다. 저장된 엔드포인트와 키는 그대로입니다.' : '이 서비스가 불안정합니다. 저장된 엔드포인트와 키는 그대로입니다.')
       return <p key={`${notice.provider}:${notice.label}`} className="ac-note" role="status" data-provider-service-notice={notice.status} data-usage-label={notice.label}>{t(usageKey)} · {who}：{body}</p>
     })}
-    {settings.migration_warnings?.includes('cover_configuration_invalid') && <p role="alert" className="ac-note">{t('旧版封面配置无效，请在封面设置中重新选择服务。原配置文件已保留。')}</p>}
-    {settings.migration_warnings?.includes('purpose_reset_to_recommended') && <p role="alert" className="ac-note">{t('部分用途无法按原样迁移。API Key 已保留，相关模型已改为推荐默认。此提示只出现一次。')}</p>}
-    {settings.migration_warnings?.includes('preset_catalog_updated') && <p role="alert" className="ac-note">{t('服务商推荐列表已更新。已保存的连接不会改动，新连接会使用新的推荐。')}</p>}
-    {settings.migration_warnings?.some(code => ['settings_configuration_invalid', 'analysis_configuration_invalid', 'vision_configuration_invalid', 'transcription_configuration_invalid'].includes(code)) && <p role="alert" className="ac-note">{t('部分 AI 配置无法读取，请重新选择服务并填写密钥。原配置已保留，保存修正时会备份损坏的文件。')}</p>}
+    {settings.migration_warnings?.includes('cover_configuration_invalid') && <p role="alert" className="ac-note">{t('이전 표지 설정이 유효하지 않습니다. 표지 설정에서 서비스를 다시 선택하세요. 원래 설정 파일은 보존되었습니다.')}</p>}
+    {settings.migration_warnings?.includes('purpose_reset_to_recommended') && <p role="alert" className="ac-note">{t('일부 용도는 그대로 이전할 수 없습니다. API 키는 유지했으며, 해당 모델은 추천 기본값으로 바꿨습니다. 이 안내는 한 번만 표시됩니다.')}</p>}
+    {settings.migration_warnings?.includes('preset_catalog_updated') && <p role="alert" className="ac-note">{t('서비스 추천 목록이 업데이트되었습니다. 저장된 연결은 그대로이며, 새 연결부터 새 추천을 사용합니다.')}</p>}
+    {settings.migration_warnings?.some(code => ['settings_configuration_invalid', 'analysis_configuration_invalid', 'vision_configuration_invalid', 'transcription_configuration_invalid'].includes(code)) && <p role="alert" className="ac-note">{t('일부 AI 설정을 읽을 수 없습니다. 서비스를 다시 선택하고 키를 입력하세요. 원래 설정은 보존되며, 수정 사항을 저장하면 손상된 파일이 백업됩니다.')}</p>}
     <fieldset className="ac-model-fields" disabled={m.saving || m.testing}>
       {customSelected ? (
         <div key={`custom-${customSelected.id}`} className="ac-shared-axis--detail">
@@ -504,7 +504,7 @@ export default function AIModelSettings({ requestedSection, requestedProvider = 
         </header>
         {prioritizeCatalog ? <>
           {providerCatalogBlock}
-          <details className="ac-disclosure ac-model-section" data-section="default-models"><summary>{t('默认模型')}</summary>
+          <details className="ac-disclosure ac-model-section" data-section="default-models"><summary>{t('기본 모델')}</summary>
             {defaultModelsBlock}
           </details>
         </> : <>
@@ -515,7 +515,7 @@ export default function AIModelSettings({ requestedSection, requestedProvider = 
           </details>
           {providerCatalogBlock}
         </>}
-        <details className="ac-disclosure ac-model-section"><summary>{t('高级')}</summary>
+        <details className="ac-disclosure ac-model-section"><summary>{t('고급')}</summary>
           <Row label={t('settings.providers.llm_max_concurrency')} hint={t('settings.providers.llm_max_concurrency_hint')}>
             <input
               aria-label={t('settings.providers.llm_max_concurrency')}
@@ -540,9 +540,9 @@ export default function AIModelSettings({ requestedSection, requestedProvider = 
             || (settings.llm_max_concurrency ?? 4) > 8) && (
             <p className="ac-note" role="alert">{t('settings.providers.llm_max_concurrency_range')}</p>
           )}
-          <Row label={t('文本分块大小')}><input aria-label={t('文本分块大小')} className="ac-input" type="number" min={1000} max={10000} step={500} value={settings.chunk_size} onChange={e => m.update({ chunk_size: Number(e.target.value) })} /></Row>
-          <Row label={t('最低评分阈值')}><input aria-label={t('最低评分阈值')} className="ac-input" type="number" min={.1} max={1} step={.05} value={settings.min_score_threshold} onChange={e => m.update({ min_score_threshold: Number(e.target.value) })} /></Row>
-          <Row label={t('每个合集最多切片')}><input aria-label={t('每个合集最多切片')} className="ac-input" type="number" min={1} max={20} value={settings.max_clips_per_collection} onChange={e => m.update({ max_clips_per_collection: Number(e.target.value) })} /></Row>
+          <Row label={t('텍스트 분할 크기')}><input aria-label={t('텍스트 분할 크기')} className="ac-input" type="number" min={1000} max={10000} step={500} value={settings.chunk_size} onChange={e => m.update({ chunk_size: Number(e.target.value) })} /></Row>
+          <Row label={t('최소 점수')}><input aria-label={t('최소 점수')} className="ac-input" type="number" min={.1} max={1} step={.05} value={settings.min_score_threshold} onChange={e => m.update({ min_score_threshold: Number(e.target.value) })} /></Row>
+          <Row label={t('모음당 최대 클립 수')}><input aria-label={t('모음당 최대 클립 수')} className="ac-input" type="number" min={1} max={20} value={settings.max_clips_per_collection} onChange={e => m.update({ max_clips_per_collection: Number(e.target.value) })} /></Row>
         </details>
         </div>
       )}
@@ -552,27 +552,27 @@ export default function AIModelSettings({ requestedSection, requestedProvider = 
       const binding = role === 'vision' ? settings.vision || settings.analysis : settings.analysis
       if (binding?.model_source !== 'preset' || binding.model !== item.saved_model || (item.connection_id && binding.connection_id !== item.connection_id)) return null
       return <p className="ac-note" role="status" key={role}>
-        {t(role === 'vision' ? '视觉模型 {{saved}} 当前不可用，这次已改用 {{replacement}}。' : '分析模型 {{saved}} 当前不可用，这次已改用 {{replacement}}。', { saved: item.saved_model, replacement: item.replacement })}
+        {t(role === 'vision' ? '시각 모델 {{saved}}을 사용할 수 없어 이번 작업에는 {{replacement}}을 사용했습니다.' : '분석 모델 {{saved}}을(를) 지금 사용할 수 없습니다. 이번에는 {{replacement}}을(를) 사용했습니다.', { saved: item.saved_model, replacement: item.replacement })}
         {' '}
-        <Btn variant="text" size="sm" disabled={m.saving} onClick={() => void m.save({ [role]: { ...binding, model: item.replacement, model_source: 'user' } })}>{t('保存这个模型')}</Btn>
+        <Btn variant="text" size="sm" disabled={m.saving} onClick={() => void m.save({ [role]: { ...binding, model: item.replacement, model_source: 'user' } })}>{t('이 모델 저장')}</Btn>
       </p>
     })}
-    {needsCloudModel && <p className="ac-note">{t('连接支持语音识别的服务商后，即可继续导入。')}</p>}
+    {needsCloudModel && <p className="ac-note">{t('음성 인식을 지원하는 서비스를 연결하면 가져오기를 계속할 수 있습니다.')}</p>}
     {noReadyAnalysisProvider && !m.error && (
       <p className="ac-note" role="status" data-savebar-hint="no-analysis-provider">
         {t('settings.savebar.no_analysis_provider')}{' '}
         <button type="button" className="ac-link-button" onClick={() => document.getElementById('ai-provider-search')?.focus()}>
-          {t('先连接服务商')}
+          {t('먼저 서비스 연결')}
         </button>
       </p>
     )}
     {!m.error && failed && <p role="alert" className="studio-error">{failureHint}</p>}
     {m.error && !selected && <p className="studio-error" role="alert">{m.error}</p>}
-    {m.conflicted && <Btn size="sm" onClick={() => void m.load()}>{t('放弃本页更改并重新载入')}</Btn>}
+    {m.conflicted && <Btn size="sm" onClick={() => void m.load()}>{t('이 페이지의 변경 사항을 버리고 다시 불러오기')}</Btn>}
     {showSaveBar && (
       <div className="ac-savebar">
-        <StatusDot tone={m.dirty ? 'muted' : failed ? 'error' : 'ok'} label={m.dirty ? t('有未保存的更改') : settings.saved ? t('设置已保存') : t('首次使用，保存后生效')} />
-        <Btn variant="cta" size="sm" className="ac-btn--pill" disabled={m.testing || needsCloudModel} loading={m.saving} onClick={() => void save()}>{returnToImport ? t('保存并继续导入') : t('保存设置')}</Btn>
+        <StatusDot tone={m.dirty ? 'muted' : failed ? 'error' : 'ok'} label={m.dirty ? t('저장하지 않은 변경 사항이 있습니다') : settings.saved ? t('설정을 저장했습니다') : t('처음 사용하는 설정입니다. 저장하면 적용됩니다')} />
+        <Btn variant="cta" size="sm" className="ac-btn--pill" disabled={m.testing || needsCloudModel} loading={m.saving} onClick={() => void save()}>{returnToImport ? t('저장하고 가져오기 계속') : t('설정 저장')}</Btn>
       </div>
     )}
     <AddCustomProviderDialog open={customOpen} onClose={() => setCustomOpen(false)}

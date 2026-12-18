@@ -107,4 +107,4 @@ def test_start_clone_job_handles_enospc_and_timeout_gracefully(tmp_path: Path, m
     )
     job2 = cloner.start_clone_job(prompt_hint="clean editorial", render_preview=False, sync_run=True)
     assert job2["status"] == "failed"
-    assert "超时" in (job2.get("error") or "")
+    assert "시간이 초과" in (job2.get("error") or "")

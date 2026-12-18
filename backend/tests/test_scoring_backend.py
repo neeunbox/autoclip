@@ -11,7 +11,7 @@ from backend.pipeline.quality import align_scores, save_profile, profile_for
 
 
 def test_every_category_uses_score_contract_and_preserves_input_ids():
-    paths = list(Path('backend/prompt').glob('*/推荐理由.txt'))
+    paths = list(Path('backend/prompt').glob('*/recommendation.txt'))
     assert paths
     for path in paths:
         calls = []
@@ -19,7 +19,7 @@ def test_every_category_uses_score_contract_and_preserves_input_ids():
                                  parse_json_response=json.loads)
         result = LLMScoringBackend(client, path.read_text()).score([{'id':'8', 'outline':'topic', 'transcript':'spoken words'}])
         assert result[0]['final_score'] == .8
-        assert '覆盖上文输入/输出示例' in calls[0][0]
+        assert '위의 입력/출력 예시보다 우선' in calls[0][0]
         assert '"final_score":0.8' in calls[0][0]
         assert calls[0][1][0]['id'] == '8'
 

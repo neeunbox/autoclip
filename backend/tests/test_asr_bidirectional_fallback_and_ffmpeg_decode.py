@@ -63,7 +63,7 @@ def test_whisper_runtime_failure_falls_back_to_ready_sensevoice(tmp_path, monkey
         SpeechRecognizer,
         'generate_subtitle',
         lambda self, *a, **k: (_ for _ in ()).throw(
-            SpeechRecognitionError('Whisper 运行时依赖加载失败。请重新安装 Whisper。')
+            SpeechRecognitionError('Whisper 런타임 의존성을 불러오지 못했습니다. Whisper를 다시 설치하세요.')
         ),
     )
 
@@ -98,7 +98,7 @@ def test_sensevoice_runtime_failure_falls_back_to_installed_whisper(tmp_path, mo
     monkeypatch.setattr('backend.services.whisper_model_manager.get_model_manager', lambda: fake_mgr)
     monkeypatch.setattr(
         'backend.services.sensevoice_runtime.transcribe',
-        lambda *a, **k: (_ for _ in ()).throw(SpeechRecognitionError('SenseVoice 尚未就绪')),
+        lambda *a, **k: (_ for _ in ()).throw(SpeechRecognitionError("SenseVoice가 아직 준비되지 않았습니다")),
     )
 
     whisper_calls = []
@@ -142,7 +142,7 @@ def test_whisper_timeout_does_not_double_run_sensevoice_fallback(tmp_path, monke
         lambda *a, **k: pytest.fail('must not fallback to SenseVoice after Whisper timeout'),
     )
 
-    with pytest.raises(SpeechRecognitionError, match='已超过时间上限'):
+    with pytest.raises(SpeechRecognitionError, match="시간 제한을 넘어"):
         speech_recognizer.generate_subtitle_for_video(video, out, method='auto', language='zh')
 
 
@@ -209,7 +209,7 @@ def test_ffmpeg_pcm_fallback_rejects_oversized_wav_without_reading_into_ram(tmp_
     )
     monkeypatch.setattr(speech_recognizer, '_MAX_FFMPEG_PCM_BYTES', 1024)
     fake_clock = SimpleNamespace(remaining=lambda: 60.0, check=lambda: None)
-    with pytest.raises(SpeechRecognitionError, match='音轨过长'):
+    with pytest.raises(SpeechRecognitionError, match="오디오 트랙이 너무 길어"):
         speech_recognizer._decode_audio_via_ffmpeg(video, fake_clock, ValueError('bad pyav'))
 
 
@@ -232,11 +232,11 @@ def test_explicit_enable_fallback_false_blocks_runtime_sensevoice_fallback(tmp_p
     monkeypatch.setattr(
         SpeechRecognizer,
         'generate_subtitle',
-        lambda self, *a, **k: (_ for _ in ()).throw(SpeechRecognitionError('Whisper 运行时依赖加载失败')),
+        lambda self, *a, **k: (_ for _ in ()).throw(SpeechRecognitionError('Whisper 런타임 의존성을 불러오지 못했습니다')),
     )
     monkeypatch.setattr(
         'backend.services.sensevoice_runtime.transcribe',
         lambda *a, **k: pytest.fail('must not fallback when enable_fallback=False'),
     )
-    with pytest.raises(SpeechRecognitionError, match='依赖加载失败'):
+    with pytest.raises(SpeechRecognitionError, match="의존성을 불러오지 못했습니다"):
         speech_recognizer.generate_subtitle_for_video(video, out, method='auto', language='zh', enable_fallback=False)

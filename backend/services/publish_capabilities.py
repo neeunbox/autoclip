@@ -195,14 +195,14 @@ def validate_publish_request(
     """
     chan = channel.strip().lower()
     if chan not in CAPABILITY_REGISTRY:
-        raise PublishValidationError("unsupported_channel", f"不支持的发布通道: {channel}")
+        raise PublishValidationError("unsupported_channel", f"지원하지 않는 발행 채널: {channel}")
     norm_platforms = [
         ("x" if str(p).strip().lower() == "twitter" else str(p).strip().lower())
         for p in platforms
         if str(p).strip()
     ]
     if not norm_platforms:
-        raise PublishValidationError("empty_platforms", "至少要选择一个目标平台")
+        raise PublishValidationError("empty_platforms", "대상 플랫폼을 하나 이상 선택해야 합니다")
 
     caps: list[PlatformCapability] = []
     for plat in norm_platforms:
@@ -210,7 +210,7 @@ def validate_publish_request(
         if cap is None:
             raise PublishValidationError(
                 "unsupported_platform",
-                f"通道 {channel} 不支持平台 {plat}",
+                f"채널 {channel}은(는) 플랫폼 {plat}을(를) 지원하지 않습니다",
                 details={"channel": chan, "platform": plat},
             )
         caps.append(cap)
@@ -222,7 +222,7 @@ def validate_publish_request(
             names = ", ".join(unsupported_priv)
             raise PublishValidationError(
                 "private_publish_unsupported",
-                f"{names} 不支持私密发布（仅自己可见）。请移除 {names}，或明确改选「公开」后再发布。",
+                f"{names}은(는) 비공개 발행(나만 보기)을 지원하지 않습니다. {names}을(를) 제거하거나 명시적으로 「공개」를 선택한 뒤 발행해 주세요.",
                 details={"unsupported_platforms": unsupported_priv},
             )
 
@@ -232,13 +232,13 @@ def validate_publish_request(
             names = ", ".join(no_sched)
             raise PublishValidationError(
                 "schedule_unsupported",
-                f"{names} 不支持定时排期发布，请改用立即发布或移除该平台。",
+                f"{names}은(는) 예약 발행을 지원하지 않습니다. 즉시 발행으로 바꾸거나 해당 플랫폼을 제거해 주세요.",
                 details={"unsupported_platforms": no_sched},
             )
         try:
             when = _parse_iso_dt(scheduled_date)
         except ValueError as exc:
-            raise PublishValidationError("invalid_schedule_time", "定时发布时间格式无效") from exc
+            raise PublishValidationError("invalid_schedule_time", "예약 발행 시간 형식이 올바르지 않습니다") from exc
         ref_now = now or datetime.now(timezone.utc)
         if ref_now.tzinfo is None:
             ref_now = ref_now.replace(tzinfo=timezone.utc)
@@ -247,7 +247,7 @@ def validate_publish_request(
         if lead_sec < min_lead:
             raise PublishValidationError(
                 "schedule_too_soon",
-                f"定时时间需晚于当前至少 {max(1, min_lead // 60)} 分钟",
+                f"예약 시간은 현재보다 최소 {max(1, min_lead // 60)}분 늦어야 합니다",
                 details={"min_schedule_lead_sec": min_lead},
             )
         max_windows = [c.max_schedule_window_sec for c in caps if c.max_schedule_window_sec is not None]
@@ -255,7 +255,7 @@ def validate_publish_request(
             days = max(1, min(max_windows) // 86400)
             raise PublishValidationError(
                 "schedule_window_exceeded",
-                f"定时时间不能超过 {days} 天",
+                f"예약 시간은 {days}일을 넘길 수 없습니다",
                 details={"max_schedule_window_sec": min(max_windows)},
             )
 
@@ -266,14 +266,14 @@ def validate_publish_request(
             names = ", ".join(bad_aspect)
             raise PublishValidationError(
                 "incompatible_aspect",
-                f"当前 {norm_aspect} 成片不适配 {names}",
+                f"현재 {norm_aspect} 완성본은 {names}에 맞지 않습니다",
                 details={"aspect": norm_aspect, "incompatible_platforms": bad_aspect},
             )
 
     if any(c.requires_consent for c in caps) and not tiktok_consent:
         raise PublishValidationError(
             "consent_required",
-            "发布到 TikTok 前需先勾选发布条款确认",
+            "TikTok에 발행하기 전에 발행 약관 확인란을 먼저 선택해야 합니다",
             details={"platforms": [c.platform for c in caps if c.requires_consent]},
         )
 

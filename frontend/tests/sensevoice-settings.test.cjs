@@ -42,10 +42,10 @@ test('DefaultModels switches local ASR engines without a cloud connection', () =
     lists: {},
     onChange: next => { settings = next; updates.push(next) },
   })
-  const select = flatten(tree).find(node => node.type === Select && node.props['aria-label'] === '语音转字幕')
+  const select = flatten(tree).find(node => node.type === Select && node.props['aria-label'] === '음성을 자막으로')
   const flatOptions = select.props.options.flatMap(option => option.options || [option])
   const choose = label => select.props.onChange(flatOptions.find(option => option.label === label).value)
-  choose('本机 SenseVoice')
+  choose('이 기기의 SenseVoice')
   assert.equal(settings.transcription.provider, 'sensevoice_local')
   assert.equal(settings.transcription.model, 'SenseVoiceSmall')
   assert.equal(settings.transcription.model_source, 'user')

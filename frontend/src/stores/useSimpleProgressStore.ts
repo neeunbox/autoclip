@@ -1,6 +1,6 @@
 import { t } from '../i18n'
 /**
- * 简化的进度状态管理 - 基于固定阶段和轮询
+  * 단순화된 진행 상태 관리 - 고정 단계와 폴링 기반
  */
 
 import { create } from 'zustand'
@@ -16,14 +16,14 @@ export interface SimpleProgress {
 }
 
 interface SimpleProgressState {
-  // 状态数据
+  // 상태 데이터
   byId: Record<string, SimpleProgress>
 
-  // 轮询控制
+  // 폴링 제어
   pollingInterval: number | null
   isPolling: boolean
 
-  // 操作方法
+  // 동작 메서드
   upsert: (progress: SimpleProgress) => void
   subscribeProject: (projectId: string, intervalMs?: number) => () => void
   startPolling: (projectIds: string[], intervalMs?: number) => void
@@ -31,7 +31,7 @@ interface SimpleProgressState {
   clearProgress: (projectId: string) => void
   clearAllProgress: () => void
 
-  // 获取方法
+  // 조회 메서드
   getProgress: (projectId: string) => SimpleProgress | null
   getAllProgress: () => Record<string, SimpleProgress>
 }
@@ -91,7 +91,7 @@ export const useSimpleProgressStore = create<SimpleProgressState>((set, get) => 
         stopTimer()
       }
     } catch (error) {
-      console.error('轮询进度失败:', error)
+      console.error('진행률 조회 실패:', error)
     } finally {
       inFlight = false
     }
@@ -114,12 +114,12 @@ export const useSimpleProgressStore = create<SimpleProgressState>((set, get) => 
   }
 
   return {
-    // 初始状态
+    // 초기 상태
     byId: {},
     pollingInterval: null,
     isPolling: false,
 
-    // 更新或插入进度数据
+    // 진행 데이터 갱신 또는 삽입
     upsert: (progress: SimpleProgress) => {
       set((state) => ({
         byId: {
@@ -129,7 +129,7 @@ export const useSimpleProgressStore = create<SimpleProgressState>((set, get) => 
       }))
     },
 
-    // 按项目引用计数订阅，多个卡片合并为单次批量轮询
+    // 프로젝트별 참조 카운트로 구독하며, 여러 카드를 한 번의 일괄 폴링으로 합침
     subscribeProject: (projectId: string, intervalMs: number = 5000) => {
       if (!projectId) return () => {}
       const prevCount = activeRefs.get(projectId) ?? 0
@@ -156,11 +156,11 @@ export const useSimpleProgressStore = create<SimpleProgressState>((set, get) => 
       }
     },
 
-    // 兼容接口：将项目加入共享轮询集合（不中断其它活跃项目）
+    // 호환 인터페이스: 프로젝트를 공유 폴링 집합에 추가(다른 활성 프로젝트는 중단하지 않음)
     startPolling: (projectIds: string[], intervalMs: number = 5000) => {
       const validIds = projectIds.filter(Boolean)
       if (validIds.length === 0) {
-        console.warn('没有项目ID，跳过轮询')
+        console.warn('프로젝트 ID 가 없어 조회를 건너뜀')
         return
       }
       let added = false
@@ -176,13 +176,13 @@ export const useSimpleProgressStore = create<SimpleProgressState>((set, get) => 
       }
     },
 
-    // 停止全部轮询
+    // 모든 폴링 중지
     stopPolling: () => {
       activeRefs.clear()
       stopTimer()
     },
 
-    // 清除单个项目进度
+    // 단일 프로젝트 진행 정보 지우기
     clearProgress: (projectId: string) => {
       set((state) => {
         const newById = { ...state.byId }
@@ -191,64 +191,64 @@ export const useSimpleProgressStore = create<SimpleProgressState>((set, get) => 
       })
     },
 
-    // 清除所有进度
+    // 모든 진행 정보 지우기
     clearAllProgress: () => {
       set({ byId: {} })
     },
 
-    // 获取单个项目进度
+    // 단일 프로젝트 진행 정보 조회
     getProgress: (projectId: string) => {
       return get().byId[projectId] || null
     },
 
-    // 获取所有进度
+    // 모든 진행 정보 조회
     getAllProgress: () => {
       return get().byId
     },
   }
 })
 
-// 阶段显示名称映射
+// 단계 표시 이름 매핑
 export const STAGE_DISPLAY_NAMES: Record<string, string> = {
-  get 'INGEST'() { return t("素材准备") },
-  get 'SUBTITLE'() { return t("字幕处理") },
-  get 'ANALYZE'() { return t("内容分析") },
-  get 'HIGHLIGHT'() { return t("片段定位") },
-  get 'EXPORT'() { return t("视频导出") },
-  get 'DONE'() { return t("处理完成") },
-  get 'FAILED'() { return t("处理失败") },
+  get 'INGEST'() { return t("미디어 준비") },
+  get 'SUBTITLE'() { return t("자막 처리") },
+  get 'ANALYZE'() { return t("콘텐츠 분석") },
+  get 'HIGHLIGHT'() { return t("구간 찾기") },
+  get 'EXPORT'() { return t("동영상 내보내기") },
+  get 'DONE'() { return t("처리 완료") },
+  get 'FAILED'() { return t("처리 실패") },
 }
 
-// 阶段颜色映射
+// 단계 색상 매핑
 export const STAGE_COLORS: Record<string, string> = {
-  'INGEST': '#1890ff',      // 蓝色
-  'SUBTITLE': '#52c41a',    // 绿色
-  'ANALYZE': '#fa8c16',     // 橙色
-  'HIGHLIGHT': '#722ed1',   // 紫色
-  'EXPORT': '#eb2f96',      // 粉色
-  'DONE': '#13c2c2',        // 青色
-  'FAILED': '#ff4d4f',      // 红色
+  'INGEST': '#1890ff',      // 파랑
+  'SUBTITLE': '#52c41a',    // 초록
+  'ANALYZE': '#fa8c16',     // 주황
+  'HIGHLIGHT': '#722ed1',   // 보라
+  'EXPORT': '#eb2f96',      // 분홍
+  'DONE': '#13c2c2',        // 청록
+  'FAILED': '#ff4d4f',      // 빨강
 }
 
-// 获取阶段显示名称
+// 단계 표시 이름 가져오기
 export const getStageDisplayName = (stage: string): string => {
   return STAGE_DISPLAY_NAMES[stage] || stage
 }
 
-// 获取阶段颜色
+// 단계 색상 가져오기
 export const getStageColor = (stage: string): string => {
   return STAGE_COLORS[stage] || '#666666'
 }
 
-// 判断是否为完成状态
+// 완료 상태인지 판단
 export const isCompleted = (stage: string): boolean => {
   return stage === 'DONE'
 }
 
-// 判断是否为失败状态（优先匹配结构化 stage === 'FAILED'，兼容旧消息判断）
+// 실패 상태인지 판단(구조화된 stage === 'FAILED'를 우선 매칭하고, 이전 메시지 판단도 호환)
 export const isFailed = (stageOrMessage: string, message?: string): boolean => {
   const normalizedStage = String(stageOrMessage || '').trim().toUpperCase()
   if (normalizedStage === 'FAILED' || normalizedStage === 'ERROR') return true
   const text = message !== undefined ? String(message || '') : String(stageOrMessage || '')
-  return text.includes('失败') || text.includes('错误') || /\bfailed\b/i.test(text)
+  return text.includes('失败') || text.includes('错误') || text.includes('실패') || text.includes('오류') || /\bfailed\b/i.test(text)
 }

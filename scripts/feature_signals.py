@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""把最近的 Discussions 和未关闭的 feature issue 收成一份信号稿。
+"""최근 Discussions와 아직 닫히지 않은 feature issue를 하나의 신호 문서로 모은다.
 
-语义聚类由 Agent 来做。这里只排序、标出用词重叠，避免脚本假装自己懂产品。
+의미 클러스터링은 Agent가 한다. 여기서는 정렬하고 단어 겹침만 표시해, 스크립트가 제품을 이해하는 척하지 않게 한다.
 
-用法
+사용법
   python3 scripts/feature_signals.py
   python3 scripts/feature_signals.py --json
   python3 scripts/feature_signals.py --days 30
@@ -86,42 +86,42 @@ def render_markdown(report: dict) -> str:
     posts = report["discussions"]["items"]
     lines = ["# Feature Signals", ""]
     if not report["discussions"]["ok"]:
-        lines.append(f"Discussions 没有读到：{report['discussions']['note']}")
+        lines.append(f"Discussions를 읽지 못했습니다:{report['discussions']['note']}")
     else:
-        lines.append(f"窗口内讨论 **{len(posts)}** 条。热度 = 赞成×2 + 评论 + 反应，只用于排序。")
+        lines.append(f"기간 내 토론 **{len(posts)}**건. 인기도 = 찬성×2 + 댓글 + 반응이며 정렬에만 사용합니다.")
     if report["issues_note"]:
-        lines.append(f"Issue 没有读到：{report['issues_note']}")
+        lines.append(f"Issue를 읽지 못했습니다:{report['issues_note']}")
     lines.append("")
-    lines.append("## 讨论")
+    lines.append("## 토론")
     if report["discussions"]["ok"] and not posts:
-        lines.append("- 这个窗口里没有讨论。")
+        lines.append("- 이 기간에는 토론이 없습니다.")
     for item in posts[:20]:
         lines.append(
             f"- {item['heat']:>3}  [{item['category']}] [{_trunc(item['title'], 60)}]({item['url']})"
             f"  ↑{item['upvotes']}  💬{item['comments']}"
         )
     if len(posts) > 20:
-        lines.append(f"- … 另有 {len(posts) - 20} 条")
+        lines.append(f"- … 그 외 {len(posts) - 20}건")
     lines.append("")
-    lines.append("## 可能重复")
+    lines.append("## 중복 가능성")
     if not report["overlaps"]:
-        lines.append("- 没有足够的用词重叠。语义是否重复仍由人看。")
+        lines.append("- 단어 겹침이 충분하지 않습니다. 의미상 중복인지는 여전히 사람이 판단합니다.")
     for row in report["overlaps"][:12]:
-        lines.append(f"- `{row['a']}` × `{row['b']}` · 共享 {'、'.join(row['shared'])}")
+        lines.append(f"- `{row['a']}` × `{row['b']}` · 공유 단어 {', '.join(row['shared'])}")
     lines.append("")
-    lines.append("## 已在路线图")
+    lines.append("## 이미 로드맵에 있음")
     if not report["backlog"]:
-        lines.append("- 没有带 status:* 标签的 open issue。")
+        lines.append("- status:* 라벨이 붙은 open issue가 없습니다.")
     for item in report["backlog"]:
         lines.append(f"- `{item['status']}` [#{item['number']}]({item['url']}) {_trunc(item['title'], 70)}")
     lines.append("")
-    lines.append("## 有 feature 标签、还没进路线图")
+    lines.append("## feature 라벨은 있지만 아직 로드맵에 없음")
     if not report["stray_feature_issues"]:
-        lines.append("- 没有。")
+        lines.append("- 없음.")
     for item in report["stray_feature_issues"]:
         lines.append(f"- [#{item['number']}]({item['url']}) {_trunc(item['title'], 70)}")
     lines.append("")
-    lines.append("Agent 只产出聚类和排序。把一条讨论推进到 Planned 或 Building 之前，要等人确认。")
+    lines.append("Agent는 클러스터링과 정렬만 산출합니다. 토론 하나를 Planned나 Building으로 옮기기 전에는 사람의 확인을 기다려야 합니다.")
     return "\n".join(lines)
 
 

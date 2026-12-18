@@ -235,7 +235,7 @@ export default function QuoteRemixPanel({
                 {t('studio.remix.suggest')}
               </Btn>
             )}
-            {(pending || proposal) && <Btn size="sm" onClick={invalidate}>{t('取消')}</Btn>}
+            {(pending || proposal) && <Btn size="sm" onClick={invalidate}>{t('취소')}</Btn>}
           </div>
         </details>
 

@@ -186,7 +186,7 @@ def probe_cv2() -> bool:
         bad_dist = _runtime_has_unsupported_cv2_dist()
         if bad_dist:
             f._cv2_probe, f._cv2_error = False, f"unsupported_cv2_version:{bad_dist}"
-            logger.warning("人物识别组件检测到不兼容的 OpenCV %s (>= 5.0)，需自动重装 4.x", bad_dist)
+            logger.warning("인물 인식 구성 요소에서 호환되지 않는 OpenCV %s (>= 5.0)이(가) 감지되어 4.x로 자동 재설치가 필요합니다", bad_dist)
             return False
         install_dir = f.get_install_dir()
         if not _cv2_candidate_present(install_dir):
@@ -195,9 +195,9 @@ def probe_cv2() -> bool:
         f._cv2_probe, f._cv2_error = ok, err
         if not ok:
             if err.startswith("unsupported_cv2_version:"):
-                logger.warning("人物识别组件检测到不兼容的 OpenCV %s (>= 5.0)，需自动重装 4.x", err.split(":", 1)[1])
+                logger.warning("인물 인식 구성 요소에서 호환되지 않는 OpenCV %s (>= 5.0)이(가) 감지되어 4.x로 자동 재설치가 필요합니다", err.split(":", 1)[1])
             else:
-                logger.warning("人物识别组件无法加载: %s", err)
+                logger.warning("인물 인식 구성 요소를 불러올 수 없습니다: %s", err)
         return ok
 
 
@@ -213,7 +213,7 @@ def load_cv2() -> Any | None:
         bad_dist = _runtime_has_unsupported_cv2_dist()
         if bad_dist:
             f._cv2, f._cv2_error = None, f"unsupported_cv2_version:{bad_dist}"
-            logger.warning("人物识别组件检测到不兼容的 OpenCV %s (>= 5.0)，需自动重装 4.x", bad_dist)
+            logger.warning("인물 인식 구성 요소에서 호환되지 않는 OpenCV %s (>= 5.0)이(가) 감지되어 4.x로 자동 재설치가 필요합니다", bad_dist)
             return None
         ensure_on_path()
         os.environ.setdefault("OPENCV_LOG_LEVEL", "ERROR")  # the DNN backend prints a harmless warning per detector
@@ -229,13 +229,13 @@ def load_cv2() -> Any | None:
                 for mod_name in [n for n in sys.modules if n == "cv2" or n.startswith("cv2.")]:
                     sys.modules.pop(mod_name, None)
                 f._cv2, f._cv2_error = None, f"unsupported_cv2_version:{ver}"
-                logger.warning("人物识别组件检测到不兼容的 OpenCV %s (>= 5.0)，需自动重装 4.x", ver)
+                logger.warning("인물 인식 구성 요소에서 호환되지 않는 OpenCV %s (>= 5.0)이(가) 감지되어 4.x로 자동 재설치가 필요합니다", ver)
                 return None
             f._cv2, f._cv2_error = cv2, ""
         except Exception as error:  # noqa: BLE001 - ImportError, OSError from a broken wheel, ...
             _purge_modules(before)
             f._cv2, f._cv2_error = None, f"{type(error).__name__}: {error}"[:300]
-            logger.warning("人物识别组件无法加载: %s", f._cv2_error)
+            logger.warning("인물 인식 구성 요소를 불러올 수 없습니다: %s", f._cv2_error)
         return f._cv2
 
 
@@ -243,8 +243,8 @@ def unavailable_reason() -> str:
     """User-facing reason for a 409: broken install gets a reinstall hint."""
     f = _framing()
     if (f._cv2 is None or f._cv2_probe is False) and f._cv2_error:
-        return "人物识别组件加载失败，请在设置中重新安装人物识别组件"
-    return "人物识别组件未安装"
+        return "인물 인식 구성 요소를 불러오지 못했습니다. 설정에서 인물 인식 구성 요소를 다시 설치해 주세요"
+    return "인물 인식 구성 요소가 설치되지 않았습니다"
 
 
 def is_installed() -> bool:
@@ -283,7 +283,7 @@ def get_status() -> dict[str, Any]:
     if state["status"] != "installed":
         if f._cv2_error.startswith("unsupported_cv2_version:"):
             state["needs_reinstall"] = True
-            state["message"] = "检测到不兼容的 OpenCV 5.x，需自动重装 4.x 组件"
+            state["message"] = "호환되지 않는 OpenCV 5.x가 감지되어 4.x 구성 요소를 자동으로 다시 설치해야 합니다"
         left = f.cooldown_remaining()
         if left:
             state["cooldown_seconds"] = int(left)
@@ -310,7 +310,7 @@ def _clear_failure() -> None:
 
 
 def cooldown_remaining(now: float | None = None) -> float:
-    """自动安装还要等多少秒（0 表示可以装）。记录写在数据目录，重启后仍然有效。"""
+    """자동 설치까지 남은 대기 시간(초)을 반환합니다(0이면 설치 가능). 기록은 데이터 폴더에 저장되어 재시작 후에도 유효합니다."""
     f = _framing()
     try:
         import json
@@ -331,7 +331,7 @@ def _run(cmd: list[str], timeout: float, stall: float, label: str) -> int:
         if step:
             f._set_state(progress=step[0], message=step[1])
 
-    f._set_state(message=f"正在连接{pip_install.SOURCE_NAMES.get(label, label)}…")
+    f._set_state(message=f"{pip_install.SOURCE_NAMES.get(label, label)}에 연결하는 중…")
     return pip_install.stream(cmd, timeout, stall, on_line, owner="framing")[0]
 
 
@@ -353,11 +353,11 @@ def _do_install(index_url: str | None) -> None:
             f.shutil.rmtree(f.get_install_dir())
         except OSError as error:
             # Windows: a running process still holds cv2*.pyd. Not a code fault; say so and stop.
-            logger.warning("人物识别组件旧文件清理失败，已跳过本次安装: %s", error)
-            _fail(f"无法清理旧的人物识别组件，请重启后重试: {error}")
+            logger.warning("인물 인식 구성 요소의 기존 파일 정리에 실패하여 이번 설치를 건너뜁니다: %s", error)
+            _fail(f"기존 인물 인식 구성 요소를 정리할 수 없습니다. 재시작 후 다시 시도해 주세요: {error}")
             return
         reset_cv2_cache()
-        f._set_state(status="installing", progress=5, message="正在准备人物识别组件…", error_code="")
+        f._set_state(status="installing", progress=5, message="인물 인식 구성 요소를 준비하는 중…", error_code="")
         try:
             # Same sources, budgets and stall detection as the Whisper runtime (#339):
             # PyPI first, then the Tsinghua mirror; PIP_INDEX_URL pins one index.
@@ -365,28 +365,28 @@ def _do_install(index_url: str | None) -> None:
                 pip_install.index_plan(index_url),
                 lambda url: pip_install.command(f.PACKAGES, str(f.get_install_dir()), url),
                 _run,
-                on_switch=lambda _old, new, _why: f._set_state(message=f"官方源没有响应，改用{pip_install.SOURCE_NAMES.get(new, new)}…"),
-                what="人物识别组件",
+                on_switch=lambda _old, new, _why: f._set_state(message=f"공식 소스가 응답하지 않아 {pip_install.SOURCE_NAMES.get(new, new)}(으)로 전환합니다…"),
+                what="인물 인식 구성 요소",
             )
             reset_cv2_cache()
             if code == 0 and f.is_installed():
                 _clear_failure()
-                f._set_state(status="installed", progress=100, message="安装完成")
-                logger.info("人物识别组件安装完成")
+                f._set_state(status="installed", progress=100, message="설치 완료")
+                logger.info("인물 인식 구성 요소 설치 완료")
                 return
             if code == pip_install.CANCEL_EXIT:  # user/shutdown cancel: no cooldown
-                f._set_state(status="not_installed", progress=0, message="安装已取消")
-                logger.info("人物识别组件安装已取消")
+                f._set_state(status="not_installed", progress=0, message="설치를 취소했습니다")
+                logger.info("인물 인식 구성 요소 설치가 취소되었습니다")
                 return
-            message = pip_install.failure_message(code, failures, "人物识别组件") if code else "安装结束，但人物识别组件仍不可用"
+            message = pip_install.failure_message(code, failures, "인물 인식 구성 요소") if code else "설치가 끝났지만 인물 인식 구성 요소를 아직 사용할 수 없습니다"
             f._set_state(error_code=pip_install.error_code(code, failures) if code else "not_usable")
             # Network trouble is expected here: one warning with the reason, no traceback.
-            logger.warning("人物识别组件安装失败（%s），竖屏成片先用完整画面；%d 分钟内不再自动重试",
+            logger.warning("인물 인식 구성 요소 설치 실패(%s). 세로 영상은 우선 전체 화면으로 만들며 %d분 안에는 자동으로 다시 시도하지 않습니다",
                            "; ".join(failures) or message, f.AUTO_RETRY_COOLDOWN_SECONDS // 60)
             _fail(message)
         except (OSError, subprocess.SubprocessError) as error:
-            logger.warning("人物识别组件安装没有完成: %s: %s", type(error).__name__, error)
-            _fail(f"安装异常: {error}")
+            logger.warning("인물 인식 구성 요소 설치가 완료되지 않았습니다: %s: %s", type(error).__name__, error)
+            _fail(f"설치 오류: {error}")
     finally:
         with f._state_lock:
             if f._install_owner_tid == threading.get_ident():
@@ -394,30 +394,30 @@ def _do_install(index_url: str | None) -> None:
 
 
 def start_install(index_url: str | None = None, *, manual: bool = False) -> dict[str, Any]:
-    """manual=True：设置页的“安装 / 重新安装”，不看冷却。竖屏任务的自动安装用默认值。"""
+    """manual=True: 설정 화면의 “설치 / 재설치”이며 쿨다운을 적용하지 않습니다. 세로 영상 작업의 자동 설치는 기본값을 씁니다."""
     f = _framing()
     if f.is_installed():
-        f._set_state(status="installed", progress=100, message="已安装")
-        return {"started": False, "message": "已安装"}
+        f._set_state(status="installed", progress=100, message="설치됨")
+        return {"started": False, "message": "설치됨"}
     if not manual and not f._cv2_error.startswith("unsupported_cv2_version:"):
         left = f.cooldown_remaining()
         if left > 0:
-            logger.info("人物识别组件上次自动安装失败，%d 分钟内不再自动重试；本次竖屏用完整画面", int(left // 60) + 1)
-            return {"started": False, "message": "上次安装失败，稍后再自动重试", "cooldown_seconds": int(left)}
+            logger.info("인물 인식 구성 요소의 지난 자동 설치가 실패하여 %d분 안에는 자동으로 다시 시도하지 않습니다. 이번 세로 영상은 전체 화면을 사용합니다", int(left // 60) + 1)
+            return {"started": False, "message": "지난 설치가 실패했습니다. 잠시 후 자동으로 다시 시도합니다", "cooldown_seconds": int(left)}
     # Claim the install under the lock before the thread starts. Every vertical job calls this;
     # without the claim two threads both cleared framing-runtime while the other's pip wrote into it.
     with f._state_lock:
         if f._state["status"] == "installing":
-            return {"started": False, "message": "正在安装中"}
-        f._state.update(status="installing", progress=0, message="正在准备人物识别组件…")
+            return {"started": False, "message": "설치 중입니다"}
+        f._state.update(status="installing", progress=0, message="인물 인식 구성 요소를 준비하는 중…")
     if manual:
         _clear_failure()
     threading.Thread(target=f._do_install, args=(index_url,), name="framing-install", daemon=True).start()
-    return {"started": True, "message": "已开始安装"}
+    return {"started": True, "message": "설치 시작됨"}
 
 
 def cancel_install() -> bool:
-    """Stop a running install (kills pip). The install thread then records "安装已取消"."""
+    """Stop a running install (kills pip). The install thread then records "설치를 취소했습니다"."""
     from backend.services import pip_install
 
     return pip_install.cancel("framing") > 0

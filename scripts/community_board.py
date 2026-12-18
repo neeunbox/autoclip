@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""AutoClip 社区看板的共享模型。
+"""AutoClip 커뮤니티 보드의 공용 모델.
 
-Discussions 是公开入口，Issue 是已经决定要跟的需求，
-GitHub Project 的 Status 是公开路线图。`status:*` 标签是给 Agent 读的镜像：
-只看 Issue 的自动化不必申请 Project 权限。两边不一致时，以 Project 为准，
-再把标签改回去。
+Discussions는 공개 창구이고, Issue는 추적하기로 이미 결정한 요구이며,
+GitHub Project의 Status가 공개 로드맵이다. `status:*` 라벨은 Agent가 읽는 미러다.
+Issue만 보는 자동화는 Project 권한을 신청할 필요가 없다. 양쪽이 다르면 Project를 기준으로 하고,
+라벨을 다시 맞춘다.
 
-本文件只依赖标准库。拉数据需要本机已登录的 `gh`。
+이 파일은 표준 라이브러리에만 의존한다. 데이터를 가져오려면 로컬에 로그인된 `gh`가 필요하다.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ PROJECT_TITLE = "AutoClip Roadmap"
 DISCUSSIONS_URL = f"https://github.com/{REPO}/discussions"
 ISSUES_URL = f"https://github.com/{REPO}/issues/new/choose"
 
-# 公开路线图的列。Agent 不能自行把卡推进到 planned / building / testing / shipped。
+# 공개 로드맵의 열. Agent는 카드를 임의로 planned / building / testing / shipped로 옮길 수 없다.
 STATUSES: list[dict[str, str]] = [
     {
         "id": "exploring",
@@ -76,7 +76,7 @@ STATUS_BY_ID = {s["id"]: s for s in STATUSES}
 STATUS_BY_LABEL = {s["label"]: s for s in STATUSES}
 AGENT_LOCKED_STATUSES = {"planned", "building", "testing", "shipped"}
 
-# 五个对外入口。slug 按 GitHub 现有分类和「空格变连字符」规则写死，便于文档链接。
+# 대외 창구 다섯 개. slug는 GitHub의 기존 카테고리와 「공백은 하이픈으로」 규칙에 맞춰 고정해 문서 링크가 쉽도록 한다.
 CATEGORIES: list[dict[str, Any]] = [
     {
         "name": "Ideas",
@@ -120,7 +120,7 @@ CATEGORIES: list[dict[str, Any]] = [
     },
 ]
 
-# 仓库里已有的默认分类。不删除，只改说明，避免把人赶到一个不存在的地方。
+# 저장소에 이미 있는 기본 카테고리. 삭제하지 않고 설명만 바꿔, 존재하지 않는 곳으로 사람을 보내지 않도록 한다.
 SIDE_CATEGORIES: list[dict[str, Any]] = [
     {
         "name": "General",
@@ -171,7 +171,7 @@ def category_url(slug: str) -> str:
 
 
 def tokens(text: str) -> set[str]:
-    """中文二字片段 + 英文词。用来提示可能重复，不代替人读。"""
+    """중국어 두 글자 조각 + 영어 단어. 중복 가능성을 알리는 용도이며 사람이 읽는 것을 대신하지 않는다."""
     out: set[str] = set()
     for seg in re.findall(r"[\u4e00-\u9fff]+", text or ""):
         chars = [c for c in seg if c not in STOP_CHARS]
@@ -188,7 +188,7 @@ def tokens(text: str) -> set[str]:
 
 
 def find_overlaps(items: list[dict[str, Any]], *, min_shared: int = 2) -> list[dict[str, Any]]:
-    """items 需要 id / title / text。返回共享词达到阈值的配对。"""
+    """items에는 id / title / text가 필요하다. 공유 단어 수가 임계값에 이른 쌍을 반환한다."""
     prepared = [(item, tokens(f"{item.get('title', '')}\n{item.get('text', '')}")) for item in items]
     found: list[dict[str, Any]] = []
     for i, (left, lt) in enumerate(prepared):
@@ -245,7 +245,7 @@ def plan_labels(existing_names: set[str]) -> list[dict[str, str]]:
 
 
 def plan_status_options(existing: list[dict[str, Any]]) -> list[dict[str, Any]] | None:
-    """返回要写入 Project Status 的选项；已经一致时返回 None。"""
+    """Project Status에 쓸 옵션을 반환하며, 이미 일치하면 None을 반환한다."""
     desired_names = [s["name"] for s in STATUSES]
     by_name = {o.get("name"): o for o in existing}
     same_names = [o.get("name") for o in existing] == desired_names
@@ -285,7 +285,7 @@ def gh_graphql(query: str, variables: dict[str, Any] | None = None) -> dict[str,
         timeout=60,
     )
     if proc.returncode != 0:
-        raise RuntimeError((proc.stderr or proc.stdout or "gh graphql 失败").strip())
+        raise RuntimeError((proc.stderr or proc.stdout or "gh graphql 실패").strip())
     data = json.loads(proc.stdout or "{}")
     if data.get("errors"):
         raise RuntimeError(json.dumps(data["errors"], ensure_ascii=False)[:500])
@@ -336,7 +336,7 @@ def fetch_discussions(*, limit: int = 50) -> dict[str, Any]:
             if not conn["pageInfo"]["hasNextPage"]:
                 break
             cursor = conn["pageInfo"]["endCursor"]
-    except Exception as exc:  # noqa: BLE001 — 缺 gh / 权限时周报要能继续
+    except Exception as exc:  # noqa: BLE001 — gh 또는 권한이 없어도 주간 리포트는 계속 진행되어야 한다
         return {"ok": False, "items": [], "note": str(exc)}
     return {"ok": True, "items": items, "note": ""}
 
@@ -348,7 +348,7 @@ def fetch_open_issues() -> dict[str, Any]:
         text=True, capture_output=True, timeout=60,
     )
     if proc.returncode != 0:
-        return {"ok": False, "items": [], "note": (proc.stderr or proc.stdout or "gh issue list 失败").strip()}
+        return {"ok": False, "items": [], "note": (proc.stderr or proc.stdout or "gh issue list 실패").strip()}
     items = []
     for raw in json.loads(proc.stdout or "[]"):
         labels = [label.get("name", "") for label in raw.get("labels") or []]

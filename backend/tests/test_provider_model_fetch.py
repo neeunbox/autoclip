@@ -514,7 +514,7 @@ def test_fetch_list_copy_exists_in_all_locales():
         for lang, catalog in catalogs.items():
             assert key in catalog, f"{lang} missing {key}"
             assert str(catalog[key]).strip()
-            if lang != "zh":
+            if lang != "ko":
                 assert catalog[key] != key
 
 

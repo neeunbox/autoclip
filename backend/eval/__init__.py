@@ -1,1 +1,1 @@
-"""切片质量回归：约束而非标准答案。见 docs/QUALITY_AND_PUBLISH_PLAN.md 线 1-D。"""
+"""클립 품질 회귀: 정답이 아닌 제약 조건. docs/QUALITY_AND_PUBLISH_PLAN.md 라인 1-D 참고."""

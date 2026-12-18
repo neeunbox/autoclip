@@ -1,16 +1,16 @@
-"""读取时不因未知枚举值抛 LookupError 的 SQLAlchemy Enum。
+"""읽을 때 알 수 없는 열거형 값 때문에 LookupError를 던지지 않는 SQLAlchemy Enum.
 
-SQLAlchemy 的 Enum 默认把 PEP 435 成员的 **名字**（``PENDING``）写入数据库，
-不是 ``.value``（``pending``）。结果处理器 ``_object_value_for_elem`` 只按名字查找；
-对不上就抛 ``LookupError``，``Query.all()`` 整批失败。
+SQLAlchemy의 Enum은 기본적으로 PEP 435 멤버의 **이름**(``PENDING``)을 데이터베이스에 기록하며,
+``.value``(``pending``)가 아니다. 결과 처리기 ``_object_value_for_elem``은 이름으로만 조회하며,
+일치하지 않으면 ``LookupError``를 던져 ``Query.all()``이 통째로 실패한다.
 
-桌面 / Docker 的 SQLite 把枚举存成 VARCHAR，旧行可以留下：
+데스크톱 / Docker의 SQLite는 열거형을 VARCHAR로 저장하므로, 이전 행에는 다음과 같은 값이 남을 수 있다:
 
-- 已从代码删除的成员名，例如 ``ProjectStatus.CANCELLED``（2025-08-06 移除）
-- 成员的 value 形式（``pending`` 而不是 ``PENDING``）
-- 其它任意字符串（``validate_strings`` 默认为 False，写入时不会拦住）
+- 코드에서 삭제된 멤버 이름. 예: ``ProjectStatus.CANCELLED``(2025-08-06 제거)
+- 멤버의 value 형태(``PENDING``이 아닌 ``pending``)
+- 그 밖의 임의 문자열(``validate_strings``는 기본값이 False이므로 기록 시 막지 않는다)
 
-本类型在查找失败时：能按 value 对上的仍返回该成员；其余返回 ``fallback``。
+이 타입은 조회에 실패했을 때, value로 일치시킬 수 있으면 그 멤버를 그대로 반환하고, 나머지는 ``fallback``을 반환한다.
 """
 
 from __future__ import annotations
@@ -22,13 +22,13 @@ from sqlalchemy import Enum as SAEnum
 
 logger = logging.getLogger(__name__)
 
-# 方言适配会复制类型对象，且不会带上自定义构造参数。按枚举类记住 fallback。
+# dialect 적응 과정에서 타입 객체가 복사되며 사용자 정의 생성자 인자는 따라오지 않는다. 열거형 클래스별로 fallback을 기억해 둔다.
 _FALLBACKS: dict = {}
 _warned: set = set()
 
 
 def match_enum_member(enum_cls: Optional[type], raw):
-    """按成员名或 value 匹配。对不上返回 None，不使用 fallback。"""
+    """멤버 이름 또는 value로 매칭한다. 일치하지 않으면 None을 반환하며 fallback은 쓰지 않는다."""
     if raw is None or enum_cls is None:
         return None
     if isinstance(raw, enum_cls):
@@ -44,7 +44,7 @@ def match_enum_member(enum_cls: Optional[type], raw):
 
 
 class LenientEnum(SAEnum):
-    """未知数据库值读成 fallback，而不是让整次查询失败。"""
+    """알 수 없는 데이터베이스 값은 쿼리 전체를 실패시키는 대신 fallback으로 읽는다."""
 
     def __init__(self, *enums, fallback=None, **kw):
         enum_cls = None
@@ -81,7 +81,7 @@ class LenientEnum(SAEnum):
         if len(shown) > 80:
             shown = shown[:80] + "…"
         logger.warning(
-            "数据库枚举 %s 含未识别值 %r，读取时按 %s 处理",
+            "데이터베이스 열거형 %s에 식별되지 않는 값 %r이 있어, 읽을 때 %s(으)로 처리합니다",
             getattr(self, "name", None),
             shown,
             getattr(fallback, "name", fallback),

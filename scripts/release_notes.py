@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-从 CHANGELOG.md 抽出某个版本的段落，拼上「英文在上 + 中文在下」双语平台安装说明，给 GitHub Release 当正文。
-desktop-build.yml 的 release job 调它；本地也可以预览：
+CHANGELOG.md에서 특정 버전의 단락을 뽑아 「영문 위 + 중문 아래」 이중 언어 플랫폼 설치 안내와 합쳐 GitHub Release 본문으로 쓴다.
+desktop-build.yml의 release job이 호출하며, 로컬에서도 미리 볼 수 있다:
 
-    python scripts/release_notes.py v1.6.4            # 打印
+    python scripts/release_notes.py v1.6.4            # 출력
     python scripts/release_notes.py v1.6.4 -o body.md
 
-版本在 CHANGELOG 里找不到时只输出平台说明（不让发版失败）。只用标准库。
+버전을 CHANGELOG에서 찾지 못하면 플랫폼 안내만 출력한다(릴리스가 실패하지 않도록). 표준 라이브러리만 사용한다.
 """
 
 from __future__ import annotations
@@ -124,7 +124,7 @@ _HIGHLIGHT_HEADINGS = {"要点", "用户更新要点", "highlights"}
 
 
 def changelog_section(version: str) -> str | None:
-    """返回 `## [version]` 到下一个 `## [` 之间的正文（不含标题行）。"""
+    """`## [version]`부터 다음 `## [` 사이의 본문을 반환한다(제목 줄 제외)."""
     if not CHANGELOG.exists():
         return None
     text = CHANGELOG.read_text(encoding="utf-8")
@@ -136,7 +136,7 @@ def changelog_section(version: str) -> str | None:
 
 
 def _split_highlights(body: str) -> tuple[str | None, str | None]:
-    """从 `### 要点` 段中拆分 `#### English` 与 `#### 中文`（任意顺序）。"""
+    """`### 要点` 섹션에서 `#### English`와 `#### 中文`을 분리한다(순서 무관)."""
     blocks: dict[str, list[str]] = {}
     current: str | None = None
     unscoped: list[str] = []
@@ -168,7 +168,7 @@ def _split_highlights(body: str) -> tuple[str | None, str | None]:
 
 
 def split_bilingual_changelog(section: str) -> tuple[str, str]:
-    """把 CHANGELOG 单版本段落拆分为 (English markdown, 中文 markdown)。"""
+    """CHANGELOG의 단일 버전 단락을 (English markdown, 중문 markdown)으로 나눈다."""
     matches = list(re.finditer(r"^###\s+([^\n]+)$", section, re.MULTILINE))
     if not matches:
         return "", section.strip()
@@ -244,8 +244,8 @@ def build(tag: str) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("tag", help="如 v1.6.4")
-    ap.add_argument("-o", "--output", help="写到文件；不给则打印到 stdout")
+    ap.add_argument("tag", help="예: v1.6.4")
+    ap.add_argument("-o", "--output", help="파일로 저장하며, 지정하지 않으면 stdout에 출력")
     args = ap.parse_args(argv)
 
     body = build(args.tag)

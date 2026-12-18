@@ -34,7 +34,7 @@ export default function StudioPublishPreview({ projectId, job, draft, variant, a
     ? (job.result.width > job.result.height ? '16:9' : job.result.width < job.result.height ? '9:16' : '1:1')
     : undefined
   const rawStrategyLabel = variant && variant.strategy_id && variant.strategy_id !== 'original' ? platformLabel(variant.strategy_id) : undefined
-  const safeStrategyLabel = rawStrategyLabel && rawStrategyLabel !== t('所选平台') ? rawStrategyLabel : undefined
+  const safeStrategyLabel = rawStrategyLabel && rawStrategyLabel !== t('선택한 플랫폼') ? rawStrategyLabel : undefined
   const metaSummary = [
     videoAspect,
     fmtDuration(job.result?.duration || 0),
@@ -56,7 +56,7 @@ export default function StudioPublishPreview({ projectId, job, draft, variant, a
         )
         if (saved) savedVideoPathRef.current = { jobId: job.job_id, path: saved }
         markOutputTaken(projectId)
-        acToast.success({ key: 'composer-dl', content: t('已保存到下载文件夹') })
+        acToast.success({ key: 'composer-dl', content: t('다운로드 폴더에 저장했습니다') })
       } else {
         studioDownloadRequested(projectId, job.job_id, { ...analytics, artifact_type: 'video' })
         const link = document.createElement('a')
@@ -68,7 +68,7 @@ export default function StudioPublishPreview({ projectId, job, draft, variant, a
         markOutputTaken(projectId)
       }
     } catch {
-      acToast.error({ key: 'composer-dl', content: t('下载失败，请稍后重试') })
+      acToast.error({ key: 'composer-dl', content: t('다운로드 실패. 나중에 다시 시도하세요.') })
     } finally {
       setDownloading(false)
     }
@@ -138,13 +138,13 @@ export default function StudioPublishPreview({ projectId, job, draft, variant, a
         <div className="studio-composer-head-left">
           <button type="button" className="studio-composer-back" onClick={() => navigate(`/project/${projectId}`)}>
             <Icon.Back size={13} />
-            <span>{t('返回项目')}</span>
+            <span>{t('프로젝트로 돌아가기')}</span>
           </button>
           <h1 className="studio-composer-title">{t('publish.composer.page_title')}</h1>
           <span className="studio-composer-meta-pill">{metaSummary}</span>
         </div>
         <div className="studio-composer-head-right">
-          {onEdit && <Btn size="sm" onClick={onEdit}>{t('预览与修改')}</Btn>}
+          {onEdit && <Btn size="sm" onClick={onEdit}>{t('미리보기 및 수정')}</Btn>}
           <Btn size="sm" loading={downloading} onClick={() => void handleDownloadMp4()}>
             {t('publish.composer.download_mp4')}
           </Btn>
@@ -155,7 +155,7 @@ export default function StudioPublishPreview({ projectId, job, draft, variant, a
       </header>
 
       <div className="studio-publish-grid studio-publish-grid--split">
-        <section className="studio-composer-left-card" aria-label={t('成片')}>
+        <section className="studio-composer-left-card" aria-label={t('완성 영상')}>
           <div className="studio-composer-video-stage">
             <video
               width={job.result?.width}
@@ -165,7 +165,7 @@ export default function StudioPublishPreview({ projectId, job, draft, variant, a
               preload="metadata"
               poster={poster}
               src={studioApi.video(projectId, job.job_id)}
-              aria-label={t('播放成片')}
+              aria-label={t('완성 영상 재생')}
             />
             <span className="studio-composer-video-badge" aria-hidden="true">
               <i className="dot" />
@@ -179,7 +179,7 @@ export default function StudioPublishPreview({ projectId, job, draft, variant, a
             onLaunched={() => trackOutputShare(projectId, { share_target: 'creator_launcher', ...analytics })} />
         </section>
 
-        <aside className="studio-publish-panel studio-publish-panel--sticky" aria-label={t('发布工具')}>
+        <aside className="studio-publish-panel studio-publish-panel--sticky" aria-label={t('게시 도구')}>
           <PublishClip projectId={projectId} clipId={`studio-${job.job_id}`} search={variant ? outputVariantPublishQuery(variant) : ''} preparedPost={post} aspect={videoAspect} onDomesticLaunch={handleDomesticLaunch} domesticBusy={domesticBusy} />
         </aside>
       </div>

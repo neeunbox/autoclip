@@ -1,7 +1,7 @@
 import { ERROR_CODE } from './failureCodes'
 /**
- * 应用内反馈的公开草稿。
- * 邮箱只留给维护者的收件记录，不进入 GitHub 的标题、正文或预填链接。
+ * 앱 내 피드백의 공개 초안.
+ * 이메일은 유지보수자의 수신 기록에만 남기고, GitHub의 제목·본문·미리 채운 링크에는 넣지 않는다.
  */
 export type FeedbackCategory = 'bug' | 'idea' | 'other'
 
@@ -91,7 +91,7 @@ export function buildFeedbackDraft(input: FeedbackDraftInput): FeedbackDraft {
   }
 }
 
-/** 发给 PostHog 的字段。不含接口地址。邮箱只出现在这里。 */
+/** PostHog로 보내는 필드. 인터페이스 주소는 포함하지 않는다. 이메일은 여기에만 나타난다. */
 export function captureProperties(draft: FeedbackDraft): Record<string, string | number> {
   const props: Record<string, string | number> = {
     feedback_id: draft.feedbackId,
@@ -132,9 +132,9 @@ function publicLines(draft: FeedbackDraft): string {
     `反馈编号：${draft.feedbackId}`,
     `<!-- feedback-id:${draft.feedbackId} -->`,
     '',
-    `版本：${draft.version || '未知'}`,
-    `系统：${draft.os || '未知'} / ${draft.arch || '未知'}`,
-    `来源：${draft.source || '未知'}`,
+    `版本：${draft.version || '알 수 없음'}`,
+    `系统：${draft.os || '알 수 없음'} / ${draft.arch || '알 수 없음'}`,
+    `来源：${draft.source || '알 수 없음'}`,
   ]
   if (draft.stage) lines.push(`阶段：${draft.stage}`)
   if (draft.errorCode) lines.push(`错误码：${draft.errorCode}`)
@@ -145,14 +145,14 @@ function publicLines(draft: FeedbackDraft): string {
   return lines.join('\n').slice(0, 1500)
 }
 
-/** 直接送达失败时打开的预填页。链接里没有邮箱。 */
+/** 직접 전달이 실패했을 때 여는 미리 채운 페이지. 링크에는 이메일이 없다. */
 export function githubFallbackUrl(draft: FeedbackDraft): string {
   if (draft.category === 'bug') {
     const params = new URLSearchParams({
       template: 'bug_report.yml',
       title: draft.title,
       version: draft.version || 'unknown',
-      model: draft.llmProvider ? `${draft.llmProvider}${draft.llmModel ? ` / ${draft.llmModel}` : ''}` : '未知',
+      model: draft.llmProvider ? `${draft.llmProvider}${draft.llmModel ? ` / ${draft.llmModel}` : ''}` : '알 수 없음',
       platform: platformLabel(draft.os),
       source: '不相关 / N/A',
       what: publicLines(draft),

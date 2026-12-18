@@ -32,7 +32,7 @@ const PLATFORM_ABBR: Record<string, string> = {
   linkedin: 'IN',
   threads: 'TH',
   bluesky: 'BS',
-  bilibili: 'B站',
+  bilibili: 'Bilibili',
 }
 
 function recordLocalDateTimeLabel(rec: UnifiedPublishRecord): string {
@@ -167,7 +167,7 @@ export default function PublishCalendarPage() {
       acToast.success(t('publish.calendar.retry_started'))
       await loadRecords()
     } catch (err) {
-      acToast.error(readApiDetail(err, t('发布失败')))
+      acToast.error(readApiDetail(err, t('게시에 실패했습니다')))
     }
   }
 
@@ -177,7 +177,7 @@ export default function PublishCalendarPage() {
       acToast.success(t('publish.calendar.cancel_done'))
       await loadRecords()
     } catch (err) {
-      acToast.error(readApiDetail(err, t('发布失败')))
+      acToast.error(readApiDetail(err, t('게시에 실패했습니다')))
     }
   }
 
@@ -277,7 +277,7 @@ export default function PublishCalendarPage() {
             disabled={syncing}
             onClick={() => void handleManualSync()}
           >
-            {syncing ? t('处理中') : t('publish.calendar.sync_btn')}
+            {syncing ? t('처리 중') : t('publish.calendar.sync_btn')}
           </button>
         </div>
       </div>
@@ -370,7 +370,7 @@ export default function PublishCalendarPage() {
       <div className={`ac-cal-layout${selectedRecord ? ' has-drawer' : ''}`}>
         <div className="ac-cal-surface">
           {loading ? (
-            <div className="ac-cal-empty">{t('还在处理中')}</div>
+            <div className="ac-cal-empty">{t('처리 중입니다')}</div>
           ) : view === 'list' ? (
             records.length === 0 ? (
               <div className="ac-cal-empty">{t('publish.calendar.empty')}</div>

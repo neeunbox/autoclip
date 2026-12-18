@@ -1,9 +1,9 @@
 """
-Sentry 崩溃上报（Facade，核心实现按职责拆至 sentry_parts/）。
-DSN 未配置或用户关闭时全程 no-op，不发网络请求。
+Sentry 크래시 보고(Facade, 핵심 구현은 역할별로 sentry_parts/에 분리).
+DSN이 설정되지 않았거나 사용자가 끄면 전 과정이 no-op이며 네트워크 요청을 보내지 않는다.
 
-桌面端 DSN 由 Rust 启动器注入（构建时 SENTRY_DSN）；Docker / 脚本模式读环境变量。
-不含视频内容、字幕、API key；send_default_pii=False。
+데스크톱 앱의 DSN은 Rust 런처가 주입한다(빌드 시 SENTRY_DSN). Docker / 스크립트 모드는 환경 변수를 읽는다.
+영상 내용, 자막, API key를 포함하지 않으며 send_default_pii=False이다.
 """
 from __future__ import annotations
 
@@ -182,7 +182,7 @@ def _privacy_path() -> Optional[Path]:
 
 
 def crash_reports_enabled() -> bool:
-    """设置页「崩溃报告」写入 privacy.json；缺省为开。"""
+    """설정 페이지의 「崩溃报告」가 privacy.json에 기록한다. 기본값은 켜짐."""
     path = _privacy_path()
     if path is None or not path.exists():
         return True
@@ -201,7 +201,7 @@ def write_privacy(*, crash_reports: Optional[bool] = None, analytics: Optional[b
     existing file keeps collection OFF unless this call sets analytics explicitly."""
     path = _privacy_path()
     if path is None:
-        raise RuntimeError("未设置 AUTOCLIP_APP_DIR / AUTOCLIP_DATA_DIR，写不了隐私开关")
+        raise RuntimeError("AUTOCLIP_APP_DIR / AUTOCLIP_DATA_DIR이 설정되지 않아 개인정보 스위치를 기록할 수 없습니다")
     with _privacy_lock:
         current: dict[str, Any] = {}
         if path.exists():

@@ -39,7 +39,7 @@ import {
 
 
 function optionTitle(id: string, language?: string): (() => string) | null {
-  if (id === 'other') return () => t('其他服务商')
+  if (id === 'other') return () => t('다른 서비스')
   if (!firstRunSponsor(id)) return null
   if (PROVIDERS[id as keyof typeof PROVIDERS]) return () => PROVIDERS[id as keyof typeof PROVIDERS].short
   const dynamic = findDynamicProvider(id)
@@ -48,7 +48,7 @@ function optionTitle(id: string, language?: string): (() => string) | null {
 }
 
 function choiceDetail(id: string, otherName: string, language?: string): string {
-  if (id === 'other') return t('建议先连接 {{name}}', { name: otherName })
+  if (id === 'other') return t('{{name}}부터 연결해 보세요', { name: otherName })
   const preset = PROVIDERS[id as keyof typeof PROVIDERS]
   if (preset) {
     if (preset.sponsor && promotionAllowsUpsell(id)) return preset.sponsor.description
@@ -218,8 +218,8 @@ export default function FirstRunSetup({ onStatus, openRequest = 0 }: { onStatus?
   }
   const main = mainConnection(settings)
   const model = settings.analysis?.model
-  const status = !main || !connectionReady(main) ? t('请先粘贴服务商的 API 密钥')
-    : t('自动匹配剪辑、画面理解、转写和封面模型。有云端转写时，音频会发送给这家服务商。')
+  const status = !main || !connectionReady(main) ? t('서비스의 API 키를 붙여 넣으세요.')
+    : t('이 제공업체가 지원하는 편집, 화면 분석, 음성 인식, 표지 모델을 설정합니다. 클라우드 음성 인식 시 오디오가 이 제공업체로 전송됩니다.')
   const sponsorId = firstRunSponsor(choice)
   const builtinSelected = sponsorId ? PROVIDERS[sponsorId as keyof typeof PROVIDERS] : undefined
   const dynamicSelected = sponsorId && !builtinSelected ? findDynamicProvider(sponsorId) : undefined
@@ -234,22 +234,22 @@ export default function FirstRunSetup({ onStatus, openRequest = 0 }: { onStatus?
         ? localizedDynamicText(dynamicSelected.name, language) || dynamicSelected.id
         : ''
   const label = choice !== 'other' && sponsorId && !liveLink
-    ? { key: '下一步' }
+    ? { key: '다음' }
     : firstRunPrimaryLabel(choice, sponsorName)
   const connecting = step === 'connect' && !!main
 
   const dialogTitle = connecting && sponsorName
-    ? t('连接 {{name}}', { name: sponsorName })
+    ? t('{{name}} 연결', { name: sponsorName })
     : t('选择 AI 服务商')
 
   return <Dialog open={open} onClose={later} title={dialogTitle}
-    description={connecting ? (choice === 'other' || !liveLink ? t('把 API 密钥粘贴到下方即可。') : t('在浏览器完成注册后，把 API 密钥粘贴到下方。')) : undefined}
+    description={connecting ? (choice === 'other' || !liveLink ? t('아래에 API 키를 붙여 넣으세요.') : t('브라우저에서 가입을 마친 뒤 아래에 API 키를 붙여 넣으세요.')) : undefined}
     footer={<div className="ac-setup-foot">
       {connecting
-        ? <Btn variant="text" size="sm" disabled={m.saving} onClick={() => setStep('choose')}>{t('返回')}</Btn>
-        : <Btn variant="text" size="sm" onClick={later}>{t('稍后设置')}</Btn>}
+        ? <Btn variant="text" size="sm" disabled={m.saving} onClick={() => setStep('choose')}>{t('뒤로')}</Btn>
+        : <Btn variant="text" size="sm" onClick={later}>{t('나중에 설정')}</Btn>}
       {connecting
-        ? <Btn variant="cta" size="sm" loading={m.saving} disabled={!main || !connectionReady(main)} onClick={() => void saveConnection()}>{t('一键配置模型')}</Btn>
+        ? <Btn variant="cta" size="sm" loading={m.saving} disabled={!main || !connectionReady(main)} onClick={() => void saveConnection()}>{t('모델 자동 설정')}</Btn>
         : <Btn variant="cta" size="sm" onClick={primary}>{t(label.key, label.values)}</Btn>}
     </div>}>
     <ConfigProvider theme={{ token: { zIndexPopupBase: 1300 } }}>
@@ -261,11 +261,11 @@ export default function FirstRunSetup({ onStatus, openRequest = 0 }: { onStatus?
               onChoose={p => m.chooseProvider('analysis', p)} onEdit={patch => m.editConnection(main, patch)} />
           </fieldset>
           <div className="ac-setup-status"><StatusDot tone="muted" label={status} /></div>
-          {connectionReady(main) && <details className="studio-details"><summary>{t('手动选择模型')}</summary><ModelPicker role="analysis" connection={main} model={model || ''}
+          {connectionReady(main) && <details className="studio-details"><summary>{t('모델 직접 선택')}</summary><ModelPicker role="analysis" connection={main} model={model || ''}
             mode={settings.analysis_mode} list={m.lists[main.id]} busy={!!m.busy[main.id]} listError={m.listErrors[main.id]}
             onRefresh={() => void m.discover(main, true)}
             onChange={value => m.update({ analysis: { connection_id: main.id, model: value, capability: 'auto', model_source: 'user' } })} />
-            <Btn size="sm" disabled={m.saving || !model?.trim()} onClick={() => void saveConnection(true)}>{t('连接并保存')}</Btn>
+            <Btn size="sm" disabled={m.saving || !model?.trim()} onClick={() => void saveConnection(true)}>{t('연결 후 저장')}</Btn>
           </details>}
           {m.error && <p className="studio-error" role="alert">{m.error}</p>}
           {m.suggestedModelFix?.connectionId === main.id && (
@@ -275,7 +275,7 @@ export default function FirstRunSetup({ onStatus, openRequest = 0 }: { onStatus?
                 const result = await m.applySuggestedModelFix?.()
                 if (result?.ok && !result.validationFailed) setConnectingAttempt(false)
               }}>
-                {t('一键切换为 {{model}} 并重测', { model: m.suggestedModelFix.recommendedModel })}
+                {t('{{model}}(으)로 전환 후 다시 테스트', { model: m.suggestedModelFix.recommendedModel })}
               </Btn>
             </div>
           )}
@@ -324,23 +324,23 @@ export default function FirstRunSetup({ onStatus, openRequest = 0 }: { onStatus?
           </div>
           {notices[choice] && <p className="ac-note">{notices[choice][noticeLanguage] || notices[choice].en || notices[choice].zh}</p>}
           {showZeroKey && <div className="ac-import-zero-key">
-            <span className="studio-muted">{t('免 API Key 快捷开始')}</span>
+            <span className="studio-muted">{t('API 키 없이 빠르게 시작')}</span>
             <div className="studio-actions">
               {ollamaReady && m.localOllama?.recommended_model && (
                 <Btn size="sm" loading={ollamaConnecting} disabled={m.saving || ollamaConnecting} onClick={() => void quickConnectOllama()}>
-                  {t('一键连接本机 Ollama（{{model}}）', { model: m.localOllama.recommended_model })}
+                  {t('로컬 Ollama 바로 연결 ({{model}})', { model: m.localOllama.recommended_model })}
                 </Btn>
               )}
               {m.chatgptSubscriptionAvailable && (
                 <Btn size="sm" disabled={m.saving || ollamaConnecting} onClick={goChatGPTSubscription}>
-                  {t('用 ChatGPT 订阅登录（免密钥）')}
+                  {t('ChatGPT 구독으로 로그인 (키 불필요)')}
                 </Btn>
               )}
             </div>
           </div>}
           {m.error && <p className="studio-error" role="alert">{m.error}</p>}
-          <p className="ac-note">{t('可随时在设置中更换')}</p>
-          <p className="ac-note"><button type="button" className="ac-link-button" disabled={m.saving || ollamaConnecting} onClick={goSettings}>{t('去设置选择其他服务商')}</button></p>
+          <p className="ac-note">{t('나중에 설정에서 바꿀 수 있습니다')}</p>
+          <p className="ac-note"><button type="button" className="ac-link-button" disabled={m.saving || ollamaConnecting} onClick={goSettings}>{t('설정에서 다른 서비스 선택')}</button></p>
         </>}
       </div>
     </ConfigProvider>

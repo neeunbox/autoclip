@@ -44,7 +44,7 @@ def test_clean_download_checks_encoded_duration_before_publishing_or_reusing(cle
             # Even a cache hit under the correct key must pass the cap check.
             previous_path.write_bytes(clean_source.read_bytes())
         response = client.get(url)
-        assert response.status_code == 422 and "15 秒" in response.json()["detail"]
+        assert response.status_code == 422 and "15초" in response.json()["detail"]
         if cached:
             assert previous_path.read_bytes() == clean_source.read_bytes()
         else:

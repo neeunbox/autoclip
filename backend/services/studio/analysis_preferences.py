@@ -21,18 +21,18 @@ _lock = threading.RLock()
 
 class AnalysisPreferences(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    # 默认智能选择：多模态模型会先抽几张画面判断素材，仅文字模型自动只用字幕。
-    # 选「智能 / 视觉」即同意这一步的视觉调用，设置页在卡片上写明花费；想完全不看画面就选字幕分析。
+    # 기본 스마트 선택: 멀티모달 모델은 먼저 화면 몇 장을 뽑아 소재를 판단하고, 텍스트 전용 모델은 자동으로 자막만 사용합니다.
+    # 「스마트 / 비전」을 선택하면 이 단계의 비전 호출에 동의한 것이며, 설정 페이지 카드에 비용이 표시됩니다. 화면을 전혀 보지 않으려면 자막 분석을 선택하세요.
     analysis_mode: AnalysisMode = 'auto'
     allow_visual_screening: StrictBool | None = None
 
     @model_validator(mode='after')
     def subtitle_is_text_only(self):
-        # 没显式给出时跟随方式：智能 / 视觉 = 允许导入时看几张画面；字幕 = 不看
+        # 명시하지 않았을 때 따르는 방식: 스마트 / 비전 = 가져올 때 화면 몇 장을 보는 것을 허용; 자막 = 보지 않음
         if self.allow_visual_screening is None:
             self.allow_visual_screening = self.analysis_mode != 'subtitle'
         if self.analysis_mode == 'subtitle' and self.allow_visual_screening:
-            raise UserFacingError('字幕分析不能启用视觉初筛')
+            raise UserFacingError('자막 분석에서는 비전 1차 선별을 사용할 수 없습니다')
         return self
 
 
@@ -58,7 +58,7 @@ def load() -> AnalysisPreferences:
         try:
             return AnalysisPreferences.model_validate_json(path.read_text(encoding='utf-8'))
         except (ValueError, UnicodeError) as error:
-            raise UserFacingError('分析偏好无法读取，请重新设置；尚未授权视觉调用') from error
+            raise UserFacingError('분석 환경설정을 읽을 수 없습니다. 다시 설정해 주세요. 비전 호출은 아직 승인되지 않았습니다') from error
 
 
 def _write_json(path: Path, payload: dict) -> None:

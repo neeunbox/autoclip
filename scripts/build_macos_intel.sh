@@ -124,7 +124,7 @@ fi
     --format UDZO
 echo "OK"
 
-# ---- updater tarball（注入资源后再打，用户手装仍用上面的 DMG）----
+# ---- updater tarball(리소스를 주입한 후에 만들며, 사용자가 직접 설치할 때는 위의 DMG를 그대로 사용) ----
 echo "==> Creating updater tarball"
 TAR_PATH="src-tauri/target/release/bundle/macos/AutoClip.Desktop_${APP_VERSION}_x64.app.tar.gz"
 rm -f "$TAR_PATH" "${TAR_PATH}.sig"

@@ -163,7 +163,7 @@ function Editor({ projectId, draftId }: { projectId: string; draftId: string }) 
     const job = jobs.find(j => j.job_id === publishJobId && j.status === 'completed')
     const edit = () => setSearchParams({ ...(variantId && { variant: variantId }), ...(job && { export: job.job_id }) })
     if (!job || (variantId && selectedVariant?.render_job_id !== job.job_id)) {
-      return <div className="ac-page"><p>{t('成片暂不可用')}</p><Btn onClick={edit}>{t('预览与修改')}</Btn></div>
+      return <div className="ac-page"><p>{t('이 영상을 사용할 수 없습니다')}</p><Btn onClick={edit}>{t('미리보기 및 수정')}</Btn></div>
     }
     return (
       <StudioPublishPreview
@@ -182,9 +182,9 @@ function Editor({ projectId, draftId }: { projectId: string; draftId: string }) 
   if (!draft) {
     return (
       <div className="ac-page">
-        <button className="ac-back" onClick={() => navigate(`/project/${projectId}`)}>{t('‹ 返回项目')}</button>
+        <button className="ac-back" onClick={() => navigate(`/project/${projectId}`)}>{t('‹ 프로젝트로 돌아가기')}</button>
         {loading ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: 24, marginTop: 20 }} role="status" aria-busy="true" aria-label={t('加载成片草稿…')}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: 24, marginTop: 20 }} role="status" aria-busy="true" aria-label={t('초안 불러오는 중…')}>
             <Skeleton height={440} radius={16} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <Skeleton variant="text" width="60%" height={20} />
@@ -194,9 +194,9 @@ function Editor({ projectId, draftId }: { projectId: string; draftId: string }) 
           </div>
         ) : (
           <div className="ac-empty">
-            <b>{t('无法打开草稿')}</b>
-            {loadError || t('草稿不存在或已移除')}
-            <Btn onClick={refresh}>{t('重试')}</Btn>
+            <b>{t('초안을 열 수 없습니다')}</b>
+            {loadError || t('초안이 없거나 삭제되었습니다')}
+            <Btn onClick={refresh}>{t('재시도')}</Btn>
           </div>
         )}
       </div>
@@ -296,7 +296,7 @@ function Editor({ projectId, draftId }: { projectId: string; draftId: string }) 
                   {active && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <ProgressLine percent={active.percent} />
-                      <span className="studio-muted">{active.status === 'queued' ? t('等待渲染') : t('渲染成片')} · {active.percent}%</span>
+                      <span className="studio-muted">{active.status === 'queued' ? t('렌더링 대기 중') : t('영상 렌더링 중')} · {active.percent}%</span>
                     </div>
                   )}
                   {loadError && <span className="studio-error">{t(loadError)}</span>}

@@ -43,7 +43,7 @@ def brief(frame, **changes):
 
 @pytest.mark.parametrize("flag", ["allow_cutout", "allow_background_replace"])
 def test_edit_permissions_are_independent(fake_frame, flag):
-    terms = {"allow_cutout": "可沿真实轮廓抠图", "allow_background_replace": "可替换为"}
+    terms = {"allow_cutout": "실제 윤곽을 따라 누끼 가능", "allow_background_replace": "교체 가능"}
     edit = brief(fake_frame, options=cb.Options(mode="editorial_edit", **{flag: True}))
     assert all((term in cb.compile_prompt(edit)) == (key == flag == "allow_cutout") for key, term in terms.items())
     assert not edit.permissions["allow_background_replace"]
@@ -108,7 +108,7 @@ def test_uncertain_source_cannot_use_editorial_request_or_assert_a_claim(fake_fr
         origin={"kind": "unverified"},
     )
     assert b.status == "needs_source_validation" and b.content["evidence_status"] == "insufficient"
-    with pytest.raises(ValueError, match="核实"):
+    with pytest.raises(ValueError, match="확인이 필요"):
         cb.make(
             b,
             fake_frame,
@@ -162,7 +162,7 @@ def test_late_worker_cannot_change_winning_image_or_sibling_variant(data_dir, fa
         cb.save(meta, cb.begin(meta), b"new", fake_frame, {"result": "model"})
         cb.save(second, cb.begin(second), b"sibling", fake_frame, {"result": "local_design"})
         ready.set()
-        with pytest.raises(ValueError, match="取代"):
+        with pytest.raises(ValueError, match="대체되었습니다"):
             loser.result()
     assert publish_kit.cover_file(*args, "v1")[0].read_bytes() == b"new"
     assert publish_kit.cover_file(*args, "v2")[0].read_bytes() == b"sibling"
@@ -251,7 +251,7 @@ def test_model_request_is_independent_of_local_poster_geometry(fake_frame):
     assert b.copy_spec["exact_text"] in original
     b.design["protected_regions"] = ["visible_shoulders_and_chest", "right_look_room"]
     directed = cb.compile_prompt(b)
-    assert all(word in directed for word in ("双肩", "胸口", "右侧"))
+    assert all(word in directed for word in ("어깨", "가슴", "오른쪽"))
     assert "LOCAL" not in directed
 
 

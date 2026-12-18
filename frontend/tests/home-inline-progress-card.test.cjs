@@ -13,7 +13,7 @@ test('ProjectCard renders inline ProjectCardProgress instead of static view-prog
   assert.match(card, /<ProjectCardProgress[\s\S]*projectId=\{project\.id\}/)
   assert.match(card, /ac-project-card--running/)
   assert.match(card, /ac-project-thumb-veil/)
-  assert.doesNotMatch(card, /制作中 · 查看进度/)
+  assert.doesNotMatch(card, /제작 중 · 진행 상황 보기/)
 })
 
 test('ProjectCardProgress polls studio workspace, uses studioRunProgress, and exposes stop control', () => {

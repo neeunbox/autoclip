@@ -24,56 +24,56 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines = [
         f"# Provider e2e — {report.get('suite', 'unknown')}",
         '',
-        f"- 判定: {'通过' if verdict['passed'] else '未通过' if not verdict.get('skipped') else '跳过'}",
-        f"- 提交: `{report.get('commit') or 'unknown'}`",
-        f"- 应成功: {verdict.get('should_succeed_n', 0)} 条，成功率 "
-        f"{_pct(verdict.get('should_succeed_rate'))}（门槛 {SUCCESS_RATE_THRESHOLD:.0%}）",
-        f"- 应拦下: {verdict.get('should_block_n', 0)} 条，"
-        f"{'全部在开始前拦下且 billable_calls_before_failure = 0' if verdict.get('should_block_passed') else '未满足 100% 拦截'}",
-        f"- 故障注入: {verdict.get('fault_n', 0)} 条，"
-        f"{'按预期 UpstreamErrorType 退避或续跑' if verdict.get('fault_passed') else '未按预期'}",
+        f"- 판정: {'통과' if verdict['passed'] else '실패' if not verdict.get('skipped') else '건너뜀'}",
+        f"- 커밋: `{report.get('commit') or 'unknown'}`",
+        f"- 성공해야 함: {verdict.get('should_succeed_n', 0)}건, 성공률 "
+        f"{_pct(verdict.get('should_succeed_rate'))}(기준 {SUCCESS_RATE_THRESHOLD:.0%})",
+        f"- 차단되어야 함: {verdict.get('should_block_n', 0)}건,"
+        f"{'모두 시작 전에 차단되었고 billable_calls_before_failure = 0' if verdict.get('should_block_passed') else '100% 차단 미충족'}",
+        f"- 장애 주입: {verdict.get('fault_n', 0)}건,"
+        f"{'예상한 UpstreamErrorType대로 백오프하거나 이어서 실행함' if verdict.get('fault_passed') else '예상과 다름'}",
     ]
     if report.get('mode'):
-        lines.append(f"- live 模式: `{report['mode']}`")
+        lines.append(f"- live 모드: `{report['mode']}`")
     if report.get('iso_week') is not None:
-        lines.append(f"- ISO 周: {report['iso_week']}")
+        lines.append(f"- ISO 주차: {report['iso_week']}")
     budget = report.get('budget') or {}
     if budget:
         lines.append(
-            f"- 预算: 本月已估 ¥{budget.get('spent_cny', 0):.2f} + 本轮估 ¥{budget.get('estimate_cny', 0):.2f}"
-            f" / 月上限 ¥{budget.get('cap_cny', 0):.0f}；本轮实际 ¥{report.get('spent_cny', 0):.2f}"
+            f"- 예산: 이번 달 추정 ¥{budget.get('spent_cny', 0):.2f} + 이번 회차 추정 ¥{budget.get('estimate_cny', 0):.2f}"
+            f" / 월 상한 ¥{budget.get('cap_cny', 0):.0f}; 이번 회차 실제 ¥{report.get('spent_cny', 0):.2f}"
         )
     if report.get('reason'):
-        lines.append(f"- 说明: {report['reason']}")
+        lines.append(f"- 설명: {report['reason']}")
     if verdict.get('history_note'):
-        lines.append(f"- 滚动窗口: {verdict['history_note']}")
+        lines.append(f"- 롤링 윈도우: {verdict['history_note']}")
     for reason in verdict.get('reasons') or []:
-        lines.append(f"- 失败原因: {reason}")
+        lines.append(f"- 실패 원인: {reason}")
     skipped = report.get('skipped_providers') or []
     if skipped:
-        lines.append('- 跳过的真实服务商: ' + ', '.join(
-            f"{item.get('id')}（{item.get('reason')}）" for item in skipped
+        lines.append('- 건너뛴 실제 서비스 제공사: ' + ', '.join(
+            f"{item.get('id')}({item.get('reason')})" for item in skipped
         ))
     for item in report.get('providers') or []:
         cost = item.get('spent_cny')
-        cost_bit = f"，估 ¥{cost:.2f}" if isinstance(cost, (int, float)) else ''
+        cost_bit = f", 추정 ¥{cost:.2f}" if isinstance(cost, (int, float)) else ''
         lines.append(
-            f"- {item.get('label') or item.get('id')}: 模型 `{item.get('model')}` "
-            f"（{item.get('model_source') or 'default'}） "
-            f"{item.get('should_succeed_passed')}/{item.get('should_succeed_n')} 应成功，"
-            f"{item.get('should_block_passed')}/{item.get('should_block_n')} 应拦下"
+            f"- {item.get('label') or item.get('id')}: 모델 `{item.get('model')}` "
+            f"({item.get('model_source') or 'default'}) "
+            f"{item.get('should_succeed_passed')}/{item.get('should_succeed_n')} 성공해야 함, "
+            f"{item.get('should_block_passed')}/{item.get('should_block_n')} 차단되어야 함"
             f"{cost_bit}"
         )
     lines += [
         '',
-        '| 用例 | 期望 | 结果 | 错误码 | error_class | HTTP | billable | 估费 |',
+        '| 케이스 | 기대 | 결과 | 오류 코드 | error_class | HTTP | billable | 추정 비용 |',
         '| --- | --- | --- | --- | --- | --- | --- | --- |',
     ]
     for row in report.get('cases') or []:
         billed = row.get('billable_calls_before_failure')
         if billed is None:
             billed = row.get('billable_calls', 0)
-        outcome = '中止' if row.get('aborted') else ('通过' if row.get('passed') else '失败')
+        outcome = '중단' if row.get('aborted') else ('통과' if row.get('passed') else '실패')
         cost = row.get('estimated_cost_cny')
         cost_text = f'{cost:.2f}' if isinstance(cost, (int, float)) else '—'
         lines.append(

@@ -19,7 +19,7 @@ class PrivacySettings(BaseModel):
 
 
 async def get_privacy():
-    """崩溃报告与统计开关（桌面数据目录 privacy.json）。
+    """크래시 리포트 및 통계 스위치(데스크톱 데이터 디렉터리의 privacy.json).
 
     ``analytics`` is the backend opt-out. The UI must not rewrite it from an
     implicit local default. ``distinct_id`` is the anonymous id already stored,
@@ -68,7 +68,7 @@ async def put_analytics_consent(body: AnalyticsConsent):
         write_privacy(analytics=body.enabled)
     except (RuntimeError, OSError) as exc:
         raise HTTPException(status_code=500 if isinstance(exc, OSError) else 400,
-                            detail="隐私设置保存失败" if isinstance(exc, OSError) else str(exc)) from exc
+                            detail="개인정보 설정 저장 실패" if isinstance(exc, OSError) else str(exc)) from exc
     if body.enabled:
         set_runtime_analytics_off(False)
     sync_anonymous_user()

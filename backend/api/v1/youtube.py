@@ -86,7 +86,7 @@ async def parse_youtube_video(
 ):
     try:
         if "youtube.com" not in url and "youtu.be" not in url:
-            raise HTTPException(status_code=400, detail="无效的YouTube视频链接")
+            raise HTTPException(status_code=400, detail="유효하지 않은 YouTube 영상 링크입니다")
 
         def extract_sync():
             cmd = [
@@ -140,8 +140,8 @@ async def parse_youtube_video(
     except HTTPException:
         raise
     except Exception as exc:
-        logger.error("解析YouTube视频失败: %s", exc)
-        raise HTTPException(status_code=500, detail=f"解析失败: {exc}")
+        logger.error("YouTube 영상 분석 실패: %s", exc)
+        raise HTTPException(status_code=500, detail=f"분석 실패: {exc}")
 
 
 @router.post("/download")
@@ -188,14 +188,14 @@ async def create_youtube_download_task(request: YouTubeDownloadRequest):
             worker_coro=process_youtube_download_task,
         )
     except Exception as exc:
-        logger.error("创建YouTube下载任务失败: %s", exc)
-        raise HTTPException(status_code=500, detail=f"创建任务失败: {exc}")
+        logger.error("YouTube 다운로드 작업 생성 실패: %s", exc)
+        raise HTTPException(status_code=500, detail=f"작업 생성 실패: {exc}")
 
 
 @router.get("/tasks/{task_id}")
 async def get_youtube_task_status(task_id: str):
     if task_id not in download_tasks:
-        raise HTTPException(status_code=404, detail="任务不存在")
+        raise HTTPException(status_code=404, detail="작업이 존재하지 않습니다")
     return download_tasks[task_id]
 
 
@@ -235,7 +235,7 @@ def make_download_progress_hook(
         if task is not None:
             task.progress = value
         save_project_download_progress(
-            project_id, value, f"正在下载视频... {int(fraction * 100)}%"
+            project_id, value, f"영상을 다운로드하는 중... {int(fraction * 100)}%"
         )
 
     return hook
@@ -247,12 +247,12 @@ async def process_youtube_download_task(
     try:
         download_tasks[task_id].status = "processing"
         download_tasks[task_id].progress = 10.0
-        await update_project_download_progress(project_id, 10.0, "正在获取视频信息...")
+        await update_project_download_progress(project_id, 10.0, "영상 정보를 가져오는 중...")
 
         temp_root = get_data_directory() / "temp"
         temp_root.mkdir(parents=True, exist_ok=True)
         download_dir = Path(tempfile.mkdtemp(prefix="youtube-", dir=temp_root))
-        await update_project_download_progress(project_id, 30.0, "正在下载视频...")
+        await update_project_download_progress(project_id, 30.0, "영상을 다운로드하는 중...")
 
         ydl_opts = _apply_yt_opts(
             {
@@ -287,7 +287,7 @@ async def process_youtube_download_task(
             if not p.name.endswith(".part") and ".f" not in p.stem.split(".")[-1:]
         ]
         if not videos:
-            raise RuntimeError("未找到下载的视频文件")
+            raise RuntimeError("다운로드한 영상 파일을 찾을 수 없습니다")
         video_path = str(videos[0])
         subs = list(download_dir.glob("*.srt"))
         subtitle_path: Optional[str] = str(subs[0]) if subs else ""
@@ -295,11 +295,11 @@ async def process_youtube_download_task(
 
         download_tasks[task_id].progress = 80.0
         await update_project_download_progress(
-            project_id, 60.0, "视频下载完成，正在处理字幕..."
+            project_id, 60.0, "영상 다운로드 완료, 자막 처리 중..."
         )
         if not subtitle_path:
             await update_project_download_progress(
-                project_id, 70.0, "正在使用Whisper生成字幕..."
+                project_id, 70.0, "Whisper로 자막 생성 중..."
             )
             try:
                 from ...utils.speech_recognizer import (
@@ -313,7 +313,7 @@ async def process_youtube_download_task(
                     )
                 )
                 await update_project_download_progress(
-                    project_id, 90.0, "字幕生成完成，正在准备处理..."
+                    project_id, 90.0, "자막 생성 완료, 처리 준비 중..."
                 )
             except SpeechRecognitionError as exc:
                 whisper_err = str(exc)
@@ -352,7 +352,7 @@ async def process_youtube_download_task(
             swallow_db_error=True,
         )
     except Exception as exc:
-        logger.error("处理下载任务失败: %s", exc)
+        logger.error("다운로드 작업 처리 실패: %s", exc)
         task = download_tasks[task_id]
         task.status, task.error_message, task.progress = "failed", str(exc), 0.0
         task.updated_at = datetime.now().isoformat()
@@ -367,12 +367,12 @@ async def process_youtube_download_task(
                 proj = ProjectService(db).get(project_id)
                 if proj and proj.status == ProjectStatus.PENDING:
                     proj.status = ProjectStatus.FAILED
-                    save_processing_config(proj, {"error_message": f"下载失败: {exc}"})
+                    save_processing_config(proj, {"error_message": f"다운로드 실패: {exc}"})
                     db.commit()
             finally:
                 db.close()
         except Exception as inner:
-            logger.error("标记项目 %s 失败状态时出错: %s", project_id, inner)
+            logger.error("프로젝트 %s 실패 상태 표시 중 오류: %s", project_id, inner)
 
 
 async def _run_sub_dl(url: str, opts: dict) -> None:

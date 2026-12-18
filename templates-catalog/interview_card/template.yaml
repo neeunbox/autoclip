@@ -1,6 +1,6 @@
 id: interview_card
 version: 2
-name: { zh: "人物切片", en: "Guest Card" }
+name: { zh: "人物切片", en: "Guest Card", locales: {ko: "인물 클립"}}
 fit:
   formats: {sit_down_interview: 1.0, podcast_studio: 0.9, keynote_stage: 0.6, street_interview: 0.2}
   needs_face: true
@@ -41,7 +41,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: "深蓝卡片 + 居中横屏画框，顶部标题嘉宾、底部双语字幕与出处", en: "Navy card with a centered 16:9 window, headline, bilingual captions and source"}
+  desc: {zh: "深蓝卡片 + 居中横屏画框，顶部标题嘉宾、底部双语字幕与出处", en: "Navy card with a centered 16:9 window, headline, bilingual captions and source", locales: {ko: "짙은 파랑 카드 + 가운데 가로 화면 틀, 상단에 제목과 게스트, 하단에 이중 언어 자막과 출처를 표시합니다"}}
   tags: [interview, podcast, bilingual, xiaohongshu]
   category: interview
   order: 50

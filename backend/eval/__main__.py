@@ -1,8 +1,8 @@
 """
-python -m backend.eval              # 跑 cases/ 下全部质量约束
-python -m backend.eval --live       # 预留：真调模型并录制到 AUTOCLIP_LLM_CACHE_DIR
+python -m backend.eval              # cases/ 아래의 모든 품질 제약을 실행
+python -m backend.eval --live       # 예약: 실제로 모델을 호출하고 AUTOCLIP_LLM_CACHE_DIR에 녹화
 
-首批 case 不进用户视频，只放合成字幕 + 模拟 LLM 时间线。
+첫 번째 case 묶음에는 사용자 영상을 넣지 않고, 합성 자막 + 모의 LLM 타임라인만 둔다.
 """
 from __future__ import annotations
 
@@ -36,20 +36,20 @@ def _run_case(case_dir: Path) -> dict:
 def main(argv: list[str] | None = None) -> int:
     argv = argv or sys.argv[1:]
     if "--live" in argv:
-        print("live 模式尚未接入完整流水线；请先用 AUTOCLIP_LLM_CACHE_DIR 录制后再回放。", file=sys.stderr)
+        print("live 모드는 아직 전체 파이프라인에 연결되지 않았습니다. 먼저 AUTOCLIP_LLM_CACHE_DIR로 녹화한 뒤 재생하세요.", file=sys.stderr)
         return 2
     rows = []
     for d in sorted(p for p in CASES.iterdir() if p.is_dir() and (p / "expect.json").exists()):
         rows.append(_run_case(d))
     if not rows:
-        print("没有 case。在 backend/eval/cases/<name>/ 放 input.srt + timeline.json + expect.json")
+        print("case가 없습니다. backend/eval/cases/<name>/에 input.srt + timeline.json + expect.json을 넣으세요")
         return 1
     ok = True
     for r in rows:
         mark = "✓" if r["ok"] else "✗"
         ok = ok and r["ok"]
         failed = [k for k, v in r["checks"].items() if not v]
-        extra = f"  未过: {', '.join(failed)}" if failed else ""
+        extra = f"  실패: {', '.join(failed)}" if failed else ""
         print(f"{mark} {r['name']:<20} n={r['n']}  {r['durations']}  cov={r['coverage']}{extra}")
     return 0 if ok else 1
 

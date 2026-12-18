@@ -3,8 +3,8 @@ const assert = require('node:assert/strict')
 const { loadTs } = require('./load-ts.cjs')
 const providers = {
   PROVIDERS: {
-    dashscope: { name: '阿里云百炼' }, openai: { name: 'OpenAI' }, deepseek: { name: 'DeepSeek' },
-    compatible: { name: '自定义' }, ollama: { name: 'Ollama', local: { baseUrl: 'http://localhost:11434/v1' } },
+    dashscope: { name: '알리바바 클라우드 바이롄' }, openai: { name: 'OpenAI' }, deepseek: { name: 'DeepSeek' },
+    compatible: { name: '사용자 지정' }, ollama: { name: 'Ollama', local: { baseUrl: 'http://localhost:11434/v1' } },
   },
 }
 const i18n = { t: (x, v) => (v && v.name ? x.replace('{{name}}', v.name) : x) }

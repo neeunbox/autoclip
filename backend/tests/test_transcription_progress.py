@@ -80,7 +80,7 @@ def test_studio_shows_percent_of_audio_processed_and_restores_the_stage_message(
         progress(fraction)
         analysis = store.read('p')['analysis']
         seen.append((analysis['message'], analysis['percent']))
-    assert seen == [('正在生成字幕', 0), ('正在生成字幕', 14), ('正在生成字幕', 42), ('正在生成字幕', 70), ('正在生成字幕', 100)]
+    assert seen == [('자막 생성 중', 0), ('자막 생성 중', 14), ('자막 생성 중', 42), ('자막 생성 중', 70), ('자막 생성 중', 100)]
     # The project progress bar moves smoothly across most of SUBTITLE (5 → 95 sub-steps), monotonic.
     subs = [sub for stage, sub in studio_project]
     assert all(stage == 'SUBTITLE' for stage, _ in studio_project)
@@ -170,7 +170,7 @@ def test_measured_subpercent_does_not_ease_and_done_is_not_one_hundred(tmp_path,
     store.write('done-p', {'generation': {'status': 'production'}, 'drafts': [], 'jobs': [], 'output_variants': [],
                             'analysis': {'status': 'running', 'phase': 'production', 'message': adapter.STUDIO_PRODUCTION_MESSAGE, 'instance': store.INSTANCE}})
     progress.emit_progress('done-p', 'HIGHLIGHT', '片段定位完成', subpercent=100)
-    progress.emit_progress('done-p', 'DONE', '处理完成')
+    progress.emit_progress('done-p', 'DONE', '처리 완료')
     analysis = store.read('done-p')['analysis']
     kept = progress.compute_percent('HIGHLIGHT', 100)
     assert analysis['message'] == adapter.STUDIO_PRODUCTION_MESSAGE

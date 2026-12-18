@@ -46,7 +46,7 @@ export async function flushDraftSave({
     }
 
     const current = getLatestDraft()
-    if (!current) throw new Error('草稿不存在')
+    if (!current) throw new Error('초안을 찾을 수 없습니다')
     const invalid = validateDraft(current)
     if (invalid) throw new Error(invalid)
 

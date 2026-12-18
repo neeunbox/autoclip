@@ -1,6 +1,6 @@
 id: editorial_pairing
 version: 2
-name: { zh: "手写情书", en: "Script & Serif" }
+name: { zh: "手写情书", en: "Script & Serif", locales: {ko: "손글씨 연서"}}
 fit:
   formats: {vlog: 1.0, sit_down_interview: 0.95, podcast_studio: 0.9, keynote_stage: 0.9}
   needs_face: false
@@ -38,7 +38,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: "对标 140 万播放 Better Snack Combos：顶部复古衬线大标题 + 优雅花体手写副标 + 极简小字字幕", en: "Faithful to 1.4M-view Better Snack Combos: condensed serif header + delicate cursive script pairing + whisper-clean captions"}
+  desc: {zh: "对标 140 万播放 Better Snack Combos：顶部复古衬线大标题 + 优雅花体手写副标 + 极简小字字幕", en: "Faithful to 1.4M-view Better Snack Combos: condensed serif header + delicate cursive script pairing + whisper-clean captions", locales: {ko: "조회수 140만 Better Snack Combos 벤치마크: 상단의 복고풍 세리프 큰 제목 + 우아한 필기체 손글씨 부제 + 미니멀한 작은 글씨 자막"}}
   tags: [editorial, serif, script, aesthetic, animated]
   category: general
   order: 67

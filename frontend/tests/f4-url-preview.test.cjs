@@ -16,7 +16,7 @@ function load(relative, requireImpl) {
     require: requireImpl || ((name) => {
       if (name === '../../i18n') return { t: (s, vars) => vars ? `${s}:${JSON.stringify(vars)}` : s }
       if (name.endsWith('/etaModel') || name === './etaModel') return { estimate: () => ({ etaMin: 12, overrun: false, initialMin: 12, errorRatio: null }) }
-      if (name.endsWith('/planningCopy') || name === './planningCopy') return { VISUAL_SOURCE_TOO_LONG_MESSAGE: '画面分析最长支持 120 分钟的素材，已改用字幕分析继续制作。' }
+      if (name.endsWith('/planningCopy') || name === './planningCopy') return { VISUAL_SOURCE_TOO_LONG_MESSAGE: '화면 분석은 최대 120분 소스까지 지원합니다. 자막 분석으로 전환해 계속합니다.' }
       if (name.endsWith('/importReadiness') || name === './importReadiness') return readiness
       return {}
     }),
@@ -64,7 +64,7 @@ function loadUrlPreview() {
       if (name === '../../ui') return { Btn: 'button' }
       if (name === 'react/jsx-runtime') return { jsx: (t, p) => ({ t, p }), jsxs: (t, p) => ({ t, p }), Fragment: 'fragment' }
       if (name === './etaModel') return { estimate: (_p, sourceMin) => ({ etaMin: Math.max(1, Math.round(sourceMin / 15)), optimistic: false, initialMin: 1, errorRatio: null }) }
-      if (name === './planningCopy') return { VISUAL_SOURCE_TOO_LONG_MESSAGE: '画面分析最长支持 120 分钟的素材，已改用字幕分析继续制作。' }
+      if (name === './planningCopy') return { VISUAL_SOURCE_TOO_LONG_MESSAGE: '화면 분석은 최대 120분 소스까지 지원합니다. 자막 분석으로 전환해 계속합니다.' }
       if (name === './importReadiness') return readiness
       return {}
     },

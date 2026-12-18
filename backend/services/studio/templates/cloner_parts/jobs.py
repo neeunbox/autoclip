@@ -236,7 +236,7 @@ def start_clone_job(
             _fail(exc)
         except cl.subprocess.TimeoutExpired as exc:
             cl.logger.warning('Template clone job %s timed out', job_id)
-            _fail(exc, message='模板克隆渲染超时，请换一条较短的参考视频重试', explicit_clone_code='timeout')
+            _fail(exc, message='템플릿 복제 렌더링 시간이 초과되었습니다. 더 짧은 참조 영상으로 다시 시도해 주세요', explicit_clone_code='timeout')
         except OSError as exc:
             if getattr(exc, 'errno', None) in {errno.ENOSPC, errno.EDQUOT, errno.EROFS} or getattr(exc, 'winerror', None) in {112, 39}:
                 cl.logger.warning('Template clone job %s failed (disk full): %s', job_id, exc)
@@ -262,13 +262,13 @@ def reopen_clone_job(template_id: str, *, render_preview: bool = True, sync_run:
     root = _cl().registry.user_templates_root().resolve()
     path = root / template_id / SOURCE_FILE
     if not is_valid_template_slug(template_id) or path.parent.is_symlink() or path.is_symlink():
-        raise UserFacingError('模板标识无效')
+        raise UserFacingError('템플릿 식별자가 올바르지 않습니다')
     try:
         if not path.is_file() or path.stat().st_size > 65536:
             raise ValueError
         source = StyleDocument.model_validate_json(path.read_bytes())
     except (ValueError, OSError) as exc:
-        raise UserFacingError('模板缺少可编辑源文件或版本不受支持') from exc
+        raise UserFacingError('템플릿에 편집 가능한 원본 파일이 없거나 지원하지 않는 버전입니다') from exc
     return start_clone_job(source=source, render_preview=render_preview, sync_run=sync_run)
 
 
@@ -277,7 +277,7 @@ def get_clone_job(job_id: str) -> dict[str, Any]:
     with cl._jobs_lock:
         st = cl._jobs.get(job_id)
         if not st:
-            raise UserFacingError('未找到该克隆任务，可能已过期')
+            raise UserFacingError('해당 복제 작업을 찾을 수 없습니다. 만료되었을 수 있습니다')
         revisions = st['revisions']
         result = {k: v for k, v in st.items() if k != 'revisions'}
         result['blueprint'] = revisions[-1].blueprint().model_dump(mode='json') if revisions else None
@@ -297,7 +297,7 @@ def refine_clone_job(
     with cl._jobs_lock:
         st = cl._jobs.get(job_id)
         if not st or not st.get('revisions'):
-            raise UserFacingError('克隆任务尚未就绪')
+            raise UserFacingError('복제 작업이 아직 준비되지 않았습니다')
         current_doc = st['revisions'][-1]
         tid = st['template_id']
 
@@ -311,7 +311,7 @@ def refine_clone_job(
             try:
                 updated_doc = updated_doc.apply(patch)
             except (ValueError, KeyError, TypeError) as exc:
-                raise UserFacingError('模板变量格式无效') from exc
+                raise UserFacingError('템플릿 변수 형식이 올바르지 않습니다') from exc
     if instruction.strip():
         refined_bp = cl.refine_blueprint_with_instruction(updated_doc.blueprint(), instruction, vision_caller=vision_caller)
         updated_doc = StyleDocument.from_blueprint(refined_bp)
@@ -345,7 +345,7 @@ def revert_clone_job(job_id: str, *, render_preview: bool = True) -> dict[str, A
     with cl._jobs_lock:
         st = cl._jobs.get(job_id)
         if not st or len(st.get('revisions') or []) <= 1:
-            raise UserFacingError('没有可撤销的上一版本')
+            raise UserFacingError('되돌릴 수 있는 이전 버전이 없습니다')
         expected_len = len(st['revisions'])
         expected_doc = st['revisions'][-2]
         tid = st['template_id']
@@ -361,7 +361,7 @@ def revert_clone_job(job_id: str, *, render_preview: bool = True) -> dict[str, A
         cur_st = cl._jobs.get(job_id)
         revs = (cur_st or {}).get('revisions') or []
         if len(revs) != expected_len or len(revs) <= 1 or revs[-2] is not expected_doc:
-            raise UserFacingError('版本历史已变更，请重试撤销')
+            raise UserFacingError('버전 기록이 변경되었습니다. 되돌리기를 다시 시도해 주세요')
         revs.pop()
         cur_st['revision'] = len(revs)
         rev = cur_st['revision']
@@ -388,7 +388,7 @@ def save_clone_job(
     with cl._jobs_lock:
         st = cl._jobs.get(job_id)
         if not st or st.get('status') != 'ready' or not st.get('revisions'):
-            raise UserFacingError('克隆任务尚未就绪，无法保存')
+            raise UserFacingError('복제 작업이 아직 준비되지 않아 저장할 수 없습니다')
         doc = st['revisions'][-1]
         tid = st['template_id']
 
@@ -410,7 +410,7 @@ def save_clone_job(
     target_root.mkdir(parents=True, exist_ok=True)
     final_dir = target_root / tid
     if final_dir.exists():
-        raise UserFacingError('模板已存在，请重新创建副本')
+        raise UserFacingError('템플릿이 이미 있습니다. 사본을 다시 만들어 주세요')
     stage_dir = target_root / f'.{tid}.staging-{uuid.uuid4().hex[:8]}'
     try:
         cl.shutil.copytree(src_tpl, stage_dir)
@@ -422,7 +422,7 @@ def save_clone_job(
         cl.os.rename(stage_dir, final_dir)
     except FileExistsError as exc:
         cl.shutil.rmtree(stage_dir, ignore_errors=True)
-        raise UserFacingError('模板已存在，请重新创建副本') from exc
+        raise UserFacingError('템플릿이 이미 있습니다. 사본을 다시 만들어 주세요') from exc
     except Exception:
         cl.shutil.rmtree(stage_dir, ignore_errors=True)
         raise
@@ -438,5 +438,5 @@ def resolve_clone_asset(job_id: str, rel_path: str) -> Path:
     base = cl._job_dir(job_id).resolve()
     target = (base / rel_path).resolve()
     if not target.is_relative_to(base) or not target.is_file():
-        raise UserFacingError('预览文件不存在')
+        raise UserFacingError('미리보기 파일이 없습니다')
     return target

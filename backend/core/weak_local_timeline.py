@@ -18,7 +18,7 @@ _SMALL_ALIASES = ("phi3", "phi-3", "phi4-mini", "phi-4-mini", "tinyllama", "smol
 _NOT_TIMELINE = ("embed", "whisper", "rerank")
 
 # The only user-facing sentence for this failure. No topic counts, no retry essay.
-WEAK_LOCAL_TIMELINE_REASON = "当前本地模型无法返回可用时间线"
+WEAK_LOCAL_TIMELINE_REASON = "현재 로컬 모델이 쓸 수 있는 타임라인을 반환하지 못했습니다."
 
 
 def _clean(value) -> str:
@@ -60,12 +60,12 @@ def note_weak_local_timeline(report: dict, info) -> None:
 
 
 def empty_interval_hint(report: dict, chunks: list) -> str:
-    """Hint before the shared 「尚未进入评分」 sentence.
+    """Hint before the shared 「아직 점수 매기기에 들어가지 않음」 sentence.
 
     A known-weak local model does not use this hint: the failure is the one
     short sentence in ``failures.timeline_failure_from_report``. Cache replay
     and every other model keep their existing next step.
     """
     if any(isinstance(chunk, dict) and chunk.get("source") == "cache" for chunk in chunks):
-        return "本次回放了项目中的模型缓存，未重新请求模型；请重新导入素材创建新项目再试。"
-    return "请换用能稳定返回结构化时间线的模型后重试；本地模型需支持当前字幕长度。"
+        return "이번에는 프로젝트의 모델 캐시를 재생했고 모델을 다시 요청하지 않았습니다. 소재를 다시 가져와 새 프로젝트를 만든 뒤 시도하세요."
+    return "구조화된 타임라인을 안정적으로 반환하는 모델로 바꾼 뒤 다시 시도하세요. 로컬 모델은 현재 자막 길이를 지원해야 합니다."

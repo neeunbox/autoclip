@@ -1,4 +1,4 @@
-"""Whisper 运行时安装：只装 wheel，Windows 钉版本，源码编译立刻停，官方源失败换镜像。"""
+"""Whisper 런타임安装：只装 wheel，Windows 钉版本，源码编译立刻停，官方源失败换镜像。"""
 import sys
 
 import pytest
@@ -48,7 +48,7 @@ def test_source_build_stops_immediately():
 def test_missing_wheel_is_reported_as_such():
     code, _ = wr._stream(_script(["ERROR: Could not find a version that satisfies the requirement av==18.1.0"], 1), 30, 30)
     assert code == wr.NO_WHEEL_EXIT
-    assert "预编译包" in wr._failure_message(code, ["pypi: 没有可用 wheel"])
+    assert "사전 빌드 패키지" in wr._failure_message(code, ["pypi: 사용 가능한 wheel 없음"])
 
 
 def test_silent_pip_times_out():
@@ -70,8 +70,8 @@ def test_falls_back_to_mirror_and_reports_clear_errors(monkeypatch):
     assert calls[0][1] < calls[1][1]
     status = wr._state
     assert status["status"] == "error"
-    assert "源码编译" in status["message"]
-    assert "源码编译" in wr._read_install_error()
+    assert "소스 빌드" in status["message"]
+    assert "소스 빌드" in wr._read_install_error()
 
 
 def test_success_on_mirror_clears_error(monkeypatch):

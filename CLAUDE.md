@@ -1,13 +1,13 @@
 # AutoClip
 
 ## Design System
-做任何视觉/UI 决策前，先读 `docs/DESIGN.md`。所有配色、字体、间距、圆角、状态表达、按钮样式都以它为准。
-未经明确同意不要偏离。代码审查时，发现不符合 `docs/DESIGN.md` 的实现要标出来。
+시각/UI 결정을 내리기 전에 먼저 `docs/DESIGN.md`를 읽습니다. 모든 색, 글꼴, 간격, 모서리, 상태 표현, 버튼 스타일은 이 문서를 기준으로 합니다.
+명확한 동의 없이 벗어나지 않습니다. 코드 리뷰 때 `docs/DESIGN.md`에 맞지 않는 구현을 발견하면 표시합니다.
 
-方向一句话：**克制专业 / Calm Premium（参考 Dia Browser）**——安静、留白多、近乎全单色、只用一个克制的蓝做强调。不要玩具撞色、彩色 chip、紫色渐变、霓虹、死黑。
+방향 한 줄: **절제된 전문성 / Calm Premium(Dia Browser 참고)**——조용하고, 여백이 많고, 거의 단색이며, 절제된 파란색 하나만 강조에 씁니다. 장난감 같은 원색 대비, 컬러 칩, 보라색 그라데이션, 네온, 완전한 검정은 쓰지 않습니다.
 
 ## Roadmap
-产品路线图见 `docs/ROADMAP.md`。公开社区看板见 `docs/COMMUNITY_BOARD.md`（Discussions 收想法，Issue 只收已确认需求）。内部运维、商务与审计文档保存在维护者本机仓库外私有目录，不提交至公开仓库。
+제품 로드맵은 `docs/ROADMAP.md`를 봅니다. 공개 커뮤니티 보드는 `docs/COMMUNITY_BOARD.md`를 봅니다(Discussions는 아이디어를 받고, Issue는 확인된 요구만 받음). 내부 운영·비즈니스·감사 문서는 관리자 PC의 저장소 밖 비공개 폴더에 두며 공개 저장소에 커밋하지 않습니다.
 
-## 发版
-所有发版严格按 `docs/RELEASE_CHECKLIST.md`：问题先分级（S1 热修 / S2 进周版 / S3 排计划）；常规版每周最多一版；打 tag 只出 Pre-release，Windows + macOS 真机冒烟和观察期通过后，才用 `promote-release.yml` 转正推给所有用户；坏版本用同一 workflow 的 halt 撤回，再发补丁版往前修。不要跳过 Pre-release，不要重打同名 tag。
+## 릴리스
+모든 릴리스는 `docs/RELEASE_CHECKLIST.md`를 엄격히 따릅니다. 문제는 먼저 등급을 나눕니다(S1 핫픽스 / S2 주간 버전에 포함 / S3 일정 계획). 정기 버전은 주당 최대 한 번입니다. tag를 찍으면 Pre-release만 내고, Windows + macOS 실기기 스모크 테스트와 관찰 기간을 통과한 뒤에야 `promote-release.yml`로 정식 전환해 모든 사용자에게 배포합니다. 문제 있는 버전은 같은 workflow의 halt로 회수하고, 패치 버전을 새로 내서 앞으로 고칩니다. Pre-release를 건너뛰지 않고, 같은 이름의 tag를 다시 찍지 않습니다.

@@ -51,7 +51,7 @@ OUTPUT_WIDTH = 1080
 OUTPUT_HEIGHT = 1920
 DOCKER_IMAGE = "mcr.microsoft.com/playwright/python:v1.55.0-noble"
 
-# 抓帧次数、编码次数。编码次数大于 1 表示两条平台成片各编一次；复用只省抓帧。
+# 프레임 캡처 횟수, 인코딩 횟수. 인코딩 횟수가 1보다 크면 두 플랫폼 완성본을 각각 한 번씩 인코딩한다는 뜻이며, 재사용은 프레임 캡처만 줄여 준다.
 COMBINED_ROW = ("组合·单条：变化帧 + 2 页并行 + 单遍", "parallel_changed_720", "one_pass", 1, 1)
 
 ROW_SPECS = (
@@ -72,14 +72,14 @@ UNMEASURED_PLATFORMS = (
         "status": "未测",
         "owner": "cursor-agent-worker-114e0e00e2",
         "machine": "Charlie MacBook Pro",
-        "note": "先运行 uname -m，确认 arm64 或 x86_64，再在该机器上执行本脚本。",
+        "note": "먼저 uname -m을 실행해 arm64 또는 x86_64인지 확인한 뒤, 그 기기에서 이 스크립트를 실행하세요.",
     },
     {
         "platform": "Windows",
         "status": "未测",
         "owner": "AutoClip PM",
         "machine": "腾讯云 Windows 验收机",
-        "note": "脚本可直接复跑。本任务没有在 Windows 上执行。",
+        "note": "스크립트를 그대로 다시 실행할 수 있습니다. 이번 작업은 Windows에서 실행하지 않았습니다.",
     },
 )
 
@@ -312,7 +312,7 @@ def clock(seconds: float) -> str:
 
 def markdown_table(rows: list[dict]) -> str:
     lines = [
-        "| 方案 | 抓帧耗时 | 编码耗时 | 总耗时 | 抓帧数 | 相对单条基线 |",
+        "| 방안 | 프레임 캡처 시간 | 인코딩 시간 | 총 소요 시간 | 캡처 프레임 수 | 단일 기준 대비 |",
         "|---|---:|---:|---:|---:|---:|",
     ]
     for row in rows:
@@ -336,7 +336,7 @@ def platform_notes(docker_status: str) -> list[dict]:
 
 
 def require_ffmpeg() -> str | None:
-    """应用外没有桌面壳注入的路径时，仍按安装包 resources、再 PATH 查找。"""
+    """앱 밖에 데스크톱 셸이 주입한 경로가 없을 때도 설치 패키지 resources, 그다음 PATH 순으로 찾는다."""
     from backend.utils.ffmpeg_utils import get_ffmpeg_path
     path = get_ffmpeg_path()
     if path and os.path.exists(path):
@@ -606,13 +606,13 @@ async def measure(args, work: Path) -> dict:
         "encodes": encodes,
         "rows": rows,
         "markdown": markdown_table(rows),
-        "unmeasured_platforms": list(platform_notes("pending-docker" if args.docker else "本机未跑 Docker")),
+        "unmeasured_platforms": list(platform_notes("pending-docker" if args.docker else "로컬에서 Docker를 실행하지 않음")),
         "notes": [
-            "抓帧耗时含浏览器冷启动、renderFrame 和 PNG 截图。全帧方案不把 2100 张图落盘；变化帧方案会把唯一帧写进临时目录供编码使用。",
-            "双平台行的第二次抓帧或第二次编码是同一次实测的倍数：两条中文 9:16 成片内容相同，复用只把抓帧次数从 2 降到 1，编码仍按每条成片各一次计。",
-            "基线编码是两遍 libx264 medium，码率与产品 video_encoder 的像素预算一致。单遍编码调用 h264_args()，硬件不可用时回退 libx264 veryfast crf 20。",
-            "720p 抓取后在编码时放大到 1080x1920。1080p 行只比较抓帧，编码仍使用 720p 变化帧，避免把两套像素混进编码差。",
-            "计划里的 5–5.5 分钟还包含底层成片和质检。本表只有叠加层抓帧和这一次编码，不能直接当成全流程耗时。",
+            "프레임 캡처 시간에는 브라우저 콜드 스타트, renderFrame, PNG 스크린샷이 포함됩니다. 전체 프레임 방식은 2100장을 디스크에 저장하지 않으며, 변화 프레임 방식은 고유 프레임을 임시 디렉터리에 기록해 인코딩에 사용합니다.",
+            "두 플랫폼 행의 두 번째 프레임 캡처나 두 번째 인코딩은 같은 실측치의 배수입니다. 중국어 9:16 완성본 두 개의 내용이 같으므로 재사용은 프레임 캡처 횟수만 2에서 1로 줄이며, 인코딩은 완성본마다 한 번씩으로 계산합니다.",
+            "기준 인코딩은 2패스 libx264 medium이며, 비트레이트는 제품 video_encoder의 픽셀 예산과 같습니다. 1패스 인코딩은 h264_args()를 호출하고, 하드웨어를 쓸 수 없으면 libx264 veryfast crf 20으로 되돌립니다.",
+            "720p로 캡처한 뒤 인코딩할 때 1080x1920으로 확대합니다. 1080p 행은 프레임 캡처만 비교하며, 인코딩은 계속 720p 변화 프레임을 사용해 두 가지 픽셀이 인코딩 차이에 섞이지 않게 합니다.",
+            "계획에 있는 5–5.5분에는 기본 완성본 생성과 품질 검사도 포함됩니다. 이 표에는 오버레이 프레임 캡처와 이번 인코딩만 있으므로 전체 흐름의 소요 시간으로 그대로 쓸 수 없습니다.",
         ],
     }
 
@@ -622,17 +622,17 @@ def _write(path: Path, payload: dict) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     markdown = path.with_suffix(".md")
     body = [
-        f"# 包装模板 M0 测速（{payload.get('label') or 'run'}）",
+        f"# 패키징 템플릿 M0 속도 측정({payload.get('label') or 'run'})",
         "",
-        f"状态：{payload.get('status')}",
+        f"상태: {payload.get('status')}",
         "",
-        payload.get("markdown") or "（没有对比表）",
+        payload.get("markdown") or "(비교표 없음)",
         "",
     ]
     if payload.get("notes"):
-        body.extend(["## 说明", "", *[f"- {note}" for note in payload["notes"]], ""])
+        body.extend(["## 설명", "", *[f"- {note}" for note in payload["notes"]], ""])
     if payload.get("unmeasured_platforms"):
-        body.append("## 未测平台")
+        body.append("## 미측정 플랫폼")
         body.append("")
         for item in payload["unmeasured_platforms"]:
             body.append(f"- {item.get('platform')}：{item.get('status')}。{item.get('note', '')}")
@@ -654,7 +654,7 @@ def _docker_available() -> str:
 def run_docker(args, host_report: Path) -> dict:
     binary = _docker_available()
     if not binary:
-        return {"status": "未测", "reason": "本机没有可用的 Docker 守护进程"}
+        return {"status": "未测", "reason": "로컬에 사용 가능한 Docker 데몬이 없음"}
     output = host_report.resolve().with_name(host_report.stem + "-docker.json")
     tag = args.docker_image.rsplit(":", 1)[-1]
     version = tag.split("-", 1)[0].lstrip("v")
@@ -689,7 +689,7 @@ def run_docker(args, host_report: Path) -> dict:
     print("docker " + args.docker_image, flush=True)
     proc = subprocess.run(command, text=True, timeout=7200, check=False)
     if proc.returncode != 0 or not output.exists():
-        return {"status": "未测", "reason": f"docker 退出码 {proc.returncode}", "image": args.docker_image}
+        return {"status": "未测", "reason": f"docker 종료 코드 {proc.returncode}", "image": args.docker_image}
     payload = json.loads(output.read_text(encoding="utf-8"))
     return {"status": "measured", "image": args.docker_image, "report": str(output), "rows": payload.get("rows", [])}
 
@@ -731,7 +731,7 @@ def main(argv: list[str] | None = None) -> int:
             "label": args.label or platform.system().lower(),
             "error": f"{type(exc).__name__}: {exc}",
             "host": _host_info(),
-            "unmeasured_platforms": list(platform_notes("未跑到编码或抓帧")),
+            "unmeasured_platforms": list(platform_notes("인코딩이나 프레임 캡처까지 실행하지 못함")),
         }
         _write(args.out, payload)
         print(payload["error"], file=sys.stderr, flush=True)
@@ -746,7 +746,7 @@ def main(argv: list[str] | None = None) -> int:
         if docker["status"] == "measured":
             payload["docker_markdown"] = markdown_table(docker["rows"])
     else:
-        payload["docker"] = {"status": "未测", "reason": "这次没有加 --docker"}
+        payload["docker"] = {"status": "未测", "reason": "이번에는 --docker를 지정하지 않음"}
         payload["unmeasured_platforms"] = list(platform_notes(payload["docker"]["reason"]))
     _write(args.out, payload)
     print(payload.get("markdown", ""), flush=True)

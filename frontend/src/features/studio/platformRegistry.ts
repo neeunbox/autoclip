@@ -14,7 +14,7 @@ export interface PlatformRegistryEntry extends PlatformStrategySummary {
 export const PLATFORM_REGISTRY: readonly PlatformRegistryEntry[] = [
   {
     id: 'douyin',
-    label: '抖音',
+    label: 'Douyin',
     aspect: 'portrait',
     duration_policy: 'short',
     min_recommended_duration_sec: 15,
@@ -27,7 +27,7 @@ export const PLATFORM_REGISTRY: readonly PlatformRegistryEntry[] = [
   },
   {
     id: 'xiaohongshu',
-    label: '小红书',
+    label: 'Xiaohongshu',
     aspect: 'portrait',
     duration_policy: 'short',
     min_recommended_duration_sec: 20,
@@ -40,7 +40,7 @@ export const PLATFORM_REGISTRY: readonly PlatformRegistryEntry[] = [
   },
   {
     id: 'wechat_channels',
-    label: '微信视频号',
+    label: '위챗 채널',
     aspect: 'portrait',
     duration_policy: 'short',
     min_recommended_duration_sec: 15,
@@ -53,7 +53,7 @@ export const PLATFORM_REGISTRY: readonly PlatformRegistryEntry[] = [
   },
   {
     id: 'kuaishou',
-    label: '快手',
+    label: '콰이쇼우',
     aspect: 'portrait',
     duration_policy: 'short',
     min_recommended_duration_sec: 15,
@@ -66,7 +66,7 @@ export const PLATFORM_REGISTRY: readonly PlatformRegistryEntry[] = [
   },
   {
     id: 'bilibili',
-    label: 'B站',
+    label: 'Bilibili',
     aspect: 'landscape',
     duration_policy: 'adaptive',
     min_recommended_duration_sec: 180,
@@ -118,7 +118,7 @@ export const PLATFORM_REGISTRY: readonly PlatformRegistryEntry[] = [
   },
   {
     id: 'youtube_long',
-    label: 'YouTube 视频',
+    label: 'YouTube 영상',
     aspect: 'landscape',
     duration_policy: 'long',
     min_recommended_duration_sec: 180,

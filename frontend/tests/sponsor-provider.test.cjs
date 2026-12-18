@@ -37,8 +37,8 @@ test('sponsor selection, offer, registration link and attribution follow the cho
       // Detail/fields keep one CTA「一键获取」; no commission / long sponsor prose.
       assert.equal(text.includes(preset.sponsor.description), false)
       assert.equal(text.includes('推广分成'), false)
-      assert.equal(text.includes('注册并领取体验额度'), false)
-      assert.equal(text.includes('接入说明'), false)
+      assert.equal(text.includes('가입하고 크레딧 받기'), false)
+      assert.equal(text.includes('설정 안내'), false)
       assert.ok(text.includes('settings.providers.one_click') || text.includes('一键获取'))
       const buttons = nodes.filter(n => n?.type === 'button')
       assert.equal(buttons.length, 1)

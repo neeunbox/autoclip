@@ -5,7 +5,7 @@ const { runInSandbox } = require('./vm-sandbox.cjs')
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server')
 
 const CODE='vision_unavailable_subtitle_fallback'
-const MESSAGE='视觉服务暂不可用，已切换为字幕分析继续制作。'
+const MESSAGE='영상 분석 서비스를 일시적으로 사용할 수 없습니다. 자막 분석으로 전환하여 클립 제작을 계속합니다.'
 const langs=['zh', 'zh-TW', 'en', 'ja', 'ko', 'es', 'pt', 'ru', 'fr', 'id', 'tr', 'vi', 'de', 'it', 'pl', 'th', 'nl', 'uk', 'hi', 'ar']
 const catalogs=Object.fromEntries(langs.map(lang=>[lang,require('../src/i18n/locales/'+lang+'.json')]))
 
@@ -20,7 +20,7 @@ function load(file,mocks={}){
 }
 
 test('S5 AUTO fallback message renders from the plan in all eight locales',()=>{
- const missing=langs.filter(lang=>!catalogs[lang][MESSAGE]||(lang!=='zh'&&catalogs[lang][MESSAGE]===MESSAGE))
+ const missing=langs.filter(lang=>!catalogs[lang][MESSAGE]||(lang!=='zh'&&lang!=='ko'&&catalogs[lang][MESSAGE]===MESSAGE))
  assert.deepEqual(missing,[],'Every locale needs a translated vision-unavailable/subtitle-switch message')
  for(const lang of langs){
   const t=text=>catalogs[lang][text]||text

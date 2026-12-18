@@ -1,10 +1,10 @@
 /**
- * 片源下载进度。
+  * 원본 영상 다운로드 진행률.
  *
- * 列表/详情接口把 processing_config 序列化成 settings，不返回 processing_config。
- * 用 `processing_config.download_progress || 0` 时进度一直是 0，待处理项目会被
- * 项目卡画成写死的 5%（「导入中」），看起来像下载停在 5%。
- * 进度 0 且 download_status 为 downloading 也算正在下载，不能用 > 0 把起点滤掉。
+  * 목록/상세 API는 processing_config를 settings로 직렬화하고 processing_config는 반환하지 않음.
+  * `processing_config.download_progress || 0`을 쓰면 진행률이 계속 0이어서, 대기 중 프로젝트가
+  * 프로젝트 카드에서 하드코딩된 5%(「가져오는 중」)로 그려져 다운로드가 5%에서 멈춘 것처럼 보임.
+  * 진행률이 0이어도 download_status가 downloading이면 다운로드 중으로 보며, > 0으로 시작점을 걸러내면 안 됨.
  */
 
 export interface DownloadFields {
@@ -34,11 +34,11 @@ export function readDownloadProgress(project: DownloadProjectLike): number {
 }
 
 /**
- * 下载条上该画的百分比。
+  * 다운로드 바에 그려야 할 퍼센트.
  *
- * 链接导入会先塞进一张没有下载字段的 pending 卡片，进度被画成 5%。
- * 列表随后带回 0、30 这类真实进度时，必须跟着 props 走。
- * 轮询还没成功（桌面端打到壳页面、请求失败）时不能停在第一次的 5。
+  * 링크 가져오기는 먼저 다운로드 필드가 없는 pending 카드를 넣기 때문에 진행률이 5%로 그려짐.
+  * 이후 목록이 0, 30 같은 실제 진행률을 가져오면 반드시 props를 따라가야 함.
+  * 폴링이 아직 성공하지 못했을 때(데스크톱에서 셸 페이지에 요청이 가거나 요청 실패) 첫 번째 5에 멈춰 있으면 안 됨.
  */
 export function displayedDownloadPercent(propPercent: number, polledPercent: number | null): number {
   if (typeof polledPercent === 'number' && Number.isFinite(polledPercent)) return polledPercent

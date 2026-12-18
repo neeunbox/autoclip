@@ -1,16 +1,16 @@
 """
-本地后端的来源守卫。
+로컬 백엔드의 출처 가드.
 
-后端没有登录态，任何能发 HTTP 请求到它的页面都能读设置里的 API Key、触发导入和发布。
-浏览器里打开的普通网页也能向 127.0.0.1 发请求，所以要在服务端拦：
+백엔드에는 로그인 상태가 없어서, 이곳으로 HTTP 요청을 보낼 수 있는 모든 페이지가 설정의 API Key를 읽고 가져오기와 게시를 실행할 수 있다.
+브라우저에서 연 일반 웹페이지도 127.0.0.1로 요청을 보낼 수 있으므로 서버 측에서 막아야 한다:
 
-1. CORS 只对 AutoClip 自己的前端放行，其他网页读不到响应。
-2. 带 Origin 的写请求（POST/PUT/PATCH/DELETE）必须来自允许的来源，或与请求 Host 同源。
-   表单 / multipart 这类“简单请求”不会触发预检，只靠 CORS 拦不住。
-3. 桌面模式只接受 Host 为 127.0.0.1 / localhost 的请求，挡住 DNS 重绑定。
+1. CORS는 AutoClip 자체 프런트엔드에만 허용하며, 다른 웹페이지는 응답을 읽을 수 없다.
+2. Origin이 있는 쓰기 요청(POST/PUT/PATCH/DELETE)은 허용된 출처에서 오거나 요청 Host와 동일 출처여야 한다.
+   form / multipart 같은 "단순 요청"은 프리플라이트를 일으키지 않으므로 CORS만으로는 막을 수 없다.
+3. 데스크톱 모드는 Host가 127.0.0.1 / localhost인 요청만 받아 DNS 리바인딩을 막는다.
 
-CLI、curl、Tauri 的 reqwest 不带 Origin，照常放行。
-Docker 通过局域网 IP 或自定义域名访问时，用 AUTOCLIP_ALLOWED_ORIGINS 追加来源（逗号分隔）。
+CLI, curl, Tauri의 reqwest는 Origin을 붙이지 않으므로 그대로 허용한다.
+Docker를 LAN IP나 사용자 지정 도메인으로 접속할 때는 AUTOCLIP_ALLOWED_ORIGINS로 출처를 추가한다(쉼표 구분).
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 logger = logging.getLogger(__name__)
 
-# Tauri 2：macOS / Linux 为 tauri://localhost，Windows 为 http(s)://tauri.localhost；3000 是 Vite 开发端口
+# Tauri 2: macOS / Linux는 tauri://localhost, Windows는 http(s)://tauri.localhost. 3000은 Vite 개발 포트
 DEFAULT_ALLOWED_ORIGINS = (
     "tauri://localhost",
     "http://tauri.localhost",
@@ -36,7 +36,7 @@ DEFAULT_ALLOWED_ORIGINS = (
 
 LOCAL_HOSTNAMES = {"127.0.0.1", "localhost", "::1", "[::1]"}
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
-# 拒绝前最多读掉多少请求体、等多久（W157-F5）
+# 거부하기 전에 요청 본문을 최대 얼마나 읽고 얼마나 기다릴지(W157-F5)
 DRAIN_LIMIT_BYTES = 1024 * 1024
 DRAIN_TIMEOUT_SEC = 5.0
 
@@ -61,7 +61,7 @@ def _hostname(host: str) -> str:
 
 
 def is_same_origin(origin: str, host: str) -> bool:
-    """Origin 的 host:port 与请求 Host 一致（Docker 直接访问 :8000 或反代保留 Host 的情况）。"""
+    """Origin의 host:port가 요청 Host와 일치한다(Docker에서 :8000으로 직접 접속하거나 리버스 프록시가 Host를 유지하는 경우)."""
     if not origin or not host:
         return False
     parsed = urlsplit(origin)
@@ -120,7 +120,7 @@ class LocalOriginGuard:
             # into RuntimeError("File at path ... does not exist.").
             msg = str(exc)
             if not response_started and msg.startswith("File at path ") and msg.endswith(" does not exist."):
-                response = JSONResponse(status_code=404, content={"detail": "文件不存在或已移除"})
+                response = JSONResponse(status_code=404, content={"detail": "파일이 없거나 이미 제거되었습니다"})
                 await response(scope, receive, send)
                 return
             raise
@@ -129,7 +129,7 @@ class LocalOriginGuard:
             # opening the file; if the project or export vanished concurrently,
             # terminate cleanly instead of bubbling an unhandled 500 to Sentry.
             if not response_started:
-                response = JSONResponse(status_code=404, content={"detail": "文件不存在或已移除"})
+                response = JSONResponse(status_code=404, content={"detail": "파일이 없거나 이미 제거되었습니다"})
                 await response(scope, receive, send)
                 return
             logger.debug("Streamed file vanished after response headers were sent")
@@ -142,19 +142,19 @@ class LocalOriginGuard:
         if scope["type"] == "websocket":
             await send({"type": "websocket.close", "code": 1008})
             return
-        # W157-F5：先读完请求体再回 403。客户端带 Connection: close（urllib 默认如此）时，
-        # uvicorn 回完就关连接；请求体还没读（或还在路上）时 Windows 会回 RST，
-        # 客户端拿不到 403，只看到 ConnectionAbortedError 10053 / 10054。
+        # W157-F5: 요청 본문을 모두 읽은 뒤 403을 응답한다. 클라이언트가 Connection: close(urllib 기본값)를 보내면
+        # uvicorn은 응답 직후 연결을 닫는데, 요청 본문을 아직 읽지 않았거나 전송 중이면 Windows가 RST를 보내
+        # 클라이언트는 403을 받지 못하고 ConnectionAbortedError 10053 / 10054만 보게 된다.
         await _drain_body(receive)
         response = JSONResponse(
             status_code=403,
-            content={"detail": "请求来源不被允许", "error_code": code},
+            content={"detail": "허용되지 않는 요청 출처입니다", "error_code": code},
         )
         await response(scope, receive, send)
 
 
 async def _drain_body(receive: Receive) -> None:
-    """读掉请求体（有上限、有超时），让服务端关连接时内核里没有未读数据。"""
+    """요청 본문을 읽어 버린다(상한과 타임아웃 있음). 서버가 연결을 닫을 때 커널에 읽지 않은 데이터가 남지 않게 하기 위함이다."""
     async def drain() -> None:
         total = 0
         while True:

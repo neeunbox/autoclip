@@ -23,8 +23,8 @@ def test_profile_short_video_does_not_use_podcast_minimums():
     assert p.max_clip_sec == 150
     assert p.topics_hint[1] <= 8
     hint = p.prompt_hint()
-    assert "本次任务参数" in hint and "5 分" in hint
-    assert "90 秒" in hint  # 明确覆盖旧规则
+    assert "이번 작업 매개변수" in hint and "5분" in hint
+    assert "90초" in hint  # 明确覆盖旧规则
     # 8 分钟及以上仍用原来的中/长档下限，不跟着短视频的 10 秒走。
     assert profile_for(8 * 60).tier == "medium" and profile_for(8 * 60).min_clip_sec == 45
     assert profile_for(30 * 60).tier == "long" and profile_for(30 * 60).min_clip_sec == 90
@@ -148,7 +148,7 @@ def test_duration_comparison_does_not_round_into_a_contradiction():
     )
     assert out == []
     reason = report["dropped"][0]["reason"]
-    assert reason == "过短（9.6s < 10s）且无法合并"
+    assert reason == "너무 짧고(9.6s < 10s) 합칠 수 없음"
     assert "10s < 10s" not in reason
     assert "20s < 20s" not in reason
 

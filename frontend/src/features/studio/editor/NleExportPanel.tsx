@@ -106,7 +106,7 @@ export default function NleExportPanel({
     ? '1080 × 1920'
     : draft.aspect === 'landscape'
       ? '1920 × 1080'
-      : t('保持原尺寸')
+      : t('원본 크기 유지')
 
   const runExport = async (delivery: NleDelivery) => {
     setExporting(delivery)
@@ -235,7 +235,7 @@ export default function NleExportPanel({
 
       <div className="ac-dialog-foot wb-nle__foot">
         <div className="studio-actions">
-          <Btn disabled={!!exporting} onClick={onClose}>{t('关闭')}</Btn>
+          <Btn disabled={!!exporting} onClick={onClose}>{t('닫기')}</Btn>
           {localDetected ? (
             <>
               <Btn

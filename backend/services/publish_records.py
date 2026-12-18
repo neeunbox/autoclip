@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
+import threading
 import logging
 from pathlib import Path
 from typing import Any
@@ -281,7 +282,7 @@ def cancel_unified_record(record_id: str, *, project_id: str | None = None) -> d
     """Cancel a scheduled publish record or delete a failed/partial/cancelled local record."""
     found = find_record_file(record_id, project_id=project_id)
     if found is None:
-        raise PublishValidationError("record_not_found", "没有找到这条发布记录", status_code=404)
+        raise PublishValidationError("record_not_found", "이 발행 기록을 찾을 수 없습니다", status_code=404)
     path, pid, raw = found
     status = str(raw.get("status") or "").lower()
     if status in {"failed", "partial", "partial_failed", "interrupted", "cancelled"}:
@@ -296,10 +297,10 @@ def cancel_unified_record(record_id: str, *, project_id: str | None = None) -> d
         if raw.get("status") == "cancelled":
             return {"ok": True, "record_id": record_id, "status": "cancelled"}
         if raw.get("status") != "scheduled":
-            raise PublishValidationError("not_cancellable", "只有还没发出的排期可以取消")
+            raise PublishValidationError("not_cancellable", "아직 발행되지 않은 예약만 취소할 수 있습니다")
         post_id = str(raw.get("post_id") or "").strip()
         if not post_id:
-            raise PublishValidationError("missing_remote_id", "这条排期没有远端编号，不能取消")
+            raise PublishValidationError("missing_remote_id", "이 예약에는 원격 번호가 없어 취소할 수 없습니다")
         zernio.cancel_post(post_id, expected_key_hash=raw.get("api_key_hash") or None)
         raw["status"] = "cancelled"
         raw["cancelled_at"] = _now_iso()
@@ -308,7 +309,10 @@ def cancel_unified_record(record_id: str, *, project_id: str | None = None) -> d
     if channel == "upload_post":
         from backend.services import upload_post_publisher as up
         return up.cancel_record(pid, record_id)
-    raise PublishValidationError("cancel_unsupported", f"通道 {channel} 不支持取消排期")
+    raise PublishValidationError("cancel_unsupported", f"채널 {channel}은(는) 예약 취소를 지원하지 않습니다")
+
+
+_RETRY_LOCK = threading.Lock()
 
 
 def retry_record(
@@ -320,18 +324,28 @@ def retry_record(
     """Retry a failed/partial/interrupted publish record for failed (or specified) platforms only."""
     found = find_record_file(record_id, project_id=project_id)
     if found is None:
-        raise PublishValidationError("record_not_found", "没有找到这条发布记录", status_code=404)
-    _path, pid, raw = found
+        raise PublishValidationError("record_not_found", "이 발행 기록을 찾을 수 없습니다", status_code=404)
+    path, pid, raw = found
     norm = normalize_record(raw, project_id=pid)
     channel = norm["channel"]
-
+    # 이미 게시·예약된 플랫폼에 다시 보내면 같은 영상이 중복 게시된다(더블클릭, CLI/MCP 중복 호출).
+    not_retryable = PublishValidationError(
+        "not_retryable",
+        "실패했거나 중단된 발행 기록만 다시 시도할 수 있습니다",
+        status_code=409,
+    )
     if platforms:
         target_platforms = [str(p).strip().lower() for p in platforms if str(p).strip()]
     else:
         failed_only = [r["platform"] for r in norm["results"] if r["status"] == "failed"]
+        if not failed_only and norm.get("status") not in {"failed", "partial", "partial_failed", "interrupted"}:
+            raise not_retryable
         target_platforms = failed_only or list(norm["platforms"])
     if not target_platforms:
-        raise PublishValidationError("no_retry_platforms", "没有可重试的目标平台")
+        raise PublishValidationError("no_retry_platforms", "재시도할 수 있는 대상 플랫폼이 없습니다")
+    done = {r["platform"] for r in norm["results"] if r["status"] in {"completed", "scheduled"}}
+    if any(p in done for p in target_platforms):
+        raise not_retryable
 
     validate_publish_request(
         channel,
@@ -341,6 +355,30 @@ def retry_record(
         tiktok_consent=True,  # already consented on original submission
     )
 
+    # 재시도는 새 기록을 만들고 원래 기록은 '실패'로 남는다. 표시 없이는 두 번 눌러 같은 영상이 두 번 올라간다.
+    # 그래서 원래 기록에 retried_at을 락 안에서 먼저 적고 보내며, 보내기가 실패하면 되돌린다.
+    with _RETRY_LOCK:
+        latest = find_record_file(record_id, project_id=project_id)
+        if (latest[2] if latest else raw).get("retried_at"):
+            raise PublishValidationError("already_retried", "이미 다시 시도한 발행 기록입니다", status_code=409)
+        raw["retried_at"] = _now_iso()
+        path.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
+    try:
+        return _start_retry(channel, norm, raw, pid, record_id, target_platforms)
+    except Exception:
+        raw.pop("retried_at", None)
+        path.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
+        raise
+
+
+def _start_retry(
+    channel: str,
+    norm: dict[str, Any],
+    raw: dict[str, Any],
+    pid: str,
+    record_id: str,
+    target_platforms: list[str],
+) -> dict[str, Any]:
     if channel == "upload_post":
         from backend.services import upload_post_publisher as up
         extra = {}
@@ -404,13 +442,13 @@ def retry_record(
         )
         return {"ok": True, "record_id": record_id, "channel": channel, "platforms": ["bluesky"], **started}
 
-    raise PublishValidationError("retry_unsupported", f"通道 {channel} 不支持自动重试")
+    raise PublishValidationError("retry_unsupported", f"채널 {channel}은(는) 자동 재시도를 지원하지 않습니다")
 
 
 def batch_schedule_items(items: list[dict[str, Any]]) -> dict[str, Any]:
     """Validate every batch-schedule item upfront (Fail-Closed), then enqueue on PublishJobRunner."""
     if not items:
-        raise PublishValidationError("empty_batch", "批量排期清单不能为空")
+        raise PublishValidationError("empty_batch", "일괄 예약 목록은 비워 둘 수 없습니다")
 
     # 1. Preflight ALL items before dispatching ANY outbound request
     for idx, item in enumerate(items):
@@ -427,7 +465,7 @@ def batch_schedule_items(items: list[dict[str, Any]]) -> dict[str, Any]:
         except PublishValidationError as exc:
             raise PublishValidationError(
                 exc.code,
-                f"第 {idx + 1} 条排期校验失败：{exc.message}",
+                f"{idx + 1}번째 예약 검증 실패: {exc.message}",
                 status_code=exc.status_code,
                 details={"index": idx, **exc.details},
             ) from exc
@@ -492,6 +530,6 @@ def batch_schedule_items(items: list[dict[str, Any]]) -> dict[str, Any]:
                     tid=int(item.get("tid") or 21),
                 )
             )
-        raise PublishValidationError("unsupported_channel", f"不支持批量排期通道: {channel}")
+        raise PublishValidationError("unsupported_channel", f"일괄 예약을 지원하지 않는 채널: {channel}")
 
     return get_publish_runner().start_batch_schedule(items, _dispatch_one)

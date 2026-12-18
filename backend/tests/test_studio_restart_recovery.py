@@ -49,7 +49,7 @@ def _row(sessions, project_id='p'):
 
 def _production(instance=OLD, stage='production'):
     return {'generation': {'status': stage, 'auto_start': True, 'requested_platforms': ['douyin']},
-            'analysis': {'status': 'running', 'phase': stage, 'run_id': 'run-1', 'message': '正在制作可发布成片', 'instance': instance},
+            'analysis': {'status': 'running', 'phase': stage, 'run_id': 'run-1', 'message': '게시용 영상 제작 중', 'instance': instance},
             'drafts': [], 'jobs': [], 'output_variants': []}
 
 
@@ -63,7 +63,7 @@ def test_startup_closes_a_run_killed_during_the_llm_stage(sessions, stage):
     assert disk['generation']['error_code'] == 'service_restarted'
     assert disk['generation']['failure_stage'] == stage
     assert disk['analysis']['status'] == 'failed' and disk['analysis']['error'] == store.RESTART_MESSAGE
-    assert 'message' not in disk['analysis'] and 'instance' not in disk['analysis']  # no stale 「正在制作可发布成片」
+    assert 'message' not in disk['analysis'] and 'instance' not in disk['analysis']  # no stale 「게시용 영상 제작 중」
     assert disk['analysis']['run_id'] == 'run-1'
     row = _row(sessions)
     assert row.status.value == 'failed'
@@ -151,7 +151,7 @@ def test_idle_producer_stays_in_production_until_the_process_exits(sessions):
         disk = _disk()
         assert disk['generation']['status'] == 'production'
         assert disk['analysis']['status'] == 'running'
-        assert disk['analysis']['message'] == '正在制作可发布成片'
+        assert disk['analysis']['message'] == '게시용 영상 제작 중'
         assert _row(sessions).status.value == 'processing'
     finally:
         proc.kill()
@@ -322,7 +322,7 @@ def test_project_reason_prefers_the_generation_over_a_stale_task_error(sessions)
 def test_manual_confirmation_run_is_failed_and_keeps_its_wording(sessions):
     data = _production()
     data['generation'] = {'status': 'awaiting_confirmation', 'auto_start': False}
-    data['analysis']['message'] = '开始制作所选内容'
+    data['analysis']['message'] = '선택한 콘텐츠 제작 시작'
     _project(sessions, data, auto=False)
     assert reconcile_interrupted_projects(sessions) == ['p']
     disk = _disk()
@@ -356,7 +356,7 @@ def test_long_video_stuck_in_processing_across_restarts_is_failed(sessions):
     _project(sessions, {
         'generation': {'status': 'production', 'auto_start': True},
         'analysis': {'status': 'failed', 'phase': 'production', 'run_id': 'r',
-                     'message': '正在制作可发布成片'},  # stale message, no error
+                     'message': '게시용 영상 제작 중'},  # stale message, no error
         'drafts': [], 'jobs': [], 'output_variants': []},
         status=ProjectStatus.PROCESSING)
     assert reconcile_interrupted_projects(sessions) == ['p']

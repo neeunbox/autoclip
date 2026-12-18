@@ -147,11 +147,11 @@ def _measure(b):
             ):
                 return candidate_font, candidate_lines, candidate_step, cur_size
             cur_size -= 2
-        raise ValueError("标题无法在安全区域内完整排版")
+        raise ValueError("제목을 안전 영역 안에 온전히 조판할 수 없습니다")
 
     font, lines, step, size = _fit_font(path)
     if _missing_glyphs(font, content):
-        raise ValueError("字体缺少标题所需字形")
+        raise ValueError("글꼴에 제목에 필요한 글리프가 없습니다")
     x = round(w * 0.07) if side != "right" else w - round(w * 0.07) - maxw
     y = round(h * 0.92) - len(lines) * step if side == "bottom" else round((h - len(lines) * step) * 0.52)
     face = b.source.get("face_box")
@@ -183,7 +183,7 @@ def _measure(b):
                     x, y, side = xx, yy, zone
                     break
             else:
-                raise ValueError("画幅与文字要求冲突，无法保留清晰脸部")
+                raise ValueError("화면 비율과 글자 조건이 충돌해 얼굴을 선명하게 남길 수 없음")
     return dict(
         lines=lines,
         font=font.getname(),

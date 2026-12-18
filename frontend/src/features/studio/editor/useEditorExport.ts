@@ -99,7 +99,7 @@ export function useEditorExport({
       if (isDesktopDownload()) {
         await observeStudioDownload(() => saveStudioExport(projectId, jobId), projectId, jobId)
         markOutputTaken(projectId)
-        acToast.success(t('已保存到下载文件夹'))
+        acToast.success(t('다운로드 폴더에 저장했습니다'))
       } else {
         markOutputTaken(projectId)
         studioDownloadRequested(projectId, jobId)
@@ -127,7 +127,7 @@ export function useEditorExport({
       void triggerDownloadJob(finished.job_id)
     } else if (finished.status === 'failed') {
       setPendingDownloadJobId(null)
-      setError(t(finished.error || '渲染失败'))
+      setError(t(finished.error || '렌더링 실패'))
     }
   }, [jobs, pendingDownloadJobId, triggerDownloadJob, setError])
 

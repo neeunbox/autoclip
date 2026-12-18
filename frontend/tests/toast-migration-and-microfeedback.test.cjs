@@ -247,7 +247,7 @@ test('PublishKit copy button uses tactile in-button confirmation with zero toast
     assert.ok(copyBtn.textContent.includes('已复制'))
     const liveStatus = dom.container.querySelector('[role="status"][aria-live="polite"]')
     assert.ok(liveStatus, 'expected polite live status region for assistive technology')
-    assert.equal(liveStatus.textContent, '发布文案已复制')
+    assert.equal(liveStatus.textContent, '게시 문구를 복사했습니다')
 
     // Failure path still reports via acToast.error
     copyShouldSucceed = false

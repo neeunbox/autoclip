@@ -1,16 +1,16 @@
-# AutoClip 业务分析 V2：实现与验收（历史）
+# AutoClip 비즈니스 분석 V2: 구현과 검수(이력)
 
-> **2026-10-14：本页是历史说明，不再是准绳。** 现行规范是 [analytics/TRACKING_PLAN.md](analytics/TRACKING_PLAN.md)。`clips_exported` / `video_imported` / `api_key_configured` 已列入废弃，停发日见规范 §12。
+> **2026-10-14: 이 페이지는 이력 설명이며 더 이상 기준이 아닙니다.** 현행 규격은 [analytics/TRACKING_PLAN.md](analytics/TRACKING_PLAN.md)입니다. `clips_exported` / `video_imported` / `api_key_configured`는 폐기 대상에 올랐고, 발송 중단일은 규격 §12를 봅니다.
 
-更新：2026-09-21。状态：已合入 v1.3.1。契约测试及构建检查通过；新看板查询已准备，真实 PostHog 接收与业务转化基线仍需独立验收，不能由离线测试推断。
+갱신: 2026-09-21. 상태: v1.3.1에 병합됨. 계약 테스트와 빌드 검사 통과. 새 대시보드 쿼리는 준비됐지만, 실제 PostHog 수신과 비즈니스 전환 기준선은 따로 검수해야 하며 오프라인 테스트로 추정할 수 없습니다.
 
-## 1. 已取得的历史基线
+## 1. 확보한 이력 기준선
 
-[业务健康与埋点验收看板](https://us.posthog.com/project/450605/dashboard/2117451)；[固定历史基线](https://us.posthog.com/project/450605/insights/Pc5JOGDb)。保留原 My App Dashboard。
+[비즈니스 상태와 이벤트 검수 대시보드](https://us.posthog.com/project/450605/dashboard/2117451); [고정 이력 기준선](https://us.posthog.com/project/450605/insights/Pc5JOGDb). 기존 My App Dashboard는 유지합니다.
 
-时间：北京时间 2026-08-22 00:00（含）至 2026-09-21 00:00（不含）。这些是匿名 distinct_id 数，并未排除开发、示例或重复安装，不等于精确人数。
+기간: 베이징 시간 2026-08-22 00:00(포함)부터 2026-09-21 00:00(미포함)까지. 이 값은 익명 distinct_id 수이며 개발, 예시, 중복 설치를 제외하지 않았으므로 정확한 사람 수가 아닙니다.
 
-| 旧事件 | 次数 | 匿名设备/存储身份数 |
+| 기존 이벤트 | 횟수 | 익명 기기/저장소 신원 수 |
 | --- | ---: | ---: |
 | app_opened | 1,484 | 721 |
 | video_imported | 964 | 400 |
@@ -19,93 +19,93 @@
 | clips_exported | 64 | 18 |
 | processing_failed | 43 | 14 |
 
-旧导出事件缺少发布导出等路径；导入事件在链接场景下仅表示受理。不能把 18/400 当作真实出片转化率，也不能从失败事件计算全局任务失败率。新旧口径不拼成连续增长曲线。
+기존 내보내기 이벤트에는 게시 내보내기 등의 경로가 빠져 있고, 가져오기 이벤트는 링크의 경우 접수만 뜻합니다. 18/400을 실제 영상 생성 전환율로 볼 수 없고, 실패 이벤트로 전체 작업 실패율을 계산할 수도 없습니다. 새 기준과 기존 기준을 이어 붙여 연속 성장 곡선으로 만들지 않습니다.
 
-本次另已在近 7 日覆盖查询中观察到 `app_version=1.3.0` 的启动、导入、配置和旧导出事件，确认这个版本有上报记录；这不替代 V2 正式包验收。
+이번에 최근 7일 커버리지 쿼리에서 `app_version=1.3.0`의 실행, 가져오기, 설정, 기존 내보내기 이벤트도 확인해 이 버전에 보고 기록이 있음을 확인했습니다. 이것이 V2 정식 패키지 검수를 대신하지는 않습니다.
 
-## 2. 本次覆盖与实现
+## 2. 이번 커버리지와 구현
 
-- `posthog.ts`：显式业务事件、schema/environment/runtime/entrypoint 标记、SDK 异常隔离、统计开关；关闭 DOM autocapture、性能自动采集和 pageleave，保留归一化的页面路由事件。没有开启录屏。
-- `operations.ts`：统一请求与文件接收观测，不改变原有 API 成功/失败语义。空文件响应作为下载失败。
-- `workflow.ts`：有界的本地任务观察列表与事件去重；最多 50 个项目/下载/导出观察项，保留 7 天，每项最多 2,000 个已发送事件 ID。满额或到期可能失去覆盖，不能视为全量审计日志。
-- `observer.ts`：应用开启且统计开启时，每 15 秒静默检查通过 UI 提交的任务；顺序请求，每次 5 秒超时。已观察到终态的项目不再持续轮询，下一次 UI 重试重新登记。网络错误仅表示本次未观察到，不产生伪造的任务失败。
-- `api.ts`：上传、B 站/YouTube 下载受理、开始/重试/重启步骤、模型连通测试、发布导出，以及切片/合集/发布文件下载全部接入新事件。
-- `lifecycle.ts`：禁用时不再写入首次上报标志；为后续事件注册版本和环境。Mac 的 CPU 架构无法可靠从 UA 判断，显示 unknown。
+- `posthog.ts`: 명시적 비즈니스 이벤트, schema/environment/runtime/entrypoint 표시, SDK 예외 격리, 통계 스위치. DOM autocapture, 성능 자동 수집, pageleave를 끄고 정규화한 페이지 경로 이벤트는 유지합니다. 화면 녹화는 켜지 않았습니다.
+- `operations.ts`: 요청과 파일 수신 관측을 통일하며, 기존 API 성공/실패 의미는 바꾸지 않습니다. 빈 파일 응답은 다운로드 실패로 봅니다.
+- `workflow.ts`: 크기가 제한된 로컬 작업 관찰 목록과 이벤트 중복 제거. 프로젝트/다운로드/내보내기 관찰 항목은 최대 50개, 7일 보관, 항목마다 보낸 이벤트 ID 최대 2,000개. 가득 차거나 만료되면 커버리지가 빠질 수 있으므로 전체 감사 로그로 보면 안 됩니다.
+- `observer.ts`: 앱이 켜져 있고 통계가 켜져 있으면 15초마다 UI로 제출한 작업을 조용히 확인합니다. 요청은 순서대로, 매번 5초 제한. 최종 상태가 관찰된 프로젝트는 더 조회하지 않고, 다음 UI 재시도 때 다시 등록합니다. 네트워크 오류는 이번에 관찰하지 못했다는 뜻일 뿐이며 가짜 작업 실패를 만들지 않습니다.
+- `api.ts`: 업로드, 빌리빌리(B站)/YouTube 다운로드 접수, 시작/재시도/단계 재시작, 모델 연결 테스트, 게시 내보내기, 클립/모음집/게시 파일 다운로드를 모두 새 이벤트에 연결했습니다.
+- `lifecycle.ts`: 비활성화 상태에서는 첫 보고 표시를 더 쓰지 않습니다. 이후 이벤트를 위해 버전과 환경을 등록합니다. Mac의 CPU 아키텍처는 UA로 믿을 만하게 판단할 수 없어 unknown으로 표시합니다.
 
-后台没有新增对外发送通道，因此 UI 关闭后不实时上报。重新打开后可补观察本地仍存在、且在观察期内的任务；纯 CLI/MCP、未通过此 UI 登记的任务不计入本次覆盖。共享服务端上其他入口创建的同项目任务可能进入观察范围，不将该视图称为严格的个人处理归因。
+백그라운드에 외부 전송 채널을 새로 추가하지 않았으므로 UI를 닫으면 실시간 보고하지 않습니다. 다시 열면 로컬에 남아 있고 관찰 기간 안인 작업은 뒤늦게 관찰할 수 있습니다. 순수 CLI/MCP나 이 UI로 등록하지 않은 작업은 이번 커버리지에 들어가지 않습니다. 공유 서버에서 다른 진입점이 만든 같은 프로젝트 작업이 관찰 범위에 들어올 수 있으므로, 이 화면을 엄밀한 개인 처리 귀속이라고 부르지 않습니다.
 
-旧事件保留原触发范围。`processing_failed` 不再携带原始异常文本，保留阶段和状态码。新业务事件不采集原视频 URL、字幕、文件名、用户提示词、密钥或原始异常。现有用户主动提交的反馈是独立流程，不受此事件字段定义替代。
+기존 이벤트는 원래 발생 범위를 유지합니다. `processing_failed`는 원본 예외 텍스트를 더 싣지 않고 단계와 상태 코드만 남깁니다. 새 비즈니스 이벤트는 원본 영상 URL, 자막, 파일 이름, 사용자 프롬프트, 키, 원본 예외를 수집하지 않습니다. 사용자가 직접 보내는 기존 피드백은 별도 흐름이며 이 이벤트 필드 정의로 대체되지 않습니다.
 
-## 3. 新事件口径
+## 3. 새 이벤트 기준
 
-通用属性：`schema_version=2`、`analytics_environment=development|production`、`runtime=desktop|web`、`entrypoint=ui`；生命周期注册 `app_version/os/arch/app_locale`。早期初始化尚未获取版本的事件可能缺失版本，需要在覆盖看板中检查。
+공통 속성: `schema_version=2`, `analytics_environment=development|production`, `runtime=desktop|web`, `entrypoint=ui`. 라이프사이클에서 `app_version/os/arch/app_locale`을 등록합니다. 초기화 초기에 버전을 아직 얻지 못한 이벤트는 버전이 빠질 수 있으니 커버리지 대시보드에서 확인해야 합니다.
 
-| 事件 | 准确定义 | 关键属性 |
+| 이벤트 | 정확한 정의 | 주요 속성 |
 | --- | --- | --- |
-| import_requested / import_accepted / import_request_failed | 请求开始 / API 受理 / API 拒绝或请求失败 | operation_id、source_type、request_duration_ms、error_code |
-| import_finished | 上传字节已被接收，或链接下载任务被观察到终态；不是转写或分析成功 | 上传 stage=upload_received；链接 import_id；project_id、outcome |
-| processing_requested / processing_accepted / processing_request_failed | 用户发起开始、重试或步骤重启的请求 | project_id、operation_id、action、step |
-| processing_task_observed | 首次观察到登记后新创建的 video_processing 类型任务 | project_id、task_id |
-| processing_started | 观察到 running，或有实际 started_at；未观察到启动且无时间戳时不补造 | task_id、occurred_at、time_basis |
-| processing_finished | 后端任务记录为 completed / failed / cancelled | task_id、outcome；真实时间戳存在时才有 duration_ms |
-| publish_export_requested / publish_export_accepted / publish_export_request_failed | 发布导出请求生命周期 | operation_id、project_id、preset、subtitles、title_card |
-| publish_export_finished | 已登记的导出 job 被观察到 completed / failed | export_id、project_id、outcome |
-| media_download_requested / media_download_accepted / media_download_request_failed | 文件请求、非空 Blob 响应、请求/空响应失败 | operation_id、project_id、artifact_type、error_code |
-| media_download_received | 下载请求取得非空 Blob | 同上、size_bytes；发布导出额外 export_id |
-| provider_test_requested / provider_test_accepted / provider_test_request_failed | 模型连通测试的 HTTP 请求结果 | provider、operation_id |
-| provider_test_finished | HTTP 响应内的模型连通测试结果 | provider、outcome=success|failed |
+| import_requested / import_accepted / import_request_failed | 요청 시작 / API 접수 / API 거부 또는 요청 실패 | operation_id, source_type, request_duration_ms, error_code |
+| import_finished | 업로드 바이트를 받았거나 링크 다운로드 작업의 최종 상태가 관찰됨. 받아쓰기나 분석 성공이 아님 | 업로드 stage=upload_received; 링크 import_id; project_id, outcome |
+| processing_requested / processing_accepted / processing_request_failed | 사용자가 시작, 재시도, 단계 재시작을 요청 | project_id, operation_id, action, step |
+| processing_task_observed | 등록 뒤 새로 만들어진 video_processing 유형 작업을 처음 관찰 | project_id, task_id |
+| processing_started | running을 관찰했거나 실제 started_at이 있음. 시작을 관찰하지 못했고 타임스탬프도 없으면 만들어 내지 않음 | task_id, occurred_at, time_basis |
+| processing_finished | 백엔드 작업 기록이 completed / failed / cancelled | task_id, outcome; 실제 타임스탬프가 있을 때만 duration_ms |
+| publish_export_requested / publish_export_accepted / publish_export_request_failed | 게시 내보내기 요청 라이프사이클 | operation_id, project_id, preset, subtitles, title_card |
+| publish_export_finished | 등록된 내보내기 job이 completed / failed로 관찰됨 | export_id, project_id, outcome |
+| media_download_requested / media_download_accepted / media_download_request_failed | 파일 요청, 비어 있지 않은 Blob 응답, 요청/빈 응답 실패 | operation_id, project_id, artifact_type, error_code |
+| media_download_received | 다운로드 요청이 비어 있지 않은 Blob을 받음 | 위와 같음, size_bytes; 게시 내보내기는 export_id 추가 |
+| provider_test_requested / provider_test_accepted / provider_test_request_failed | 모델 연결 테스트의 HTTP 요청 결과 | provider, operation_id |
+| provider_test_finished | HTTP 응답 안의 모델 연결 테스트 결과 | provider, outcome=success|failed |
 
-**三种成功必须分开：** 后端任务完成、文件字节收到、用户认为片段可用。当前 `completed` 不证明生成了有效片段；`media_download_received` 不证明浏览器写盘成功、可解码或用户满意。未添加虚假的 `export_saved`。
+**세 가지 성공은 반드시 나눕니다:** 백엔드 작업 완료, 파일 바이트 수신, 사용자가 클립을 쓸 만하다고 판단. 현재 `completed`는 유효한 클립을 만들었다는 증거가 아니고, `media_download_received`는 브라우저가 디스크에 썼거나 디코딩 가능하거나 사용자가 만족했다는 증거가 아닙니다. 가짜 `export_saved`는 추가하지 않았습니다.
 
-`artifact_type` 为 clip、collection、publish_clip、original。价值代理指标只计前三类，原片下载排除。普通浏览器直接访问文件 URL、播放器自带下载不在 API 埋点覆盖内。
+`artifact_type`은 clip, collection, publish_clip, original입니다. 가치 대리 지표는 앞의 세 종류만 세고 원본 영상 다운로드는 뺍니다. 일반 브라우저로 파일 URL에 직접 접근하거나 플레이어 자체 다운로드는 API 이벤트 커버리지에 들어가지 않습니다.
 
-任务统计单位是后端 task_id，不是项目数，也不是完整业务 run；单项目可有多个任务。只观察登记时间之后创建的 video_processing 任务，不扫描历史完成项目。需要设备与后端时钟基本一致。旧 worker 缺失的 started_at/completed_at 显示未知；重用旧 task_id 的流程需另行增加 attempt 标识，目前不计作可靠的新增尝试。
+작업 통계 단위는 백엔드 task_id이며, 프로젝트 수도 완전한 비즈니스 run도 아닙니다. 프로젝트 하나에 작업이 여러 개 있을 수 있습니다. 등록 시각 이후 만들어진 video_processing 작업만 관찰하고 이전에 끝난 프로젝트는 훑지 않습니다. 기기와 백엔드 시계가 대체로 맞아야 합니다. 기존 worker에 없는 started_at/completed_at은 알 수 없음으로 표시합니다. 기존 task_id를 재사용하는 흐름은 attempt 표시를 따로 추가해야 하며, 지금은 믿을 만한 새 시도로 세지 않습니다.
 
-## 4. 去重、隐私与离线边界
+## 4. 중복 제거, 개인정보, 오프라인 경계
 
-- 任务观察事件以任务 ID + 事件类型去重，并设置稳定 `$insert_id`；看板按 task_id 去重。请求和下载按 operation_id 区分新尝试。
-- 关闭或重新开启统计清空观察列表，使进行中的旧请求失效，不因再开启而回放关闭期间的操作。
-- PostHog SDK 接受入队不等于服务器收到了事件。离线发送依赖 SDK，当前没有新增可确认送达的持久化 outbox；突然退出可能丢事件。需要在正式包收数验收和覆盖看板中检查，不承诺严格一次送达。
-- 发布导出的后端 job 目前存在内存中。应用后端重启后无法恢复的 job 不伪造成功或失败；端到端可靠性下一步需持久化 job/attempt 状态。
-- 本地存储异常不阻塞剪辑。重新安装或清除存储会改变匿名身份、去重状态和首次启动含义。
-- 开发环境事件仍可用于调试，但业务看板必须筛选 production；正式构建的手工测试须使用单独测试项目或明确测试标识，不能仅依赖 production 字段排除。
+- 작업 관찰 이벤트는 작업 ID + 이벤트 유형으로 중복을 없애고 고정 `$insert_id`를 둡니다. 대시보드는 task_id로 중복을 없앱니다. 요청과 다운로드는 operation_id로 새 시도를 구분합니다.
+- 통계를 끄거나 다시 켜면 관찰 목록을 비우고 진행 중인 이전 요청을 무효로 하며, 다시 켰다고 꺼져 있던 동안의 동작을 재생하지 않습니다.
+- PostHog SDK가 큐에 넣었다고 서버가 이벤트를 받은 것은 아닙니다. 오프라인 전송은 SDK에 기대며, 지금은 전송을 확인할 수 있는 영속 outbox를 새로 두지 않았습니다. 갑자기 종료되면 이벤트를 잃을 수 있습니다. 정식 패키지 수신 검수와 커버리지 대시보드에서 확인해야 하며, 정확히 한 번 전송을 약속하지 않습니다.
+- 게시 내보내기의 백엔드 job은 지금 메모리에 있습니다. 앱 백엔드가 재시작한 뒤 복구할 수 없는 job을 성공이나 실패로 꾸며 내지 않습니다. 끝에서 끝까지 신뢰성을 위해 다음 단계에서 job/attempt 상태를 영속화해야 합니다.
+- 로컬 저장소 예외는 편집을 막지 않습니다. 재설치하거나 저장소를 지우면 익명 신원, 중복 제거 상태, 첫 실행의 의미가 바뀝니다.
+- 개발 환경 이벤트는 디버깅에 쓸 수 있지만 비즈니스 대시보드는 반드시 production으로 걸러야 합니다. 정식 빌드의 수동 테스트는 별도 테스트 프로젝트나 명확한 테스트 표시를 써야 하며, production 필드만으로 제외하면 안 됩니다.
 
-## 5. 看板与周复盘
+## 5. 대시보드와 주간 회고
 
-第一张看板将历史基线、事件覆盖、V2 业务信号放在一起，先确保数据可信，再拆更多图表。
+첫 대시보드는 이력 기준선, 이벤트 커버리지, V2 비즈니스 신호를 함께 둡니다. 먼저 데이터를 믿을 수 있게 한 뒤 차트를 더 나눕니다.
 
-已保存分析：[近 7 日版本/环境覆盖](https://us.posthog.com/project/450605/insights/9WsQqENK)、[V2 近 7 日业务信号](https://us.posthog.com/project/450605/insights/MjbdVzZb)。对应查询保存在 `docs/analytics/coverage.sql` 和 `docs/analytics/business_signals.sql`。V2 查询本次成功执行且为 0 行，这是代码未发布阶段的预期状态。
+저장된 분석: [최근 7일 버전/환경 커버리지](https://us.posthog.com/project/450605/insights/9WsQqENK), [V2 최근 7일 비즈니스 신호](https://us.posthog.com/project/450605/insights/MjbdVzZb). 해당 쿼리는 `docs/analytics/coverage.sql`과 `docs/analytics/business_signals.sql`에 저장했습니다. V2 쿼리는 이번에 실행에 성공했고 결과가 0행이며, 코드를 아직 배포하지 않은 단계에서 예상되는 상태입니다.
 
-- **覆盖：** 最近 7 天按事件、schema、环境、版本计数，检查空字段、旧口径和新口径是否混用。
-- **业务信号：** 最近 7 天 V2 production 的请求失败、任务完成/失败/取消、非空文件收到设备数。观察事件使用到达时间，延迟补观察可能跨日；不能等同于真实执行日。
-- **后续留存：** 以首次 `media_download_received` 为起点，另一个自然日再次收到有效类型文件。7 日窗口未满的 cohort 不纳入分母；先看计数与用户反馈。
-- **质量：** 当前尚需人工抽查。下一批加入用户主动的可用/需调整/不可用反馈，不能用模型评分代替。
+- **커버리지:** 최근 7일을 이벤트, schema, 환경, 버전별로 세고, 빈 필드와 기존/새 기준이 섞였는지 확인합니다.
+- **비즈니스 신호:** 최근 7일 V2 production의 요청 실패, 작업 완료/실패/취소, 비어 있지 않은 파일을 받은 기기 수. 관찰 이벤트는 도착 시각을 쓰므로 뒤늦은 관찰이 날짜를 넘을 수 있어 실제 실행일과 같지 않습니다.
+- **이후 유지율:** 첫 `media_download_received`를 시작점으로, 다른 날에 유효한 유형의 파일을 다시 받는 것. 7일 창이 다 차지 않은 cohort는 분모에 넣지 않습니다. 먼저 개수와 사용자 피드백을 봅니다.
+- **품질:** 지금은 아직 사람이 표본 검사해야 합니다. 다음 묶음에서 사용자가 직접 주는 쓸 만함/조정 필요/쓸 수 없음 피드백을 넣으며, 모델 점수로 대신하지 않습니다.
 
-每周 30 分钟只选择一个产品问题：最大阻塞是否来自模型配置、素材下载、后台处理，还是结果使用？观察修复前后同版本口径的设备与任务数，不用 Star 替代。
+매주 30분, 제품 질문 하나만 고릅니다: 가장 큰 막힘이 모델 설정, 소재 다운로드, 백그라운드 처리, 결과 사용 중 어디서 오는가? 수정 전후 같은 버전 기준의 기기 수와 작업 수를 보며, Star로 대신하지 않습니다.
 
-## 6. 验证与发布验收
+## 6. 검증과 배포 검수
 
-本地检查：
+로컬 검사:
 
 ```sh
 cd frontend
-node --test tests/analytics.real-backend.cjs  # 需要后端 Python 环境（AUTOCLIP_TEST_PYTHON）；CI 由 backend/tests/test_frontend_real_backend.py 跑
+node --test tests/analytics.real-backend.cjs  # 백엔드 Python 환경 필요(AUTOCLIP_TEST_PYTHON); CI는 backend/tests/test_frontend_real_backend.py에서 실행
 npm run typecheck
 npm run lint
 npm run build
 ```
 
-测试覆盖重复轮询、重启恢复、历史任务排除、新 task 重试、取消和缺失时间戳、开关与进行中请求、SDK/存储异常、队列容量、空文件、隐私字段，以及真实 API 封装中的五种文件下载调用路径。
+테스트는 중복 조회, 재시작 복구, 이전 작업 제외, 새 task 재시도, 취소와 타임스탬프 누락, 스위치와 진행 중 요청, SDK/저장소 예외, 큐 용량, 빈 파일, 개인정보 필드, 그리고 실제 API 래퍼의 파일 다운로드 호출 경로 다섯 가지를 다룹니다.
 
-本次本地结果：10 项测试、typecheck、lint、build 均通过。构建仍提示已有的大包体与 Tauri 动静态混用警告。上述测试不连接真实 PostHog，也未进行新安装包的真机收数验收。
+이번 로컬 결과: 테스트 10개, typecheck, lint, build 모두 통과. 빌드는 여전히 기존의 큰 번들 크기와 Tauri 동적/정적 혼용 경고를 냅니다. 위 테스트는 실제 PostHog에 연결하지 않으며, 새 설치 패키지의 실기기 수신 검수도 하지 않았습니다.
 
-`.github/workflows/ci.yml` 已加入同一组 analytics contract tests，后续提交会随前端检查执行；本次未推送或触发远端 CI。
+`.github/workflows/ci.yml`에 같은 analytics contract tests를 넣었으므로 이후 커밋은 프런트엔드 검사와 함께 실행합니다. 이번에는 원격 CI를 푸시하거나 실행하지 않았습니다.
 
-正式发布前仍需：
+정식 배포 전에 아직 필요한 것:
 
-1. 与当前线上 1.3 分支及工作区其他未提交工作整合；本地 checkout 落后，不能直接打包替代已发布版本。
-2. Windows/Mac 发布包分别执行模型测试、上传、链接导入、正常处理、模型失败、重试、发布导出和下载。
-3. 在独立测试项目或明确验收标识下，对照本地动作、后端状态与 PostHog 收到事件；重复轮询只产生一个终态，关闭统计不收数。
-4. 确认生产包有上报配置；业务看板再开始观察 7—14 天新口径基线。不能用本次离线单元测试宣称线上已接通。
+1. 현재 운영 중인 1.3 브랜치와 작업 공간의 다른 미커밋 작업과 통합. 로컬 checkout이 뒤처져 있어 바로 패키징해 배포된 버전을 대신할 수 없습니다.
+2. Windows/Mac 배포 패키지에서 각각 모델 테스트, 업로드, 링크 가져오기, 정상 처리, 모델 실패, 재시도, 게시 내보내기, 다운로드를 실행.
+3. 별도 테스트 프로젝트나 명확한 검수 표시 아래에서 로컬 동작, 백엔드 상태, PostHog가 받은 이벤트를 대조. 중복 조회는 최종 상태 하나만 만들고, 통계를 끄면 수집하지 않아야 합니다.
+4. 운영 패키지에 보고 설정이 있는지 확인한 뒤, 비즈니스 대시보드에서 7—14일 동안 새 기준선을 관찰하기 시작합니다. 이번 오프라인 단위 테스트로 운영 연결이 됐다고 말할 수 없습니다.
 
-下一批优先项：持久化统一 run/attempt 与导出 job、可确认发送的 outbox（统一隐私开关）、发布验证标识、可用性反馈，再扩展纯 CLI/MCP 覆盖与官网来源分析。暂不引入新数据仓库。
+다음 묶음 우선순위: 통일된 run/attempt와 내보내기 job 영속화, 전송 확인이 가능한 outbox(통일된 개인정보 스위치), 배포 검증 표시, 쓸 만함 피드백, 그다음 순수 CLI/MCP 커버리지와 공식 사이트 유입 분석 확장. 새 데이터 웨어하우스는 당분간 들이지 않습니다.

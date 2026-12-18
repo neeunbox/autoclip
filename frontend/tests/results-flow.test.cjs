@@ -31,7 +31,7 @@ function tracker() {
 
 test('a clip reason never becomes an event property', () => {
   const props = workflow.safeStudioProperties({ evidence: '完整讲完一个例子', title: '私人标题', share_target: 'copy_and_save', artifact_type: 'cover_3x4', ttfc_ms: 1200 })
-  assert.equal(JSON.stringify(props).includes('完整'), false)
+  assert.equal(JSON.stringify(props).includes('전체'), false)
   assert.equal(JSON.stringify(props).includes('私人'), false)
   assert.equal(props.share_target, 'copy_and_save')
   assert.equal(props.artifact_type, 'cover_3x4')
@@ -41,7 +41,7 @@ test('a clip reason never becomes an event property', () => {
 test('the combined caption adds a credit line without replacing the post', () => {
   const text = pack.captionWithCredit('标题\n\n简介', 'xiaohongshu')
   assert.match(text, /^标题/)
-  assert.match(text, /用 AutoClip 剪的/)
+  assert.match(text, /AutoClip으로 편집/)
   assert.match(pack.captionWithCredit('Title', 'tiktok'), /Made with AutoClip/)
   assert.equal(pack.coverArtifact('xiaohongshu'), 'cover_3x4')
   assert.equal(pack.coverArtifact('douyin'), null)
@@ -122,7 +122,7 @@ test('result cards stay unified without inline descriptions while publish flags 
   const draftCard = fs.readFileSync(path.join(__dirname, '../src/features/studio/DraftResultCard.tsx'), 'utf8')
   assert.match(kit, /useFlag\('publish_pack_v2'\) === 'combined'/)
   assert.match(kit, /copyText\(postCaption\(post\)\)/)
-  assert.match(kit, /t\('复制文案并保存视频和封面'\)/)
+  assert.match(kit, /t\('문구를 복사하고 영상과 커버 저장'\)/)
   const preview = fs.readFileSync(path.join(__dirname, '../src/features/studio/StudioPublishPreview.tsx'), 'utf8')
   assert.match(preview, /share_target: 'copy_and_save'/)
   assert.match(preview, /flagAssigned\('publish_pack_v2'\)/)

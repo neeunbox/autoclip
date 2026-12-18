@@ -73,14 +73,14 @@ def test_cache_replay_keeps_the_reimport_hint_even_for_a_weak_local_model():
         "parsed": 0, "weak_local_timeline": True,
     })
     text = failure.user_message()
-    assert "本次回放了项目中的模型缓存" in text
+    assert "프로젝트의 모델 캐시를 재생" in text
     assert WEAK_LOCAL_TIMELINE_REASON not in text
 
 
 def test_cloud_empty_intervals_keep_the_generic_hint():
     failure = timeline_failure_from_report(82, {"chunks": _chunks(), "parsed": 0, "output": 0})
-    assert empty_interval_hint({}, _chunks()).startswith("请换用能稳定返回结构化时间线的模型")
-    assert "本地模型需支持当前字幕长度" in failure.user_message()
+    assert empty_interval_hint({}, _chunks()).startswith("구조화된 타임라인을 안정적으로 반환하는 모델")
+    assert "로컬 모델은 현재 자막 길이를 지원해야 합니다" in failure.user_message()
     assert WEAK_LOCAL_TIMELINE_REASON not in failure.user_message()
 
 

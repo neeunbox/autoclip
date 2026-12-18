@@ -1,8 +1,8 @@
-# 把应用内反馈从 PostHog 写进 GitHub。
-# 故障 → Issue（bug, needs-triage, from-app）
-# 想法 → Discussions / Ideas
-# 其他 → Discussions / Q&A
-# 不在 pull request 上跑，避免预览把测试句子写进仓库。
+# 앱 내 피드백을 PostHog에서 GitHub로 옮겨 씁니다.
+# 장애 → Issue(bug, needs-triage, from-app)
+# 아이디어 → Discussions / Ideas
+# 기타 → Discussions / Q&A
+# pull request에서는 실행하지 않습니다. 미리보기가 테스트 문장을 저장소에 쓰는 일을 막기 위해서입니다.
 name: Ingest app feedback
 
 on:
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 只打印将要创建的帖子
+        description: 생성될 게시글만 출력
         type: boolean
         default: false
 
@@ -41,7 +41,7 @@ jobs:
           POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
         run: |
           if [ -z "$POSTHOG_PERSONAL_API_KEY" ]; then
-            echo "缺少 secret POSTHOG_PERSONAL_API_KEY。应用内反馈到不了 GitHub。"
+            echo "secret POSTHOG_PERSONAL_API_KEY가 없습니다. 앱 내 피드백이 GitHub로 전달되지 않습니다."
             exit 1
           fi
 

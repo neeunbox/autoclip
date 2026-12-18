@@ -1,21 +1,21 @@
-title: "我用 AutoClip 做："
+title: "저는 AutoClip으로 이런 것을 만듭니다:"
 body:
   - type: markdown
     attributes:
       value: |
-        写你的内容类型和实际流程。成片展示可以发到 Show and tell，功能缺口请另外发到 Ideas。
+        콘텐츠 유형과 실제 작업 흐름을 적어 주세요. 완성본 공유는 Show and tell에, 기능 부족은 별도로 Ideas에 올려 주세요.
   - type: textarea
     id: scenario
     attributes:
-      label: 你在做什么
-      description: 内容类型、一条多长、你最后要发到哪里。
-      placeholder: "游戏实况 / 播客 / 课程 / 短剧……一条大概 40 分钟，最后发到 B 站和抖音。"
+      label: 무엇을 만들고 있나요
+      description: 콘텐츠 유형, 한 편의 길이, 최종 게시 위치.
+      placeholder: "게임 실황 / 팟캐스트 / 강의 / 숏드라마… 한 편에 약 40분, 최종적으로 B 站와 抖音에 게시합니다."
     validations:
       required: true
   - type: textarea
     id: gap
     attributes:
-      label: 现在哪一步还是手工的
-      placeholder: "高光我自己看时间轴标，字幕样式每次重做。"
+      label: 지금 어느 단계가 아직 수작업인가요
+      placeholder: "하이라이트는 제가 타임라인을 보며 직접 표시하고, 자막 스타일은 매번 새로 만듭니다."
     validations:
       required: false

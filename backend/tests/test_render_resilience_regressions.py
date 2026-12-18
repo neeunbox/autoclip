@@ -130,7 +130,7 @@ def test_template_filters_truncates_overlong_hook_instead_of_aborting_render(tmp
     assert written[-1].read_text(encoding="utf-8").endswith("…")
 
     # Direct title_layout contract remains strict for validation tests.
-    with pytest.raises(ValueError, match="太长"):
+    with pytest.raises(ValueError, match="너무 깁니다"):
         titles.title_layout("非常长的文字" * 100, "card", 1080, 1920)
 
 
@@ -187,7 +187,7 @@ def test_classic_scene_render_degrades_to_clean_video_when_subtitle_filter_fails
     assert "subtitles=" in " ".join(seen_cmds[0])
     assert "subtitles=" not in " ".join(seen_cmds[1])
     assert "drawtext=" not in " ".join(seen_cmds[1])
-    assert any("降级" in w for w in result["warnings"])
+    assert any("전환했습니다" in w for w in result["warnings"])
 
 
 def test_store_replace_state_survives_four_transient_windows_locks_with_wider_window(monkeypatch, tmp_path):

@@ -1,110 +1,110 @@
-# AI 模型配置
+# AI 모델 설정
 
-设置 → AI 模型默认只需选择预置供应商、填写 API Key。供应商列表区分赞助伙伴、官方服务、自定义兼容接口和本地服务；赞助伙伴展示合作说明。
+설정 → AI 모델에서는 기본적으로 미리 준비된 공급자를 고르고 API Key만 입력하면 됩니다. 공급자 목록은 후원 파트너, 공식 서비스, 사용자 지정 호환 인터페이스, 로컬 서비스로 나뉘며, 후원 파트너에는 협력 안내가 표시됩니다.
 
-- 高光分析：获取可用模型后自动预选，也可手动更换。
-- 画面理解：默认复用高光分析模型；高级设置中可指定另一个连接和模型。
-- 封面生成：默认复用供应商和密钥，预选已适配的生图模型；没有适合的型号时使用视频截帧。高级设置中可以配置其他供应商。
-- 字幕转写：可选择 Whisper 或 SenseVoiceSmall 本地转写，也可单独绑定云端服务。一次“准备模型”操作完成必要组件安装及模型下载；安装下载即时执行，选择随设置保存。新导入任务使用所选型号，本地服务不自动回退到云端。
+- 하이라이트 분석: 사용 가능한 모델을 가져온 뒤 자동으로 미리 선택하며, 직접 바꿀 수도 있습니다.
+- 화면 이해: 기본적으로 하이라이트 분석 모델을 그대로 씁니다. 고급 설정에서 다른 연결과 모델을 지정할 수 있습니다.
+- 표지 생성: 기본적으로 공급자와 키를 그대로 쓰고, 적합한 이미지 생성 모델을 미리 선택합니다. 맞는 모델이 없으면 영상 프레임 캡처를 씁니다. 고급 설정에서 다른 공급자를 설정할 수 있습니다.
+- 자막 전사: Whisper 또는 SenseVoiceSmall 로컬 전사를 고르거나, 클라우드 서비스를 따로 연결할 수 있습니다. "모델 준비" 한 번으로 필요한 구성 요소 설치와 모델 다운로드를 마칩니다. 설치·다운로드는 바로 실행되고, 선택은 설정과 함께 저장됩니다. 새로 가져오는 작업은 선택한 모델을 쓰며, 로컬 서비스는 클라우드로 자동 전환되지 않습니다.
 
-从剪贴板或 `autoclip://` 填入密钥时先确认，再写入对应服务商。规则、New API「聊天应用」一行配置，以及 macOS / Windows 的协议注册差别见 [密钥引导](KEY_GUIDE.md)。
+클립보드나 `autoclip://`로 키를 채울 때는 먼저 확인한 뒤 해당 공급자에 기록합니다. 규칙, New API「채팅 앱」(「聊天应用」) 한 줄 설정, macOS / Windows의 프로토콜 등록 차이는 [키 안내](KEY_GUIDE.md)를 보세요.
 
-普通配置不需要命名或创建连接，也不使用配置弹窗。内部通过连接引用共享地址和密钥，并保留各供应商已填写的配置。按用途提供封面供应商切换与可选的补充画面模型；预置服务不显示接口地址，地址仅在自定义或本地服务中出现。只有未知的自定义模型显示能力选择。分析方式自动判断，原有显式偏好保留，重新选择分析模型后恢复自动方式。改变服务地址时必须重新填写已保存的密钥，避免把旧密钥自动发送给新地址。空输入保留已保存密钥。
+일반 설정에서는 연결에 이름을 붙이거나 연결을 만들 필요가 없고, 설정 팝업도 쓰지 않습니다. 내부적으로 연결 참조를 통해 주소와 키를 공유하며, 공급자별로 입력해 둔 설정을 유지합니다. 용도별로 표지 공급자 전환과 선택 사항인 보조 화면 모델을 제공합니다. 미리 준비된 서비스는 인터페이스 주소를 표시하지 않으며, 주소는 사용자 지정 또는 로컬 서비스에서만 나타납니다. 알 수 없는 사용자 지정 모델에만 기능 선택이 표시됩니다. 분석 방식은 자동으로 판단하고, 기존에 명시한 선호는 유지하며, 분석 모델을 다시 고르면 자동 방식으로 돌아갑니다. 서비스 주소를 바꾸면 저장된 키를 다시 입력해야 하며, 이는 예전 키가 새 주소로 자동 전송되는 것을 막기 위함입니다. 빈 입력은 저장된 키를 유지합니다.
 
-自动预选只从本次返回的模型列表中选择。刷新不会替换用户已选型号，也不会将用户选择的视频截帧重新切换成生图；需要时由用户主动更换模型。
+자동 미리 선택은 이번에 돌려받은 모델 목록 안에서만 고릅니다. 새로고침은 사용자가 고른 모델을 바꾸지 않으며, 사용자가 고른 영상 프레임 캡처를 이미지 생성으로 다시 바꾸지도 않습니다. 필요하면 사용자가 직접 모델을 바꿉니다.
 
-## 持久化与兼容
+## 저장과 호환
 
-新配置保存在数据目录的 `ai-model-settings.json`，包括 connections、analysis、vision、cover、分析偏好和切片参数。连接有 `base_url_source`，用途绑定有 `model_source`（`preset` 或 `user`）。旧文件已填的模型记为 `user`；迁不了的用途保留密钥并回到该预置的推荐默认，设置页提示一次。预设表更新只影响新连接，已保存的地址和模型不改写。保存前整体校验，通过临时文件和原子替换一次写入，密钥不返回到前端。API 进程和 worker 在下次调用时读取新配置。
+새 설정은 데이터 폴더의 `ai-model-settings.json`에 저장되며, connections, analysis, vision, cover, 분석 선호와 클립 매개변수를 포함합니다. 연결에는 `base_url_source`가, 용도 연결에는 `model_source`(`preset` 또는 `user`)가 있습니다. 예전 파일에 입력된 모델은 `user`로 기록합니다. 옮길 수 없는 용도는 키를 유지하고 해당 프리셋의 추천 기본값으로 돌아가며, 설정 화면에서 한 번 알려 줍니다. 프리셋 표가 바뀌어도 새 연결에만 영향을 주고, 저장된 주소와 모델은 다시 쓰지 않습니다. 저장 전에 전체를 검증하고, 임시 파일과 원자적 교체로 한 번에 기록하며, 키는 프런트엔드로 돌려주지 않습니다. API 프로세스와 worker는 다음 호출 때 새 설정을 읽습니다.
 
-第一次打开页面时，读取原 settings.json、vision-settings.json、cover.json 及其环境变量生成草稿；只有保存时才启用新格式。原文件保留。新格式存在后具有优先级；旧文件及环境变量的更改不覆盖已保存的新配置。独立视觉接口、独立封面接口和显式 OCR 型号均保留。
+페이지를 처음 열 때 예전 settings.json, vision-settings.json, cover.json과 환경 변수를 읽어 초안을 만들고, 저장할 때만 새 형식을 사용합니다. 원래 파일은 남겨 둡니다. 새 형식이 생기면 그쪽이 우선하며, 예전 파일과 환경 변수의 변경은 저장된 새 설정을 덮어쓰지 않습니다. 별도 비전 인터페이스, 별도 표지 인터페이스, 명시한 OCR 모델은 모두 유지합니다.
 
-## 动态模型目录
+## 동적 모델 목록
 
-未填写 Key 时也展示模型预览，并明确标为公开目录。无限星河实时读取公开模型广场 `https://infistar.cc/api/pricing`，按 `supported_endpoint_types` 区分分析、图片生成和图片编辑；其他预置供应商展示参考目录及能力目录。预览不会自动写入模型推荐，填 Key 后才按账号列表自动预选。
+Key를 입력하지 않아도 모델 미리보기를 보여 주며, 공개 목록이라고 분명히 표시합니다. 무한성하(无限星河)는 공개 모델 광장 `https://infistar.cc/api/pricing`을 실시간으로 읽어 `supported_endpoint_types`에 따라 분석, 이미지 생성, 이미지 편집을 구분합니다. 다른 프리셋 공급자는 참고 목록과 기능 목록을 보여 줍니다. 미리보기는 모델 추천에 자동으로 기록되지 않으며, Key를 입력한 뒤에야 계정 목록에 따라 자동으로 미리 선택합니다.
 
-无限星河的账号 `/v1/models` 列表与公开目录按精确 ID 关联，补充接口类型与图像理解标签，不将公开但账号不可用的型号混入账号列表。公开目录缓存 1 小时，手动刷新可更新；网络失败保留缓存，首次离线使用随版本提供的精简快照并显示提示。快照只包含公开型号、接口类型和能力，不包含密钥或账号数据。
+무한성하의 계정 `/v1/models` 목록과 공개 목록은 정확한 ID로 연결해 인터페이스 종류와 이미지 이해 태그를 보충하며, 공개되어 있지만 계정에서 쓸 수 없는 모델은 계정 목록에 섞지 않습니다. 공개 목록은 1시간 캐시하고 수동 새로고침으로 갱신할 수 있습니다. 네트워크가 실패하면 캐시를 유지하고, 처음부터 오프라인이면 버전과 함께 제공되는 축약 스냅샷을 쓰며 안내를 표시합니다. 스냅샷에는 공개 모델, 인터페이스 종류, 기능만 들어 있고 키나 계정 데이터는 들어 있지 않습니다.
 
-`POST /settings/ai-models/discover` 接受连接草稿，返回模型 ID、用途和能力。供应商列表成功时以其结果为准，不混入未经该服务列出的预置型号；刷新失败保留上次列表，第一次失败才展示内置参考目录。无论目录是否收录，均可手动输入模型 ID。
+`POST /settings/ai-models/discover`는 연결 초안을 받아 모델 ID, 용도, 기능을 돌려줍니다. 공급자 목록 조회에 성공하면 그 결과를 기준으로 삼고, 그 서비스가 나열하지 않은 프리셋 모델을 섞지 않습니다. 새로고침이 실패하면 지난 목록을 유지하며, 첫 조회가 실패했을 때만 내장 참고 목록을 보여 줍니다. 목록에 있든 없든 모델 ID는 직접 입력할 수 있습니다.
 
-能力信息依次采用：用户显式设置、当前服务的模态元数据、经过核实的精确型号修正、models.dev 的精确供应商/型号资料。未知模型不会标记为“仅文字”；可手动声明能力或做图片理解测试。网关任意别名不会按字符串猜测原模型。
+기능 정보는 사용자가 명시한 설정, 현재 서비스의 모달리티 메타데이터, 검증된 정확한 모델 보정, models.dev의 정확한 공급자/모델 자료 순서로 적용합니다. 알 수 없는 모델은 "텍스트 전용"으로 표시하지 않으며, 기능을 직접 선언하거나 이미지 이해 테스트를 할 수 있습니다. 게이트웨이의 임의 별칭은 문자열로 원래 모델을 추측하지 않습니다.
 
-- 模型列表缓存 5 分钟，支持手动刷新，按供应商、地址和密钥的完整哈希隔离。
-- models.dev 公共能力目录缓存 24 小时，失败保留旧版本；只拉取公开资料，不发送用户密钥或配置。
-- Ollama 通过 `/api/show` 读取本地模型的 vision 能力。
-- 已选模型不会被新版本、新型号或失败的刷新自动替换。
-- 客户端与后端视觉路由共用模型能力资料。仅文字或能力未知的自动模式使用字幕分析。
+- 모델 목록은 5분 캐시하고 수동 새로고침을 지원하며, 공급자·주소·키의 전체 해시로 구분합니다.
+- models.dev 공개 기능 목록은 24시간 캐시하고, 실패하면 예전 버전을 유지합니다. 공개 자료만 가져오며 사용자 키나 설정은 보내지 않습니다.
+- Ollama는 `/api/show`로 로컬 모델의 vision 기능을 읽습니다.
+- 이미 고른 모델은 새 버전, 새 모델, 실패한 새로고침으로 자동 교체되지 않습니다.
+- 클라이언트와 백엔드의 비전 라우팅은 같은 모델 기능 자료를 씁니다. 텍스트 전용이거나 기능을 알 수 없는 자동 모드는 자막 분석을 씁니다.
 
-公开数据源：https://models.dev/api.json 。Qwen3.8 Max/Flash 的多模态修正依据：https://www.alibabacloud.com/help/en/model-studio/text-generation （2026-09-29 核实）。
+공개 데이터 출처: https://models.dev/api.json . Qwen3.8 Max/Flash 멀티모달 보정 근거: https://www.alibabacloud.com/help/en/model-studio/text-generation (2026-09-29 확인).
 
-## 调用协议边界
+## 호출 프로토콜 범위
 
-模型连接使用 OpenAI Chat Completions 兼容接口；Gemini 官方列表使用原生 Models API。生图按供应商适配 OpenAI Images、Seedream、千问同步/万相异步接口、Gemini 原生图片输出、Grok Images 和智谱 Images。预置供应商自动选择生图协议；兼容服务可填写自己的地址。
+모델 연결은 OpenAI Chat Completions 호환 인터페이스를 쓰고, Gemini 공식 목록은 네이티브 Models API를 씁니다. 이미지 생성은 공급자에 맞춰 OpenAI Images, Seedream, 통의천문(千问) 동기/만상(万相) 비동기 인터페이스, Gemini 네이티브 이미지 출력, Grok Images, 즈푸(智谱) Images를 지원합니다. 프리셋 공급자는 이미지 생성 프로토콜을 자동으로 고르고, 호환 서비스는 자체 주소를 입력할 수 있습니다.
 
-官方生图参考目录位于 `backend/core/image_model_catalog.py`，保留核对日期和各官方文档链接，与 models.dev 的动态能力元数据及账号实时列表共同使用。Seed 官方 ID 与聚合站别名分别管理；已下线型号不作为无 Key 预览推荐。仅编辑模型不列入文生图列表。模型目录不等同于账号权限，也不代表已经做过真实付费生成验证。
+공식 이미지 생성 참고 목록은 `backend/core/image_model_catalog.py`에 있으며, 확인 날짜와 각 공식 문서 링크를 남겨 두고 models.dev의 동적 기능 메타데이터 및 계정 실시간 목록과 함께 씁니다. Seed 공식 ID와 중개 사이트 별칭은 따로 관리합니다. 서비스가 종료된 모델은 Key 없는 미리보기 추천에 넣지 않습니다. 편집 전용 모델은 텍스트→이미지 목록에 넣지 않습니다. 모델 목록은 계정 권한과 같지 않으며, 실제 유료 생성 검증을 했다는 뜻도 아닙니다.
 
-发现一个型号不保证账号有调用权限，也不代表 AutoClip 已适配该模型的所有专有协议。自定义模型可手动选择，但服务必须兼容选定协议。图片测试会产生少量调用，列表刷新不执行生成式测试。此改动不增加云端语音转写协议。
+모델을 찾았다고 해서 계정에 호출 권한이 있다는 보장은 없으며, AutoClip이 그 모델의 모든 전용 프로토콜에 맞춰져 있다는 뜻도 아닙니다. 사용자 지정 모델은 직접 고를 수 있지만, 서비스가 선택한 프로토콜과 호환되어야 합니다. 이미지 테스트는 약간의 호출을 발생시키며, 목록 새로고침은 생성 테스트를 하지 않습니다. 이번 변경으로 클라우드 음성 전사 프로토콜이 늘어나지는 않습니다.
 
-## 默认模型与 ASR（设置 → 服务商与模型）
+## 기본 모델과 ASR(설정 → 공급자와 모델)
 
-设置页导航叫「服务商与模型」。默认模型按用途分四格（`frontend/src/features/settings/defaultModelSlots.ts`）：精彩片段分析、画面理解、语音转字幕、封面生成。没有「画面识别」开关。
+설정 화면 메뉴 이름은「공급자와 모델」(「服务商与模型」)입니다. 기본 모델은 용도별 네 칸입니다(`frontend/src/features/settings/defaultModelSlots.ts`): 하이라이트 분석, 화면 이해, 음성→자막, 표지 생성. 「화면 인식」 스위치는 없습니다.
 
-画面理解可以跟随分析模型，也可以单独指定。模型只能处理文字、不能看图时，设置可以保存，开始生成前会拦住，并提示到「设置 → 服务商与模型」换一个能看图的模型。语音转字幕使用本地 Whisper / SenseVoice，或单独绑定的云端转写。本地 Whisper 不上传音频；云端转写只在缺少字幕时上传提取的音频。协议验证使用 HTTP mock。
+화면 이해는 분석 모델을 따라가거나 따로 지정할 수 있습니다. 모델이 텍스트만 처리하고 이미지를 볼 수 없으면 설정은 저장되지만, 생성 시작 전에 막고「설정 → 공급자와 모델」에서 이미지를 볼 수 있는 모델로 바꾸라고 안내합니다. 음성→자막은 로컬 Whisper / SenseVoice 또는 따로 연결한 클라우드 전사를 씁니다. 로컬 Whisper는 오디오를 업로드하지 않으며, 클라우드 전사는 자막이 없을 때만 추출한 오디오를 업로드합니다. 프로토콜 검증은 HTTP mock을 씁니다.
 
-`analysis_mode` 仍写在配置里，给已经保存的项目用。设置页不再把它做成开关；走不走画面由画面理解这一格决定。高级里仍有最低评分阈值。
+`analysis_mode`는 이미 저장된 프로젝트를 위해 여전히 설정에 기록됩니다. 설정 화면에서는 더 이상 스위치로 보여 주지 않으며, 화면을 쓸지는 화면 이해 칸이 정합니다. 고급에는 여전히 최저 점수 기준이 있습니다.
 
-### 核查来源与接入边界
+### 확인 출처와 연동 범위
 
-| 提供商 | 核查到的 ASR | 本次可生成带时间戳字幕 |
+| 공급자 | 확인한 ASR | 이번에 타임스탬프 자막 생성 가능 |
 | --- | --- | --- |
-| 本地 | Whisper tiny/base/small/medium/large-v3 | 是，沿用本地运行时 |
-| 本地 FunASR | SenseVoiceSmall | 是，消费 CTC 词级时间戳；按需安装，独立进程运行 |
-| OpenAI | whisper-1、gpt-4o-transcribe-diarize、gpt-4o-transcribe、gpt-4o-mini-transcribe | 前两项；普通 transcribe 的纯文字输出不能替代字幕时间轴 |
-| 阿里云百炼 | Qwen-Audio-3.1/3.0-ASR-Flash、Fun-ASR-Flash、Qwen-ASR-Filetrans、Fun-ASR、Paraformer | 同步 Flash 系列；SSE 收集所有已完成句子，毫秒转秒。Filetrans 需公网音频地址，暂不代建对象存储 |
-| 无限星河 | 公开目录当前列出 qwen-audio-3.0-asr-flash-streaming / filetrans | 目录可预览，但其具体上传/时间戳协议尚未确认，标为未接入，不能选为可用默认值 |
-| 智谱 | GLM-ASR-2512 | 目录可预览，字幕时间戳适配尚未完成 |
-| 火山引擎 | 豆包录音识别（大模型） | 独立语音产品的 App/Token/资源 ID，与方舟 Seed API Key 不同，暂未接入 |
-| 自定义兼容服务 | 用户输入模型 ID | `/audio/transcriptions` + `verbose_json.segments`，缺少时间戳直接报错，不猜时间轴 |
+| 로컬 | Whisper tiny/base/small/medium/large-v3 | 예, 기존 로컬 런타임 사용 |
+| 로컬 FunASR | SenseVoiceSmall | 예, CTC 단어 단위 타임스탬프 사용. 필요할 때 설치하고 별도 프로세스로 실행 |
+| OpenAI | whisper-1, gpt-4o-transcribe-diarize, gpt-4o-transcribe, gpt-4o-mini-transcribe | 앞의 두 개. 일반 transcribe의 텍스트 전용 출력은 자막 타임라인을 대신할 수 없음 |
+| 알리바바 클라우드 바이롄(百炼) | Qwen-Audio-3.1/3.0-ASR-Flash, Fun-ASR-Flash, Qwen-ASR-Filetrans, Fun-ASR, Paraformer | 동기 Flash 계열. SSE로 완료된 문장을 모두 모으고 밀리초를 초로 변환. Filetrans는 공개 오디오 주소가 필요하며, 아직 객체 저장소를 대신 만들어 주지 않음 |
+| 무한성하(无限星河) | 공개 목록에 현재 qwen-audio-3.0-asr-flash-streaming / filetrans가 있음 | 목록 미리보기는 가능하지만 구체적인 업로드/타임스탬프 프로토콜이 확인되지 않아 미연동으로 표시, 사용 가능한 기본값으로 고를 수 없음 |
+| 즈푸(智谱) | GLM-ASR-2512 | 목록 미리보기 가능, 자막 타임스탬프 연동은 아직 미완료 |
+| 화산엔진(火山引擎) | 더우바오(豆包) 녹음 인식(대형 모델) | 별도 음성 제품의 App/Token/리소스 ID를 쓰며 팡저우(方舟) Seed API Key와 달라 아직 미연동 |
+| 사용자 지정 호환 서비스 | 사용자가 입력한 모델 ID | `/audio/transcriptions` + `verbose_json.segments`, 타임스탬프가 없으면 바로 오류를 내고 타임라인을 추측하지 않음 |
 
-来源：
-- [OpenAI 文件转写](https://developers.openai.com/api/docs/guides/speech-to-text)：Whisper verbose_json 与 diarized_json 的时间戳格式不同。
-- [阿里云 ASR 模型总览](https://help.aliyun.com/zh/model-studio/asr-model)
-- [阿里云同步 Flash HTTP 接口](https://www.alibabacloud.com/help/zh/model-studio/fun-asr-flash-recorded-speech-recognition-http-api)：原 DashScope 域名仍可使用；Base64 音频与 SSE 句级时间戳。
-- [无限星河公开模型目录](https://infistar.cc/api/pricing)、[公开 API 入口](https://doc.infistar.cc/api-overview)
-- [智谱 GLM-ASR](https://docs.bigmodel.cn/cn/guide/models/sound-and-video/glm-asr-2512)
-- [火山引擎录音文件识别](https://docs.volcengine.com/docs/DoubaoVoice/AudioFileRecognitionStandardEdition?lang=zh)
+출처:
+- [OpenAI 파일 전사](https://developers.openai.com/api/docs/guides/speech-to-text): Whisper verbose_json과 diarized_json의 타임스탬프 형식이 다릅니다.
+- [알리바바 클라우드 ASR 모델 개요](https://help.aliyun.com/zh/model-studio/asr-model)
+- [알리바바 클라우드 동기 Flash HTTP 인터페이스](https://www.alibabacloud.com/help/zh/model-studio/fun-asr-flash-recorded-speech-recognition-http-api): 기존 DashScope 도메인도 쓸 수 있습니다. Base64 오디오와 SSE 문장 단위 타임스탬프.
+- [무한성하 공개 모델 목록](https://infistar.cc/api/pricing), [공개 API 입구](https://doc.infistar.cc/api-overview)
+- [즈푸 GLM-ASR](https://docs.bigmodel.cn/cn/guide/models/sound-and-video/glm-asr-2512)
+- [화산엔진 녹음 파일 인식](https://docs.volcengine.com/docs/DoubaoVoice/AudioFileRecognitionStandardEdition?lang=zh)
 
-实现使用 `asr_model_catalog.py` 定义明确适配的协议；模型发现附加 `asr/asr_supported/asr_note`，账号列表不会被公开目录扩大。未知 ASR 只出现在预览中，不能自动选用。新增厂商须补充请求协议和真实时间戳映射，不能仅填一个模型名。
+구현은 `asr_model_catalog.py`에서 명확히 맞춰 둔 프로토콜을 정의합니다. 모델 탐색은 `asr/asr_supported/asr_note`를 덧붙이며, 계정 목록이 공개 목록 때문에 늘어나지 않습니다. 알 수 없는 ASR은 미리보기에만 나오고 자동으로 선택되지 않습니다. 새 업체를 추가하려면 요청 프로토콜과 실제 타임스탬프 매핑을 보충해야 하며, 모델 이름만 넣어서는 안 됩니다.
 
-云端任务以 16 kHz 单声道 PCM 每 180 秒分块（原始 5.76 MB，Base64 后低于 10 MB），用准确样本偏移合并时间轴。固定分块边界可能截断词语，是当前分段方式的限制。只有全任务成功才发布 SRT；请求失败不偷偷切换供应商或本地模型，不把凭证或服务端原始错误体写入日志。
+클라우드 작업은 16 kHz 모노 PCM을 180초마다 나눠(원본 5.76 MB, Base64 후 10 MB 미만) 정확한 샘플 오프셋으로 타임라인을 합칩니다. 고정된 분할 경계가 단어를 자를 수 있다는 점은 현재 분할 방식의 한계입니다. 작업 전체가 성공해야만 SRT를 내보냅니다. 요청이 실패해도 몰래 공급자나 로컬 모델로 바꾸지 않으며, 자격 증명이나 서버 원본 오류 본문을 로그에 쓰지 않습니다.
 
-新手流程：没有任何可用连接时，首页弹出一次性的「连接 AI 服务」对话框（`FirstRunSetup.tsx`，本会话内「稍后再说」后不再弹），也可点「更多选项」进入「设置 → 服务商与模型」。首次空白配置默认封面为「AI 生成」且「参考视频画面」开；画面理解跟随分析模型。供应商分组把赞助伙伴放在「推荐」并保留合作说明；已有配置不强制改动。未连接 AI 服务时导入视频会被拦下并提示先连接。封面模型缺失时回落到视频截帧。模型使用单选，搜索无匹配时允许显式选择自定义型号。纯文字模型不会在连接测试里发送图片。
+처음 사용 흐름: 사용 가능한 연결이 하나도 없으면 첫 화면에서 한 번만「AI 서비스 연결」(「连接 AI 服务」) 대화 상자를 띄웁니다(`FirstRunSetup.tsx`, 이번 세션에서「나중에」(「稍后再说」)를 누르면 다시 띄우지 않음).「더 많은 옵션」(「更多选项」)을 눌러「설정 → 공급자와 모델」로 갈 수도 있습니다. 처음 빈 설정에서는 표지 기본값이「AI 생성」(「AI 生成」)이고「영상 화면 참고」(「参考视频画面」)가 켜져 있으며, 화면 이해는 분석 모델을 따라갑니다. 공급자 그룹은 후원 파트너를「추천」(「推荐」)에 두고 협력 안내를 유지합니다. 기존 설정은 강제로 바꾸지 않습니다. AI 서비스를 연결하지 않고 영상을 가져오면 막고 먼저 연결하라고 안내합니다. 표지 모델이 없으면 영상 프레임 캡처로 대체합니다. 모델은 하나만 고르며, 검색 결과가 없으면 사용자 지정 모델을 명시적으로 고를 수 있습니다. 텍스트 전용 모델에는 연결 테스트에서 이미지를 보내지 않습니다.
 
-## 本地 Whisper 模型下载源
+## 로컬 Whisper 모델 다운로드 출처
 
-Whisper 模型（Systran/faster-whisper-*）由 `whisper_model_manager.py` 下载到数据目录 `whisper-models/hub`，转写只加载已下载的本地快照，不再让 faster-whisper 按模型名自行联网。
+Whisper 모델(Systran/faster-whisper-*)은 `whisper_model_manager.py`가 데이터 폴더 `whisper-models/hub`에 내려받습니다. 전사는 내려받은 로컬 스냅샷만 불러오며, faster-whisper가 모델 이름으로 직접 인터넷에 접속하게 하지 않습니다.
 
-- 下载源由环境变量 `AUTOCLIP_WHISPER_MODEL_SOURCE` 决定，暂无界面选项：
-  - `auto`（默认）：先连 `https://huggingface.co`；失败（超时、连不上、xet 401 等）后**自动改用第三方镜像 `https://hf-mirror.com`**。hf-mirror 不是 HuggingFace 官方服务，只用于下载公开的模型文件，不发送音频、API Key 或其它用户数据。
-  - `huggingface`：只用官方源，失败不回退。
-  - `hf-mirror`：只用镜像。
-- 用户已设置 `HF_ENDPOINT` 时按该地址下载，不再自动切换。
-- 非官方地址都会关闭 hf_xet（`HF_HUB_DISABLE_XET=1`，并同步 `huggingface_hub.constants`）：xet 传输直连 `cas-server.xethub.hf.co`，不经过 `HF_ENDPOINT`。
-- 实际使用的源会出现在 `GET /api/v1/whisper-models` 和 `/whisper-models/{name}/status` 的 `source` 字段（`huggingface` / `hf-mirror` / `custom`）；两个源都失败时，`errorMessage` 会写明两边的错误。
-- `POST /api/v1/whisper-models/download` 只负责开始下载：已在本地返回 200 `installed`，开始或正在下载返回 202 `downloading`，结果以状态接口为准。导入前的就绪检查会检查所选模型是否已下载（`whisper_model_missing` / `whisper_model_downloading` / `whisper_model_failed`）。
+- 다운로드 출처는 환경 변수 `AUTOCLIP_WHISPER_MODEL_SOURCE`로 정하며, 아직 화면 옵션은 없습니다:
+  - `auto`(기본값): 먼저 `https://huggingface.co`에 접속합니다. 실패하면(시간 초과, 연결 불가, xet 401 등) **자동으로 제3자 미러 `https://hf-mirror.com`을 씁니다**. hf-mirror는 HuggingFace 공식 서비스가 아니며, 공개 모델 파일을 내려받는 데만 쓰고 오디오, API Key, 기타 사용자 데이터는 보내지 않습니다.
+  - `huggingface`: 공식 출처만 쓰고, 실패해도 대체하지 않습니다.
+  - `hf-mirror`: 미러만 씁니다.
+- 사용자가 `HF_ENDPOINT`를 설정했으면 그 주소에서 내려받고 자동 전환하지 않습니다.
+- 공식이 아닌 주소에서는 모두 hf_xet을 끕니다(`HF_HUB_DISABLE_XET=1`, `huggingface_hub.constants`도 함께 맞춤). xet 전송은 `cas-server.xethub.hf.co`에 직접 연결하며 `HF_ENDPOINT`를 거치지 않기 때문입니다.
+- 실제로 쓴 출처는 `GET /api/v1/whisper-models`와 `/whisper-models/{name}/status`의 `source` 필드(`huggingface` / `hf-mirror` / `custom`)에 나타납니다. 두 출처가 모두 실패하면 `errorMessage`에 양쪽 오류를 적습니다.
+- `POST /api/v1/whisper-models/download`는 다운로드 시작만 맡습니다. 이미 로컬에 있으면 200 `installed`, 시작했거나 내려받는 중이면 202 `downloading`을 돌려주며, 결과는 상태 인터페이스를 기준으로 합니다. 가져오기 전 준비 확인에서 고른 모델이 내려받아졌는지 검사합니다(`whisper_model_missing` / `whisper_model_downloading` / `whisper_model_failed`).
 
-## 本地 SenseVoice（#67）
+## 로컬 SenseVoice(#67)
 
-设置 → 字幕转写 → 转写方式选择 **SenseVoice · 本地**，点击“准备模型”，就绪后保存设置。首次需联网下载 FunASR/PyTorch 组件和 SenseVoiceSmall/FSMN-VAD 模型，请预留至少 8 GB 磁盘空间（Windows 的真实安装验收约 5.8 GB，另需安装临时空间）。转写时使用已下载的本地路径，不上传音频、不请求云端转写、不需要 API Key。默认 Whisper 和已有选择保持原样。
+설정 → 자막 전사 → 전사 방식에서 **SenseVoice · 로컬**을 고르고 "모델 준비"를 누른 뒤, 준비되면 설정을 저장합니다. 처음에는 인터넷으로 FunASR/PyTorch 구성 요소와 SenseVoiceSmall/FSMN-VAD 모델을 내려받아야 하므로 디스크 공간을 최소 8 GB 남겨 두세요(Windows 실제 설치 검수 기준 약 5.8 GB, 설치용 임시 공간이 별도로 필요). 전사할 때는 내려받은 로컬 경로를 쓰며, 오디오를 업로드하지 않고 클라우드 전사를 요청하지 않으며 API Key도 필요 없습니다. 기본 Whisper와 기존 선택은 그대로 유지됩니다.
 
-这是 FunASR 1.3.14 的 SenseVoiceSmall 适配器，不是把 FunASR 工具箱中的所有模型都加入列表。支持中文、粤语、英语、日语、韩语及自动语言检测。首版使用 CPU，限制为两条计算线程；不加载 CAM++ 说话人分离或额外标点模型，也不承诺 issue 中的通用速度数字。模型产生的空格和标点会保留。高光分析仍使用另行配置的分析模型。
+이것은 FunASR 1.3.14의 SenseVoiceSmall 어댑터이며, FunASR 도구 모음의 모든 모델을 목록에 넣은 것이 아닙니다. 중국어, 광둥어, 영어, 일본어, 한국어와 자동 언어 감지를 지원합니다. 첫 버전은 CPU를 쓰고 계산 스레드를 두 개로 제한합니다. CAM++ 화자 분리나 추가 문장부호 모델은 불러오지 않으며, issue에 나온 일반적인 속도 수치도 약속하지 않습니다. 모델이 만든 공백과 문장부호는 유지합니다. 하이라이트 분석은 여전히 따로 설정한 분석 모델을 씁니다.
 
-运行时位于数据目录 `sensevoice/runtime`，模型缓存位于 `sensevoice/models`。独立 Python 子进程导入这些组件，避免 PyTorch/NumPy 与 Whisper、API 后端依赖冲突。后台准备失败后可以重试；重启后可识别中断的准备操作。安装、删除和转写共享跨进程锁，忙碌时禁止修改组件。高级项可以删除组件及模型。
+런타임은 데이터 폴더의 `sensevoice/runtime`, 모델 캐시는 `sensevoice/models`에 있습니다. 별도 Python 하위 프로세스가 이 구성 요소를 불러와 PyTorch/NumPy가 Whisper나 API 백엔드 의존성과 충돌하지 않게 합니다. 백그라운드 준비가 실패하면 다시 시도할 수 있고, 재시작 후 중단된 준비 작업을 알아챌 수 있습니다. 설치, 삭제, 전사는 프로세스 간 잠금을 함께 쓰며, 사용 중에는 구성 요소를 바꿀 수 없습니다. 고급 항목에서 구성 요소와 모델을 삭제할 수 있습니다.
 
-显式请求 `output_timestamp=True`，严格配对 `words` 与毫秒 `timestamp`，先恢复原文空格和标点，再按标点、42 字符、8 秒上限以及停顿生成字幕。词级信息写入带 SRT 内容校验的 `.words.json`，用于已有字幕对齐流程。缺失、不完整、倒退、重叠或明显超出音频的时间戳会中断任务并显示 SenseVoice 的处理建议；不会按文字比例伪造时间轴，也不会把一条粗 VAD 段当作精确字幕。失败不会覆盖已存在的字幕。
+`output_timestamp=True`를 명시적으로 요청하고 `words`와 밀리초 `timestamp`를 엄격히 짝지은 뒤, 먼저 원문 공백과 문장부호를 복원하고 문장부호, 42자, 8초 상한, 쉼에 따라 자막을 만듭니다. 단어 단위 정보는 SRT 내용 검증이 붙은 `.words.json`에 기록해 기존 자막 정렬 흐름에 씁니다. 타임스탬프가 없거나, 불완전하거나, 거꾸로 가거나, 겹치거나, 오디오 길이를 분명히 넘으면 작업을 중단하고 SenseVoice 처리 안내를 보여 줍니다. 글자 비율로 타임라인을 꾸며 내지 않으며, 거친 VAD 구간 하나를 정확한 자막으로 취급하지도 않습니다. 실패해도 기존 자막을 덮어쓰지 않습니다.
 
-接入参考 [#67 讨论](https://github.com/zhouxiaoka/autoclip/issues/67)、[123mlly 的 feature/dev 分支](https://github.com/123mlly/autoclip/tree/feature/dev) 和 [LauraGPT 的时间戳修复 PR](https://github.com/123mlly/autoclip/pull/1)。词级聚合思路依据该 MIT 许可实现改写，保留项目 [MIT 许可证](../LICENSE)；不搬入 fork 的其他改动和比例铺字幕兜底。
+연동 참고: [#67 토론](https://github.com/zhouxiaoka/autoclip/issues/67), [123mlly의 feature/dev 브랜치](https://github.com/123mlly/autoclip/tree/feature/dev), [LauraGPT의 타임스탬프 수정 PR](https://github.com/123mlly/autoclip/pull/1). 단어 단위 집계 방식은 그 MIT 라이선스 구현을 바탕으로 다시 작성했으며, 프로젝트 [MIT 라이선스](../LICENSE)를 유지합니다. fork의 다른 변경과 비율 기반 자막 채우기 대체 방식은 가져오지 않았습니다.
 
-FunASR/SenseVoice 源码 MIT 与模型权重许可不同。权重使用前请阅读 [SenseVoiceSmall 模型卡及其许可链接](https://huggingface.co/FunAudioLLM/SenseVoiceSmall)；安装包不内置或重新分发这些权重。硅基流动的云端 SenseVoice 型号仍需独立的云端时间戳适配，不能与这个本地实现混用。
+FunASR/SenseVoice 소스 코드의 MIT 라이선스와 모델 가중치 라이선스는 다릅니다. 가중치를 쓰기 전에 [SenseVoiceSmall 모델 카드와 라이선스 링크](https://huggingface.co/FunAudioLLM/SenseVoiceSmall)를 읽으세요. 설치 패키지에는 이 가중치를 넣거나 재배포하지 않습니다. 실리콘플로(硅基流动)의 클라우드 SenseVoice 모델은 별도의 클라우드 타임스탬프 연동이 필요하며, 이 로컬 구현과 섞어 쓸 수 없습니다.
 
-结构化输出回归测试：`backend/tests/test_sensevoice.py`。真实语音验收：`.github/workflows/sensevoice.yml` 在三种系统的 Python 3.13 环境中实际安装、下载模型，然后在阻断网络的子进程内转写仓库公开访谈前 45 秒，检查完整词级信息、字幕顺序和边界、依赖隔离及卸载。该测试属于真实 ASR 验收，不代表长视频质量对照或桌面安装包真机验收。
+구조화 출력 회귀 테스트: `backend/tests/test_sensevoice.py`. 실제 음성 검수: `.github/workflows/sensevoice.yml`이 세 가지 운영체제의 Python 3.13 환경에서 실제로 설치하고 모델을 내려받은 뒤, 네트워크를 막은 하위 프로세스 안에서 저장소의 공개 인터뷰 앞 45초를 전사해 단어 단위 정보, 자막 순서와 경계, 의존성 격리, 제거를 확인합니다. 이 테스트는 실제 ASR 검수이며, 긴 영상 품질 비교나 데스크톱 설치 패키지 실기기 검수를 뜻하지 않습니다.

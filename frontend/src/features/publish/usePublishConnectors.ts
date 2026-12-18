@@ -123,7 +123,7 @@ export function usePublishConnectors({
         const connected = list.find((p) => p.username === next)?.connected_platforms || []
         setSelected(defaultPlatforms(publishDestinations(connected, bili.configured)))
       } catch (err) {
-        if (!cancelled && runId.current === session) onLoadError(readApiDetail(err, t('发布失败')))
+        if (!cancelled && runId.current === session) onLoadError(readApiDetail(err, t('게시에 실패했습니다')))
       } finally {
         if (!cancelled && runId.current === session) setLoading(false)
       }

@@ -191,7 +191,7 @@ def test_llm_manager_distinguishes_provider_init_error_from_missing_api_key(monk
     assert info["available"] is False
     assert info.get("init_error_type") == "TypeError"
 
-    with pytest.raises(RuntimeError, match="初始化失败"):
+    with pytest.raises(RuntimeError, match="초기화 실패"):
         mgr.call("hello")
 
 

@@ -1,12 +1,12 @@
-"""按需组件的 pip 安装：Whisper 运行时和人物识别组件共用。
+"""온디맨드 구성 요소의 pip 설치: Whisper 런타임과 인물 인식 구성 요소가 함께 사용합니다.
 
-- 源：沿用 packaging_runtime.pip_index_plan。显式参数 > AUTOCLIP_PIP_INDEX > PIP_INDEX_URL >
-  auto（先官方 PyPI，再清华镜像）。
-- 快速切镜：当还有备用镜像时，官方源先做 4 秒轻量可达性探测，不通立刻切清华镜像；即便连上后
-  下载卡住，官方源静默上限也收紧到 40 秒，且 pip 的 `WARNING: Retrying` 不会刷新静默计时器。
-- 时长：官方源最多 15 分钟（后面还有镜像时），镜像 / 唯一的源最多 30 分钟（静默 180 秒停）。
-- 只装 wheel；输出里出现要编译的迹象立刻停，没有可用 wheel 单独报出来。
-- 进度：解析 pip 的 Collecting / Downloading (大小) / Installing 行，给出百分比和一句阶段说明。
+- 소스: packaging_runtime.pip_index_plan을 따릅니다. 명시한 인자 > AUTOCLIP_PIP_INDEX > PIP_INDEX_URL >
+  auto(공식 PyPI를 먼저, 그다음 칭화 미러).
+- 빠른 미러 전환: 예비 미러가 남아 있으면 공식 소스에 먼저 4초짜리 가벼운 접속 확인을 하고, 안 되면 즉시 칭화 미러로 전환합니다. 연결된 뒤에
+  다운로드가 멈추더라도 공식 소스의 무응답 한도를 40초로 줄이며, pip의 `WARNING: Retrying`은 무응답 타이머를 갱신하지 않습니다.
+- 시간: 공식 소스는 최대 15분(뒤에 미러가 있을 때), 미러 / 유일한 소스는 최대 30분(무응답 180초면 중지).
+- wheel만 설치합니다. 출력에 컴파일이 필요하다는 징후가 나오면 즉시 중지하고, 사용 가능한 wheel이 없으면 따로 보고합니다.
+- 진행률: pip의 Collecting / Downloading (크기) / Installing 줄을 해석해 백분율과 한 줄짜리 단계 설명을 제공합니다.
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 PIP_FLAGS = [
     "--only-binary=:all:",
     "--disable-pip-version-check",
-    # 单个套接字的超时和重试；整条命令的总时长和静默超时在 stream() 里兜底。
+    # 단일 소켓의 타임아웃과 재시도; 명령 전체의 총 시간과 무응답 타임아웃은 stream()에서 최종적으로 처리.
     "--timeout", "30",
     "--retries", "3",
 ]
@@ -81,8 +81,8 @@ ONLY_BINARY_MARKERS = (
     "could not find a version that satisfies",
 )
 NO_WHEEL_MARKERS = ONLY_BINARY_MARKERS
-NETWORK_MESSAGE = "安装失败：网络连不上 pip 源。请检查网络或代理后重试；也可以设置环境变量 PIP_INDEX_URL 指定可用的源。"
-SOURCE_NAMES = {"pypi": "官方 PyPI", "mirror": "清华镜像", "custom": "指定的 pip 源"}
+NETWORK_MESSAGE = "설치 실패: pip 인덱스에 연결할 수 없습니다. 네트워크나 프록시를 확인한 뒤 다시 시도하거나, 환경 변수 PIP_INDEX_URL에 사용 가능한 인덱스를 지정하세요."
+SOURCE_NAMES = {"pypi": "공식 PyPI", "mirror": "칭화 미러", "custom": "지정한 pip 소스"}
 
 Plan = list[tuple[str, Optional[str]]]
 Progress = Callable[[int, str], None]
@@ -140,10 +140,10 @@ _UNITS = {"b": 1 / 1024 / 1024, "kb": 1 / 1024, "mb": 1.0, "gb": 1024.0}
 
 
 class PipProgress:
-    """pip 输出 → (百分比, 阶段说明)。
+    """pip 출력 → (백분율, 단계 설명).
 
-    5–10 准备；10–30 解析依赖（每个 Collecting 推一点）；30–85 下载（按已下载包数 /
-    已发现包数，大小写进说明）；85–95 安装；98 完成。只增不减。
+    5–10 준비; 10–30 의존성 해석(Collecting마다 조금씩 진행); 30–85 다운로드(다운로드한 패키지 수 /
+    발견한 패키지 수 기준, 크기는 설명에 기재); 85–95 설치; 98 완료. 증가만 하고 감소하지 않음.
     """
 
     def __init__(self, source: str = "", start: int = 5) -> None:
@@ -154,10 +154,10 @@ class PipProgress:
         self.megabytes = 0.0
 
     def _where(self) -> str:
-        return f"从{self.source}" if self.source else ""
+        return f"{self.source}에서 " if self.source else ""
 
     def _paren(self) -> str:
-        return f"（{self.source}）" if self.source else ""
+        return f"({self.source})" if self.source else ""
 
     def feed(self, line: str) -> Optional[tuple[int, str]]:
         text = line.strip()
@@ -168,7 +168,7 @@ class PipProgress:
         if _COLLECT.match(text):
             self.collected += 1
             percent = max(percent, min(30, 10 + 2 * self.collected))
-            message = f"正在{self._where()}解析依赖（{self.collected} 个包）…"
+            message = f"{self._where()}의존성을 분석하는 중({self.collected}개 패키지)…"
         elif match:
             self.downloaded += 1
             size = ""
@@ -179,13 +179,13 @@ class PipProgress:
             total = max(self.collected, self.downloaded, 1)
             percent = max(percent, 30 + int(55 * min(1.0, self.downloaded / total)))
             name = match.group(1).rsplit("/", 1)[-1].split("-", 1)[0]
-            message = f"正在{self._where()}下载 {name}{size}… 已下载 {self.downloaded}/{total} 个包，共 {self.megabytes:.1f} MB"
+            message = f"{self._where()}{name}{size} 내려받는 중… 패키지 {self.downloaded}/{total}개 다운로드 완료, 총 {self.megabytes:.1f} MB"
         elif low.startswith("installing collected packages"):
             percent = max(percent, 88)
-            message = f"正在安装依赖{self._paren()}…"
+            message = f"의존성을 설치하는 중{self._paren()}…"
         elif low.startswith("successfully installed"):
             percent = max(percent, 98)
-            message = f"正在完成安装{self._paren()}…"
+            message = f"설치를 마무리하는 중{self._paren()}…"
         if message is None:
             return None
         self.percent = min(98, percent)
@@ -254,7 +254,7 @@ def _stop(proc: subprocess.Popen) -> None:
 def stream(cmd: list[str], timeout: float, stall_timeout: float,
            on_line: Optional[Callable[[str, list[str]], None]] = None, env: Optional[dict] = None,
            owner: str = "pip") -> tuple[int, list[str]]:
-    """跑一次 pip。返回 (退出码, 最后几行)。超时 124，开始编译 125，没有可用 wheel 126，取消 130。"""
+    """pip을 한 번 실행합니다. (종료 코드, 마지막 몇 줄)을 반환합니다. 타임아웃 124, 컴파일 시작 125, 사용 가능한 wheel 없음 126, 취소 130."""
     from backend.services import child_guard
     logger.info("pip: %s", " ".join(cmd))
     _take_cancel(owner)  # a cancel only applies to the run that was live at the time
@@ -263,7 +263,7 @@ def stream(cmd: list[str], timeout: float, stall_timeout: float,
         if index_url and not probe_index(index_url):
             if _take_cancel(owner):
                 return CANCEL_EXIT, []
-            logger.warning("pip 源快速探测不通，跳过本次尝试: %s", index_url)
+            logger.warning("pip 소스 빠른 탐지 불통, 이번 시도 건너뜀: %s", index_url)
             return NETWORK_EXIT, [f"Could not fetch URL {index_url}: preflight probe failed"]
     proc = child_guard.track(subprocess.Popen(cmd, **spawn_kwargs(env)), owner)
     try:
@@ -320,7 +320,7 @@ def _pump(proc: subprocess.Popen, timeout: float, stall_timeout: float,
         if not low.startswith("warning: retrying"):
             last = time.monotonic()
         if any(marker in low for marker in SOURCE_BUILD_MARKERS):
-            logger.warning("pip 要从源码编译，已停止: %s", line[:200])
+            logger.warning("pip이 소스에서 컴파일하려 하여 중지함: %s", line[:200])
             _stop(proc)
             return SOURCE_BUILD_EXIT, lines
         if any(marker in low for marker in NETWORK_MARKERS):
@@ -354,23 +354,23 @@ def classify(code: int, lines: list[str], *, network: Optional[bool] = None,
 
 
 def reason(code: int) -> str:
-    return {TIMEOUT_EXIT: "超时", SOURCE_BUILD_EXIT: "需要源码编译", NO_WHEEL_EXIT: "没有可用 wheel",
-            CANCEL_EXIT: "已取消", NETWORK_EXIT: "网络不通"}.get(code, f"退出码 {code}")
+    return {TIMEOUT_EXIT: "시간 초과", SOURCE_BUILD_EXIT: "소스 빌드 필요", NO_WHEEL_EXIT: "사용 가능한 wheel 없음",
+            CANCEL_EXIT: "취소됨", NETWORK_EXIT: "네트워크 연결 불가"}.get(code, f"종료 코드 {code}")
 
 
 def run_plan(plan: Plan, command_for: Callable[[Optional[str]], list[str]],
              run: Callable[[list[str], float, float, str], int],
-             on_switch: Optional[Callable[[str, str, str], None]] = None, what: str = "组件") -> tuple[int, list[str]]:
-    """按 plan 逐个源尝试，返回 (最后的退出码, ["pypi: 超时", ...])。
+             on_switch: Optional[Callable[[str, str, str], None]] = None, what: str = "구성 요소") -> tuple[int, list[str]]:
+    """plan에 따라 소스를 하나씩 시도하고 (마지막 종료 코드, ["pypi: 시간 초과", ...])를 반환합니다.
 
-    `run(cmd, timeout, stall, label)` 跑一次并返回退出码。官方源报“没有可用 wheel”时仍试镜像；
-    镜像也没有就停。
+    `run(cmd, timeout, stall, label)`은 한 번 실행하고 종료 코드를 반환합니다. 공식 소스가 「사용 가능한 wheel 없음」을 보고해도 미러를 시도하며,
+    미러에도 없으면 중지합니다.
     """
     failures: list[str] = []
     code = 1
     for i, (label, url) in enumerate(plan):
         if i:
-            logger.warning("%s 从 %s 安装失败（%s），改用 %s", what, plan[i - 1][0], failures[-1], label)
+            logger.warning("%s를 %s에서 설치 실패(%s), %s로 전환", what, plan[i - 1][0], failures[-1], label)
             if on_switch:
                 on_switch(plan[i - 1][0], label, failures[-1])
         code = run(command_for(url), budget(label, len(plan)), stall_budget(label, len(plan)), label)
@@ -387,7 +387,7 @@ def error_code(code: int, failures: list[str]) -> str:
     pip_timeout | pip_cancelled | pip_failed."""
     if code == CANCEL_EXIT:
         return "pip_cancelled"
-    if code == NETWORK_EXIT or (code == TIMEOUT_EXIT and any(f.endswith("网络不通") for f in failures)):
+    if code == NETWORK_EXIT or (code == TIMEOUT_EXIT and any(f.endswith("네트워크 연결 불가") for f in failures)):
         return "pip_network"
     if code == NO_WHEEL_EXIT:
         return "pip_no_wheel"
@@ -400,15 +400,15 @@ def error_code(code: int, failures: list[str]) -> str:
 
 def failure_message(code: int, failures: list[str], what: str) -> str:
     if code == CANCEL_EXIT:
-        return "安装已取消"
+        return "설치를 취소했습니다"
     if error_code(code, failures) == "pip_network":
         return NETWORK_MESSAGE
     if code == NO_WHEEL_EXIT:
-        return f"安装失败：当前系统没有可用的{what}预编译包。请把 AutoClip 更新到最新版。"
+        return f"설치 실패: 현재 시스템에서 사용할 수 있는 {what} 사전 빌드 패키지가 없습니다. AutoClip을 최신 버전으로 업데이트하세요."
     if code == SOURCE_BUILD_EXIT:
-        return "安装失败：没有拿到预编译包，已停止从源码编译。请检查网络后重试。"
+        return "설치 실패: 미리 빌드된 패키지를 받지 못해 소스 빌드를 중단했습니다. 네트워크를 확인한 뒤 다시 시도하세요."
     if len(failures) > 1:
-        return "安装失败：官方 PyPI 和国内镜像都没有装好。请检查网络后重试。"
+        return "설치 실패: 공식 PyPI와 국내 미러 모두 설치하지 못했습니다. 네트워크를 확인한 뒤 다시 시도하세요."
     if code == TIMEOUT_EXIT:
-        return "安装失败：下载超时。请检查网络后重试。"
-    return f"安装失败（pip 退出码 {code}）"
+        return "설치 실패: 다운로드 시간이 초과되었습니다. 네트워크를 확인한 뒤 다시 시도하세요."
+    return f"설치 실패(pip 종료 코드 {code})"

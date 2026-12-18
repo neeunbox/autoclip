@@ -43,15 +43,15 @@ export default function StudioDownloadLink({ projectId, jobId, draftId, classNam
       const localPath = await observeStudioDownload(() => saveStudioExport(projectId, jobId), projectId, jobId, variant)
       if (localPath) setSavedPath(localPath)
       markOutputTaken(projectId)
-      acToast.success(t('已保存到下载文件夹'))
+      acToast.success(t('다운로드 폴더에 저장했습니다'))
       onSaved?.()
     } catch (error) {
       const code = classifyNativeDownloadError(error)
       if (code === 'http_404' || code === 'empty_media') {
-        acToast.error(t('成片尚未完成或不存在，请返回项目重新导出'))
+        acToast.error(t('영상이 미완료이거나 없습니다. 프로젝트에서 다시 내보내세요.'))
       } else {
         captureStudioException(error, 'native_download', code)
-        acToast.error(t('下载失败，请稍后重试'))
+        acToast.error(t('다운로드 실패. 나중에 다시 시도하세요.'))
       }
     } finally {
       pending.current = false
@@ -79,15 +79,15 @@ export default function StudioDownloadLink({ projectId, jobId, draftId, classNam
       const localPath = await saveLocalFile(apiPath)
       if (localPath) setSavedPath(localPath)
       markOutputTaken(projectId)
-      acToast.success(t('已保存到下载文件夹'))
+      acToast.success(t('다운로드 폴더에 저장했습니다'))
       onSaved?.()
     } catch (error) {
       const code = classifyNativeDownloadError(error)
       if (code === 'http_404' || code === 'empty_media') {
-        acToast.error(t('成片尚未完成或不存在，请返回项目重新导出'))
+        acToast.error(t('영상이 미완료이거나 없습니다. 프로젝트에서 다시 내보내세요.'))
       } else {
         captureStudioException(error, 'native_download', code)
-        acToast.error(t('下载失败，请稍后重试'))
+        acToast.error(t('다운로드 실패. 나중에 다시 시도하세요.'))
       }
     } finally {
       pending.current = false
@@ -178,9 +178,9 @@ export default function StudioDownloadLink({ projectId, jobId, draftId, classNam
         type="button"
         className="studio-link studio-reveal-link"
         data-testid="reveal-in-folder-btn"
-        onClick={() => void revealInFolder(savedPath).catch(() => acToast.error(t('无法打开所在文件夹')))}
+        onClick={() => void revealInFolder(savedPath).catch(() => acToast.error(t('폴더를 열 수 없습니다')))}
       >
-        {t('打开所在文件夹')}
+        {t('폴더에서 보기')}
       </button>
     )}
   </>

@@ -1,4 +1,4 @@
-/* 访谈卡片. renderFrame(t) depends only on t and the fill. Every visible word comes from the fill:
+/* 인터뷰 카드(访谈卡片). renderFrame(t) depends only on t and the fill. Every visible word comes from the fill:
    series   <- kicker, else issue (model's show · date, or "{guest} 访谈")
    headline <- title_lines (model, per clip)
    guest    <- guest {name, role} (model-identified single guest)
@@ -7,14 +7,15 @@
    Fixed labels are localized by audience_language. */
 (function () {
   var data = {};
-  var HOST_ROLE = /主持|host|interviewer/i;
+  var HOST_ROLE = /主持|host|interviewer|진행자|사회자/i;
   var LABELS = {
     zh: {guest: '本段嘉宾 ', host: '主持人：', source: '来源：', excerpt: '节选，有删减', translated: '中英字幕 AI 辅助翻译剪辑'},
-    en: {guest: 'Guest: ', host: 'Host: ', source: 'Source: ', excerpt: 'Excerpt, edited', translated: 'AI-assisted translated subtitles'}
+    en: {guest: 'Guest: ', host: 'Host: ', source: 'Source: ', excerpt: 'Excerpt, edited', translated: 'AI-assisted translated subtitles'},
+    ko: {guest: '게스트: ', host: '진행자: ', source: '출처: ', excerpt: '발췌·편집본', translated: 'AI 보조 번역 자막'}
   };
 
   function $(id) { return document.getElementById(id); }
-  function labels() { return LABELS[data.audience_language === 'en' ? 'en' : 'zh']; }
+  function labels() { return LABELS[LABELS[data.audience_language] ? data.audience_language : 'zh']; }
 
   function isHost(name) {
     if (!name) return false;

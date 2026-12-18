@@ -1,7 +1,7 @@
 import { t } from '../i18n'
 /**
- * React 错误边界组件
- * 捕获子组件中的 JavaScript 错误，记录错误信息，并显示降级 UI（样式遵循 DESIGN.md：单色、无渐变）
+ * React 에러 바운더리 컴포넌트
+ * 자식 컴포넌트의 JavaScript 오류를 잡아 오류 정보를 기록하고 대체 UI를 표시한다(스타일은 DESIGN.md를 따름: 단색, 그라데이션 없음)
  */
 
 import { Component, ErrorInfo, ReactNode } from 'react'
@@ -54,7 +54,7 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   static getDerivedStateFromError(error: Error): Partial<State> {
-    // 更新 state 使下一次渲染能够显示降级后的 UI
+    // state를 갱신해 다음 렌더링에서 대체 UI가 표시되게 한다
     return {
       hasError: true,
       error,
@@ -83,7 +83,7 @@ class ErrorBoundary extends Component<Props, State> {
 
   handleGoHome = () => {
     this.setState({ hasError: false, error: null, errorInfo: null, errorId: '' })
-    // HashRouter：首页是 #/，直接改 href 会保留当前 hash 导致原地刷新
+    // HashRouter: 홈은 #/ 이므로 href를 그대로 바꾸면 현재 hash가 남아 제자리에서 새로고침된다
     window.location.hash = '#/'
     window.location.reload()
   }
@@ -114,7 +114,7 @@ class ErrorBoundary extends Component<Props, State> {
     }
 
     const { error, errorInfo, errorId } = this.state
-    // 浏览器「翻译此页」移动了 DOM 节点导致 React 更新失败（#100），给出能自救的提示
+    // 브라우저의 「이 페이지 번역」이 DOM 노드를 옮겨 React 업데이트가 실패(#100)한 경우, 스스로 해결할 수 있는 안내를 보여 준다
     const translationSuspected = isDomDisplacementError(error) || isPageTranslated()
 
     return (
@@ -140,31 +140,31 @@ class ErrorBoundary extends Component<Props, State> {
             padding: '32px 32px 28px',
           }}
         >
-          <div className="ac-eyebrow">{t("页面出错")}</div>
+          <div className="ac-eyebrow">{t("페이지 오류")}</div>
           <h1 style={{ margin: '10px 0 0', fontSize: 20, fontWeight: 600, lineHeight: 1.3, letterSpacing: '-0.01em' }}>
-            {translationSuspected ? t("浏览器翻译打断了页面渲染") : t("这个页面遇到了意外错误")}
+            {translationSuspected ? t("브라우저 번역으로 렌더링 중단") : t("예기치 않은 오류가 발생했습니다")}
           </h1>
           <p style={{ margin: '8px 0 0', fontSize: 13.5, color: 'var(--ac-sub)', lineHeight: 1.6, maxWidth: '60ch' }}>
             {translationSuspected ? (
-              <>{t("检测到网页正在被浏览器翻译（Chrome / Edge「翻译此页」）。翻译会改写页面结构，导致界面在切换选项时崩溃。 请在地址栏右侧关闭翻译、恢复原文后再刷新。")}<span style={{ display: 'block', marginTop: 6 }}>
+              <>{t("브라우저 번역이 페이지 구조를 바꿔 오류를 일으킬 수 있습니다. 번역을 끄고 원문으로 돌아간 후 새로고침하세요. AutoClip의 언어 선택을 이용하세요.")}<span style={{ display: 'block', marginTop: 6 }}>
                   Page translation (Chrome / Edge “Translate this page”) rewrites the DOM and breaks the UI.
                   Please turn translation off, show the original page, then reload.
                 </span>
               </>
             ) : (
-              t("问题已记录到本地日志。先试试刷新；仍然出现的话把下面的错误信息带上，到 GitHub 提一个 issue。")
+              t("오류가 로컬에 기록되었습니다. 새로고침 후에도 계속되면 아래 정보를 포함해 GitHub Issue를 작성하세요.")
             )}
           </p>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 24, flexWrap: 'wrap' }}>
-            <Btn variant="cta" onClick={this.handleReload}>{t("刷新页面")}</Btn>
-            <Btn onClick={this.handleGoHome}>{t("返回首页")}</Btn>
+            <Btn variant="cta" onClick={this.handleReload}>{t("페이지 새로고침")}</Btn>
+            <Btn onClick={this.handleGoHome}>{t("홈으로")}</Btn>
             <Btn variant="text" onClick={this.handleReportError}>{t("报告问题")}</Btn>
           </div>
 
           {error && (
             <details style={{ marginTop: 24 }} open={!!this.props.showDetails}>
-              <summary style={{ cursor: 'pointer', fontSize: 12.5, color: 'var(--ac-muted)', userSelect: 'none' }}>{t("错误详情")}<span className="ac-mono" style={{ fontFamily: 'var(--ac-font-mono)' }}>{errorId}</span>
+              <summary style={{ cursor: 'pointer', fontSize: 12.5, color: 'var(--ac-muted)', userSelect: 'none' }}>{t("오류 상세")}<span className="ac-mono" style={{ fontFamily: 'var(--ac-font-mono)' }}>{errorId}</span>
               </summary>
               <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
                 <pre style={preStyle}>{error.message}</pre>

@@ -76,11 +76,11 @@ def metadata(provider, model, endpoints=()):
     reason = None
     if known and not route:
         reason = (
-            "需要公网音频地址，暂未接入"
+            "공개 오디오 주소가 필요하며 아직 연동되지 않았습니다"
             if "filetrans" in model or model in {"fun-asr", "paraformer-v2"}
-            else "实时转写接口，暂未接入"
+            else "실시간 받아쓰기 API이며 아직 연동되지 않았습니다"
             if "streaming" in model
-            else "字幕时间戳接口尚未适配"
+            else "자막 타임스탬프 API가 아직 연동되지 않았습니다"
         )
     return {
         "asr": bool(known or (route and provider != "compatible")),

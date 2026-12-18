@@ -1,4 +1,4 @@
-/* 干货便签. Powered by ACTemplate SDK; pure function of (fill, t). */
+/* 정보 메모(干货便签). Powered by ACTemplate SDK; pure function of (fill, t). */
 (function () {
   var state = {};
   function $(id) { return document.getElementById(id); }

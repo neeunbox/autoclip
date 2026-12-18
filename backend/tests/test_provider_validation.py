@@ -318,7 +318,7 @@ def test_failed_validation_saves_but_blocks_readiness_and_generation(monkeypatch
     assert report['checks']['analysis']['code'] == 'validation_failed'
     assert report['checks']['analysis']['repair'] == 'settings_ai'
     assert report['checks']['analysis'].get('label') == 'gpt-4o-mini'
-    with pytest.raises(ValueError, match='未通过校验'):
+    with pytest.raises(ValueError, match='검증을 통과하지 못'):
         readiness.ensure_analysis_usable()
 
 
@@ -413,7 +413,7 @@ def test_text_only_vision_follow_saves_but_blocks_generation(monkeypatch):
     # Explicit visual mode still blocks:
     visual = settings.model_copy(update={'analysis_mode': 'visual'})
     assert ai.vision_follow_lacks_capability(visual) is True
-    assert VISION_BLOCK_MESSAGE.startswith('画面理解')
+    assert VISION_BLOCK_MESSAGE.startswith('화면 이해')
 
 
 def test_visual_mode_without_vision_saves_but_blocks_generation(monkeypatch):
@@ -427,7 +427,7 @@ def test_visual_mode_without_vision_saves_but_blocks_generation(monkeypatch):
     loaded = ai.load()
     monkeypatch.setattr(ai, 'for_editing', lambda: loaded)
     assert readiness.report()['checks']['visual']['code'] == 'vision_unsupported'
-    with pytest.raises(ValueError, match='设置 → 服务商与模型'):
+    with pytest.raises(ValueError, match="설정 → 서비스 제공자 및 모델"):
         readiness.ensure_analysis_usable()
 
 
@@ -671,11 +671,11 @@ def test_e6_local_service_down_hint_exists_in_all_eight_locales():
     root = Path(__file__).resolve().parents[2] / 'frontend' / 'src' / 'i18n' / 'locales'
     langs = ('zh', 'zh-TW', 'en', 'ja', 'ko', 'es', 'pt', 'ru', 'fr', 'id', 'tr', 'vi', 'de', 'it', 'pl', 'th', 'nl', 'uk', 'hi', 'ar')
     catalogs = {lang: json.loads((root / f'{lang}.json').read_text(encoding='utf-8')) for lang in langs}
-    assert catalogs['zh'][LOCAL_SERVICE_DOWN_HINT_KEY] == LOCAL_SERVICE_DOWN_HINT_KEY
+    assert catalogs['ko'][LOCAL_SERVICE_DOWN_HINT_KEY] == LOCAL_SERVICE_DOWN_HINT_KEY
     for lang in langs:
         text = catalogs[lang].get(LOCAL_SERVICE_DOWN_HINT_KEY)
         assert text and str(text).strip(), f'{lang} missing E6 local-service-down hint'
-        if lang != 'zh':
+        if lang != 'ko':
             assert text != LOCAL_SERVICE_DOWN_HINT_KEY, f'{lang} still uses Chinese source string'
             assert 'Ollama' in text, f'{lang} should name Ollama'
 
@@ -930,11 +930,11 @@ def test_model_not_listed_warning_exists_in_all_eight_locales():
     root = Path(__file__).resolve().parents[2] / 'frontend' / 'src' / 'i18n' / 'locales'
     langs = ('zh', 'zh-TW', 'en', 'ja', 'ko', 'es', 'pt', 'ru', 'fr', 'id', 'tr', 'vi', 'de', 'it', 'pl', 'th', 'nl', 'uk', 'hi', 'ar')
     catalogs = {lang: json.loads((root / f'{lang}.json').read_text(encoding='utf-8')) for lang in langs}
-    assert catalogs['zh'][MODEL_NOT_LISTED_WARNING] == MODEL_NOT_LISTED_WARNING
+    assert catalogs['ko'][MODEL_NOT_LISTED_WARNING] == MODEL_NOT_LISTED_WARNING
     for lang in langs:
         text = catalogs[lang].get(MODEL_NOT_LISTED_WARNING)
         assert text and str(text).strip(), f'{lang} missing D2 model-list warning'
-        if lang != 'zh':
+        if lang != 'ko':
             assert text != MODEL_NOT_LISTED_WARNING, f'{lang} still uses Chinese source string'
 
 
@@ -1003,7 +1003,7 @@ def test_trial_run_passes_when_three_json_replies_ok(monkeypatch):
     assert len(posts) == 3
     assert sleeps == [1.0, 1.0]
     # Real outline prompt + sample SRT reach the model.
-    assert '输入内容' in posts[0]['messages'][0]['content']
+    assert '입력 내용' in posts[0]['messages'][0]['content']
 
 
 def test_trial_run_fails_json_when_any_reply_is_plain_text(monkeypatch):
@@ -1174,7 +1174,7 @@ def test_analysis_rejects_image_model_without_probe(monkeypatch):
     assert result.error_type == 'unknown'
     assert result.error_code == 'image_model_in_analysis'
     assert result.hint_key == pv.IMAGE_MODEL_IN_ANALYSIS_HINT
-    assert result.hint_key == '该模型是生图模型，只能用于封面，不能做分析。'
+    assert result.hint_key == '이 모델은 표지용 이미지 모델이며 분석에는 쓸 수 없습니다.'
     # Fixed sentence must not embed the model id (breaks non-zh i18n lookup).
     assert 'seedream' not in result.hint_key.lower()
     assert result.trial_passed is None

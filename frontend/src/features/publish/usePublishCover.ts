@@ -129,13 +129,13 @@ export function usePublishCover({
           return
         }
         if (job.status === 'failed' || job.status === 'cancelled') {
-          setCoverHint(t(job.error || '封面生成失败，发布时会用截帧'))
+          setCoverHint(t(job.error || '커버 생성 실패. 게시 때 프레임을 씁니다.'))
           return
         }
       }
-      setCoverHint(t('封面还在生成，发布时会用截帧兜底'))
+      setCoverHint(t('커버가 아직 생성 중. 게시 때 프레임으로 대체합니다.'))
     } catch (err) {
-      setCoverHint(readApiDetail(err, t('封面生成失败，发布时会用截帧')))
+      setCoverHint(readApiDetail(err, t('커버 생성 실패. 게시 때 프레임을 씁니다.')))
     } finally {
       if (coverJob.current === session) setCoverBusy(false)
     }

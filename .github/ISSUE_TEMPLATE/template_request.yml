@@ -1,5 +1,5 @@
-name: Template Request / 模版许愿
-description: Request a new AutoClip video template or share a viral reference clip / 许愿新模版或投稿你喜欢的爆款参考视频
+name: Template Request / 템플릿 소원
+description: Request a new AutoClip video template or share a viral reference clip / 새 템플릿을 신청하거나 마음에 드는 인기 참고 영상을 제보해 주세요
 title: "[Template] "
 labels: ["template-request"]
 body:
@@ -8,13 +8,13 @@ body:
       value: |
         Want a viral short-form editing style added to the **AutoClip Template Catalog**? Drop a reference link below — high-demand styles are built and hot-pushed to the live shelf without waiting for an app update.
 
-        刷到喜欢的爆款短视频排版或 3D 景深特效？贴在下面，高票需求会被制作并热更新到 AutoClip 线上模版货架。
+        마음에 드는 인기 숏폼 레이아웃이나 3D 심도 효과를 봤나요? 아래에 붙여 주세요. 추천이 많은 요청은 제작되어 AutoClip 온라인 템플릿 진열대에 핫 업데이트됩니다.
 
   - type: input
     id: reference_url
     attributes:
-      label: Reference Video URL / 参考视频链接
-      description: YouTube Shorts, TikTok, Reels, Bilibili, Douyin, or Xiaohongshu link / 支持任意主流短视频平台链接
+      label: Reference Video URL / 참고 영상 링크
+      description: YouTube Shorts, TikTok, Reels, Bilibili, Douyin, or Xiaohongshu link / 주요 숏폼 플랫폼 링크는 무엇이든 가능합니다
       placeholder: https://youtube.com/shorts/...
     validations:
       required: true
@@ -22,44 +22,44 @@ body:
   - type: dropdown
     id: platform
     attributes:
-      label: Primary Target Platform / 主要发布平台
+      label: Primary Target Platform / 주요 게시 플랫폼
       options:
         - Xiaohongshu / 小红书
         - Douyin / 抖音
         - Bilibili / B 站
         - YouTube Shorts
         - TikTok / Instagram Reels
-        - Multi-platform / 多平台通用
+        - Multi-platform / 다중 플랫폼 공용
     validations:
       required: true
 
   - type: dropdown
     id: category
     attributes:
-      label: Content Niche / 内容赛道
+      label: Content Niche / 콘텐츠 분야
       options:
-        - Talking Head & Knowledge / 口播干货
-        - Editorial & Cinema / 杂志美学与电影感
-        - Podcast & Interview / 播客与人物访谈
-        - Tech & Finance / 科技测评与财经复盘
-        - Gaming & Livestream / 游戏直播与整活
-        - Vlog & Lifestyle / 日常 Vlog
+        - Talking Head & Knowledge / 말하는 얼굴·지식 정보
+        - Editorial & Cinema / 매거진 미학과 영화적 감성
+        - Podcast & Interview / 팟캐스트와 인물 인터뷰
+        - Tech & Finance / 테크 리뷰와 금융 복기
+        - Gaming & Livestream / 게임 라이브와 개그 연출
+        - Vlog & Lifestyle / 일상 Vlog
     validations:
       required: true
 
   - type: checkboxes
     id: features
     attributes:
-      label: Visual Highlights / 希望包含的视觉亮点
+      label: Visual Highlights / 포함되길 바라는 시각적 포인트
       options:
-        - label: 3D Subject Depth (text/graphics behind speaker, Desktop ≥ 1.6.3) / 3D 人像景深穿字
-        - label: Kinetic word-by-word captions / 逐词高亮动效字幕
-        - label: Top hook banner or verdict bar / 顶部钩子标题或评测打分条
-        - label: Bilingual subtitles (ZH + EN) / 中英双语字幕
+        - label: 3D Subject Depth (text/graphics behind speaker, Desktop ≥ 1.6.3) / 3D 인물 심도 글자 관통
+        - label: Kinetic word-by-word captions / 단어별 하이라이트 모션 자막
+        - label: Top hook banner or verdict bar / 상단 훅 제목 또는 평가 점수 바
+        - label: Bilingual subtitles (ZH + EN) / 중영 이중 자막
 
   - type: textarea
     id: notes
     attributes:
-      label: What do you like most about this style? / 你最喜欢它的哪个细节？
+      label: What do you like most about this style? / 이 스타일에서 가장 마음에 드는 디테일은 무엇인가요?
       description: Optional — typography, pacing, colors, transitions, or specific timestamps.
       placeholder: e.g. 0:02–0:06 the bold serif headline behind the speaker's shoulder...

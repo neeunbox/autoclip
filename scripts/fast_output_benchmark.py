@@ -116,7 +116,7 @@ def markdown(results: list[dict], baseline: dict | None) -> str:
                      f"{t.get('render', 0)} | {row['calls']} | {row['tokens_in']}/{row['tokens_out']} | {row['yuan']}{delta(row, 'yuan')} | "
                      f"{row['variants']} → {row['rendered']} | {(row['clip_sec'] or {}).get('median', '-')} | {row['source_height']}p {row['subtitle_source']} | "
                      f"{row['burned_captions']} {row['burned_caption_language'] or ''} | {row['packaging_fallbacks']} |")
-    lines += ['', '人工检查：每条抽 2 支成片，看开头与结尾是否完整、字幕是否重复或不同步、取景是否对着说话人、封面与文案是否合适。']
+    lines += ['', '수동 점검: 영상마다 완성본 2개를 뽑아 시작과 끝이 온전한지, 자막이 중복되거나 어긋나지 않는지, 화면 구도가 말하는 사람을 향하는지, 커버와 문구가 적절한지 확인합니다.']
     return '\n'.join(lines) + '\n'
 
 

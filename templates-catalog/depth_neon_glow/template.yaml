@@ -1,6 +1,6 @@
 id: depth_neon_glow
 version: 2
-name: { zh: "赛博背光", en: "Cyber Halo" }
+name: { zh: "赛博背光", en: "Cyber Halo", locales: {ko: "사이버 헤일로"}}
 fit:
   formats: {vlog: 1.0, sit_down_interview: 0.95, podcast_studio: 0.9}
   needs_face: true
@@ -40,7 +40,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: "3 层人像抠图：赛博发光网格与霓虹光晕环绕人物背后，动态发光关键词穿背而出，适合科技/AI/游戏赛道", en: "3-layer subject matte: cyber neon grid aura + dynamic glowing power word behind speaker for tech, AI & gaming clips"}
+  desc: {zh: "3 层人像抠图：赛博发光网格与霓虹光晕环绕人物背后，动态发光关键词穿背而出，适合科技/AI/游戏赛道", en: "3-layer subject matte: cyber neon grid aura + dynamic glowing power word behind speaker for tech, AI & gaming clips", locales: {ko: "3층 인물 누끼: 사이버 발광 격자와 네온 후광이 인물 뒤를 둘러싸고 발광 핵심 단어가 등 뒤에서 튀어나오며, 테크/AI/게임 분야에 알맞습니다"}}
   tags: [depth, neon, cyber, tech, 3d]
   category: general
   order: 78
@@ -52,14 +52,14 @@ variables:
   - key: accent_color
     kind: color
     default: "#22D3EE"
-    label: {zh: "主色", en: "Accent"}
+    label: {zh: "主色", en: "Accent", locales: {ko: "강조색"}}
   - key: font_scale
     kind: select
     default: "M"
     options: ["S", "M", "L"]
-    label: {zh: "字号", en: "Size"}
+    label: {zh: "字号", en: "Size", locales: {ko: "글자 크기"}}
   - key: depth_enabled
     kind: boolean
     default: true
-    label: {zh: "3D 景深", en: "3D Depth"}
+    label: {zh: "3D 景深", en: "3D Depth", locales: {ko: "3D 심도"}}
 qa: {}

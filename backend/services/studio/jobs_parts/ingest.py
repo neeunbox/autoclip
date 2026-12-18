@@ -12,7 +12,7 @@ from backend.services.studio.jobs_parts._facade import jobs_facade
 logger = logging.getLogger("backend.services.studio.jobs")
 
 
-# pp_key() 去掉 FFmpeg 前缀后的名字；别名留给直接用类名的钩子。字幕转换不在此列。
+# pp_key()에서 FFmpeg 접두사를 제거한 이름입니다. 별칭은 클래스 이름을 직접 쓰는 훅용으로 남겨 둡니다. 자막 변환은 여기에 포함되지 않습니다.
 _MERGE_POSTPROCESSORS = frozenset({
     'Merger', 'FFmpegMerger',
     'VideoRemuxer', 'FFmpegVideoRemuxer',
@@ -21,12 +21,12 @@ _MERGE_POSTPROCESSORS = frozenset({
 
 
 def download_progress_hook(project_id, min_interval=1.0):
-    """把 yt-dlp 的下载百分比写进 analysis.percent，合并开始后改成阶段文案。
+    """yt-dlp의 다운로드 퍼센트를 analysis.percent에 기록하고, 병합이 시작되면 단계 문구로 바꿉니다.
 
-    以前整段下载只显示「准备素材」，几分钟不动，用户以为卡死。音视频分两个文件下载时
-    百分比会回落，只写单调递增的值；最多每秒写一次，并且封顶 99（下完还要合并）。
-    合并/封装的 postprocessor 一开始就把文案换成「正在合并音视频」并清掉百分比，
-    避免界面停在 99。不写一条假的合并进度。
+    예전에는 다운로드 내내 「准备素材」만 표시되어 몇 분간 변화가 없자 사용자가 멈춘 것으로 오해했습니다. 음성과 영상을 두 파일로 나눠 내려받을 때
+    퍼센트가 되돌아가므로 단조 증가하는 값만 기록하고, 최대 초당 한 번만 기록하며 99로 상한을 둡니다(다 받은 뒤에도 병합이 남아 있음).
+    병합/먹싱 postprocessor가 시작되자마자 문구를 「正在合并音视频」로 바꾸고 퍼센트를 지웁니다.
+    화면이 99에서 멈춰 보이는 일을 막기 위해서입니다. 가짜 병합 진행률은 기록하지 않습니다.
     """
     _j = jobs_facade()
     state = {'at': 0.0, 'percent': -1, 'merging': False}
@@ -408,7 +408,7 @@ def download(project_id, url, browser, import_options=None):
     with SessionLocal() as db:
         p = db.query(Project).filter(Project.id == project_id).first()
         if not p:
-            raise FileNotFoundError('项目已删除')
+            raise FileNotFoundError('프로젝트가 삭제되었습니다')
         # A thumbnail miss must not fail screening. ensure_project_thumbnail is the
         # same rule for local uploads; this call used to be bare.
         try:

@@ -1,6 +1,6 @@
 id: editorial_serif
 version: 2
-name: { zh: "画报诗行", en: "Atelier Serif" }
+name: { zh: "画报诗行", en: "Atelier Serif", locales: {ko: "화보 시구"}}
 fit:
   formats: {vlog: 1.0, sit_down_interview: 0.95, podcast_studio: 0.9, keynote_stage: 0.9}
   needs_face: false
@@ -38,7 +38,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: "对标 An Unforgettable Party：丝滑逐词柔焦浮现 + 句内大小字体/正斜体混排（重点词自动放大斜体衬线），避脸高级感", en: "Silky word-by-word focus reveal with mixed-size regular/italic Instrument Serif emphasis words in face-safe zone"}
+  desc: {zh: "对标 An Unforgettable Party：丝滑逐词柔焦浮现 + 句内大小字体/正斜体混排（重点词自动放大斜体衬线），避脸高级感", en: "Silky word-by-word focus reveal with mixed-size regular/italic Instrument Serif emphasis words in face-safe zone", locales: {ko: "An Unforgettable Party 벤치마크: 단어마다 부드러운 소프트 포커스로 떠오르고, 문장 안에서 크고 작은 글꼴과 정체·이탤릭이 섞이며(핵심 단어는 자동으로 커진 이탤릭 세리프), 얼굴을 피하는 고급스러운 느낌을 줍니다"}}
   tags: [editorial, serif, mixed-type, silky, face-safe]
   category: general
   order: 64
@@ -49,10 +49,10 @@ variables:
   - key: accent_color
     kind: color
     default: "#FFFBEB"
-    label: {zh: "主色", en: "Accent"}
+    label: {zh: "主色", en: "Accent", locales: {ko: "강조색"}}
   - key: font_scale
     kind: select
     default: "M"
     options: ["S", "M", "L"]
-    label: {zh: "字号", en: "Size"}
+    label: {zh: "字号", en: "Size", locales: {ko: "글자 크기"}}
 qa: {}

@@ -39,7 +39,7 @@ export default function PublishCoverSection({
   onOpenSettings,
 }: PublishCoverSectionProps) {
   return (
-    <Row stack label={t('封面')} hint={t('生图失败或未生成时，投稿会自动截帧，不会卡住发布。')}>
+    <Row stack label={t('커버')} hint={t('생성 실패나 미생성 시에도 게시 때 프레임을 쓰며 막히지 않습니다.')}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%' }}>
         <div style={{
           width: '100%',
@@ -51,25 +51,25 @@ export default function PublishCoverSection({
           border: '1px solid var(--ac-line)',
         }}>
           {cover?.url ? (
-            <img src={coverImage || undefined} alt={t('封面')} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+            <img src={coverImage || undefined} alt={t('커버')} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
           ) : (
             <div style={{ height: '100%', display: 'grid', placeItems: 'center', color: 'var(--ac-muted)', fontSize: 13 }}>
-              {coverBusy ? t('正在生成封面') : t('还没有封面')}
+              {coverBusy ? t('커버 생성 중…') : t('아직 커버 없음')}
             </div>
           )}
         </div>
-        <input className="ac-input" aria-label={t('封面标题')} placeholder={t('封面标题')} value={coverTitle} onChange={(e) => onCoverTitleChange(e.target.value)} />
-        <input className="ac-input" aria-label={t('封面副标题')} placeholder={t('封面副标题')} value={coverSubtitle} onChange={(e) => onCoverSubtitleChange(e.target.value)} />
-        <input className="ac-input" aria-label={t('封面角标')} placeholder={t('封面角标')} value={coverBadge} onChange={(e) => onCoverBadgeChange(e.target.value)} />
+        <input className="ac-input" aria-label={t('커버 제목')} placeholder={t('커버 제목')} value={coverTitle} onChange={(e) => onCoverTitleChange(e.target.value)} />
+        <input className="ac-input" aria-label={t('커버 부제')} placeholder={t('커버 부제')} value={coverSubtitle} onChange={(e) => onCoverSubtitleChange(e.target.value)} />
+        <input className="ac-input" aria-label={t('커버 배지')} placeholder={t('커버 배지')} value={coverBadge} onChange={(e) => onCoverBadgeChange(e.target.value)} />
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Btn size="sm" loading={coverBusy} disabled={!targetConfirmed || busy} onClick={onGenerateCover}>
-            {cover?.url ? t('重新生成封面') : t('生成封面')}
+            {cover?.url ? t('커버 다시 생성') : t('커버 생성')}
           </Btn>
-          <Btn size="sm" onClick={onOpenSettings}>{t('封面设置')}</Btn>
+          <Btn size="sm" onClick={onOpenSettings}>{t('커버 설정')}</Btn>
         </div>
         {coverHint && <p style={{ margin: 0, color: 'var(--ac-sub)', fontSize: 12.5 }}>{coverHint}</p>}
         {cover?.method === 'frame' && !coverHint && (
-          <p style={{ margin: 0, color: 'var(--ac-sub)', fontSize: 12.5 }}>{t('当前是截帧封面')}</p>
+          <p style={{ margin: 0, color: 'var(--ac-sub)', fontSize: 12.5 }}>{t('현재는 프레임 커버입니다')}</p>
         )}
       </div>
     </Row>

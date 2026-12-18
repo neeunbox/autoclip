@@ -242,14 +242,14 @@ async def inspect_url(body: InspectUrlBody):
         or parsed.password
         or not any(host == d or host.endswith("." + d) for d in _ALLOWED_URL_DOMAINS)
     ):
-        raise HTTPException(422, "仅支持 HTTPS 的 B 站或 YouTube 视频链接")
+        raise HTTPException(422, "HTTPS 형식의 Bilibili 또는 YouTube 영상 링크만 지원합니다")
     mode = body.analysis_mode
     if mode is None:
         mode = planning.preferred_analysis_mode() or "auto"
     try:
         meta = await _studio().await_inspect_url(body.url.strip(), body.browser)
     except TimeoutError:
-        raise HTTPException(504, "读取视频信息超时，请稍后重试") from None
+        raise HTTPException(504, "영상 정보 읽기 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요") from None
     except PipelineFailure as error:
         raise HTTPException(
             422,
@@ -260,7 +260,7 @@ async def inspect_url(body: InspectUrlBody):
         message = user_visible_error(error)
         if coded:
             raise HTTPException(422, {"error_code": coded, "message": message}) from None
-        raise HTTPException(422, message or "无法读取视频信息") from None
+        raise HTTPException(422, message or "영상 정보를 읽을 수 없습니다") from None
     route = planning.preview_route(
         meta.get("duration"),
         bool(meta.get("has_manual_subtitle") or meta.get("has_auto_subtitle")),
@@ -345,9 +345,9 @@ def _build_import_options(
             first = (exc.errors() or [{}])[0]
             msg = str(first.get("msg") or "").strip()
             loc = ".".join(str(part) for part in (first.get("loc") or ()) if part != "__root__")
-            detail = f"导入参数无效（{loc}）：{msg}" if (loc and msg) else (msg or "导入参数无效")
+            detail = f"가져오기 매개변수가 올바르지 않습니다({loc}): {msg}" if (loc and msg) else (msg or "가져오기 매개변수가 올바르지 않습니다")
         else:
-            detail = str(exc) or "导入参数无效"
+            detail = str(exc) or "가져오기 매개변수가 올바르지 않습니다"
         raise HTTPException(422, detail) from None
 
 
@@ -421,13 +421,13 @@ async def import_visual(
     if replay_source == "obs" and not obs_capture_id:
         raise HTTPException(422, "invalid_replay_source")
     if not twitch_video_id and not obs_capture_id and bool(url) == bool(video):
-        raise HTTPException(422, "请提供一个视频链接或文件")
+        raise HTTPException(422, "영상 링크 또는 파일을 제공해 주세요")
     from backend.services.studio.templates import registry as template_registry
 
     if html_template is not None and not template_registry.is_valid_style(html_template):
-        raise HTTPException(422, f"不支持的剪辑风格: {html_template}")
+        raise HTTPException(422, f"지원하지 않는 편집 스타일: {html_template}")
     if recommended_template is not None and not template_registry.is_valid_style(recommended_template):
-        raise HTTPException(422, f"不支持的推荐风格: {recommended_template}")
+        raise HTTPException(422, f"지원하지 않는 추천 스타일: {recommended_template}")
     from backend.services.studio import readiness
 
     s.call(readiness.ensure_analysis_usable)
@@ -489,22 +489,22 @@ async def import_visual(
             or parsed.password
             or not any(host == d or host.endswith("." + d) for d in _ALLOWED_URL_DOMAINS)
         ):
-            raise HTTPException(422, "仅支持 HTTPS 的 B 站或 YouTube 视频链接")
+            raise HTTPException(422, "HTTPS 형식의 Bilibili 또는 YouTube 영상 링크만 지원합니다")
     ext = Path(video.filename or "").suffix.lower() if video else ".mp4"
     if ext not in s.ALLOWED_VIDEO_EXTENSIONS:
-        raise HTTPException(422, "不支持的视频格式")
+        raise HTTPException(422, "지원하지 않는 영상 형식입니다")
     first_chunk = await video.read(1024 * 1024) if video else None
     if video and not first_chunk:
         await video.close()
-        raise HTTPException(422, "视频文件为空，请重新选择")
+        raise HTTPException(422, "영상 파일이 비어 있습니다. 다시 선택해 주세요")
     subtitle_bytes = None
     if subtitle:
         try:
             if Path(subtitle.filename or "").suffix.lower() != ".srt":
-                raise HTTPException(422, "字幕文件仅支持 SRT")
+                raise HTTPException(422, "자막 파일은 SRT만 지원합니다")
             subtitle_bytes = await subtitle.read(2 * 1024 * 1024 + 1)
             if not subtitle_bytes or len(subtitle_bytes) > 2 * 1024 * 1024:
-                raise HTTPException(422, "字幕文件为空或超过 2 MB")
+                raise HTTPException(422, "자막 파일이 비어 있거나 2 MB를 초과합니다")
         finally:
             await subtitle.close()
     staged = None
@@ -619,7 +619,7 @@ async def import_visual(
             db.commit()
             source_saved = True
             if subtitle_bytes is not None:
-                # P1 #6: user-attached SRT must survive 「从头重做」.
+                # P1 #6: user-attached SRT must survive 「처음부터 다시 만들기」.
                 from backend.services.studio import pipeline_resume
 
                 pipeline_resume.record_srt_origin(

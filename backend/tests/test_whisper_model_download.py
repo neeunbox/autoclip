@@ -381,7 +381,7 @@ def test_ensure_downloaded_raises_the_recorded_error(monkeypatch, tmp_path):
     _install_fake_hub(monkeypatch, download)
     manager = _manager(monkeypatch, tmp_path)
     from backend.services.whisper_model_manager import WHISPER_DOWNLOAD_USER_ERROR
-    with pytest.raises(RuntimeError, match="Whisper 模型下载失败"):
+    with pytest.raises(RuntimeError, match="Whisper 모델 다운로드에 실패했습니다"):
         manager.ensure_downloaded("base")
     assert manager.get_model_info("base").error_message == WHISPER_DOWNLOAD_USER_ERROR
 

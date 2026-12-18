@@ -1,13 +1,13 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** PostHog project API key（公开 key，可打包进前端）。未配置则禁用埋点。 */
+  /** PostHog project API key(공개 key, 프런트에 번들 가능). 설정하지 않으면 이벤트 추적 비활성화. */
   readonly VITE_PUBLIC_POSTHOG_KEY?: string
-  /** PostHog 实例地址，US: https://us.i.posthog.com，EU: https://eu.i.posthog.com */
+  /** PostHog 인스턴스 주소, US: https://us.i.posthog.com, EU: https://eu.i.posthog.com */
   readonly VITE_PUBLIC_POSTHOG_HOST?: string
-  /** Sentry DSN（公开客户端 DSN）。未配置则崩溃上报 no-op。 */
+  /** Sentry DSN(공개 클라이언트 DSN). 설정하지 않으면 크래시 보고는 no-op. */
   readonly VITE_PUBLIC_SENTRY_DSN?: string
-  /** 打包时注入的应用版本，给 Sentry release 用。 */
+  /** 빌드 시 주입되는 앱 버전, Sentry release용. */
   readonly VITE_APP_VERSION?: string
   /** Dev-only flag overrides, `name=value` comma separated. Ignored in production builds. */
   readonly VITE_FLAGS?: string

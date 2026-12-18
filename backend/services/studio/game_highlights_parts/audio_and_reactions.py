@@ -240,11 +240,11 @@ def verify_reaction(video, at, duration, target):
         return None
     times = [left + (right - left) * i / 24 for i in range(25)]
     prompt = (
-        "核验这一段游戏实况是否清晰拍到一次关键操作、游戏结果以及随后的可见反应或反馈。"
-        "核对连续画面的局面变化、最后一个操作和反馈，声音变化只用于找位置。标题只写画面可见的动作与结果，保留客观的肢体动作。"
-        '若只是闲聊、已经静止的结算或同一动作的重复画面，返回 {"events":[]}。'
-        '确认动作与结果有关联时只返回一项 {"events":[{"action":操作时间秒,"reaction":反馈时间秒,'
-        '"label":"简短标题","evidence":"指出哪个时间画面发生何种变化"}]}。使用提供的原片绝对时间。'
+        "이 게임 플레이 구간에 핵심 조작, 게임 결과, 이어지는 눈에 보이는 반응이나 피드백이 선명하게 담겼는지 확인하세요. "
+        "연속 화면의 상황 변화, 마지막 조작, 피드백을 대조하고, 소리 변화는 위치를 찾는 용도로만 쓰세요. 제목에는 화면에 보이는 동작과 결과만 쓰고 객관적인 신체 동작은 남기세요. "
+        '단순 잡담, 이미 멈춰 있는 정산 화면, 같은 동작의 반복 화면이면 {"events":[]}를 반환하세요. '
+        '조작과 결과가 연관됨이 확인될 때만 한 건을 반환하세요 {"events":[{"action":조작 시간(초),"reaction":반응 시간(초),'
+        '"label":"짧은 제목","evidence":"어느 시점 화면에서 무엇이 어떻게 바뀌었는지"}]}. 제공된 원본 영상의 절대 시간을 사용하세요. label과 evidence는 한국어로 작성하세요.'
     )
     with gh.tempfile.TemporaryDirectory(prefix="ac-game-reaction-") as tmp:
         answer = gh.intelligence.vision_call_at(

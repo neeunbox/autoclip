@@ -17,7 +17,7 @@ export const DEFAULT_BILIBILI_PARTITIONS: BilibiliPartition[] = [
   { tid: 171, name: '游戏 · 电子竞技' },
   { tid: 181, name: '影视 · 影视杂谈' },
   { tid: 5, name: '娱乐' },
-  { tid: 3, name: '音乐' },
+  { tid: 3, name: '음악' },
   { tid: 160, name: '生活 · 综合' },
 ]
 

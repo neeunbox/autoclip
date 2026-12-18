@@ -38,7 +38,7 @@ def cmd_export(args: argparse.Namespace) -> int:
             return 2
         clip_ids = [cl["id"] for cl in summary["clips"]]
         if not clip_ids:
-            c._err("这个项目没有切片")
+            c._err("이 프로젝트에는 클립이 없습니다")
             return 2
 
     results = []
@@ -74,18 +74,18 @@ def _print_publish_status(st: Dict[str, Any]) -> None:
     )
     for r in st.get("results") or []:
         if r.get("skipped"):
-            mark, detail = c._dim("-"), "profile 没连这个平台，跳过"
+            mark, detail = c._dim("-"), "profile이 이 플랫폼에 연결되어 있지 않아 건너뜀"
         elif r.get("success"):
             mark, detail = c._c("32", "✓"), r.get("url") or r.get("message") or ""
             if r.get("fallback_to_inbox"):
-                detail += "  （已进 TikTok 收件箱草稿，需在 App 里发布）"
+                detail += "  (TikTok 받은편지함 초안에 들어갔으며, 앱에서 게시해야 함)"
         else:
             mark, detail = c._c("31", "✗"), r.get("error") or r.get("message") or r.get("status") or ""
         print(f"  {mark} {r.get('platform', ''):<12} {detail}", file=sys.stderr)
 
 
 def _split_cli_platforms(raw_platforms: list[str], up_module) -> tuple[list[str], bool]:
-    """把 --platform 参数拆成 Upload-Post 平台列表 + 是否包含 bilibili。"""
+    """--platform 인자를 Upload-Post 플랫폼 목록 + bilibili 포함 여부로 분리한다."""
     overseas_raw: list[str] = []
     want_bili = False
     for raw in raw_platforms:
@@ -99,7 +99,7 @@ def _split_cli_platforms(raw_platforms: list[str], up_module) -> tuple[list[str]
                 overseas_raw.append(name)
     overseas = up_module.normalize_platforms(overseas_raw) if overseas_raw else []
     if not overseas and not want_bili:
-        raise ValueError("至少要指定一个平台")
+        raise ValueError("플랫폼을 하나 이상 지정해야 합니다")
     return overseas, want_bili
 
 
@@ -122,7 +122,7 @@ def _cli_bilibili_qr_login(args: argparse.Namespace) -> int:
         qr.print_ascii(out=sys.stderr, invert=True)
     except Exception:  # noqa: BLE001
         print(started["qr_url"], file=sys.stderr)
-    print(c._dim("请用手机 B 站 App 扫描上方二维码并确认登录（有效期 3 分钟）…"), file=sys.stderr)
+    print(c._dim("휴대폰 Bilibili 앱으로 위의 QR 코드를 스캔하고 로그인을 확인하세요(유효 시간 3분)…"), file=sys.stderr)
     deadline = time.monotonic() + float(started.get("expires_in") or 180)
     last_status = ""
     while time.monotonic() < deadline:
@@ -137,7 +137,7 @@ def _cli_bilibili_qr_login(args: argparse.Namespace) -> int:
                 print(json.dumps(res, ensure_ascii=False, indent=2))
             else:
                 print(
-                    f"{c._c('32', '✓')} 已登录 B 站：{res.get('nickname') or 'B站'} (UID {res.get('uid') or '-'})",
+                    f"{c._c('32', '✓')} Bilibili에 로그인했습니다: {res.get('nickname') or 'Bilibili'} (UID {res.get('uid') or '-'})",
                     file=sys.stderr,
                 )
                 if res.get("note"):
@@ -147,13 +147,13 @@ def _cli_bilibili_qr_login(args: argparse.Namespace) -> int:
             if args.json:
                 print(json.dumps(res, ensure_ascii=False, indent=2))
             else:
-                c._err("二维码已过期，请重新运行 `autoclip publish --bilibili-login`")
+                c._err("QR 코드가 만료되었습니다. 다시 실행하세요: `autoclip publish --bilibili-login`")
             return 1
         if status != last_status and not args.json and status == "scanned":
-            print(c._dim("已扫码，请在手机 B 站 App 上点击确认登录…"), file=sys.stderr)
+            print(c._dim("스캔되었습니다. 휴대폰 Bilibili 앱에서 로그인 확인을 누르세요…"), file=sys.stderr)
         last_status = str(status or "")
         time.sleep(2)
-    c._err("等待扫码超时，请重试")
+    c._err("QR 스캔 대기 시간이 초과되었습니다. 다시 시도하세요")
     return 1
 
 
@@ -168,7 +168,7 @@ def cmd_publish(args: argparse.Namespace) -> int:
     if args.save:
         bili_cookie = getattr(args, "bilibili_cookie", None)
         if not (args.api_key or args.user or bili_cookie):
-            c._err("--save 需要配合 --api-key、--user 或 --bilibili-cookie")
+            c._err("--save는 --api-key, --user 또는 --bilibili-cookie와 함께 써야 합니다")
             return 2
         if args.api_key or args.user:
             if args.api_key:
@@ -179,11 +179,11 @@ def cmd_publish(args: argparse.Namespace) -> int:
                 except up.UploadPostError as e:
                     c._err(str(e))
                     return 2
-                print(c._dim(f"API Key 有效：{acct.get('email')} · {acct.get('plan')}"), file=sys.stderr)
+                print(c._dim(f"API Key 유효: {acct.get('email')} · {acct.get('plan')}"), file=sys.stderr)
             cfg = up.save_config(api_key=args.api_key, user=args.user)
-            print(f"已保存到 {up.config_path()}  key={cfg.masked_key()} user={cfg.user or '-'}", file=sys.stderr)
+            print(f"저장 위치 {up.config_path()}  key={cfg.masked_key()} user={cfg.user or '-'}", file=sys.stderr)
             if cfg.source == "env":
-                print(c._dim("注意：当前环境变量 UPLOAD_POST_API_KEY 优先于文件"), file=sys.stderr)
+                print(c._dim("주의: 현재 환경 변수 UPLOAD_POST_API_KEY가 파일보다 우선합니다"), file=sys.stderr)
         if bili_cookie:
             try:
                 account = bili.verify_cookie(bili_cookie)
@@ -191,9 +191,9 @@ def cmd_publish(args: argparse.Namespace) -> int:
                 c._err(str(e))
                 return 2
             bcfg = bili.save_config(account["cookie"], account["nickname"], account["uid"])
-            print(f"已保存 B 站账号到 {bili.config_path()}  {bcfg.nickname} (UID {bcfg.uid})", file=sys.stderr)
+            print(f"Bilibili 계정을 저장했습니다: {bili.config_path()}  {bcfg.nickname} (UID {bcfg.uid})", file=sys.stderr)
             if bcfg.source == "env":
-                print(c._dim("注意：当前环境变量 BILIBILI_COOKIE 优先于文件"), file=sys.stderr)
+                print(c._dim("주의: 현재 환경 변수 BILIBILI_COOKIE가 파일보다 우선합니다"), file=sys.stderr)
         return 0
 
     cfg = up.load_config()
@@ -224,19 +224,19 @@ def cmd_publish(args: argparse.Namespace) -> int:
             print(json.dumps(payload, ensure_ascii=False, indent=2))
             return 0 if not up_error else 2
         if bcfg.configured:
-            bili_name = bcfg.nickname or "B站"
+            bili_name = bcfg.nickname or "Bilibili"
             bili_uid = bcfg.uid or "-"
             print(f"● {'bilibili':<24} {c._dim(f'{bili_name} (UID {bili_uid})')}")
         if up_error:
             c._err(up_error)
             return 2
         if not profiles and not bcfg.configured:
-            print(c._dim("这个 API Key 下还没有 profile。到 https://app.upload-post.com/manage-users 创建并连接账号。"))
+            print(c._dim("이 API Key에는 아직 profile이 없습니다. https://app.upload-post.com/manage-users 에서 계정을 만들고 연결하세요."))
         for pr in profiles:
             mark = "●" if pr["username"] == cfg.user else " "
-            connected = ", ".join(pr["connected_platforms"]) or "未连接任何平台"
+            connected = ", ".join(pr["connected_platforms"]) or "연결된 플랫폼 없음"
             reconnect = ", ".join(pr.get("reconnect_platforms") or [])
-            extra = f"  （需重连: {reconnect}）" if reconnect else ""
+            extra = f"  (재연결 필요: {reconnect})" if reconnect else ""
             print(f"{mark} {pr['username']:<24} {c._dim(connected + extra)}")
         return 0
 
@@ -263,10 +263,10 @@ def cmd_publish(args: argparse.Namespace) -> int:
         return 0 if st.get("status") not in ("failed", "not_found") else 1
 
     if not args.project_id:
-        c._err("需要 project_id（或 --list-profiles / --status / --bilibili-login）")
+        c._err("project_id가 필요합니다(또는 --list-profiles / --status / --bilibili-login)")
         return 2
     if not args.platform:
-        c._err("至少一个 --platform，如 --platform bilibili 或 --platform tiktok --platform youtube")
+        c._err("--platform이 하나 이상 필요합니다. 예: --platform bilibili 또는 --platform tiktok --platform youtube")
         return 2
     try:
         overseas_platforms, want_bili = c._split_cli_platforms(args.platform, up)
@@ -286,16 +286,16 @@ def cmd_publish(args: argparse.Namespace) -> int:
             return 2
         clip_ids = [cl["id"] for cl in summary["clips"]]
         if not clip_ids:
-            c._err("这个项目没有切片")
+            c._err("이 프로젝트에는 클립이 없습니다")
             return 2
         if len(clip_ids) > 1 and not args.yes:
-            c._err(f"没指定 --clip，将把 {len(clip_ids)} 条切片全部发到 {', '.join(all_platforms)}；确认请加 --yes")
+            c._err(f"--clip이 지정되지 않아 클립 {len(clip_ids)}개를 모두 {', '.join(all_platforms)}에 게시합니다. 확인하려면 --yes를 추가하세요")
             return 2
 
     extra: Dict[str, Any] = {}
     for kv in args.extra or []:
         if "=" not in kv:
-            c._err(f"--extra 格式应为 key=value: {kv}")
+            c._err(f"--extra 형식은 key=value여야 합니다: {kv}")
             return 2
         k, v = kv.split("=", 1)
         extra[k.strip()] = v.strip()
@@ -385,7 +385,7 @@ def cmd_publish(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps({"ok": all(r.get("ok") for r in results), "published": results}, ensure_ascii=False, indent=2))
     elif overseas_platforms and not args.wait:
-        print(c._dim("查看结果：autoclip publish --status <request_id>（加 --wait 可等到终态）"), file=sys.stderr)
+        print(c._dim("결과 보기: autoclip publish --status <request_id>(--wait를 추가하면 최종 상태까지 대기)"), file=sys.stderr)
     return 0 if all(r.get("ok") for r in results) else 1
 
 
@@ -399,12 +399,12 @@ def cmd_mcp(args: argparse.Namespace) -> int:
 
 def _print_opencode_next_steps() -> None:
     c = _cli()
-    print(c._dim("  在 opencode 里直接说：把 C:\\Videos\\talk.mp4 切片，它会调 AutoClip 的 MCP 工具"))
-    print(c._dim("  模型没配好先跑 autoclip doctor；opencode 要新开会话才会加载新的 MCP"))
+    print(c._dim("  opencode에서 바로 이렇게 말하세요: C:\\Videos\\talk.mp4 클립으로 잘라줘. AutoClip의 MCP 도구를 호출합니다"))
+    print(c._dim("  모델 설정이 안 되어 있으면 먼저 autoclip doctor를 실행하세요. opencode는 새 세션을 열어야 새 MCP를 불러옵니다"))
 
 
 def cmd_mcp_install(args: argparse.Namespace) -> int:
-    """把 AutoClip 写进 MCP 客户端配置；目前支持 opencode。"""
+    """AutoClip을 MCP 클라이언트 설정에 기록한다. 현재 opencode를 지원한다."""
     from backend.services import opencode_setup
 
     c = _cli()
@@ -415,7 +415,7 @@ def cmd_mcp_install(args: argparse.Namespace) -> int:
             print(json.dumps({"client": args.client, "path": str(target), "snippet": snippet}, ensure_ascii=False, indent=2))
         else:
             print(snippet)
-            print(c._dim(f"\n把上面的片段合并进 {target}"), file=sys.stderr)
+            print(c._dim(f"\n위의 조각을 다음에 병합하세요: {target}"), file=sys.stderr)
         return 0
 
     explicit_config = args.scope == "global" and bool(os.environ.get("OPENCODE_CONFIG"))
@@ -428,17 +428,17 @@ def cmd_mcp_install(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     elif report["action"] == "created":
-        print(c._c("32", "✓ ") + f"已写入 {report['path']}")
+        print(c._c("32", "✓ ") + f"기록 완료: {report['path']}")
         _print_opencode_next_steps()
     elif report["action"] == "updated":
-        print(c._c("32", "✓ ") + f"已更新 {report['path']} 的 mcp.{args.name}")
+        print(c._c("32", "✓ ") + f"{report['path']}의 mcp.{args.name}을(를) 업데이트했습니다")
         if report.get("backup"):
-            print(c._dim(f"  旧配置已备份：{report['backup']}"))
+            print(c._dim(f"  기존 설정 백업: {report['backup']}"))
         _print_opencode_next_steps()
     elif report["action"] == "unchanged":
-        print(c._dim(f"• {report['path']} 里已有相同的 mcp.{args.name}，未改动"))
+        print(c._dim(f"• {report['path']}에 이미 같은 mcp.{args.name}이(가) 있어 변경하지 않았습니다"))
     else:
-        c._err(report.get("error") or "写入失败")
+        c._err(report.get("error") or "기록 실패")
         if report.get("hint"):
             print(c._dim(f"  {report['hint']}"), file=sys.stderr)
         print(report["snippet"])

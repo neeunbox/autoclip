@@ -5,13 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "autoclip-mcp"
 version = "1.7.8"
-description = "AutoClip — AI 长视频自动切片：CLI 与 MCP server 入口"
+description = "AutoClip — AI 긴 영상 자동 클립 추출: CLI 및 MCP server 진입점"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-# 发行名 autoclip-mcp 让 `uvx autoclip-mcp` 安装本包并运行同名入口。
-# 这些 pin 与 requirements.txt 的运行依赖一致；pytest 只留在 requirements.txt。
-# 桌面端、Docker 和 CI 仍安装 requirements.txt。
+# 배포 이름 autoclip-mcp 덕분에 `uvx autoclip-mcp`로 이 패키지를 설치하고 같은 이름의 진입점을 실행할 수 있습니다.
+# 이 pin들은 requirements.txt의 런타임 의존성과 일치하며, pytest는 requirements.txt에만 둡니다.
+# 데스크톱, Docker, CI는 계속 requirements.txt를 설치합니다.
 dependencies = [
   "fastapi==0.141.1",
   "uvicorn[standard]==0.52.4",

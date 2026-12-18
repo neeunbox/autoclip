@@ -33,7 +33,7 @@ def test_download_nonzero_exit_preserves_ingest_connection_error_instead_of_unkn
     assert studio_error_code(err) == "connection"
     assert studio_failure_context(err, "screening")["failure_stage"] == "ingest"
     assert user_visible_error(err) != sentence("unknown")
-    assert "下载未完成" in user_visible_error(err)
+    assert "다운로드가 끝나지 않았습니다" in user_visible_error(err)
 
 
 def test_extract_info_non_dict_preserves_source_unsupported_instead_of_unknown(monkeypatch):
@@ -56,14 +56,14 @@ def test_extract_info_non_dict_preserves_source_unsupported_instead_of_unknown(m
     err = caught.value
     assert studio_error_code(err) == "source_unsupported"
     assert user_visible_error(err) != sentence("unknown")
-    assert "无法读取视频信息" in user_visible_error(err)
+    assert "동영상 정보를 읽을 수 없습니다" in user_visible_error(err)
 
 
 def test_screening_model_quota_timeout_and_invalid_response_never_degrade_to_unknown():
     unknown_copy = sentence("unknown")
     for err, expected_code in (
         (QuotaExhausted(quota_precheck="exhausted"), "provider_error"),
-        (VisionRequestError("timeout", "视觉模型响应超时"), "timeout"),
+        (VisionRequestError("timeout", "비전 모델 응답이 시간 초과"), "timeout"),
         (ModelResponseInvalid("推荐结果结构不合规，请重试"), "invalid_response"),
     ):
         assert studio_error_code(err) == expected_code

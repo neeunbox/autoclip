@@ -77,10 +77,10 @@ def check_remix_duration(body: Path, limit: int) -> None:
         ):
             raise ValueError
     except (OSError, subprocess.CalledProcessError, KeyError, TypeError, ValueError):
-        raise UserFacingError('无法核对成片时长，请重新导出', code='frame_extract_failed') from None
+        raise UserFacingError('완성 영상 길이를 확인할 수 없습니다. 다시 내보내 주세요', code='frame_extract_failed') from None
     if max(durations) > limit:
         raise UserFacingError(
-            f'原话重剪的成片超过 {limit} 秒，请减少选句或放宽时长限制后重试', code='validation',
+            f'원문 발언 재편집 영상이 {limit}초를 넘습니다. 문장을 줄이거나 길이 제한을 늘린 뒤 다시 시도해 주세요', code='validation',
         )
 
 
@@ -96,12 +96,12 @@ def _decoded_video_seconds(path, fps, expected) -> float:
              '-i', str(path), '-fps_mode', 'passthrough', '-enc_time_base:v', 'demux', '-f', 'null', '-'],
             check=True, capture_output=True, timeout=max(120, (expected or 0) * 2))
     except (subprocess.CalledProcessError, OSError):
-        raise UserFacingError('渲染输出无效，请重新导出', code='frame_extract_failed') from None
+        raise UserFacingError('렌더링 출력이 올바르지 않습니다. 다시 내보내 주세요', code='frame_extract_failed') from None
     if (decoded.stderr or b'').strip():
-        raise UserFacingError('渲染输出无效，请重新导出', code='frame_extract_failed')
+        raise UserFacingError('렌더링 출력이 올바르지 않습니다. 다시 내보내 주세요', code='frame_extract_failed')
     _seconds, frames = r._decoded_extent(decoded.stdout)
     if frames <= 0:
-        raise UserFacingError('渲染输出无效，请重新导出', code='frame_extract_failed')
+        raise UserFacingError('렌더링 출력이 올바르지 않습니다. 다시 내보내 주세요', code='frame_extract_failed')
     return frames / (fps if fps and fps > 0 else 30)
 
 

@@ -131,7 +131,7 @@ def _dashscope_bytes(data: dict[str, Any], session: requests.Session) -> bytes |
             from backend.core.failure_codes import sentence
 
             raise ImageError(sentence("unexpected"), unsupported_edit=unsupported)
-        raise ImageError("生图失败", unsupported_edit=unsupported)
+        raise ImageError("이미지 생성 실패", unsupported_edit=unsupported)
     results = output.get("results") if isinstance(output.get("results"), list) else []
     if results and isinstance(results[0], dict):
         item = results[0]
@@ -145,7 +145,7 @@ def _dashscope_bytes(data: dict[str, Any], session: requests.Session) -> bytes |
             if isinstance(part, dict) and str(part.get("image", "")).startswith(("https://", "http://")):
                 return ip._download(session, part["image"])
     if status == "SUCCEEDED":
-        raise ImageError("生图没有返回图片")
+        raise ImageError("이미지 생성에서 이미지가 반환되지 않았습니다")
     return None
 
 
@@ -169,7 +169,7 @@ def generate_dashscope(
         content = [{"text": request.prompt}]
         if request.reference:
             if model in {"qwen-image", "z-image-turbo"} or model.startswith(("qwen-image-plus", "qwen-image-max")):
-                raise ImageError("该模型不支持参考帧", unsupported_edit=True)
+                raise ImageError("이 모델은 참조 프레임을 지원하지 않습니다", unsupported_edit=True)
             content.insert(0, {"image": _reference_data_uri(request.reference)})
         if modern_qwen:
             headers.pop("X-DashScope-Async", None)
@@ -248,19 +248,19 @@ def _wait_dashscope(data, http, root, api_key, *, cancel, poll_interval):
     output = data.get("output") if isinstance(data.get("output"), dict) else {}
     task_id = str(output.get("task_id") or "")
     if not task_id:
-        raise ImageError("生图没有返回任务")
+        raise ImageError("이미지 생성에서 작업이 반환되지 않았습니다")
     for _ in range(40):
         if cancel is not None and cancel.is_set():
-            raise ImageError("已取消")
+            raise ImageError("취소됨")
         if poll_interval:
             time.sleep(poll_interval)
         if cancel is not None and cancel.is_set():
-            raise ImageError("已取消")
+            raise ImageError("취소됨")
         polled = http.get(f"{root}/tasks/{task_id}", headers=_bearer(api_key, root), timeout=30)
         ready = _dashscope_bytes(ip._raise_for_status(polled), http)
         if ready is not None:
             return ready
-    raise ImageError("生图超时")
+    raise ImageError("이미지 생성 시간 초과")
 
 
 def generate_gemini(*, api_key, base_url, request, session=None):
@@ -292,7 +292,7 @@ def generate_gemini(*, api_key, base_url, request, session=None):
             inline = part.get("inlineData") or part.get("inline_data") or {}
             if inline.get("data") and str(inline.get("mimeType") or inline.get("mime_type") or "").startswith("image/"):
                 return _decode_b64(inline["data"])
-    raise ImageError("生图没有返回图片")
+    raise ImageError("이미지 생성에서 이미지가 반환되지 않았습니다")
 
 
 def generate_vendor_image(*, provider, api_key, base_url, request, session=None):
@@ -310,7 +310,7 @@ def generate_vendor_image(*, provider, api_key, base_url, request, session=None)
             body["image"] = {"url": _reference_data_uri(request.reference)}
     else:
         if request.reference:
-            raise ImageError("该模型不支持参考帧", unsupported_edit=True)
+            raise ImageError("이 모델은 참조 프레임을 지원하지 않습니다", unsupported_edit=True)
         body["size"] = "960x1728" if request.height > request.width else "1728x960"
     response = http.post(
         f"{root}/images/{route}",
@@ -347,7 +347,7 @@ def generate_fal(
     images = data.get("images") or []
     url = (images[0] or {}).get("url") if images else None
     if not url:
-        raise ImageError("fal 没有返回图片")
+        raise ImageError("fal에서 이미지가 반환되지 않았습니다")
     if url.startswith("data:"):
         return _decode_b64(url.split(",", 1)[1])
     return ip._download(http, url)
@@ -367,7 +367,7 @@ def generate_image(
     ip = _ip()
     kind = (provider or "openai").strip().lower()
     logger.info(
-        "封面生图 provider=%s model=%s reference=%s",
+        "표지 이미지 생성 provider=%s model=%s reference=%s",
         kind,
         sanitize_model(request.model) or "-",
         bool(request.reference),

@@ -215,9 +215,9 @@ export function sourceFailure(code: string | null | undefined): boolean {
  * settings (where the one-click install lives); everything else keeps the model settings entry. */
 export function failureSettings(code: string | null | undefined): { label: string; to: string } {
   // a source the pipeline cannot use is fixed by another file, not by settings or a retry.
-  if (sourceFailure(code)) return { label: '换一个视频', to: '/' }
+  if (sourceFailure(code)) return { label: '다른 동영상 사용', to: '/' }
   return gateKind(code || undefined)
-    ? { label: '打开转写设置', to: repairDestination('settings_transcription') as string }
+    ? { label: '전사 설정 열기', to: repairDestination('settings_transcription') as string }
     : { label: '模型设置', to: repairDestination('settings_ai') as string }
 }
 

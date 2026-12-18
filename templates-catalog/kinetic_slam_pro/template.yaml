@@ -1,7 +1,7 @@
 id: kinetic_slam_pro
 version: 2
 motion_runtime: gsap
-name: { zh: "重锤动效", en: "Kinetic Slam" }
+name: { zh: "重锤动效", en: "Kinetic Slam", locales: {ko: "해머 슬램"}}
 fit:
   formats: {vlog: 1.0, sit_down_interview: 0.95, podcast_studio: 0.9, keynote_stage: 0.95}
   needs_face: false
@@ -39,7 +39,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: "GSAP 时间轴引擎驱动：弹性重锤开场胶囊 + 节拍爆点动态字幕，自带主色与字号调节", en: "GSAP paused-timeline motion: elastic slam opener badge and rhythmic kinetic pulse captions"}
+  desc: {zh: "GSAP 时间轴引擎驱动：弹性重锤开场胶囊 + 节拍爆点动态字幕，自带主色与字号调节", en: "GSAP paused-timeline motion: elastic slam opener badge and rhythmic kinetic pulse captions", locales: {ko: "GSAP 타임라인 엔진 구동: 탄성 있는 해머 오프닝 캡슐 + 박자에 맞춘 폭발형 동적 자막, 강조색과 글자 크기 조절 기능 내장"}}
   tags: [gsap, kinetic, motion, viral, animated]
   category: general
   order: 68
@@ -51,10 +51,10 @@ variables:
   - key: accent_color
     kind: color
     default: "#FFE548"
-    label: {zh: "主色", en: "Accent"}
+    label: {zh: "主色", en: "Accent", locales: {ko: "강조색"}}
   - key: font_scale
     kind: select
     default: "M"
     options: ["S", "M", "L"]
-    label: {zh: "字号", en: "Size"}
+    label: {zh: "字号", en: "Size", locales: {ko: "글자 크기"}}
 qa: {}

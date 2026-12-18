@@ -58,7 +58,7 @@ def test_status_404_is_not_rewritten(caplog):
             asyncio.run(get_processing_status("missing", project_service))
 
     assert exc.value.status_code == 404
-    assert not any("获取处理状态失败" in record.message for record in caplog.records)
+    assert not any("처리 상태 조회 실패" in record.message for record in caplog.records)
 
 
 def test_status_unexpected_error_still_reports_and_returns_500(caplog):
@@ -70,7 +70,7 @@ def test_status_unexpected_error_still_reports_and_returns_500(caplog):
             asyncio.run(get_processing_status("project-1", project_service))
 
     assert exc.value.status_code == 500
-    assert any("获取处理状态失败" in record.message for record in caplog.records)
+    assert any("처리 상태 조회 실패" in record.message for record in caplog.records)
     assert any(record.exc_info and record.exc_info[0] is RuntimeError for record in caplog.records)
 
 

@@ -1,15 +1,15 @@
 """
-出片质量工程化：把「程序能算的事」从 LLM 手里拿回来。
+클립 품질 엔지니어링: 「프로그램이 계산할 수 있는 일」을 LLM에게서 되찾아 옵니다.
 
-- DurationProfile：按视频总时长选一组切片参数，并生成追加到提示词末尾的「本次任务参数」，
-  覆盖提示词里为 60 分钟播客写死的「最小 90 秒 / 目标 3–6 分钟」（#59：5 分钟视频切出 3×2 分钟）。
-- refine_timeline：把 LLM 给的时间区间对齐到字幕 cue 边界、施加时长上下限、去重合并，
-  输出 quality_report 供回归集与前端使用。
-- select_clips：评分筛选的兜底——阈值之上全留，不足 min_keep 按分补齐，超过 max_clips 截断（#11：切片为 0）。
-- align_scores：评分结果数量与输入不一致时按 outline 对齐，不再整块丢弃。
+- DurationProfile: 영상 전체 길이에 따라 클립 파라미터 세트를 고르고, 프롬프트 끝에 덧붙일 「이번 작업 파라미터」를 만듭니다.
+    60분 팟캐스트 기준으로 프롬프트에 박혀 있던 「최소 90초 / 목표 3–6분」을 덮어씁니다(#59: 5분 영상이 2분짜리 3개로 잘리던 문제).
+- refine_timeline: LLM이 준 시간 구간을 자막 cue 경계에 맞추고, 길이 상·하한을 적용하고, 중복을 병합합니다.
+    회귀 세트와 프런트엔드가 쓸 quality_report를 출력합니다.
+- select_clips: 점수 선별의 최후 보루 — 임계값 이상은 모두 남기고, min_keep에 모자라면 점수순으로 채우고, max_clips를 넘으면 자릅니다(#11: 클립 0개 문제).
+- align_scores: 점수 결과 개수가 입력과 다르면 outline 기준으로 맞추고, 더 이상 통째로 버리지 않습니다.
 
-全部是纯函数（除了 save_* 落盘），方便单测与 eval。
-方案见 docs/QUALITY_AND_PUBLISH_PLAN.md。
+모두 순수 함수입니다(save_*의 디스크 저장 제외). 단위 테스트와 eval에 편리합니다.
+설계안은 docs/QUALITY_AND_PUBLISH_PLAN.md를 참고하세요.
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ REPORT_FILE = "quality_report.json"
 
 # ---------------------------------------------------------------- time helpers ---
 def to_seconds(t: str) -> float:
-    """'HH:MM:SS,mmm' / 'HH:MM:SS.mmm' / 'MM:SS' → 秒。格式错误抛 ValueError。"""
+    """'HH:MM:SS,mmm' / 'HH:MM:SS.mmm' / 'MM:SS' → 초. 형식이 잘못되면 ValueError를 던집니다."""
     s = str(t).strip().replace(",", ".")
     parts = s.split(":")
     if len(parts) == 3:
@@ -37,12 +37,12 @@ def to_seconds(t: str) -> float:
     elif len(parts) == 2:
         h, (m, sec) = "0", parts
     else:
-        raise ValueError(f"无效时间: {t}")
+        raise ValueError(f"잘못된 시간: {t}")
     return int(h) * 3600 + int(m) * 60 + float(sec)
 
 
 def to_srt_time(sec: float) -> str:
-    # 先整体取整到毫秒再拆分，59.9999… 进位成 00:01:00,000 而不是 00:00:60,000
+    # 먼저 전체를 밀리초로 반올림한 뒤 나눕니다. 59.9999…가 00:00:60,000이 아니라 00:01:00,000으로 올림되도록
     total_ms = int(round(max(0.0, float(sec)) * 1000))
     h, rest = divmod(total_ms, 3600_000)
     m, rest = divmod(rest, 60_000)
@@ -55,28 +55,28 @@ def to_srt_time(sec: float) -> str:
 class DurationProfile:
     tier: str                 # short / medium / long
     total_sec: float
-    min_clip_sec: float       # 低于此时长的片段要延长 / 合并 / 丢弃
-    target_clip_sec: Tuple[float, float]  # 目标时长区间，写进提示词
-    max_clip_sec: float       # 超过则按 cue 截断
-    topics_hint: Tuple[int, int]          # 建议话题数（整条视频）
-    min_keep: int             # 评分筛选后至少保留几条（有候选时）
-    max_clips: int            # 最多保留几条
-    snap_window_sec: float = 3.0   # 吸附到最近 cue 的搜索窗口
-    merge_gap_sec: float = 5.0     # 太短且与相邻段间隔小于此则合并
-    overlap_merge_ratio: float = 0.5  # 重叠超过较短者的这一比例 → 合并
+    min_clip_sec: float       # 이 길이보다 짧은 클립은 늘리거나 / 병합하거나 / 버립니다
+    target_clip_sec: Tuple[float, float]  # 목표 길이 구간, 프롬프트에 기록됩니다
+    max_clip_sec: float       # 넘으면 cue 기준으로 자릅니다
+    topics_hint: Tuple[int, int]          # 권장 주제 수(영상 전체)
+    min_keep: int             # 점수 선별 후 최소 몇 개를 남길지(후보가 있을 때)
+    max_clips: int            # 최대 몇 개를 남길지
+    snap_window_sec: float = 3.0   # 가장 가까운 cue에 맞추는 탐색 윈도우
+    merge_gap_sec: float = 5.0     # 너무 짧고 인접 구간과의 간격이 이 값보다 작으면 병합
+    overlap_merge_ratio: float = 0.5  # 겹침이 짧은 쪽의 이 비율을 넘으면 → 병합
 
     def prompt_hint(self) -> str:
-        """追加到 step1 / step2 提示词末尾，覆盖提示词里写死的时长规则。"""
+        """step1 / step2 프롬프트 끝에 덧붙여, 프롬프트에 박혀 있는 길이 규칙을 덮어씁니다."""
         lo, hi = self.target_clip_sec
         n_lo, n_hi = self.topics_hint
-        total = f"{int(self.total_sec // 60)} 分 {int(self.total_sec % 60)} 秒"
+        total = f"{int(self.total_sec // 60)}분 {int(self.total_sec % 60)}초"
         return (
-            "\n\n---\n\n## 本次任务参数（优先级高于上文所有时长与数量规则）\n"
-            f"- 视频总时长：{total}（{self.tier} 类型）\n"
-            f"- 整条视频建议提取 {n_lo}–{n_hi} 个话题；话题之间不要重叠\n"
-            f"- 每个片段目标时长 {_fmt_dur(lo)}–{_fmt_dur(hi)}，最短不少于 {_fmt_dur(self.min_clip_sec)}，最长不超过 {_fmt_dur(self.max_clip_sec)}\n"
-            "- 上文中「至少 90 秒」「3–6 分钟」等具体数字一律以本节为准\n"
-            "- 起止时间必须落在字幕行的边界上，直接引用字幕行的时间戳，不要自行推算\n"
+            "\n\n---\n\n## 이번 작업 매개변수(위의 모든 길이·개수 규칙보다 우선합니다)\n"
+            f"- 영상 총 길이: {total}({self.tier} 유형)\n"
+            f"- 영상 전체에서 {n_lo}–{n_hi}개 주제를 추출하는 것을 권장하며, 주제끼리 겹치지 않게 하세요\n"
+            f"- 구간별 목표 길이 {_fmt_dur(lo)}–{_fmt_dur(hi)}, 최소 {_fmt_dur(self.min_clip_sec)} 이상, 최대 {_fmt_dur(self.max_clip_sec)} 이하\n"
+            "- 위 본문의 「최소 90초」「3–6분」 등 구체적인 숫자는 모두 이 항목을 기준으로 합니다\n"
+            "- 시작·종료 시각은 반드시 자막 행의 경계에 맞추고, 자막 행의 타임스탬프를 그대로 인용하며 임의로 계산하지 마세요\n"
         )
 
     def to_dict(self) -> Dict[str, Any]:
@@ -89,10 +89,10 @@ class DurationProfile:
 def _fmt_dur(sec: float) -> str:
     sec = int(round(sec))
     if sec < 60:
-        return f"{sec} 秒"
+        return f"{sec}초"
     if sec % 60 == 0:
-        return f"{sec // 60} 分钟"
-    return f"{sec // 60} 分 {sec % 60} 秒"
+        return f"{sec // 60}분"
+    return f"{sec // 60}분 {sec % 60}초"
 
 
 def format_shorter_than(actual: float, minimum: float) -> str:
@@ -121,7 +121,7 @@ SHORT_MIN_CLIP_SEC = 10
 
 
 def profile_for(total_sec: float) -> DurationProfile:
-    """按总时长分档。数字是产品判断，不是实验结论——回归集起来后再调。"""
+    """총 길이로 구간을 나눕니다. 숫자는 제품적 판단이지 실험 결론이 아닙니다 — 회귀 세트가 생긴 뒤 조정하세요."""
     total_sec = max(0.0, float(total_sec))
     if total_sec < 8 * 60:
         return DurationProfile(
@@ -135,7 +135,7 @@ def profile_for(total_sec: float) -> DurationProfile:
             min_clip_sec=45, target_clip_sec=(60, 180), max_clip_sec=300,
             topics_hint=(4, 10), min_keep=3, max_clips=10,
         )
-    # 长视频：保持原有播客口径，但上限收紧到 8 分钟
+    # 긴 영상: 기존 팟캐스트 기준을 유지하되 상한을 8분으로 조입니다
     hours = total_sec / 3600
     return DurationProfile(
         tier="long", total_sec=total_sec,
@@ -169,12 +169,12 @@ def load_profile(metadata_dir: Path) -> Optional[DurationProfile]:
         d["topics_hint"] = tuple(d["topics_hint"])
         return DurationProfile(**d)
     except Exception as e:  # noqa: BLE001
-        logger.warning(f"读取 {PROFILE_FILE} 失败: {e}")
+        logger.warning(f"{PROFILE_FILE} 읽기 실패: {e}")
         return None
 
 
 def excerpt_between(srt_entries: Sequence[Dict[str, Any]], start: float, end: float, max_chars: int = 600) -> str:
-    """截取时间范围内的转写原文，给评分 / 标题用。"""
+    """시간 범위 안의 전사 원문을 잘라 냅니다. 점수 / 제목 생성용."""
     parts: List[str] = []
     for e in srt_entries:
         try:
@@ -189,7 +189,7 @@ def excerpt_between(srt_entries: Sequence[Dict[str, Any]], start: float, end: fl
 
 
 def load_srt_chunks(metadata_dir: Path) -> List[Dict[str, Any]]:
-    """step1 落盘的 SRT 块拼回完整 cue 列表（按块序号）。"""
+    """step1이 저장한 SRT 블록을 완전한 cue 목록으로 다시 이어 붙입니다(블록 번호 순)."""
     chunks_dir = Path(metadata_dir) / "step1_srt_chunks"
     if not chunks_dir.exists():
         return []
@@ -202,7 +202,7 @@ def load_srt_chunks(metadata_dir: Path) -> List[Dict[str, Any]]:
                 raise ValueError("invalid chunk manifest")
             files = [chunks_dir / name for name in names]
         except (ValueError, OSError) as error:
-            logger.warning("读取当前字幕块清单失败: %s", error)
+            logger.warning("현재 자막 블록 목록 읽기 실패: %s", error)
             return []
     else:
         files = sorted(chunks_dir.glob("chunk_*.json"), key=lambda p: int(p.stem.split("_")[1]) if p.stem.split("_")[1].isdigit() else 0)
@@ -210,7 +210,7 @@ def load_srt_chunks(metadata_dir: Path) -> List[Dict[str, Any]]:
         try:
             entries.extend(json.loads(f.read_text(encoding="utf-8")))
         except Exception as e:  # noqa: BLE001
-            logger.warning(f"读取 {f} 失败: {e}")
+            logger.warning(f"{f} 읽기 실패: {e}")
     return entries
 
 
@@ -237,7 +237,7 @@ def _cues(srt_entries: Sequence[Dict[str, Any]]) -> List[_Cue]:
 
 
 def _snap_start(sec: float, cues: List[_Cue], window: float) -> Tuple[float, int]:
-    """吸附到最近 cue 的 start；窗口内没有则取包含该时刻（或其后第一条）的 cue。返回 (时间, cue 下标)。"""
+    """가장 가까운 cue의 start에 맞춥니다. 윈도우 안에 없으면 해당 시각을 포함하는(또는 그 뒤 첫) cue를 씁니다. (시간, cue 인덱스)를 반환합니다."""
     if not cues:
         return sec, -1
     best_i, best_d = -1, float("inf")
@@ -274,7 +274,7 @@ def _snap_end(sec: float, cues: List[_Cue], window: float) -> Tuple[float, int]:
 
 
 def _extend_to_min(start: float, end_i: int, cues: List[_Cue], min_sec: float, limit: float, gap: float) -> Tuple[float, int]:
-    """沿 cue 向后延长，直到时长 ≥ min_sec 或撞到 limit（下一段起点 / 视频末尾）。"""
+    """cue를 따라 뒤로 늘려, 길이가 ≥ min_sec가 되거나 limit(다음 구간 시작점 / 영상 끝)에 닿을 때까지 이어 갑니다."""
     i = end_i
     end = cues[i].end if 0 <= i < len(cues) else start
     while end - start < min_sec and i + 1 < len(cues) and cues[i + 1].end <= limit + 1e-6:
@@ -349,10 +349,10 @@ def _trim_to_max(start: float, end_i: int, cues: List[_Cue], max_sec: float) -> 
 def refine_timeline(items: Sequence[Dict[str, Any]], srt_entries: Sequence[Dict[str, Any]],
                     profile: Optional[DurationProfile] = None) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """
-    对 step2 的时间区间做程序化校正。返回 (校正后的列表, 质量报告)。
+    step2의 시간 구간을 프로그램으로 보정합니다. (보정된 리스트, 품질 보고서)를 반환합니다.
 
-    每条 item 需要 start_time / end_time（SRT 格式），其余字段原样保留；会补 `duration_sec`、
-    `refine` 字段（原始区间与做过的操作）。
+    각 item에는 start_time / end_time(SRT 형식)이 필요하고, 나머지 필드는 그대로 유지합니다. `duration_sec`,
+    `refine` 필드(원래 구간과 수행한 작업)를 추가합니다.
     """
     cues = _cues(srt_entries)
     if profile is None:
@@ -369,17 +369,17 @@ def refine_timeline(items: Sequence[Dict[str, Any]], srt_entries: Sequence[Dict[
         "trimmed": 0,
     }
 
-    # 1) 解析 + 吸附
+    # 1) 파싱 + 스냅
     parsed: List[Dict[str, Any]] = []
     for raw in items:
         it = dict(raw)
         try:
             s0, e0 = to_seconds(it["start_time"]), to_seconds(it["end_time"])
         except (KeyError, ValueError, TypeError):
-            report["dropped"].append({"outline": _title(it), "reason": "时间格式无效"})
+            report["dropped"].append({"outline": _title(it), "reason": "시간 형식이 잘못됨"})
             continue
         if e0 <= s0:
-            report["dropped"].append({"outline": _title(it), "reason": "结束早于开始"})
+            report["dropped"].append({"outline": _title(it), "reason": "끝이 시작보다 이름"})
             continue
         ops: List[str] = []
         if cues:
@@ -399,7 +399,7 @@ def refine_timeline(items: Sequence[Dict[str, Any]], srt_entries: Sequence[Dict[
 
     parsed.sort(key=lambda x: (x["_s"], x["_e"]))
 
-    # 2) 去重 / 合并重叠
+    # 2) 중복 제거 / 겹침 병합
     merged: List[Dict[str, Any]] = []
     for it in parsed:
         if merged:
@@ -408,21 +408,21 @@ def refine_timeline(items: Sequence[Dict[str, Any]], srt_entries: Sequence[Dict[
             shorter = max(1e-6, min(prev["_e"] - prev["_s"], it["_e"] - it["_s"]))
             if overlap > 0 and overlap / shorter >= profile.overlap_merge_ratio:
                 _merge_into(prev, it)
-                report["merged"].append({"kept": _title(prev), "absorbed": _title(it), "reason": f"重叠 {overlap:.1f}s"})
+                report["merged"].append({"kept": _title(prev), "absorbed": _title(it), "reason": f"겹침 {overlap:.1f}s"})
                 continue
             if overlap > 0 and cues:
-                # 小重叠：后者起点推到前者终点之后的第一条 cue
+                # 작은 겹침: 뒤 구간의 시작점을 앞 구간 끝 이후의 첫 cue로 밀어 줍니다
                 ni = prev["_ei"] + 1
                 if ni < len(cues) and cues[ni].start < it["_e"]:
                     it["_s"], it["_si"] = cues[ni].start, ni
                     it["_ops"].append("shift_start")
                 else:
                     _merge_into(prev, it)
-                    report["merged"].append({"kept": _title(prev), "absorbed": _title(it), "reason": "重叠且无法后移"})
+                    report["merged"].append({"kept": _title(prev), "absorbed": _title(it), "reason": "겹치고 뒤로 옮길 수 없음"})
                     continue
         merged.append(it)
 
-    # 3) 时长下限 / 上限（在 cue 边界上）
+    # 3) 길이 하한 / 상한 (cue 경계 기준)
     if cues:
         for idx, it in enumerate(merged):
             limit = merged[idx + 1]["_s"] if idx + 1 < len(merged) else video_end
@@ -449,7 +449,7 @@ def refine_timeline(items: Sequence[Dict[str, Any]], srt_entries: Sequence[Dict[
                     it["_ops"].append("trim")
                     report["trimmed"] += 1
 
-        # 4) 仍然太短：与相邻段合并（间隔小）或丢弃
+        # 4) 여전히 너무 짧음: 인접 구간과 병합(간격이 작을 때)하거나 버립니다
         result: List[Dict[str, Any]] = []
         pending = list(merged)
         for idx, it in enumerate(pending):
@@ -462,7 +462,7 @@ def refine_timeline(items: Sequence[Dict[str, Any]], srt_entries: Sequence[Dict[
                         nxt["_e"] - it["_s"] > profile.max_clip_sec:
                     break
                 _merge_into(it, nxt)
-                report["merged"].append({"kept": _title(it), "absorbed": _title(nxt), "reason": "过短，与后一段合并"})
+                report["merged"].append({"kept": _title(it), "absorbed": _title(nxt), "reason": "너무 짧아 다음 구간과 합침"})
                 pending.pop(idx + 1)
             if it["_e"] - it["_s"] >= profile.min_clip_sec:
                 result.append(it)
@@ -470,13 +470,13 @@ def refine_timeline(items: Sequence[Dict[str, Any]], srt_entries: Sequence[Dict[
             if result and it["_s"] - result[-1]["_e"] <= profile.merge_gap_sec \
                     and (it["_e"] - result[-1]["_s"]) <= profile.max_clip_sec:
                 _merge_into(result[-1], it)
-                report["merged"].append({"kept": _title(result[-1]), "absorbed": _title(it), "reason": "过短，并入前一段"})
+                report["merged"].append({"kept": _title(result[-1]), "absorbed": _title(it), "reason": "너무 짧아 앞 구간에 합침"})
             else:
                 length = it["_e"] - it["_s"]
-                report["dropped"].append({"outline": _title(it), "reason": f"过短（{format_shorter_than(length, profile.min_clip_sec)}）且无法合并"})
+                report["dropped"].append({"outline": _title(it), "reason": f"너무 짧고({format_shorter_than(length, profile.min_clip_sec)}) 합칠 수 없음"})
         merged = result
 
-    # 5) 收尾：写回字段、重新编号
+    # 5) 마무리: 필드를 다시 쓰고 번호를 새로 매깁니다
     out: List[Dict[str, Any]] = []
     durations: List[float] = []
     for i, it in enumerate(merged, 1):
@@ -549,8 +549,8 @@ def save_report(report: Dict[str, Any], metadata_dir: Path) -> Path:
 def align_scores(clips: Sequence[Dict[str, Any]], llm_results: Any,
                  default_score: float = 0.5, score_source: str = "llm") -> Tuple[List[Dict[str, Any]], Dict[str, int]]:
     """
-    把 LLM 的评分结果合并回 clips。先按 id、再按完整 outline 对齐；没有身份字段且数量一致时才按序；
-    对不上的给 default_score + 「未评分（自动兜底）」。返回 (clips, {matched, fallback})。
+    LLM의 점수 결과를 clips에 합칩니다. 먼저 id, 그다음 전체 outline으로 맞추고, 식별 필드가 없고 개수가 같을 때만 순서대로 맞춥니다.
+    맞지 않는 것은 default_score + 「未评分（自动兜底）」를 줍니다. (clips, {matched, fallback})를 반환합니다.
     """
     stats = {"matched": 0, "fallback": 0}
     results = llm_results if isinstance(llm_results, list) else []
@@ -612,7 +612,7 @@ def _to_score(v: Any) -> Optional[float]:
         return None
     if not math.isfinite(f) or f < 0 or f > 100:
         return None
-    if f > 1.0:  # 兼容已有 0–10 / 0–100 响应
+    if f > 1.0:  # 기존 0–10 / 0–100 응답과 호환
         f = f / 10 if f <= 10 else f / 100
     return round(f, 2)
 
@@ -620,8 +620,8 @@ def _to_score(v: Any) -> Optional[float]:
 def select_clips(scored: Sequence[Dict[str, Any]], threshold: float,
                  profile: Optional[DurationProfile] = None) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """
-    阈值之上全留；不足 min_keep 按分补齐（标 selected_by=fallback）；超过 max_clips 按分截断。
-    返回顺序按 id（时间序）。
+    임계값 이상은 모두 남기고, min_keep에 모자라면 점수순으로 채우고(selected_by=fallback 표시), max_clips를 넘으면 점수순으로 자릅니다.
+    반환 순서는 id(시간순)입니다.
     """
     min_keep = profile.min_keep if profile else 2
     max_clips = profile.max_clips if profile else 12

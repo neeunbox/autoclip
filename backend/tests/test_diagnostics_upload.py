@@ -47,9 +47,9 @@ def _receipt(**extra):
 
 
 def test_privacy_copy_exists_in_all_eight_locales():
-    notice = "从这一版开始，新的安装会在失败后自动发送脱敏诊断，用来排查问题并改进产品，不会用来训练模型。这不是你以前单独同意过的记录；你现在就可以关闭。"
-    media_scope = "本地视频默认会压缩并上传这次失败附近的短片段。没有失败时间时，用片头约 60 秒。短片段可能包含私人内容。完整原片默认不上传，需要你打开开关。如果这次用的是视频链接，只发送清洗后的链接，不发送下载下来的视频。字幕正文不会自动上传。"
-    retention = "已上传的诊断会在 14 天后自动删除。你可以在这条说明里关闭总开关或单独关闭素材。关闭总开关会取消还没完成的上传。"
+    notice = "이 버전부터 새로 설치하면, 실패한 뒤 문제를 조사하고 제품을 개선하기 위해서만 민감 정보를 뺀 진단이 자동으로 전송됩니다. 모델 학습에는 쓰지 않습니다. 예전에 따로 동의한 기록이 아닙니다. 지금 끌 수 있습니다."
+    media_scope = "로컬 영상은 실패 지점 근처를 압축한 짧은 조각을 기본적으로 보냅니다. 실패 시각이 없으면 앞부분 약 60초입니다. 조각에는 사적인 내용이 들어 있을 수 있습니다. 원본 전체는 직접 켜기 전에는 보내지 않습니다. 영상 링크로 시작한 경우에는 정리한 링크만 보내고, 받아 둔 영상은 보내지 않습니다. 자막 본문은 자동으로 보내지 않습니다."
+    retention = "업로드된 진단은 14일 후 자동으로 삭제됩니다. 이 안내에서 메인 스위치나 소재 스위치를 끌 수 있습니다. 메인 스위치를 끄면 끝나지 않은 업로드는 취소됩니다."
     for lang in ("zh", "zh-TW", "en", "ja", "ko", "es", "pt", "ru", "fr", "id", "tr", "vi", "de", "it", "pl", "th", "nl", "uk", "hi", "ar"):
         data = json.loads((ROOT / "frontend/src/i18n/locales" / f"{lang}.json").read_text(encoding="utf-8"))
         prefix = 'settings.diagnostics.'
@@ -64,7 +64,8 @@ def test_privacy_copy_exists_in_all_eight_locales():
             assert '默认关闭' in data[prefix + 'original_hint']
         else:
             assert data[prefix + 'original_hint'] != '默认关闭。开启后会上传整个视频，可能包含私人内容。'
-            assert data[notice] != notice
+            if lang != 'ko':
+                assert data[notice] != notice
 
 
 def test_manifest_drops_secrets_paths_names_and_transcript(data_dir):

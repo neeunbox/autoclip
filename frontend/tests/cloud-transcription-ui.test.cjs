@@ -110,7 +110,7 @@ test('cloud auto-select persists immediately and puts the notice on the speech s
   assert.equal(box.updates[0].transcription.model, 'qwen-audio-3.1-asr-flash')
   const speech = textOf(shown)
   assert.match(speech, /已改用/)
-  assert.match(speech, /阿里云百炼/)
+  assert.match(speech, /알리바바 클라우드 바이롄/)
   assert.match(speech, /qwen-audio-3.1-asr-flash/)
   assert.doesNotMatch(speech, /正在检查可用的云端转写/)
 })

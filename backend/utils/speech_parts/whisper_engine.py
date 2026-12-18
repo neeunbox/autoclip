@@ -204,7 +204,7 @@ def run_whisper_local_subprocess(
             stderr_tail = stderr_log.read().decode("utf-8", errors="replace").strip()[-300:]
         except OSError:
             pass
-        logger.warning("本地 Whisper 子进程异常退出: returncode=%s tail=%s", rc, stderr_tail or "<empty>")
+        logger.warning("로컬 Whisper 서브프로세스 비정상 종료: returncode=%s tail=%s", rc, stderr_tail or "<empty>")
         raise SpeechRecognitionError(WHISPER_WORKER_CRASH_MESSAGE)
 
 
@@ -216,7 +216,7 @@ def run_whisper_local(
     segments_to_srt_fn: Callable[[List[Dict[str, Any]]], str],
     subprocess_runner: Callable[[Path, Path, SpeechRecognitionConfig, tuple], Path],
 ) -> Path:
-    """使用本地 faster-whisper 生成字幕（桌面按需安装的运行时）。"""
+    """로컬 faster-whisper로 자막을 생성합니다(데스크톱에서 필요 시 설치되는 런타임)."""
     from backend.core.job_budget import JobDurationExceeded
     from backend.core.project_cancellation import JobStopped, ProjectDeleted, ServiceRestarted
     from backend.services import whisper_runtime
@@ -226,23 +226,23 @@ def run_whisper_local(
 
     if not whisper_runtime.is_installed():
         raise SpeechRecognitionError(
-            "本地 Whisper 运行时未安装。请到「设置 → 默认模型 → 语音转字幕」安装 Whisper，"
-            "并下载一个模型后再试。也可以重新导入时带上 .srt 字幕。"
+            "로컬 Whisper 런타임이 설치되지 않았습니다. 「설정 → 기본 모델 → 음성을 자막으로」에서 Whisper를 설치하고 "
+            "모델을 하나 내려받은 뒤 다시 시도하세요. .srt 자막과 함께 다시 가져와도 됩니다."
         )
 
     if not video_path.exists():
-        raise SpeechRecognitionError(f"视频文件不存在: {video_path}")
+        raise SpeechRecognitionError(f"동영상 파일이 존재하지 않습니다: {video_path}")
     if video_path.stat().st_size == 0:
-        raise SpeechRecognitionError(f"视频文件为空: {video_path}")
+        raise SpeechRecognitionError(f"동영상 파일이 비어 있습니다: {video_path}")
     if output_path.exists() and srt_has_cue_text(output_path):
-        logger.info(f"字幕文件已存在，跳过Whisper处理: {output_path}")
+        logger.info(f"자막 파일이 이미 있어 Whisper 처리를 건너뜁니다: {output_path}")
         return output_path
     if output_path.exists():
-        # 上次只写出空白文件时不能当成已经转写成功，否则重试会一直跳过 Whisper。
+        # 지난번에 빈 파일만 써 놓은 경우는 전사 성공으로 보면 안 됩니다. 그러면 재시도할 때마다 Whisper를 계속 건너뜁니다.
         try:
             output_path.unlink()
         except OSError:
-            logger.warning("无法删除空白字幕文件，将尝试覆盖: %s", output_path)
+            logger.warning("빈 자막 파일을 삭제할 수 없어 덮어쓰기를 시도합니다: %s", output_path)
 
     try:
         language = None if config.language == LanguageCode.AUTO else config.language.value.split("-")[0]
@@ -263,21 +263,21 @@ def run_whisper_local(
             except stop_errors:
                 raise
             except Exception as exc:  # noqa: BLE001
-                logger.warning("Whisper 模型 %s 下载失败: %s: %s", config.model, type(exc).__name__, exc)
+                logger.warning("Whisper 모델 %s 다운로드 실패: %s: %s", config.model, type(exc).__name__, exc)
                 raise SpeechRecognitionError(
-                    f"Whisper 模型 {config.model} 下载失败。"
-                    "请检查网络后到「设置 → 默认模型 → 语音转字幕」重新下载模型，或重新导入时带上 .srt 字幕。"
+                    f"Whisper 모델 {config.model} 다운로드에 실패했습니다. "
+                    "네트워크를 확인한 뒤 「설정 → 기본 모델 → 음성을 자막으로」에서 모델을 다시 내려받거나 .srt 자막과 함께 다시 가져오세요."
                 ) from exc
         logger.info(
-            "使用 faster-whisper 生成字幕: model=%s lang=%s device=%s compute=%s",
+            "faster-whisper로 자막 생성: model=%s lang=%s device=%s compute=%s",
             config.model, language or "auto", device, compute_type,
         )
 
         if sr._use_whisper_subprocess():
             return subprocess_runner(video_path, output_path, config, stop_errors)
 
-        whisper_runtime.ensure_on_path()  # 让 faster_whisper 可导入
-        from faster_whisper import WhisperModel  # 延迟导入：运行时安装目录里的包
+        whisper_runtime.ensure_on_path()  # faster_whisper를 가져올 수 있게 함
+        from faster_whisper import WhisperModel  # 지연 가져오기: 런타임 설치 디렉터리에 있는 패키지
 
         def load_model(use_device: str, use_compute: str):
             from backend.core.memory_guard import recommended_whisper_cpu_threads
@@ -321,7 +321,7 @@ def run_whisper_local(
                         if not isinstance(audio_input, str) or not _should_decode_with_ffmpeg(exc, video_path):
                             raise
                         logger.warning(
-                            "Whisper PyAV 解码失败（%s），改用内置 ffmpeg 提取音轨重试",
+                            "Whisper PyAV 디코딩 실패(%s), 내장 ffmpeg로 오디오 트랙을 추출해 재시도합니다",
                             type(exc).__name__,
                         )
                         audio_input = sr._decode_audio_via_ffmpeg(video_path, clock, exc)
@@ -366,13 +366,13 @@ def run_whisper_local(
                 if not vad_backend_failed(exc):
                     raise
                 logger.warning(
-                    "语音活动检测失败（%s），改为不过滤静音后再转写",
+                    "음성 활동 감지 실패(%s), 무음 필터링 없이 다시 전사합니다",
                     type(exc).__name__,
                 )
                 return transcribe(model, vad_filter=False)
             if any((seg.get("text") or "").strip() for seg in collected):
                 return collected, info
-            logger.info("开启静音过滤未识别到语音，改为关闭静音过滤重试一次")
+            logger.info("무음 필터링을 켠 상태에서 음성이 인식되지 않아, 무음 필터링을 끄고 한 번 더 시도합니다")
             return transcribe(model, vad_filter=False)
 
         try:
@@ -382,7 +382,7 @@ def run_whisper_local(
         except Exception as exc:  # noqa: BLE001
             if device == "cpu":
                 raise
-            logger.warning("Whisper 无法在 %s 上加载（%s），改用 CPU", device, type(exc).__name__)
+            logger.warning("Whisper를 %s에서 로드할 수 없어(%s) CPU로 전환합니다", device, type(exc).__name__)
             device = "cpu"
             model = load_model("cpu", "int8")
 
@@ -397,7 +397,7 @@ def run_whisper_local(
             if device == "cpu":
                 raise
             logger.warning(
-                "Whisper 在 %s 上转写失败（%s），改用 CPU 重试",
+                "Whisper가 %s에서 전사에 실패해(%s) CPU로 재시도합니다",
                 device, type(exc).__name__,
             )
             from backend.core.job_budget import pause_clip_job_budget
@@ -407,11 +407,11 @@ def run_whisper_local(
 
         cues = [seg for seg in segments if (seg.get("text") or "").strip()]
         if not cues:
-            raise SpeechRecognitionError("Whisper 未识别出任何语音内容")
+            raise SpeechRecognitionError("Whisper가 음성을 인식하지 못했습니다")
 
         body = segments_to_srt_fn(cues)
         if not srt_body_has_cue_text(body):
-            raise SpeechRecognitionError("Whisper 未识别出任何语音内容")
+            raise SpeechRecognitionError("Whisper가 음성을 인식하지 못했습니다")
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(body, encoding="utf-8")
@@ -421,16 +421,16 @@ def run_whisper_local(
             write_word_timing(output_path, cues, getattr(_info, "language", language))
         except (ValueError, OSError):
             sidecar_path(output_path).unlink(missing_ok=True)
-            logger.warning("词级时间不可用，保留普通字幕")
-        logger.info(f"本地 faster-whisper 字幕生成成功: {output_path}")
+            logger.warning("단어 단위 시간을 사용할 수 없어 일반 자막을 유지합니다")
+        logger.info(f"로컬 faster-whisper 자막 생성 성공: {output_path}")
         return output_path
 
     except (SpeechRecognitionError, *stop_errors):
         raise
     except ModuleNotFoundError as e:
         raise SpeechRecognitionError(
-            f"Whisper 运行时缺少依赖（{e}）。请到「设置 → 默认模型 → 语音转字幕」重新安装 Whisper。"
+            f"Whisper 런타임에 의존성이 없습니다({e}). 「설정 → 기본 모델 → 음성을 자막으로」에서 Whisper를 다시 설치하세요."
         )
     except Exception as e:  # noqa: BLE001
-        logger.warning("本地 faster-whisper 生成字幕失败: %s: %s", type(e).__name__, e)
+        logger.warning("로컬 faster-whisper 자막 생성 실패: %s: %s", type(e).__name__, e)
         raise SpeechRecognitionError(describe_whisper_failure(e)) from e

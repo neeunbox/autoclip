@@ -10,8 +10,8 @@ export default function LanguageSelect() {
   const [preference, setPreference] = useState(readPreference)
   return (
     <Select
-      aria-label={t('界面语言')}
-      title={t('界面语言')}
+      aria-label={t('화면 언어')}
+      title={t('화면 언어')}
       value={preference}
       onChange={(value: LanguagePreference) => {
         setPreference(value)
@@ -19,7 +19,7 @@ export default function LanguageSelect() {
       }}
       suffixIcon={<GlobalOutlined />}
       style={{ width: 150, maxWidth: '38vw' }}
-      options={[{ value: 'system', label: t('跟随系统') }, ...languages]}
+      options={[{ value: 'system', label: t('시스템 언어') }, ...languages]}
       popupMatchSelectWidth={200}
     />
   )

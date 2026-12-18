@@ -1,5 +1,5 @@
 """
-AutoClip MCP server（stdio；Facade，核心工具与提示词按职责拆至 mcp_server_parts/）。
+AutoClip MCP server(stdio; Facade, 핵심 도구와 프롬프트는 역할별로 mcp_server_parts/에 분리).
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ except ImportError:  # mcp 1.x
     try:
         from mcp.server.fastmcp import Context, FastMCP as _Server  # type: ignore
     except ImportError as e:  # pragma: no cover
-        raise SystemExit("缺少 mcp SDK：pip install mcp") from e
+        raise SystemExit("mcp SDK가 없습니다: pip install mcp") from e
 
 from backend.mcp_server_parts.prompts import (  # noqa: E402
     prompt_batch_repurpose_folder,
@@ -79,18 +79,18 @@ from backend.mcp_server_parts.quick_and_jobs import (  # noqa: E402
     start_quick_output,
 )
 
-INSTRUCTIONS = """AutoClip 把长视频自动制作成适合指定平台的视频、封面、发布文案和 ZIP 发布包。
-优先用 start_quick_output + get_quick_output_status；platforms 支持 douyin、xiaohongshu、bilibili、tiktok、reels、shorts、youtube_long。
-共用桌面的模型与片尾设置；没有字幕时自动转写。完成后 export_kits=true 获取发布包。
-【零 API Key 模式（复用当前 Claude Code / Codex / Cursor / Gemini 订阅额度）】：
-如果未配置 AUTOCLIP_API_KEY 且桌面端也没有配模型，直接走两步零模型调用链路：
-1) 调用 prepare_media(source=...) 获取 project_id 与本地转写字幕 transcript_preview / srt_path（0 LLM 调用）；
-2) 由你（当前宿主 Agent）自行阅读字幕选出高光片段、标题与发布文案；
-3) 调用 render_from_plan(project_id=..., clips=[...], platforms=[...], template=...) 本地渲染成片、封面与发布包（0 LLM 调用）。
-需要旧的原始切片 / 合集时，用户给一个本地视频路径 → 调 clip_video（或 start_clip_job + get_job_status 轮询）→
-把返回的切片列表（标题 / 时间段 / 评分 / 文件路径）整理给用户。
-没有字幕时会用本地 Whisper 转写，首次较慢。想省钱或离线：provider="ollama"（需本机装 Ollama）。
-切片为 0 通常是评分阈值过高，用 min_score=0.5 重试。"""
+INSTRUCTIONS = """AutoClip은 긴 영상을 지정한 플랫폼에 맞는 영상, 커버, 게시 문구, ZIP 게시 패키지로 자동 제작합니다.
+start_quick_output + get_quick_output_status를 우선 사용하세요. platforms는 douyin, xiaohongshu, bilibili, tiktok, reels, shorts, youtube_long을 지원합니다.
+데스크톱 앱의 모델 및 엔딩 설정을 공유하며, 자막이 없으면 자동으로 전사합니다. 완료 후 export_kits=true로 게시 패키지를 받으세요.
+【API Key 불필요 모드(현재 Claude Code / Codex / Cursor / Gemini 구독 한도를 재사용)】:
+AUTOCLIP_API_KEY가 설정되어 있지 않고 데스크톱 앱에도 모델이 설정되어 있지 않다면, 모델 호출이 없는 두 단계 경로를 바로 사용하세요.
+1) prepare_media(source=...)를 호출해 project_id와 로컬 전사 자막 transcript_preview / srt_path를 받습니다(LLM 호출 0회).
+2) 현재 호스트 Agent인 당신이 직접 자막을 읽고 하이라이트 구간, 제목, 게시 문구를 고릅니다.
+3) render_from_plan(project_id=..., clips=[...], platforms=[...], template=...)을 호출해 영상, 커버, 게시 패키지를 로컬에서 렌더링합니다(LLM 호출 0회).
+기존 방식의 원본 클립 / 모음집이 필요하면, 사용자가 준 로컬 영상 경로로 clip_video(또는 start_clip_job + get_job_status 폴링)를 호출하고
+반환된 클립 목록(제목 / 구간 / 점수 / 파일 경로)을 정리해 사용자에게 전달하세요.
+자막이 없으면 로컬 Whisper로 전사하며, 처음에는 느립니다. 비용을 아끼거나 오프라인으로 쓰려면 provider="ollama"를 사용하세요(로컬에 Ollama 설치 필요).
+클립이 0개라면 대개 점수 임계값이 너무 높은 것이므로 min_score=0.5로 다시 시도하세요."""
 
 server = _Server(
     name="autoclip",
@@ -112,11 +112,11 @@ LEGACY_TOOLS = frozenset({
     "list_publish_profiles",
 })
 _V2_SPECS = (
-    (cancel_job, "cancel_job", "取消一条仍在进行的出片或切片任务，停掉它的 ffmpeg。不删除已写出的成片。查不到返回 unknown。"),
+    (cancel_job, "cancel_job", "진행 중인 영상 제작 또는 클립 작업을 취소하고 해당 ffmpeg를 중지합니다. 이미 만들어진 영상은 삭제하지 않습니다. 찾을 수 없으면 unknown을 반환합니다."),
     (
         list_styles,
         "list_styles",
-        "列出剪辑风格 id：editorial（杂志风）、street（街头快剪）、news（新闻）、cinema（电影）、classic（经典）。传给 start_quick_output 的 template 或 CLI 的 --template。",
+        "편집 스타일 id를 나열합니다: editorial(매거진풍), street(스트리트 빠른 컷), news(뉴스), cinema(영화), classic(클래식). start_quick_output의 template 또는 CLI의 --template에 전달합니다.",
     ),
 )
 
@@ -154,7 +154,7 @@ server.call_tool = _call_tool  # type: ignore[method-assign]
 
 
 async def _serve_stdio() -> None:
-    """stdout 是 MCP 协议通道；将真正 stdout 交给 MCP 传输层，sys.stdout 重定向到 stderr。"""
+    """stdout은 MCP 프로토콜 채널이다. 실제 stdout은 MCP 전송 계층에 넘기고, sys.stdout은 stderr로 리다이렉트한다."""
     import io
     import anyio
     from mcp.server.stdio import stdio_server

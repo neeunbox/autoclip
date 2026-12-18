@@ -121,13 +121,13 @@ pub(crate) fn is_usable_python_probe(success: bool, stdout: &[u8], stderr: &[u8]
 /// 32 bytes from the OS CSPRNG, hex-encoded (64 chars). Fails the launch rather than fall back.
 pub(super) fn new_local_token() -> Result<String, String> {
     let mut bytes = [0u8; 32];
-    getrandom::getrandom(&mut bytes).map_err(|_| "无法生成本地令牌".to_string())?;
+    getrandom::getrandom(&mut bytes).map_err(|_| "로컬 토큰을 생성할 수 없습니다".to_string())?;
     Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
 }
 
 /// 16 bytes from the OS CSPRNG, hex (32 chars): the backend's per-launch instance id.
 pub(super) fn new_instance_id() -> Result<String, String> {
     let mut bytes = [0u8; 16];
-    getrandom::getrandom(&mut bytes).map_err(|_| "无法生成实例标识".to_string())?;
+    getrandom::getrandom(&mut bytes).map_err(|_| "인스턴스 식별자를 생성할 수 없습니다".to_string())?;
     Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
 }

@@ -1,19 +1,19 @@
 /**
- * 应用内反馈（PostHog Surveys）。
+ * 앱 내 피드백(PostHog Surveys).
  *
- * 目标：用户不用离开应用、不用注册 GitHub，就能把"哪里不对 / 想要什么"发出来，
- * 且自动带上排查所需的上下文（版本 / 系统 / 架构 / LLM provider & 模型 / 失败阶段与错误）。
+ * 목표: 사용자가 앱을 떠나거나 GitHub에 가입하지 않고도 "어디가 잘못됐는지 / 무엇을 원하는지"를 보낼 수 있게 하고,
+ * 원인 파악에 필요한 맥락(버전 / 시스템 / 아키텍처 / LLM provider & 模型 / 실패 단계와 오류)을 자동으로 함께 보낸다.
  *
- * 实现要点：
- * - 反馈以 `feedback_submitted` 事件进入 PostHog（无论有没有配置 Survey 都会发）。
- * - 若 PostHog 项目里存在名为 FEEDBACK_SURVEY_NAME（或 env 指定 id）的 Survey（API 型 / 无 UI），
- *   同时按 PostHog 的约定发 `survey shown` / `survey sent` / `survey dismissed`，
- *   这样结果会出现在 PostHog → Surveys 的响应面板里，周报也能直接读。
- * - 版本 / 系统 / 架构 由 lifecycle.ts 注册的 super properties 自动携带；这里额外显式写入，
- *   避免 Surveys 面板只看 `$survey_response*` 时丢上下文。
- * - 点「发送」不看匿名统计开关。事件进入 PostHog 后，收件任务写进 GitHub。
- *   故障开 Issue，想法开 Ideas，其他开 Q&A。邮箱不进公开帖。
- * - 没有配置或网络失败时，打开预填好的 GitHub 页面，由用户再提交一次。
+ * 구현 요점:
+ * - 피드백은 `feedback_submitted` 이벤트로 PostHog에 들어간다(Survey 설정 여부와 관계없이 전송).
+ * - PostHog 프로젝트에 FEEDBACK_SURVEY_NAME(또는 env로 지정한 id)이라는 Survey(API형 / UI 없음)가 있으면,
+ *   PostHog 규약에 따라 `survey shown` / `survey sent` / `survey dismissed` 도 함께 보낸다.
+ *   그러면 결과가 PostHog → Surveys의 응답 패널에 나타나 주간 보고서에서도 바로 읽을 수 있다.
+ * - 버전 / 시스템 / 아키텍처는 lifecycle.ts에서 등록한 super properties로 자동 첨부된다. 여기서는 추가로 명시적으로 기록해,
+ *   Surveys 패널에서 `$survey_response*` 만 볼 때 맥락이 빠지지 않게 한다.
+ * - 「보내기」를 누르면 익명 통계 스위치와 상관없이 전송한다. 이벤트가 PostHog에 들어가면 수신 작업이 GitHub에 기록한다.
+ *   장애는 Issue, 아이디어는 Ideas, 그 외는 Q&A로 올린다. 이메일은 공개 글에 넣지 않는다.
+ * - 설정이 없거나 네트워크가 실패하면 미리 채워진 GitHub 페이지를 열어 사용자가 다시 제출하게 한다.
  */
 import { posthog, isAnalyticsEnabled, POSTHOG_HOST, POSTHOG_KEY } from './posthog'
 import { settingsApi } from '../services/api'
@@ -39,14 +39,14 @@ export type FeedbackSource = 'settings' | 'failure' | 'detail'
 
 export interface FeedbackContext {
   source: FeedbackSource
-  /** 失败态携带 */
+  /** 실패 상태일 때 함께 전달 */
   stage?: string
   error_message?: string
   error_code?: string
   /** 1.5.9 2C: whitelist enum only when error_code=unexpected */
   unexpected_type?: string
   project_id?: string
-  /** 设置页 / 失败态都会尽量补齐 */
+  /** 설정 페이지 / 실패 상태 모두 가능한 한 채워 넣는다 */
   llm_provider?: string
   llm_model?: string
   llm_base_url?: string
@@ -63,7 +63,7 @@ interface SurveyLike {
 
 let cachedSurvey: SurveyLike | null | undefined
 
-/** 找到用于收反馈的 Survey；找不到返回 null（不影响 feedback_submitted 的上报）。 */
+/** 피드백 수집용 Survey를 찾는다. 없으면 null을 반환한다(feedback_submitted 전송에는 영향 없음). */
 export function resolveFeedbackSurvey(): Promise<SurveyLike | null> {
   if (cachedSurvey !== undefined) return Promise.resolve(cachedSurvey)
   return new Promise((resolve) => {
@@ -88,7 +88,7 @@ export function resolveFeedbackSurvey(): Promise<SurveyLike | null> {
   })
 }
 
-/** 读取当前 LLM provider / 模型，补进反馈上下文；后端不可达时静默忽略。 */
+/** 현재 LLM provider / 모델을 읽어 피드백 맥락에 추가한다. 백엔드에 접근할 수 없으면 조용히 무시한다. */
 export async function collectLlmContext(): Promise<Pick<FeedbackContext, 'llm_provider' | 'llm_model' | 'llm_base_url' | 'transcription_provider' | 'transcription_model'>> {
   const [provider, models] = await Promise.allSettled([settingsApi.getCurrentProvider(), modelSettingsApi.get()])
   const p = provider.status === 'fulfilled' ? provider.value : null
@@ -131,14 +131,14 @@ function feedbackDistinctId(draft: FeedbackDraft): string {
     try {
       const current = posthog.get_distinct_id?.()
       if (current) return current
-    } catch { /* 显式反馈仍要发出 */ }
+    } catch { /* 명시적 피드백은 그래도 전송해야 한다 */ }
   }
   return `feedback:${draft.feedbackId}`
 }
 
 /**
- * 主动发送不看匿名统计开关。成功时事件进入 PostHog，随后由收件任务写进 GitHub。
- * 没有配置或网络失败时，返回预填好的 GitHub 链接，由调用方打开。
+ * 직접 보내기는 익명 통계 스위치와 상관없다. 성공하면 이벤트가 PostHog에 들어가고, 이후 수신 작업이 GitHub에 기록한다.
+ * 설정이 없거나 네트워크가 실패하면 미리 채워진 GitHub 링크를 반환하고, 호출한 쪽이 연다.
  */
 export async function submitFeedback(payload: FeedbackPayload): Promise<FeedbackDelivery> {
   const runtime = getRuntimeInfo()

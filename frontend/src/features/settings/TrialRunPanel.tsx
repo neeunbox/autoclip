@@ -22,7 +22,7 @@ export function TrialRunPanel({
     <div className="ac-trial-run" data-testid="trial-run-panel">
       {badge && (
         <p className="ac-note ac-note--warn" role="status" data-testid="trial-failed-badge">
-          {t('未通过试跑')}
+          {t('시범 실행 미통과')}
         </p>
       )}
       {lines.length > 0 && (
@@ -51,7 +51,7 @@ export function TrialRunPanel({
       )}
       {estimate && (
         <p className="ac-note" data-testid="trial-estimate">
-          {t('预计 30 分钟素材约需 {{n}} 次请求、约 {{m}} 分钟', { n: estimate.n, m: estimate.m })}
+          {t('약 30분 소재: 약 {{n}}회 요청, 약 {{m}}분', { n: estimate.n, m: estimate.m })}
         </p>
       )}
     </div>

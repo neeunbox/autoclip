@@ -1,15 +1,15 @@
 """
-Whisper 模型管理服务（faster-whisper）
+Whisper 모델 관리 서비스(faster-whisper)
 
-负责 Systran/faster-whisper 模型的下载、状态检查、删除。模型从 HuggingFace 拉取，
-统一缓存到 `<data_dir>/whisper-models`（由 whisper_runtime 设置 HF_HOME）。
-依赖（huggingface_hub）来自运行时安装目录，所有相关 import 都延迟到函数内。
+Systran/faster-whisper 모델의 다운로드, 상태 확인, 삭제를 맡습니다. 모델은 HuggingFace에서 가져옵니다.
+`<data_dir>/whisper-models`에 모아 캐시합니다(whisper_runtime이 HF_HOME을 설정).
+의존성(huggingface_hub)은 런타임 설치 폴더에서 오며, 관련 import는 모두 함수 안으로 미룹니다.
 
-下载源（AUTOCLIP_WHISPER_MODEL_SOURCE，RC156 Win QA #6）：
-- auto（默认）：先连 huggingface.co，失败再走 hf-mirror.com（国内网络常连不上官方）。
-- huggingface：只用官方源；hf-mirror：只用镜像。
-用户自己设置了 HF_ENDPOINT 时尊重它，不再自动切换。走镜像时必须关掉 hf_xet：
-xet 存储直连 cas-server.xethub.hf.co，不经过 HF_ENDPOINT（QA 实测 401）。
+다운로드 소스(AUTOCLIP_WHISPER_MODEL_SOURCE, RC156 Win QA #6):
+- auto(기본값): 먼저 huggingface.co에 연결하고, 실패하면 hf-mirror.com을 씁니다(중국 내 네트워크에서는 공식 소스에 자주 연결되지 않음).
+- huggingface: 공식 소스만 사용, hf-mirror: 미러만 사용.
+사용자가 HF_ENDPOINT를 직접 설정했으면 그것을 따르고 자동 전환하지 않습니다. 미러를 쓸 때는 hf_xet을 꺼야 합니다.
+xet 스토리지는 cas-server.xethub.hf.co에 직접 연결되며 HF_ENDPOINT를 거치지 않습니다(QA 실측 401).
 """
 import errno
 import logging
@@ -27,10 +27,10 @@ logger = logging.getLogger(__name__)
 
 
 def _silence_download_progress() -> None:
-    """关掉 HuggingFace / tqdm 进度条。
+    """HuggingFace / tqdm 진행 표시줄을 끕니다.
 
-    PYTHON-FASTAPI-H / A：桌面端 stdout 不是控制台时，tqdm.status_printer
-    写 ``\\r`` 会抛 OSError / BrokenPipeError，下载被中断。
+    PYTHON-FASTAPI-H / A: 데스크톱에서 stdout이 콘솔이 아닐 때 tqdm.status_printer가
+    ``\\r``을 쓰면 OSError / BrokenPipeError가 발생하여 다운로드가 중단됩니다.
     """
     os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
     os.environ.setdefault("TQDM_DISABLE", "1")
@@ -67,7 +67,7 @@ def _source_file() -> Path:
 
 
 def saved_model_source() -> str:
-    """The choice from 设置 → 默认模型 → 语音转字幕 → 模型下载源 (E3). Default auto."""
+    """The choice from 설정 → 기본 모델 → 음성을 자막으로 → 모델 다운로드 소스 (E3). Default auto."""
     try:
         import json
         value = str(json.loads(_source_file().read_text(encoding="utf-8")).get("source", "auto")).lower()
@@ -234,7 +234,7 @@ def _disable_xet() -> None:
 
 
 def canonical_model_name(model_name: str) -> str:
-    # SpeechRecognitionConfig 兼容旧配置的 large / turbo 别名。
+    # SpeechRecognitionConfig에서 이전 설정의 large / turbo 별칭을 호환하기 위한 것.
     if model_name == "large":
         return "large-v3"
     if model_name == "turbo":
@@ -243,10 +243,10 @@ def canonical_model_name(model_name: str) -> str:
 
 
 class ModelStatus(str, Enum):
-    AVAILABLE = "available"      # 运行时就绪、可下载
-    DOWNLOADING = "downloading"  # 下载中
-    DOWNLOADED = "downloaded"    # 已下载
-    ERROR = "error"              # 错误（通常是运行时未安装）
+    AVAILABLE = "available"      # 런타임 준비됨, 다운로드 가능
+    DOWNLOADING = "downloading"  # 다운로드 중
+    DOWNLOADED = "downloaded"    # 다운로드됨
+    ERROR = "error"              # 오류(보통 런타임 미설치)
     NOT_FOUND = "not_found"
 
 
@@ -255,8 +255,7 @@ WHISPER_DOWNLOAD_ERROR_CODE = "whisper_download_failed"
 # User-facing download failure status API must never echo raw exception text
 # (URLs, query tokens, auth). Full detail stays in logs only.
 WHISPER_DOWNLOAD_USER_ERROR = (
-    "Whisper 模型下载失败。请检查网络后到「设置 → 默认模型 → 语音转字幕」重新下载，"
-    "或在下载源中改用 hf-mirror 镜像。"
+    "Whisper 모델 다운로드에 실패했습니다. 네트워크를 확인한 뒤 설정 → 기본 모델 → 음성을 자막으로에서 다시 다운로드하거나 다운로드 소스를 hf-mirror 미러로 바꾸세요."
 )
 # Sentry tag for a download that has reached the error state. The UI keeps
 # WHISPER_DOWNLOAD_ERROR_CODE; these four never carry a message, URL or path.
@@ -343,7 +342,7 @@ class ModelInfo:
     local_path: Optional[str] = None
     error_message: Optional[str] = None
     error_code: Optional[str] = None
-    source: Optional[str] = None  # 实际下载用的源：huggingface / hf-mirror / custom
+    source: Optional[str] = None  # 실제 다운로드에 쓴 소스: huggingface / hf-mirror / custom
     engine: str = "faster-whisper"
     min_ram_gb: float = 2.0
     languages: tuple[str, ...] = ("multilingual",)
@@ -358,14 +357,14 @@ def _load_default_models() -> Dict[str, Dict]:
     return get_local_whisper_models()
 
 
-# 模型名 -> 统一动态 ASR 目录中的 faster-whisper / CTranslate2 模型配置
+# 모델 이름 -> 통합 동적 ASR 카탈로그의 faster-whisper / CTranslate2 모델 설정
 _MODELS = _load_default_models()
 
 
 
 
 def _snapshot_is_complete(snapshot: Path) -> bool:
-    """HF 会在权重下载完成前创建 snapshot；目录存在不代表可以离线转写。"""
+    """HF는 가중치 다운로드가 끝나기 전에 snapshot을 만듭니다. 폴더가 있다고 오프라인 전사가 가능한 것은 아닙니다."""
     try:
         required = [snapshot / name for name in ("model.bin", "config.json", "tokenizer.json")]
         vocabulary = list(snapshot.glob("vocabulary.*"))
@@ -431,7 +430,7 @@ def _broken_files(snapshot: Path, repo_id: str, endpoint: str) -> Optional[List[
         infos = HfApi(endpoint=endpoint).get_paths_info(repo_id, names, revision=snapshot.name)
     except Exception as error:  # noqa: BLE001 - no metadata must not block a download that used to work
         logger.warning(
-            "Whisper 模型 %s 的仓库文件信息暂时读不到（%s），按本地文件是否非空判断",
+            "Whisper 모델 %s의 저장소 파일 정보를 지금은 읽을 수 없어(%s) 로컬 파일이 비어 있는지로 판단합니다",
             repo_id, type(error).__name__,
         )
         return None
@@ -494,7 +493,7 @@ def _unlink(path: Path, label: str) -> None:
     try:
         path.unlink(missing_ok=True)
     except OSError:
-        logger.warning("Whisper 模型的坏缓存文件没能删掉（%s）", label)
+        logger.warning("Whisper 모델의 손상된 캐시 파일을 삭제하지 못했습니다(%s)", label)
 
 
 def _delete_broken(snapshot: Path, items: List[_BrokenFile]) -> None:
@@ -582,10 +581,10 @@ class WhisperModelManager:
     def model_configs(self, value: Dict[str, Dict]) -> None:
         self._model_configs_override = value
 
-    # ---- 路径 / 状态 ----
+    # ---- 경로 / 상태 ----
     def _model_cache_dir(self, model_name: str) -> Path:
         repo = self.model_configs[model_name]["repo_id"]
-        # HF 缓存目录命名：models--<org>--<name>
+        # HF 캐시 폴더 이름 규칙: models--<org>--<name>
         return whisper_runtime.get_models_dir() / "hub" / ("models--" + repo.replace("/", "--"))
 
     def get_local_model_path(self, model_name: str) -> Optional[Path]:
@@ -599,7 +598,7 @@ class WhisperModelManager:
             ref = d / "refs" / "main"
             if ref.is_file():
                 revision = ref.read_text(encoding="utf-8").strip()
-                # 只选当前缓存内的 snapshot，不使用任意路径。
+                # 현재 캐시 안의 snapshot만 선택하고 임의의 경로는 사용하지 않음.
                 candidates.sort(key=lambda path: path.name != revision)
             return next((path for path in candidates if _snapshot_is_complete(path)), None)
         except OSError:
@@ -618,7 +617,7 @@ class WhisperModelManager:
         if self._is_downloaded(model_name):
             return ModelStatus.DOWNLOADED
         if not whisper_runtime.is_installed():
-            return ModelStatus.ERROR  # 运行时没装，模型也用不了
+            return ModelStatus.ERROR  # 런타임이 설치되지 않아 모델도 쓸 수 없음
         return ModelStatus.AVAILABLE
 
     def _info(self, model_name: str, *, recommended_model: Optional[str] = None) -> ModelInfo:
@@ -670,7 +669,7 @@ class WhisperModelManager:
             return None
         return self._info(model_name)
 
-    # ---- 下载（后台线程，非阻塞）----
+    # ---- 다운로드(백그라운드 스레드, 비차단) ----
     async def download_model(self, model_name: str) -> str:
         """Start a background download. Returns "installed" or "downloading", never "done".
 
@@ -678,9 +677,9 @@ class WhisperModelManager:
         """
         model_name = canonical_model_name(model_name)
         if model_name not in self.model_configs:
-            raise ValueError(f"不支持的模型: {model_name}")
+            raise ValueError(f"지원하지 않는 모델: {model_name}")
         if not whisper_runtime.is_installed():
-            raise RuntimeError("请先安装 Whisper 运行时")
+            raise RuntimeError("먼저 Whisper 런타임을 설치해 주세요")
         if self._is_downloaded(model_name):
             # A complete resumed cache must recover a previous download error
             # immediately, without requiring an application restart.
@@ -710,7 +709,7 @@ class WhisperModelManager:
         """
         model_name = canonical_model_name(model_name)
         if model_name not in self.model_configs:
-            raise ValueError(f"不支持的模型: {model_name}")
+            raise ValueError(f"지원하지 않는 모델: {model_name}")
         local = self.get_local_model_path(model_name)
         if local is not None:
             return local
@@ -732,7 +731,7 @@ class WhisperModelManager:
         if local is None:
             with self._lock:
                 error = (self._download_state.get(model_name) or {}).get("error")
-            raise RuntimeError(error or f"Whisper 模型 {model_name} 下载未完成")
+            raise RuntimeError(error or f"Whisper 모델 {model_name} 다운로드가 완료되지 않았습니다")
         return local
 
     def _download_blocking(self, model_name: str) -> None:
@@ -762,7 +761,7 @@ class WhisperModelManager:
                 repo_id = mirrors.get(source) or default_repo_id
                 if source != "modelscope":
                     _disable_xet()
-                logger.info("开始下载 Whisper 模型 %s (%s, 源 %s)", model_name, repo_id, source)
+                logger.info("Whisper 모델 %s 다운로드 시작 (%s, 소스 %s)", model_name, repo_id, source)
                 args = dict(repo_id=repo_id, cache_dir=str(whisper_runtime.get_models_dir() / "hub"), endpoint=endpoint)
                 # A bad snapshot file is deleted and fetched again with a normal download.
                 # force_download only refreshes the blob and leaves a copy-layout file in place.
@@ -783,7 +782,7 @@ class WhisperModelManager:
                     except Exception as e:  # noqa: BLE001
                         last_source_err = e
                         if attempt == 0 and download_failure_code(e) == "network":
-                            logger.warning("Whisper 模型 %s 从 %s 网络中断（%s），2 秒后同源重试一次",
+                            logger.warning("Whisper 모델 %s: %s에서 네트워크가 끊겼습니다(%s). 2초 후 같은 소스로 한 번 재시도합니다",
                                            model_name, source, type(e).__name__)
                             time.sleep(2.0)
                             continue
@@ -792,23 +791,23 @@ class WhisperModelManager:
                     e = last_source_err
                     failures.append(f"{source}: {type(e).__name__}: {e}")
                     if index + 1 < len(plan):
-                        logger.warning("Whisper 模型 %s 从 %s 下载失败（%s），改用 %s",
+                        logger.warning("Whisper 모델 %s: %s에서 다운로드에 실패했습니다(%s). %s(으)로 전환합니다",
                                        model_name, source, type(e).__name__, plan[index + 1][0])
                         continue
                     if len(failures) > 1:
-                        raise RuntimeError("；".join(failures)) from e
+                        raise RuntimeError("; ".join(failures)) from e
                     raise e
                 with self._lock:
                     self._download_state[model_name] = {
                         "status": "downloaded", "progress": 100, "error": None, "source": source,
                     }
-                logger.info("Whisper 模型 %s 下载完成（源 %s）", model_name, source)
+                logger.info("Whisper 모델 %s 다운로드 완료(소스 %s)", model_name, source)
                 return
         except Exception as e:  # noqa: BLE001
-            # 换源过程中的失败只 warning。状态变成 error 时上报一次，事件里只有错误码。
-            # warning 而不是 error：LoggingIntegration(event_level=ERROR) 会把可恢复错误打进 Sentry。
+            # 소스를 바꾸는 과정의 실패는 warning만 남김. 상태가 error가 되면 한 번 보고하며, 이벤트에는 오류 코드만 들어감.
+            # error가 아니라 warning: LoggingIntegration(event_level=ERROR)이 복구 가능한 오류를 Sentry에 보내기 때문.
             logger.warning(
-                "下载 Whisper 模型 %s 失败: %s: %s",
+                "Whisper 모델 %s 다운로드 실패: %s: %s",
                 model_name, type(e).__name__, e,
             )
             failure_code = download_failure_code(e)
@@ -834,7 +833,7 @@ class WhisperModelManager:
         return st.get("progress")
 
     def cancel_download(self, model_name: str) -> bool:
-        # snapshot_download 不易中断；这里只清状态，已下载分片保留可续传
+        # snapshot_download는 중단하기 어려움. 여기서는 상태만 지우고, 이미 받은 조각은 남겨 이어받을 수 있게 함
         with self._lock:
             if model_name in self._download_state and self._download_state[model_name].get("status") == "downloading":
                 self._download_state[model_name] = {"status": "available", "progress": 0, "error": None}
@@ -851,10 +850,10 @@ class WhisperModelManager:
                 shutil.rmtree(d, ignore_errors=True)
             with self._lock:
                 self._download_state.pop(model_name, None)
-            logger.info(f"Whisper 模型 {model_name} 已删除")
+            logger.info(f"Whisper 모델 {model_name} 삭제됨")
             return True
         except Exception as e:  # noqa: BLE001
-            logger.error(f"删除 Whisper 模型 {model_name} 失败: {e}")
+            logger.error(f"Whisper 모델 {model_name} 삭제 실패: {e}")
             return False
 
 

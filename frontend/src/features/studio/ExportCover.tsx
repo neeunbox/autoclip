@@ -22,11 +22,11 @@ const DownloadSvg = () => (
 )
 
 const COVER_RECIPES: readonly [CoverDesign['recipe'], string][] = [
-  ['auto', '自动'],
-  ['photo_focus', '原帧排版'],
-  ['culture_editorial', '文化访谈'],
-  ['tech_question', '观点提问'],
-  ['bold_statement', '鲜明态度'],
+  ['auto', '자동'],
+  ['photo_focus', '원본 사진 조판'],
+  ['culture_editorial', '문화 인터뷰'],
+  ['tech_question', '핵심 질문'],
+  ['bold_statement', '강한 주장'],
 ]
 
 type Props = {
@@ -40,12 +40,12 @@ export function coverWarningMessage(
 ): string {
   if (!warning) {
     return cfg?.enabled && cfg?.configured && cfg.allow_send_frame === false
-      ? t('已关闭上传参考帧，当前使用本地排版封面')
+      ? t('참고 프레임 전송이 꺼져 있어 로컬 레이아웃 커버를 사용 중입니다.')
       : ''
   }
-  if (warning === 'frame_sending_disabled') return t('已关闭上传参考帧，当前使用本地排版封面')
-  if (warning === 'needs_source_validation') return t('当前是截帧封面')
-  if (warning === 'text_unavailable' || warning === 'text_mismatch') return t('生图标题校对未通过，已改成本地排版')
+  if (warning === 'frame_sending_disabled') return t('참고 프레임 전송이 꺼져 있어 로컬 레이아웃 커버를 사용 중입니다.')
+  if (warning === 'needs_source_validation') return t('현재는 프레임 커버입니다')
+  if (warning === 'text_unavailable' || warning === 'text_mismatch') return t('생성 이미지의 제목 확인에 통과하지 못해 로컬 레이아웃으로 바꿨습니다.')
   if (
     warning === 'cover_photo_degraded' ||
     warning === 'cover_layout_changed' ||
@@ -54,7 +54,7 @@ export function coverWarningMessage(
   ) {
     return t(warning)
   }
-  return t('生图失败，已改成本地排版或截帧')
+  return t('이미지 생성에 실패해 로컬 레이아웃이나 영상 프레임으로 바꿨습니다.')
 }
 
 export function coverStatusMessages(
@@ -64,7 +64,7 @@ export function coverStatusMessages(
   const primary = coverWarningMessage(warning, cfg)
   const messages = primary ? [primary] : []
   const optOut = cfg?.enabled && cfg?.configured && cfg.allow_send_frame === false
-    ? t('已关闭上传参考帧，当前使用本地排版封面')
+    ? t('참고 프레임 전송이 꺼져 있어 로컬 레이아웃 커버를 사용 중입니다.')
     : ''
   if (optOut && warning === 'needs_source_validation' && !messages.includes(optOut)) {
     messages.push(optOut)
@@ -146,10 +146,10 @@ export default function ExportCover({ projectId, job, variant, coverStamp = 0, c
           onCoverChanged?.()
           setVersion(v => v + 1)
         }
-        else setError(state.error || t('封面生成失败，请重试'))
+        else setError(state.error || t('표지를 만들 수 없습니다. 다시 시도하세요.'))
       } catch {
         if (closed) return
-        setError(t('封面生成失败，请重试'))
+        setError(t('표지를 만들 수 없습니다. 다시 시도하세요.'))
       }
       setTask(null)
     }
@@ -174,9 +174,9 @@ export default function ExportCover({ projectId, job, variant, coverStamp = 0, c
       setReferenceOnce(false)
       if ('job_id' in result) setTask({ id: result.job_id })
       else if (result.ok) { setVersion(v => v + 1); onCoverChanged?.() }
-      else setError(t('封面生成失败，请重试'))
+      else setError(t('표지를 만들 수 없습니다. 다시 시도하세요.'))
     } catch {
-      if (mounted.current) setError(t('封面生成失败，请重试'))
+      if (mounted.current) setError(t('표지를 만들 수 없습니다. 다시 시도하세요.'))
     } finally { if (mounted.current) setBusy(false) }
   }
   const notices = statusNotices.length > 0 ? statusNotices : (warning ? [warning] : [])
@@ -184,7 +184,7 @@ export default function ExportCover({ projectId, job, variant, coverStamp = 0, c
   const handleDownloadClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (!isDesktopDownload()) return
     event.preventDefault()
-    void saveLocalFile(path).then(() => acToast.success(t('封面已保存')), () => acToast.error(t('下载失败，请稍后重试')))
+    void saveLocalFile(path).then(() => acToast.success(t('표지를 저장했습니다')), () => acToast.error(t('다운로드 실패. 나중에 다시 시도하세요.')))
   }
   const roundedCurrent = typeof currentTime === 'number' && Number.isFinite(currentTime) && currentTime >= 0
     ? Math.round(currentTime * 10) / 10
@@ -193,7 +193,7 @@ export default function ExportCover({ projectId, job, variant, coverStamp = 0, c
   const seenAt = new Set<string>()
   if (roundedCurrent !== null) {
     seenAt.add(roundedCurrent.toFixed(1))
-    frameOptions.push({ at: roundedCurrent, label: t('当前画面'), isCurrent: true })
+    frameOptions.push({ at: roundedCurrent, label: t('현재 프레임'), isCurrent: true })
   }
   for (const at of times) {
     const key = (Math.round(at * 10) / 10).toFixed(1)
@@ -202,35 +202,35 @@ export default function ExportCover({ projectId, job, variant, coverStamp = 0, c
     frameOptions.push({ at, label: fmtDuration(at) })
   }
 
-  return <section className="studio-cover-panel" aria-label={t('封面')}>
+  return <section className="studio-cover-panel" aria-label={t('커버')}>
     <div className="studio-cover-stage">
       {pending ? (
         <div className="studio-cover-placeholder" role="status">
           <span className="spin" />
-          <span>{t('正在生成封面')}</span>
+          <span>{t('커버 생성 중…')}</span>
         </div>
       ) : missing ? (
         <div className="studio-cover-placeholder">
-          <span>{t('封面')}</span>
+          <span>{t('커버')}</span>
         </div>
       ) : (
         <button
           type="button"
           className="studio-cover-stage-btn"
-          aria-label={t('查看大图')}
-          title={t('查看大图')}
+          aria-label={t('크게 보기')}
+          title={t('크게 보기')}
           onClick={() => { if (hasImage) setLightboxOpen(true) }}
         >
           <img
             src={url}
-            alt={t('封面')}
+            alt={t('커버')}
             onLoad={() => setLoadedUrl(url)}
             onError={() => { if (variantPath) setMissingVariantFile(true); else setFailedUrl(url) }}
           />
           {hasImage && (
             <span className="studio-cover-zoom-pill">
               <ZoomSvg />
-              <span>{t('查看大图')}</span>
+              <span>{t('크게 보기')}</span>
             </span>
           )}
         </button>
@@ -248,13 +248,13 @@ export default function ExportCover({ projectId, job, variant, coverStamp = 0, c
     {!pending && (
       <div className="studio-cover-form">
         <div className="studio-cover-field studio-cover-field--row">
-          <span className="studio-cover-field-label">{t('生成模式')}</span>
+          <span className="studio-cover-field-label">{t('생성 모드')}</span>
           <Segmented
             size="sm"
-            ariaLabel={t('生成模式')}
+            ariaLabel={t('생성 모드')}
             value={design.mode}
             options={[
-              { value: 'crop_grade_text_only', label: t('排版') },
+              { value: 'crop_grade_text_only', label: t('레이아웃') },
               { value: 'editorial_edit', label: t('AI 生成') },
             ]}
             onChange={value => setDesign({ ...design, mode: value as CoverDesign['mode'] })}
@@ -264,15 +264,15 @@ export default function ExportCover({ projectId, job, variant, coverStamp = 0, c
         {askReference && design.mode === 'editorial_edit' && (
           <label className="studio-cover-check">
             <input type="checkbox" checked={referenceOnce} onChange={e => setReferenceOnce(e.target.checked)} />
-            <span>{t('仅本次将所选视频帧发送给封面模型')}</span>
+            <span>{t('이번 요청에만 선택한 영상 프레임을 표지 모델로 전송')}</span>
           </label>
         )}
 
         <div className="studio-cover-field">
-          <span className="studio-cover-field-label">{t('封面标题')}</span>
+          <span className="studio-cover-field-label">{t('커버 제목')}</span>
           <input
             className="ac-input"
-            aria-label={t('封面标题')}
+            aria-label={t('커버 제목')}
             value={headline ?? savedTitle}
             placeholder={job.title}
             maxLength={100}
@@ -282,8 +282,8 @@ export default function ExportCover({ projectId, job, variant, coverStamp = 0, c
 
         {!frameLocked && frameOptions.length > 0 && (
           <div className="studio-cover-field">
-            <span className="studio-cover-field-label">{t('选择参考画面')}</span>
-            <div className="studio-cover-frame-grid" role="radiogroup" aria-label={t('选择参考画面')}>
+            <span className="studio-cover-field-label">{t('참고 프레임 선택')}</span>
+            <div className="studio-cover-frame-grid" role="radiogroup" aria-label={t('참고 프레임 선택')}>
               {frameOptions.map(opt => {
                 const selected = design.frame_time !== undefined && Math.abs(design.frame_time - opt.at) < 0.06
                 return (
@@ -310,8 +310,8 @@ export default function ExportCover({ projectId, job, variant, coverStamp = 0, c
         )}
 
         <div className="studio-cover-field">
-          <span className="studio-cover-field-label">{t('封面风格')}</span>
-          <div className="studio-cover-chips" role="radiogroup" aria-label={t('封面风格')}>
+          <span className="studio-cover-field-label">{t('표지 스타일')}</span>
+          <div className="studio-cover-chips" role="radiogroup" aria-label={t('표지 스타일')}>
             {COVER_RECIPES.map(([value, label]) => (
               <button
                 key={value}
@@ -331,12 +331,12 @@ export default function ExportCover({ projectId, job, variant, coverStamp = 0, c
 
     <div className="studio-cover-actions">
       <Btn size="sm" variant="cta" loading={pending} disabled={pending} onClick={() => void generate()}>
-        {t(missing ? '生成封面' : '重新生成封面')}
+        {t(missing ? '커버 생성' : '커버 다시 생성')}
       </Btn>
       {hasImage && (
         <a className="ac-btn ac-btn--sm studio-cover-dl-btn" href={url} download={`${clip}.jpg`} onClick={handleDownloadClick}>
           <DownloadSvg />
-          <span>{t('下载封面')}</span>
+          <span>{t('표지 다운로드')}</span>
         </a>
       )}
     </div>
@@ -348,21 +348,21 @@ export default function ExportCover({ projectId, job, variant, coverStamp = 0, c
         open
         onClose={() => setLightboxOpen(false)}
         closable
-        closeLabel={t('关闭')}
-        title={t('封面')}
+        closeLabel={t('닫기')}
+        title={t('커버')}
         className="studio-cover-lightbox"
         footer={
           <div className="studio-cover-lightbox-foot">
             <a className="ac-btn ac-btn--cta ac-btn--sm studio-cover-dl-btn" href={url} download={`${clip}.jpg`} onClick={handleDownloadClick}>
               <DownloadSvg />
-              <span>{t('下载封面')}</span>
+              <span>{t('표지 다운로드')}</span>
             </a>
-            <Btn size="sm" onClick={() => setLightboxOpen(false)}>{t('关闭')}</Btn>
+            <Btn size="sm" onClick={() => setLightboxOpen(false)}>{t('닫기')}</Btn>
           </div>
         }
       >
         <div className="studio-cover-lightbox-body">
-          <img src={url} alt={t('封面')} />
+          <img src={url} alt={t('커버')} />
         </div>
       </Dialog>
     )}
@@ -412,7 +412,7 @@ export function ExportCoverButton(props: Props) {
         {!hasCover && <p className="studio-cover-row-hint">{t('publish.cover.auto_frame_hint')}</p>}
       </div>
     </div>
-    {open && <Dialog open onClose={() => setOpen(false)} closable closeLabel={t('关闭')} title={t('封面')} footer={<div className="right"><Btn size="sm" onClick={(e) => { e.stopPropagation(); setOpen(false) }}>{t('关闭')}</Btn></div>}>
+    {open && <Dialog open onClose={() => setOpen(false)} closable closeLabel={t('닫기')} title={t('커버')} footer={<div className="right"><Btn size="sm" onClick={(e) => { e.stopPropagation(); setOpen(false) }}>{t('닫기')}</Btn></div>}>
       <ExportCover key={job.job_id} {...props} coverStamp={stamp} onCoverChanged={refresh} />
     </Dialog>}
   </>

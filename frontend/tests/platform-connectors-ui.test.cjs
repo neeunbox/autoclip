@@ -150,7 +150,7 @@ test('PlatformConnectors authorizes Zernio once and lights up multiple overseas 
     Object.getOwnPropertyDescriptor(browser.HTMLInputElement.prototype, 'value').set.call(keyInput, 'sk_live_demo')
     keyInput.dispatchEvent(new browser.Event('input', { bubbles: true }))
   })
-  const saveBtn = [...document.body.querySelectorAll('.ac-auth-dialog button')].find(b => b.textContent.includes('保存并校验'))
+  const saveBtn = [...document.body.querySelectorAll('.ac-auth-dialog button')].find(b => b.textContent.includes('저장하고 확인'))
   await React.act(async () => saveBtn.click())
 
   // Both YouTube and TikTok cards light up simultaneously!
@@ -241,7 +241,7 @@ test('PublishClipPage authorizes an unconnected platform in place without naviga
     assert.match(host.textContent, /publish\.connectors\.public_only_hint/)
 
     // Switch visibility to '公开' -> now both Zernio (YouTube) and Bluesky publish cleanly
-    const publicBtn = [...host.querySelectorAll('button')].find(b => b.textContent === '公开')
+    const publicBtn = [...host.querySelectorAll('button')].find(b => b.textContent === '공개')
     await React.act(async () => publicBtn.click())
     await React.act(async () => {
       publishBtn.click()
@@ -339,7 +339,7 @@ test('PlatformAuthDialog shows peer Zernio and Upload-Post tabs and defaults to 
     setVal.call(upInput, 'up_live_peer_tab_key')
     upInput.dispatchEvent(new window.Event('input', { bubbles: true }))
   })
-  const saveBtn = [...document.body.querySelectorAll('button')].find(b => b.textContent === '保存并校验')
+  const saveBtn = [...document.body.querySelectorAll('button')].find(b => b.textContent === '저장하고 확인')
   await React.act(async () => saveBtn.click())
   assert.equal(savedUpCalls.length, 1)
   assert.equal(savedUpCalls[0].api_key, 'up_live_peer_tab_key')

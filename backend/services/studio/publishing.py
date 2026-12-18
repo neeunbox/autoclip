@@ -89,10 +89,10 @@ def public_job(project_id, job, *, source_info=None):
 
 def completed_job(state, job_id):
     if not re.fullmatch(r'[a-f0-9]{32}', job_id):
-        raise FileNotFoundError('无效的成片引用')
+        raise FileNotFoundError('올바르지 않은 완성 영상 참조입니다')
     job = next((j for j in state['jobs'] if j['job_id'] == job_id), None)
     if not job or job.get('status') != 'completed':
-        raise FileNotFoundError('成片尚未完成或不存在，请先导出')
+        raise FileNotFoundError('완성 영상이 아직 완료되지 않았거나 없습니다. 먼저 내보내 주세요')
     return job
 
 
@@ -100,7 +100,7 @@ def save_export_post(project_id, job_id, post):
     def save(state):
         job = completed_job(state, job_id)
         if not post.title.strip():
-            raise ValueError('标题不能为空')
+            raise ValueError("제목은 비워 둘 수 없습니다")
         job['post'] = post.model_dump()
         return job['post']
     return store.change(project_id, save)
@@ -111,7 +111,7 @@ def output_variant_meta(project_id: str, variant_id: str):
     data = store.read(project_id)
     variant = next((item for item in data.get('output_variants', []) if item.get('id') == variant_id), None)
     if not variant or variant.get('status') != 'completed' or not variant.get('render_job_id'):
-        raise FileNotFoundError('成片版本尚未完成或不存在')
+        raise FileNotFoundError('완성 영상 버전이 아직 완료되지 않았거나 없습니다')
     job = completed_job(data, variant['render_job_id'])
     snapshot = job.get('snapshot') if isinstance(job.get('snapshot'), dict) else {}
     pkg_audience = (snapshot.get('packaging') or {}).get('audience_language') if isinstance(snapshot.get('packaging'), dict) else None
@@ -148,7 +148,7 @@ def regenerate_variant_post(project_id: str, variant_id: str, request) -> dict:
     data = store.read(project_id)
     variant = next((item for item in data.get('output_variants', []) if item.get('id') == variant_id), None)
     if not variant or not variant.get('render_job_id'):
-        raise FileNotFoundError('成片版本尚未完成或不存在')
+        raise FileNotFoundError('완성 영상 버전이 아직 완료되지 않았거나 없습니다')
     job = completed_job(data, variant['render_job_id'])
     snapshot = job.get('snapshot') if isinstance(job.get('snapshot'), dict) else {}
     strategy_id = str(variant.get('strategy_id') or 'original')
@@ -207,7 +207,7 @@ def regenerate_variant_post(project_id: str, variant_id: str, request) -> dict:
     def _save(state):
         target = next((item for item in state.get('output_variants', []) if item.get('id') == variant_id), None)
         if target is None:
-            raise FileNotFoundError('成片版本尚未完成或不存在')
+            raise FileNotFoundError('완성 영상 버전이 아직 완료되지 않았거나 없습니다')
         target['post'] = post_payload
         target['language'] = resolved_lang
         by_lang = dict(target.get('posts_by_language') or {})
@@ -227,7 +227,7 @@ def cover_source_frame(project_id, job_id, revision, trace=None, *, context=None
     draft = job.get("snapshot") or {}
     scenes = draft.get("scenes") or []
     if not scenes:
-        raise FileNotFoundError("成片没有来源片段")
+        raise FileNotFoundError("완성 영상에 원본 구간이 없습니다")
     video = find_source_video(project_id)
     from backend.services.studio.publish_kit import cover_scene
 
@@ -242,16 +242,16 @@ def cover_source_frame(project_id, job_id, revision, trace=None, *, context=None
 def export_meta(project_id: str, source_id: str):
     job_id = source_id.removeprefix(PREFIX)
     if not source_id.startswith(PREFIX):
-        raise FileNotFoundError('无效的成片引用')
+        raise FileNotFoundError('올바르지 않은 완성 영상 참조입니다')
     job = completed_job(store.read(project_id), job_id)
     path = store.directory(project_id) / 'output' / 'studio' / f'{job_id}.mp4'
     if not path.is_file() or not path.stat().st_size:
-        raise FileNotFoundError('成片文件已移除，请重新导出')
+        raise FileNotFoundError('완성 영상 파일이 삭제되었습니다. 다시 내보내 주세요')
     from backend.services.publish_export import _probe
     info = _probe(path)
     duration = float(info.get('duration') or 0)
     if not math.isfinite(duration) or duration <= 0:
-        raise UserFacingError('无法读取成片时长')
+        raise UserFacingError('완성 영상 길이를 읽을 수 없습니다')
     return {'id': source_id, 'title': job['title'], 'generated_title': job['title'],
             'start_time': to_srt_time(0), 'end_time': to_srt_time(duration), 'duration_sec': duration, 'source_type': 'studio',
             'studio_job_id': job_id, 'draft_id': job['draft_id'], 'revision': job['revision'],

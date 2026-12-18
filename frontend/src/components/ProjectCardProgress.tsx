@@ -105,7 +105,7 @@ export const ProjectCardProgress: React.FC<ProjectCardProgressProps> = ({
   }, [view?.label, view?.percent, view?.indeterminate, onProgressView])
 
   const meta = formatCardProgressMeta(view)
-  const labelText = view?.label ? t(view.label) : t('素材准备')
+  const labelText = view?.label ? t(view.label) : t('미디어 준비')
   const percentValue = view && !view.indeterminate ? Math.max(0, Math.min(99, Math.round(view.percent))) : null
   const isIndeterminate = !view || Boolean(view.indeterminate)
 
@@ -115,7 +115,7 @@ export const ProjectCardProgress: React.FC<ProjectCardProgressProps> = ({
     setStopping(true)
     try {
       await studioApi.cancel(projectId)
-      acToast.info(t('已请求停止制作'))
+      acToast.info(t('제작 중지를 요청했습니다'))
       onStopped?.()
     } catch {
       // Allow user to retry stop if transient
@@ -126,9 +126,9 @@ export const ProjectCardProgress: React.FC<ProjectCardProgressProps> = ({
 
   const etaLabel =
     meta.kind === 'eta' ? t('约还需 {{minutes}} 分钟', { minutes: meta.minutes })
-      : meta.kind === 'overrun' ? t('正在收尾中…')
-        : meta.kind === 'elapsed' ? t('已运行 {{minutes}} 分钟', { minutes: meta.minutes })
-          : t('准备中…')
+      : meta.kind === 'overrun' ? t('마무리 중…')
+        : meta.kind === 'elapsed' ? t('{{minutes}}분 진행 중', { minutes: meta.minutes })
+          : t('준비 중…')
 
   if (compact) {
     return (
@@ -157,7 +157,7 @@ export const ProjectCardProgress: React.FC<ProjectCardProgressProps> = ({
           disabled={stopping}
           onClick={handleStop}
         >
-          {t('取消')}
+          {t('취소')}
         </button>
       </div>
     )
@@ -195,7 +195,7 @@ export const ProjectCardProgress: React.FC<ProjectCardProgressProps> = ({
           disabled={stopping}
           onClick={handleStop}
         >
-          {t('停止')}
+          {t('중지')}
         </button>
       </div>
     </div>

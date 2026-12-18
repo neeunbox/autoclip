@@ -28,7 +28,7 @@ export const WHISPER_GATE_CODES = [
   'whisper_model_failed',
 ] as const
 
-export const INSTALL_TRANSCRIPTION_LABEL = '安装转写'
+export const INSTALL_TRANSCRIPTION_LABEL = '전사 설치'
 
 /** Stable ids for diagnose_opened.suggestion / diagnose_action.action. Chinese labels stay in the UI. */
 export const DIAGNOSE_SUGGESTIONS = ['switch_model', 'install_transcription', 'change_material', 'keep_window', 'none'] as const
@@ -56,19 +56,19 @@ export const SWITCHABLE_UPSTREAM = [
 /** Known sponsor catalog ids for insufficient_quota → recharge (X3), sourced from provider_presets.json. */
 export const SPONSOR_PROVIDERS: readonly string[] = PACKAGED_ACTIVE_LIST
 
-export const ADD_PROVIDER_HINT = '建议再加一个服务商'
-export const RECHARGE_LABEL = '去充值'
+export const ADD_PROVIDER_HINT = '다른 서비스 제공업체를 추가하세요'
+export const RECHARGE_LABEL = '충전하기'
 export const VIEW_BALANCE_LABEL = '查看余额'
 /** Fixed copy on the sponsor insufficient_quota failure card. */
 export const RECHARGE_HINT = '密钥没问题，是余额不足。充值后点重试即可。'
-export const SWITCH_MODEL_LABEL = '换模型重试'
+export const SWITCH_MODEL_LABEL = '다른 모델로 다시 시도'
 /** 1.5.9 3B: replace bare retry while quota is locked. */
-export const QUOTA_RETRY_CHECK_BALANCE = '核对余额并测试连接'
-export const QUOTA_PROVIDER_INSUFFICIENT = '服务商回复余额不足。'
-export const QUOTA_ZERO_BILLABLE = '这次制作没有向服务商发出计费请求。'
-export const QUOTA_N_BILLABLE = '这次制作向服务商发出了 {{count}} 次可能计费的请求。'
-export const QUOTA_PRECHECK_EXHAUSTED = '余额在开始前已核对。'
-export const QUOTA_RECHARGE_THEN_TEST = '充值后点测试连接再重试。'
+export const QUOTA_RETRY_CHECK_BALANCE = '잔액 확인 및 연결 테스트'
+export const QUOTA_PROVIDER_INSUFFICIENT = '서비스 제공자가 잔액 부족이라고 응답했습니다.'
+export const QUOTA_ZERO_BILLABLE = '이번 제작에서는 과금 가능 요청을 보내지 않았습니다.'
+export const QUOTA_N_BILLABLE = '이번 제작에서 과금 가능 요청을 {{count}}회 보냈습니다.'
+export const QUOTA_PRECHECK_EXHAUSTED = '시작 전에 잔액을 확인했습니다.'
+export const QUOTA_RECHARGE_THEN_TEST = '충전 후 연결 테스트하고 다시 시도하세요.'
 
 /** 「本次已消耗 N 次请求」 — no dollar amount (X3). */
 export function billableCallsLine(count: number): string {
@@ -195,19 +195,19 @@ export function downloadConnectionFailure(analysis?: { error_code?: string | nul
 
 export function suggestedAction(code?: string | null, upstream?: string | null, stage?: string | null): SuggestedAction | null {
   if (ingestConnectionCopy(code, upstream, stage)) {
-    return { id: 'change_material', label: '换一个视频', kind: 'home', destination: '/' }
+    return { id: 'change_material', label: '다른 동영상 사용', kind: 'home', destination: '/' }
   }
   if (code === 'service_restarted') {
-    return { id: 'keep_window', label: '保持窗口打开，或缩短素材', kind: 'note' }
+    return { id: 'keep_window', label: '창을 열어 두거나 더 짧은 영상을 사용', kind: 'note' }
   }
   if (isIn(WHISPER_GATE_CODES, code)) {
     return { id: 'install_transcription', label: INSTALL_TRANSCRIPTION_LABEL, kind: 'settings', destination: TRANSCRIPTION_SETTINGS_DESTINATION }
   }
   if (isIn(MATERIAL_CODES, code)) {
-    return { id: 'change_material', label: '换素材 / 加字幕', kind: 'home', destination: '/' }
+    return { id: 'change_material', label: '다른 영상으로 바꾸거나 자막 추가', kind: 'home', destination: '/' }
   }
   if (isIn(MODEL_CODES, code) || isIn(MODEL_UPSTREAM, upstream) || isIn(MODEL_UPSTREAM, code)) {
-    return { id: 'switch_model', label: '换模型重试', kind: 'settings', destination: settingsDestination(stage) }
+    return { id: 'switch_model', label: '다른 모델로 다시 시도', kind: 'settings', destination: settingsDestination(stage) }
   }
   return null
 }
@@ -326,26 +326,26 @@ export function pageSuggestedAction(info: PageFailureInfo): { action: SuggestedA
 }
 
 /** Legacy fixed sentence. X3 prefers billableCallsLine(N); kept for callers that still read it. */
-export const BILLING_GUIDANCE = '这次请求可能已经由服务商计费。重试前请先核对余额，并在设置里测试连接。'
+export const BILLING_GUIDANCE = '이 요청은 이미 서비스에서 과금되었을 수 있습니다. 다시 시도하기 전에 잔액을 확인하고 설정에서 연결을 테스트하세요.'
 
-const BARE_FAILURE = new Set(['', '错误', '失败', 'Error', 'error', '处理失败', '处理失败：错误'])
+const BARE_FAILURE = new Set(['', '错误', '失败', 'Error', 'error', '处理失败', '处理失败：错误', '오류', '실패', '처리 실패', '처리 실패: 오류'])
 const DOWNLOAD_CODES = new Set(['source_unreadable', 'source_too_short', 'source_no_audio', 'source_not_found', 'source_blocked', 'file_locked', 'source_unsupported'])
 const TRANSCRIBE_STAGES = new Set(['subtitle', 'transcribe'])
 const ANALYZE_STAGES = new Set(['analyze', 'outline', 'timeline', 'scoring', 'title', 'clustering', 'vision', 'highlight'])
 const PRODUCE_STAGES = new Set(['render', 'export', 'production', 'dispatch'])
 
-export type FailureStep = '下载' | '转写' | '分析' | '制作' | '筛选'
+export type FailureStep = '下载' | '음성 전사' | '분석' | '제작' | '선별'
 
 /** Label a recorded stage. A missing stage stays unlabeled; phase alone is not a guess. */
 export function failureStep(stage?: string | null, _phase?: string | null, code?: string | null): FailureStep | null {
   const key = (stage || '').trim().toLowerCase()
-  if (key === 'screening') return '筛选'
-  if (TRANSCRIBE_STAGES.has(key)) return '转写'
-  if (ANALYZE_STAGES.has(key)) return '分析'
-  if (PRODUCE_STAGES.has(key)) return '制作'
+  if (key === 'screening') return '선별'
+  if (TRANSCRIBE_STAGES.has(key)) return '음성 전사'
+  if (ANALYZE_STAGES.has(key)) return '분석'
+  if (PRODUCE_STAGES.has(key)) return '제작'
   if (key === 'ingest' || key === 'download') return '下载'
   if (key) return null
-  if (code && (code.startsWith('whisper_') || code === 'transcription_empty' || code === 'subtitle_setup')) return '转写'
+  if (code && (code.startsWith('whisper_') || code === 'transcription_empty' || code === 'subtitle_setup')) return '음성 전사'
   if (code && DOWNLOAD_CODES.has(code)) return '下载'
   return null
 }

@@ -6,8 +6,8 @@ const { loadTs } = require('./load-ts.cjs')
 
 const providers = {
   PROVIDERS: {
-    compatible: { name: '自定义' },
-    dashscope: { name: '阿里云百炼' },
+    compatible: { name: '사용자 지정' },
+    dashscope: { name: '알리바바 클라우드 바이롄' },
   },
 }
 const urls = loadTs('providerUrl.ts')
@@ -203,11 +203,11 @@ for (const edit of ['base_url', 'api_key']) for (const outcome of ['success', 'n
       ...React.Children.toArray(node.props?.footer).flatMap(flatten)]
   }
   const render = () => { cursor = 0; return Dialog({ open: true, onClose() {}, onSubmit() {} }) }
-  flatten(render()).find(node => node?.props?.['aria-label'] === '接口地址')
+  flatten(render()).find(node => node?.props?.['aria-label'] === 'API 엔드포인트')
     .props.onChange({ target: { value: 'https://gw.example/v1' } })
-  const fetchBtn = flatten(render()).find(node => String(node?.props?.children).includes('获取模型列表'))
+  const fetchBtn = flatten(render()).find(node => String(node?.props?.children).includes('모델 목록 가져오기'))
   void fetchBtn.props.onClick()
-  const input = flatten(render()).find(node => node?.props?.['aria-label'] === (edit === 'base_url' ? '接口地址' : 'API Key'))
+  const input = flatten(render()).find(node => node?.props?.['aria-label'] === (edit === 'base_url' ? 'API 엔드포인트' : 'API Key'))
   input.props.onChange({ target: { value: edit === 'base_url' ? 'https://other.example/v1' : 'new-test-key' } })
   if (outcome === 'reject') pending[0].reject(new Error('test transport failure'))
   else pending[0].resolve({ ok: outcome === 'success', models: ['stale-id'], source: 'live' })
@@ -215,7 +215,7 @@ for (const edit of ['base_url', 'api_key']) for (const outcome of ['success', 'n
   const afterStale = JSON.stringify(flatten(render()))
   assert.equal(afterStale.includes('stale-id'), false)
   assert.equal(slots[5], false, 'stale failures must not change the current error state')
-  const retry = flatten(render()).find(node => String(node?.props?.children).includes('获取模型列表'))
+  const retry = flatten(render()).find(node => String(node?.props?.children).includes('모델 목록 가져오기'))
   assert.equal(retry.props.disabled, false)
   void retry.props.onClick()
   pending[1].resolve({ ok: true, models: ['fresh-id'], source: 'live' })

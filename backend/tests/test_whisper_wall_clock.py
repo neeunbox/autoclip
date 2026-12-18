@@ -41,12 +41,12 @@ def test_timeout_phrase_is_a_studio_timeout_and_not_a_setup_error():
     assert failure.stage == "SUBTITLE"
     assert studio_error_code(failure) == "timeout"
     visible = user_visible_error(failure)
-    assert "时间上限" in visible
-    assert "已停止" in visible
+    assert "시간 제한" in visible
+    assert "중지되었" in visible
     # Nearby timeout copy must keep its own code. Only the Whisper cap phrase maps here.
-    sense = failure_from_speech_error("SenseVoice 转写超时，请缩短视频或增加转写超时时间")
+    sense = failure_from_speech_error("SenseVoice 전사가 시간 초과되었습니다. 영상을 줄이거나 전사 제한 시간을 늘리세요")
     assert sense.code == "subtitle_setup"
-    assert failure_from_speech_error("音频提取超时").code == "subtitle_setup"
+    assert failure_from_speech_error("오디오 추출 시간 초과").code == "subtitle_setup"
 
 
 def _video(tmp_path, monkeypatch, model, *, probe=10.0):
@@ -90,7 +90,7 @@ def test_timeout_zero_stops_near_three_times_duration(tmp_path, monkeypatch):
     video = _video(tmp_path, monkeypatch, Model, probe=200)
     with pytest.raises(SpeechRecognitionError) as caught:
         _recognizer()._generate_subtitle_whisper_local(video, tmp_path / "out.srt", SpeechRecognitionConfig())
-    assert "时间上限" in str(caught.value)
+    assert "시간 제한" in str(caught.value)
     # 3×200s = 600s, step 100s → a handful of segments. The 180s floor would stop sooner.
     assert 5 <= len(yielded) <= 9
     assert not (tmp_path / "out.srt").exists()
@@ -112,7 +112,7 @@ def test_floor_keeps_a_short_clip_from_being_cut_at_three_times(tmp_path, monkey
     video = _video(tmp_path, monkeypatch, Model, probe=10)
     with pytest.raises(SpeechRecognitionError) as caught:
         _recognizer()._generate_subtitle_whisper_local(video, tmp_path / "out.srt", SpeechRecognitionConfig())
-    assert "时间上限" in str(caught.value)
+    assert "시간 제한" in str(caught.value)
     # 3×10s = 30s, but the floor is 180s. Step 30s → several segments, not one.
     assert 6 <= len(yielded) <= 8
 
@@ -185,7 +185,7 @@ def test_stuck_decode_between_segments_fails_without_waiting_for_it(tmp_path, mo
         release.set()
     elapsed = time.perf_counter() - started
     assert entered.is_set()
-    assert "时间上限" in str(caught.value)
+    assert "시간 제한" in str(caught.value)
     assert failure_from_speech_error(str(caught.value)).code == "timeout"
     # The blocked next() is abandoned at the cap. It must not sit on the 30s wait.
     assert elapsed < 3
@@ -216,7 +216,7 @@ def test_slow_segments_stop_on_the_cap_and_do_not_spend_the_clip_budget(tmp_path
             _recognizer()._generate_subtitle_whisper_local(video, tmp_path / "out.srt", config)
         drop = before - _current.get().remaining()
         ensure_clip_job_budget()
-    assert "时间上限" in str(caught.value)
+    assert "시간 제한" in str(caught.value)
     assert 0 < len(yielded) < 40
     # The ~1s of Whisper work ran inside pause_clip_job_budget, so the 0.4s
     # production cap is still intact and barely moved.

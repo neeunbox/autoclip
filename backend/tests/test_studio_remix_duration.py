@@ -40,7 +40,7 @@ def test_stream_and_container_limits_use_unrounded_seconds(monkeypatch, tmp_path
     body = tmp_path / 'body.mp4'
     preflight_and_probe.check_remix_duration(body, 15)
     times[field] = '15.001000'  # An ordinary display probe rounds this back to 15.00.
-    with pytest.raises(UserFacingError, match='15 秒'):
+    with pytest.raises(UserFacingError, match='15초'):
         preflight_and_probe.check_remix_duration(body, 15)
     times[field] = 'N/A'
     with pytest.raises(UserFacingError):
@@ -61,7 +61,7 @@ def test_render_refuses_overrun_before_replacing_previous_output(tmp_path, monke
     out = root / 'output/studio/same.mp4'
     previous = out.read_bytes()
     limited = Draft.model_validate({**draft.model_dump(), 'remix_limit_seconds': 15})
-    with pytest.raises(UserFacingError, match='15 秒') as error:
+    with pytest.raises(UserFacingError, match='15초') as error:
         render.render_draft('p1', source, limited, 'same', lambda _: None)
     assert out.read_bytes() == previous
     assert not list(out.parent.glob('*.part.mp4'))

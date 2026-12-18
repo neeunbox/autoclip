@@ -1,4 +1,4 @@
-"""多模型提供商统一接口门面（组合 `llm_providers_parts/` 子模块）。"""
+"""다중 모델 제공자 통합 인터페이스 퍼사드(`llm_providers_parts/` 하위 모듈을 조합)."""
 from typing import Dict, List
 
 from backend.core import gemini_transport  # noqa: F401
@@ -91,7 +91,7 @@ _OLLAMA_TAGS_CACHE: Dict[str, tuple[float, tuple[str, ...]]] = {}
 
 
 class LLMProviderFactory:
-    """LLM提供商工厂"""
+    """LLM 제공자 팩토리"""
 
     _providers = {
         ProviderType.DASHSCOPE: DashScopeProvider,
@@ -103,22 +103,22 @@ class LLMProviderFactory:
 
     @classmethod
     def create_provider(cls, provider_type: ProviderType, api_key: str, model_name: str, **kwargs) -> LLMProvider:
-        """创建提供商实例"""
+        """제공자 인스턴스를 생성한다"""
         if provider_type not in cls._providers:
-            raise ValueError(f"不支持的提供商类型: {provider_type}")
+            raise ValueError(f"지원하지 않는 제공자 유형: {provider_type}")
 
         provider_class = cls._providers[provider_type]
         return provider_class(api_key, model_name, **kwargs)
 
     @classmethod
     def get_all_available_models(cls) -> Dict[ProviderType, List[ModelInfo]]:
-        """获取所有提供商的可用模型"""
+        """모든 제공자의 사용 가능한 모델을 가져온다"""
         models = {}
         for provider_type, provider_class in cls._providers.items():
             try:
                 temp_provider = provider_class("dummy_key", "dummy_model")
                 models[provider_type] = temp_provider.get_available_models()
             except Exception as e:
-                logger.warning(f"无法获取{provider_type.value}的模型列表: {sanitize_exception_text(e)}")
+                logger.warning(f"{provider_type.value}의 모델 목록을 가져올 수 없습니다: {sanitize_exception_text(e)}")
                 models[provider_type] = []
         return models

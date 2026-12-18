@@ -40,7 +40,7 @@ test('Bilibili sits with the connected accounts and keeps its own label', () => 
   assert.deepEqual(publishDestinations(['tiktok'], false), ['tiktok'])
   assert.deepEqual(defaultPlatforms(publishDestinations(['tiktok', 'youtube'], true)), ['tiktok', 'youtube'])
   assert.deepEqual(defaultPlatforms(publishDestinations([], true)), ['bilibili'])
-  assert.equal(platformLabel('bilibili'), 'B站')
+  assert.equal(platformLabel('bilibili'), 'Bilibili')
 })
 
 test('connected vertical platforms are preselected, otherwise every connected platform', () => {
@@ -61,10 +61,10 @@ test('private visibility only adds the documented fields for the selected platfo
 })
 
 test('api errors prefer the server detail over a generic message', () => {
-  assert.equal(readApiDetail({ response: { data: { detail: '没有配置' } } }, '失败'), '没有配置')
-  assert.equal(readApiDetail({ response: { data: { detail: [{ msg: 'a' }, { msg: 'b' }] } } }, '失败'), 'a；b')
-  assert.equal(readApiDetail({ message: 'network' }, '失败'), 'network')
-  assert.equal(readApiDetail(null, '失败'), '失败')
+  assert.equal(readApiDetail({ response: { data: { detail: '没有配置' } } }, '실패'), '没有配置')
+  assert.equal(readApiDetail({ response: { data: { detail: [{ msg: 'a' }, { msg: 'b' }] } } }, '실패'), 'a；b')
+  assert.equal(readApiDetail({ message: 'network' }, '실패'), 'network')
+  assert.equal(readApiDetail(null, '실패'), '실패')
 })
 
 test('schedule is omitted for send-now and rejected when the time is missing or past', () => {
@@ -81,11 +81,11 @@ test('schedule is omitted for send-now and rejected when the time is missing or 
 })
 
 test('record status stays a short label', () => {
-  assert.equal(recordStatusKey('scheduled'), '已排期')
-  assert.equal(recordStatusKey('completed'), '已发出')
-  assert.equal(recordStatusKey('cancelled'), '已取消')
-  assert.equal(recordStatusKey('failed'), '发布失败')
-  assert.equal(recordStatusKey('submitted'), '处理中')
+  assert.equal(recordStatusKey('scheduled'), '예약됨')
+  assert.equal(recordStatusKey('completed'), '게시됨')
+  assert.equal(recordStatusKey('cancelled'), '취소됨')
+  assert.equal(recordStatusKey('failed'), '게시에 실패했습니다')
+  assert.equal(recordStatusKey('submitted'), '처리 중')
   assert.equal(recordTone('completed'), 'ok')
   assert.equal(recordTone('failed'), 'error')
   assert.equal(recordTone('cancelled'), 'muted')

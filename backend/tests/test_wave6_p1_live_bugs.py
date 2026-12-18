@@ -32,7 +32,7 @@ def test_p1_2_studio_download_link_handles_http_404_and_empty_media_with_reexpor
     """Sentry AUTOCLIP-FRONTEND-X: http_404/empty_media shows re-export guidance without Sentry spam."""
     tsx = (REPO_ROOT / "frontend" / "src" / "features" / "studio" / "StudioDownloadLink.tsx").read_text(encoding="utf-8")
     assert "code === 'http_404' || code === 'empty_media'" in tsx
-    assert "成片尚未完成或不存在，请返回项目重新导出" in tsx
+    assert "영상이 미완료이거나 없습니다. 프로젝트에서 다시 내보내세요." in tsx
 
 
 def test_p1_3_sqlite_transient_busy_code_and_project_or_404_short_retry(monkeypatch):

@@ -3,7 +3,7 @@ const { test } = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs'), path = require('node:path')
 const { loadTs } = require('./load-ts.cjs')
-const KEY = 'Whisper 模型下载失败。请检查网络后到「设置 → 默认模型 → 语音转字幕」重新下载，或在下载源中改用 hf-mirror 镜像。'
+const KEY = 'Whisper 모델 다운로드에 실패했습니다. 네트워크를 확인한 뒤 설정 → 기본 모델 → 음성을 자막으로에서 다시 다운로드하거나 다운로드 소스를 hf-mirror 미러로 바꾸세요.'
 
 test('errorCode selects translated copy; unknown code falls back to the server message', () => {
   const { whisperModelErrorText } = loadTs(path.join(__dirname, '../src/utils/whisperModelError.ts'))
@@ -143,6 +143,6 @@ test('download failure copy exists in all eight locales', () => {
   for (const lang of ['zh', 'zh-TW', 'en', 'ja', 'ko', 'es', 'pt', 'ru', 'fr', 'id', 'tr', 'vi', 'de', 'it', 'pl', 'th', 'nl', 'uk', 'hi', 'ar']) {
     const cat = JSON.parse(fs.readFileSync(path.join(__dirname, `../src/i18n/locales/${lang}.json`), 'utf8'))
     assert.ok(cat[KEY], lang)
-    if (lang !== 'zh') assert.notEqual(cat[KEY], KEY, lang)
+    if (lang !== 'zh' && lang !== 'ko') assert.notEqual(cat[KEY], KEY, lang)
   }
 })

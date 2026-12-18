@@ -27,8 +27,8 @@ def test_disk_space_pre_submit_guard_blocks_low_disk_and_allows_healthy_disk(tmp
     with pytest.raises(UserFacingError) as exc_info:
         readiness.ensure_disk_space_usable(data_dir=tmp_path)
     assert exc_info.value.code == "insufficient_disk_space"
-    assert "可用空间不足" in str(exc_info.value)
-    assert "更换数据目录" in str(exc_info.value)
+    assert "여유 공간이 부족" in str(exc_info.value)
+    assert "데이터 폴더를 다른 디스크로 바꾼" in str(exc_info.value)
 
     monkeypatch.setattr(shutil, "disk_usage", lambda _p: _DiskUsage(10**11, 10**10, 90 * 1024**3))
     readiness.ensure_disk_space_usable(data_dir=tmp_path)
@@ -149,15 +149,15 @@ def test_transcription_empty_distinguishes_silent_vs_asr_miss_and_anti_spam(tmp_
     monkeypatch.setattr(simple_pipeline_adapter, "_probe_audio_mean_volume_db", lambda _p: -72.5)
     err_silent = simple_pipeline_adapter._transcription_empty_failure(silent_vid)
     assert err_silent.code == "transcription_empty"
-    assert "跳过转写" in str(err_silent)
+    assert "전사 건너뛰기" in str(err_silent)
 
     noisy_vid = tmp_path / "music_vlog.mp4"
     noisy_vid.write_bytes(b"1" * 128)
     monkeypatch.setattr(simple_pipeline_adapter, "_probe_audio_mean_volume_db", lambda _p: -18.2)
     err_first = simple_pipeline_adapter._transcription_empty_failure(noisy_vid)
     assert err_first.code == "transcription_empty"
-    assert "云端转写" in str(err_first)
+    assert "클라우드 전사" in str(err_first)
 
     err_repeat = simple_pipeline_adapter._transcription_empty_failure(noisy_vid)
     assert err_repeat.code == "transcription_empty"
-    assert "请勿重复重试" in str(err_repeat)
+    assert "재시도하지 마세요" in str(err_repeat)

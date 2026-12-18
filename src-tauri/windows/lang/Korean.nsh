@@ -1,0 +1,33 @@
+; AutoClip copy of tauri-bundler 2.10.1 languages/Korean.nsh (bundle.windows.nsis.customLanguageFiles).
+; A custom file replaces the built-in one, so every key of the built-in file must stay here
+; (backend/tests/test_windows_installer_hooks.py checks the key set).
+; Changed: deleteAppData names what is deleted (RC156 Win QA #15); {{product_name}} (never rendered
+; by the bundler for language files) -> ${PRODUCTNAME}; added autoclipUninstallNote.
+LangString addOrReinstall ${LANG_KOREAN} "구성 요소 추가/재설치"
+LangString alreadyInstalled ${LANG_KOREAN} "이미 설치되어 있습니다"
+LangString alreadyInstalledLong ${LANG_KOREAN} "${PRODUCTNAME} ${VERSION}이(가) 이미 설치되어 있습니다. 수행할 작업을 선택한 후 [다음]을 눌러 계속하세요."
+LangString appRunning ${LANG_KOREAN} "${PRODUCTNAME}이(가) 실행 중입니다! 먼저 종료한 후 다시 시도하세요."
+LangString appRunningOkKill ${LANG_KOREAN} "${PRODUCTNAME}이(가) 실행 중입니다!$\n[확인]을 누르면 강제 종료합니다."
+LangString chooseMaintenanceOption ${LANG_KOREAN} "수행할 유지 관리 작업을 선택하세요."
+LangString choowHowToInstall ${LANG_KOREAN} "${PRODUCTNAME}을(를) 설치할 방법을 선택하세요."
+LangString createDesktop ${LANG_KOREAN} "바탕 화면 바로 가기 만들기"
+LangString dontUninstall ${LANG_KOREAN} "제거하지 않음"
+LangString dontUninstallDowngrade ${LANG_KOREAN} "제거하지 않음 (이 설치 프로그램은 제거 없이 이전 버전으로 되돌리는 것을 허용하지 않습니다)"
+LangString failedToKillApp ${LANG_KOREAN} "${PRODUCTNAME}을(를) 종료하지 못했습니다. 먼저 종료한 후 다시 시도하세요."
+LangString installingWebview2 ${LANG_KOREAN} "WebView2를 설치하는 중..."
+LangString newerVersionInstalled ${LANG_KOREAN} "더 최신 버전의 ${PRODUCTNAME}이(가) 이미 설치되어 있습니다! 이전 버전을 설치하는 것은 권장하지 않습니다. 꼭 이전 버전을 설치하려면 먼저 현재 버전을 제거하는 것이 좋습니다. 수행할 작업을 선택한 후 [다음]을 눌러 계속하세요."
+LangString older ${LANG_KOREAN} "이전"
+LangString olderOrUnknownVersionInstalled ${LANG_KOREAN} "시스템에 $R4 버전의 ${PRODUCTNAME}이(가) 설치되어 있습니다. 설치하기 전에 현재 버전을 먼저 제거하는 것을 권장합니다. 수행할 작업을 선택한 후 [다음]을 눌러 계속하세요."
+LangString silentDowngrades ${LANG_KOREAN} "이 설치 프로그램은 이전 버전으로 되돌리는 것이 비활성화되어 있어 무인 설치를 진행할 수 없습니다. 그래픽 인터페이스를 사용하세요.$\n"
+LangString unableToUninstall ${LANG_KOREAN} "제거할 수 없습니다!"
+LangString uninstallApp ${LANG_KOREAN} "${PRODUCTNAME} 제거"
+LangString uninstallBeforeInstalling ${LANG_KOREAN} "설치 전에 제거"
+LangString unknown ${LANG_KOREAN} "알 수 없음"
+LangString webview2AbortError ${LANG_KOREAN} "WebView2를 설치하지 못했습니다! WebView2 없이는 앱을 실행할 수 없습니다. 설치 프로그램을 다시 시작해 보세요."
+LangString webview2DownloadError ${LANG_KOREAN} "오류: WebView2 다운로드에 실패했습니다 - $0"
+LangString webview2DownloadSuccess ${LANG_KOREAN} "WebView2 부트스트래퍼를 다운로드했습니다"
+LangString webview2Downloading ${LANG_KOREAN} "WebView2 부트스트래퍼를 다운로드하는 중..."
+LangString webview2InstallError ${LANG_KOREAN} "오류: WebView2 설치에 실패했습니다. 종료 코드: $1"
+LangString webview2InstallSuccess ${LANG_KOREAN} "WebView2를 설치했습니다"
+LangString deleteAppData ${LANG_KOREAN} "AutoClip 데이터(프로젝트, 설정, API 키)도 함께 삭제"
+LangString autoclipUninstallNote ${LANG_KOREAN} "%APPDATA%\AutoClip의 프로젝트, 설정, API 키는 기본적으로 보존됩니다. 아래 항목을 선택하면 영구 삭제됩니다."

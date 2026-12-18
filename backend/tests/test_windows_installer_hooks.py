@@ -66,7 +66,7 @@ def test_upgrade_smoke_asserts_stale_backend_removed_and_user_data_kept():
     smoke = SMOKE.read_text(encoding='utf-8')
     assert 'resources\\backend\\stale_marker.py' in smoke
     assert "Join-Path $env:APPDATA 'AutoClip'" in smoke
-    assert smoke.index('stale_marker') < smoke.index("Write-Host '==> 静默覆盖安装新包'") < smoke.index('仍有旧版残留文件')
+    assert smoke.index('stale_marker') < smoke.index("Write-Host '==> 새 패키지 무인 덮어쓰기 설치'") < smoke.index('구버전 잔존 파일이 있습니다')
 
 
 # ---- #15: uninstall may delete %APPDATA%\AutoClip, but only on an explicit request ----
@@ -83,10 +83,11 @@ TAURI_LANG_KEYS = {
     'webview2DownloadSuccess', 'webview2Downloading', 'webview2InstallError', 'webview2InstallSuccess',
     'deleteAppData',
 }
-LANGS = {'SimpChinese': 'LANG_SIMPCHINESE', 'English': 'LANG_ENGLISH'}
+LANGS = {'SimpChinese': 'LANG_SIMPCHINESE', 'English': 'LANG_ENGLISH', 'Korean': 'LANG_KOREAN'}
 CHECKBOX = {
     'SimpChinese': '同时删除 AutoClip 数据（项目、设置、API 密钥）',
     'English': 'Also delete my AutoClip data (projects, settings, API keys)',
+    'Korean': 'AutoClip 데이터(프로젝트, 설정, API 키)도 함께 삭제',
 }
 
 

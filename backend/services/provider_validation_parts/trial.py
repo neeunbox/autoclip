@@ -23,12 +23,12 @@ TRIAL_REASONING_MAX_TOKENS = 4096
 # ~30 min CN speech transcript size used for the estimate line.
 TRIAL_ESTIMATE_30MIN_CHARS = 10_000
 _TRIAL_JSON_SUFFIX = (
-    "\n\n【试跑输出约束】请只输出一个 JSON 对象，不要 Markdown 代码块，不要解释。"
-    "格式：{\"topics\":[{\"title\":\"话题名\",\"subtopics\":[\"子话题1\",\"子话题2\"]}]}。"
+    "\n\n【시험 실행 출력 제약】JSON 객체 하나만 출력하고, 마크다운 코드 블록과 설명은 쓰지 마세요."
+    "형식: {\"topics\":[{\"title\":\"주제명\",\"subtopics\":[\"하위 주제1\",\"하위 주제2\"]}]}."
 )
 
 _PROMPTS_DIR = Path(__file__).resolve().parents[2] / 'prompts'
-_OUTLINE_PROMPT_PATH = Path(__file__).resolve().parents[2] / 'prompt' / '大纲.txt'
+_OUTLINE_PROMPT_PATH = Path(__file__).resolve().parents[2] / 'prompt' / 'outline.txt'
 
 
 def _pv():
@@ -50,8 +50,8 @@ def _load_outline_prompt() -> str:
     if _OUTLINE_PROMPT_PATH.is_file():
         return _OUTLINE_PROMPT_PATH.read_text(encoding='utf-8')
     return (
-        "你是视频大纲分析师。根据输入字幕提取话题大纲。"
-        "输入为 JSON：{\"text\": \"...\"}。"
+        "당신은 영상 개요 분석가입니다. 입력 자막에서 주제 개요를 추출하세요."
+        "입력은 JSON입니다: {\"text\": \"...\"}."
     )
 
 
@@ -380,7 +380,7 @@ def trial_run(
     plain = _srt_plain_text(srt)
     prompt = _load_outline_prompt() + _TRIAL_JSON_SUFFIX
     # Match LLMProvider._build_full_input compact JSON shape used by step1.
-    full_input = f"{prompt}\n\n输入内容：\n{_json.dumps({'text': plain}, ensure_ascii=False)}"
+    full_input = f"{prompt}\n\n입력 내용:\n{_json.dumps({'text': plain}, ensure_ascii=False)}"
     attempts: list[dict] = []
     for index in range(TRIAL_ATTEMPTS):
         attempts.append(

@@ -1,6 +1,6 @@
 """
-数据访问层包
-实现Repository模式，提供统一的数据访问接口
+데이터 접근 계층 패키지
+Repository 패턴을 구현하여 통합 데이터 접근 인터페이스를 제공한다
 """
 from .base import BaseRepository
 

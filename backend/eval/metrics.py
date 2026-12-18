@@ -1,4 +1,4 @@
-"""对一条校正后的时间线算回归指标。"""
+"""보정된 타임라인 하나에 대해 회귀 지표를 계산한다."""
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional

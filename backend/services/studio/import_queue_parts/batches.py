@@ -459,9 +459,9 @@ def ensure_coordinator() -> None:
     except iq.QueueError:
         raise
     except Exception as error:
-        raise iq.QueueUnavailable("批量队列调度器无法启动；队列文件已保留") from error
+        raise iq.QueueUnavailable("일괄 대기열 스케줄러를 시작할 수 없습니다. 대기열 파일은 보존되었습니다") from error
     if not iq._coordinator_alive():
-        raise iq.QueueUnavailable("批量队列调度器无法启动；队列文件已保留")
+        raise iq.QueueUnavailable("일괄 대기열 스케줄러를 시작할 수 없습니다. 대기열 파일은 보존되었습니다")
 
 
 def control(action: str, reason: str = "", *, ensure_worker: bool = False) -> dict[str, Any]:

@@ -35,11 +35,11 @@ export default function AppSwitchRow({
     try {
       const saved = await writeRef.current(value)
       if (mounted.current) setEnabled(saved)
-    } catch { if (mounted.current) acToast.error(t('保存失败，请稍后重试')) }
+    } catch { if (mounted.current) acToast.error(t('저장하지 못했습니다. 다시 시도해 주세요')) }
     finally { if (mounted.current) setSaving(false) }
   }
   return <Row label={label} hint={hint}>
-    {failed ? <Btn size="sm" onClick={() => void load()}>{t('重试')}</Btn> :
+    {failed ? <Btn size="sm" onClick={() => void load()}>{t('재시도')}</Btn> :
       loaded && <Switch aria-label={label} checked={enabled} loading={saving} onChange={value => void save(value)} />}
   </Row>
 }

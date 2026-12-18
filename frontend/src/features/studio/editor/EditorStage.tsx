@@ -184,14 +184,14 @@ export default function EditorStage({
           />
           {!showingExport && sourcePreview.status !== 'completed' && (
             <Btn size="sm" disabled={preparingPreview} onClick={() => void onPreparePreview()}>
-              {preparingPreview ? t('正在生成兼容预览…') : playbackError ? t('原片无法播放 · 生成兼容预览') : t('生成兼容预览')}
+              {preparingPreview ? t('호환 미리보기를 만드는 중…') : playbackError ? t('원본을 재생할 수 없습니다 · 호환 미리보기 만들기') : t('호환 미리보기 생성')}
             </Btn>
           )}
           {!showingExport && sourcePreview.status === 'failed' && sourcePreview.error && (
             <span className="studio-muted" role="status">{t(sourcePreview.error)}</span>
           )}
           {showingExport && previewJob?.job_id === failedExportPreview && (
-            <span className="studio-muted" role="status">{t('成片暂不可用')}</span>
+            <span className="studio-muted" role="status">{t('이 영상을 사용할 수 없습니다')}</span>
           )}
         </div>
         <div className="studio-wb-stage-meta ac-mono">
@@ -211,7 +211,7 @@ export default function EditorStage({
               muted={exportMuted}
               preload="metadata"
               playsInline
-              aria-label={t('播放成片')}
+              aria-label={t('완성 영상 재생')}
               poster={exportPoster(projectId, previewJob)}
               src={studioApi.video(projectId, previewJob.job_id)}
               style={{ objectFit: 'contain' }}

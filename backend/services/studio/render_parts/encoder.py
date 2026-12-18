@@ -183,7 +183,7 @@ def _render_tier2_deterministic_fallback(
         elapsed,
         len(draft.scenes),
     )
-    degrade_note = '复杂渲染失败，已自动降级为兼容模式成片'
+    degrade_note = '복잡한 렌더링에 실패하여 호환 모드 완성 영상으로 자동 전환했습니다'
     if degrade_note not in warnings:
         warnings.append(degrade_note)
 
@@ -586,7 +586,7 @@ def _encode_draft(
                             fallback_proc = video_encoder.run_with_fallback(build_bare, run)
                             if fallback_proc.returncode == 0:
                                 proc = fallback_proc
-                                degrade_note = '字幕或标题滤镜渲染失败，已降级为纯净成片'
+                                degrade_note = '자막 또는 제목 필터 렌더링에 실패하여 깨끗한 완성 영상으로 전환했습니다'
                                 if degrade_note not in warnings:
                                     warnings.append(degrade_note)
                             elif r._stderr_indicates_disk_full(fallback_proc.stderr):
@@ -620,7 +620,7 @@ def _encode_draft(
                                 static_proc = video_encoder.run_with_fallback(build_static, run)
                                 if static_proc.returncode == 0:
                                     proc = static_proc
-                                    degrade_note = '动态构图渲染失败，已降级为居中构图成片'
+                                    degrade_note = '동적 구도 렌더링에 실패하여 가운데 구도 완성 영상으로 전환했습니다'
                                     if degrade_note not in warnings:
                                         warnings.append(degrade_note)
                                 elif r._stderr_indicates_disk_full(static_proc.stderr):
@@ -679,7 +679,7 @@ def _encode_draft(
                                         raise OSError(errno.ENOSPC, '磁盘空间不足，无法写入渲染文件')
                             if safe_proc.returncode == 0:
                                 proc = safe_proc
-                                degrade_note = '复杂渲染失败，已自动降级为兼容模式成片'
+                                degrade_note = '복잡한 렌더링에 실패하여 호환 모드 완성 영상으로 자동 전환했습니다'
                                 if degrade_note not in warnings:
                                     warnings.append(degrade_note)
                         if proc.returncode:
@@ -800,7 +800,7 @@ def _encode_draft(
                 body_fps = body_probe.get('fps') or target_fps
                 body_seconds = r._decoded_video_seconds(partial, body_fps, sum(durations))
                 if body_seconds < sum(durations) - r._tolerance(body_fps):
-                    raise UserFacingError('渲染输出无效，请重新导出', code='frame_extract_failed')
+                    raise UserFacingError('렌더링 출력이 올바르지 않습니다. 다시 내보내 주세요', code='frame_extract_failed')
             if features:
                 from backend.services.studio.motion_spec_v3 import motion_spec_v3_enabled
                 if motion_spec_v3_enabled(features) and draft.aspect == 'portrait':
@@ -825,7 +825,7 @@ def _encode_draft(
             outro_report = {}
             outro_applied = append_outro(partial, ready, width=w, height=h, enabled=brand_outro, report=outro_report)
             if brand_outro and not outro_applied:
-                warnings.append('品牌片尾未能添加，已保留成片')
+                warnings.append("브랜드 엔딩을 추가하지 못했습니다. 영상은 그대로 보관했습니다.")
         if overlay_job is not None and overlay_job.downgraded and r.template_registry.is_html_template(getattr(overlay_job, 'requested_template', None)):
             from backend.services.packaging_runtime import downgrade_warning
             hint = downgrade_warning(overlay_job.downgrade_reason)
@@ -836,7 +836,7 @@ def _encode_draft(
         if (not ready.is_file() or ready.stat().st_size == 0 or
                 not math.isfinite(duration) or duration <= 0 or
                 not validated.get('width') or not validated.get('height')):
-            raise UserFacingError('渲染输出无效，请重新导出', code='frame_extract_failed')
+            raise UserFacingError('렌더링 출력이 올바르지 않습니다. 다시 내보내 주세요', code='frame_extract_failed')
         # probe metadata survives a truncated mp4 (faststart moov up front); only a
         # full decode proves every frame is readable before the file replaces the saved video.
         # a clean cut at a packet boundary decodes without errors but short, so the
@@ -848,16 +848,16 @@ def _encode_draft(
         if (decoded_seconds < duration - tolerance
                 or decoded_seconds < sum(durations) - tolerance
                 or (outro_applied and body_seconds is not None and decoded_seconds <= body_seconds)):
-            raise UserFacingError('渲染输出无效，请重新导出', code='frame_extract_failed')
+            raise UserFacingError('렌더링 출력이 올바르지 않습니다. 다시 내보내 주세요', code='frame_extract_failed')
         # with the outro, the total must match body + the outro actually used
         # (|decoded - (body + outro)| <= 0.5 s); container metadata alone can look normal.
         # an applied outro always carries a positive duration; never skip the check.
         outro_seconds = outro_report.get('outro_seconds') if outro_applied else None
         if outro_applied and (not isinstance(outro_seconds, (int, float)) or not math.isfinite(outro_seconds) or outro_seconds <= 0):
-            raise UserFacingError('渲染输出无效，请重新导出', code='frame_extract_failed')
+            raise UserFacingError('렌더링 출력이 올바르지 않습니다. 다시 내보내 주세요', code='frame_extract_failed')
         if (outro_applied and body_seconds is not None
                 and abs(decoded_seconds - (body_seconds + outro_seconds)) > 0.5):
-            raise UserFacingError('渲染输出无效，请重新导出', code='frame_extract_failed')
+            raise UserFacingError('렌더링 출력이 올바르지 않습니다. 다시 내보내 주세요', code='frame_extract_failed')
         r.project_cancellation.checkpoint(project_id)
         r._replace_output(ready, output)
         result = {'title': draft.title, 'duration': duration, 'width': w, 'height': h, 'warnings': warnings, 'outro_applied': outro_applied}

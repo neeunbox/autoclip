@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""把已签名的更新产物写成 Tauri updater 的 latest.json。
+"""서명된 업데이트 산출물을 Tauri updater의 latest.json으로 쓴다.
 
-GitHub Release 下载 URL 会把文件名里的空格换成点，这里按同样规则拼 URL。
-某个平台缺产物或缺 .sig 时跳过该平台；一个平台都没有则不写文件（退出码 0）。
+GitHub Release 다운로드 URL은 파일 이름의 공백을 점으로 바꾸므로, 여기서도 같은 규칙으로 URL을 만든다.
+어떤 플랫폼에 산출물이나 .sig가 없으면 그 플랫폼을 건너뛰고, 플랫폼이 하나도 없으면 파일을 쓰지 않는다(종료 코드 0).
 """
 from __future__ import annotations
 
@@ -40,10 +40,10 @@ def collect_platforms(
         if path is None:
             continue
         if not path.is_file():
-            raise SystemExit(f"找不到产物: {path}")
+            raise SystemExit(f"산출물을 찾을 수 없습니다: {path}")
         signature = read_signature(path)
         if not signature:
-            print(f"NOTE: 跳过 {platform}（没有 {path.name}.sig）")
+            print(f"NOTE: {platform} 건너뜀({path.name}.sig 없음)")
             continue
         platforms[platform] = {
             "signature": signature,
@@ -65,7 +65,7 @@ def _version_section(text: str, version: str) -> str | None:
 
 
 def _highlights(section: str) -> str | None:
-    """`### 用户更新要点` 或 `### 要点` 到下一个 `##` / `###` 标题之间的正文，不含标题行。"""
+    """`### 用户更新要点` 或 `### 要点` 부터 다음 `##` / `###` 제목 사이의 본문이며 제목 줄은 포함하지 않는다."""
     match = re.search(
         r"^### (?:用户更新要点|要点)[^\n]*\n(.*?)(?=^#{2,3} |\Z)",
         section,
@@ -83,7 +83,7 @@ def _cap(body: str, limit: int) -> str:
 
 
 def changelog_notes(version: str, changelog: Path, limit: int = 1200) -> str:
-    """有 `### 要点` 时只用这段正文；否则用版本段前 limit 个字符。没有该版本则空字符串。"""
+    """`### 要点`이 있으면 그 본문만 쓰고, 없으면 버전 단락의 앞 limit개 문자를 쓴다. 해당 버전이 없으면 빈 문자열."""
     if not changelog.is_file():
         return ""
     section = _version_section(changelog.read_text(encoding="utf-8"), version)
@@ -112,13 +112,13 @@ def build_manifest(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Write Tauri updater latest.json")
-    parser.add_argument("--version", required=True, help="应用版本，例如 1.2.2 或 v1.2.2")
-    parser.add_argument("--tag", help="GitHub Release tag，默认 v{version}")
-    parser.add_argument("--notes", default="", help="更新说明；--changelog 有对应段落时以更新日志为准")
-    parser.add_argument("--changelog", type=Path, help="CHANGELOG.md，抽出该版本段落写入 notes")
+    parser.add_argument("--version", required=True, help="앱 버전, 예: 1.2.2 또는 v1.2.2")
+    parser.add_argument("--tag", help="GitHub Release tag, 기본값 v{version}")
+    parser.add_argument("--notes", default="", help="업데이트 설명, --changelog에 해당 단락이 있으면 변경 이력을 우선함")
+    parser.add_argument("--changelog", type=Path, help="CHANGELOG.md, 해당 버전 단락을 뽑아 notes에 기록")
     parser.add_argument("--repo", default=REPO_DEFAULT)
-    parser.add_argument("--out", required=True, help="latest.json 输出路径")
-    parser.add_argument("--pub-date", help="ISO-8601，默认当前 UTC")
+    parser.add_argument("--out", required=True, help="latest.json 출력 경로")
+    parser.add_argument("--pub-date", help="ISO-8601, 기본값은 현재 UTC")
     parser.add_argument("--darwin-aarch64", type=Path)
     parser.add_argument("--darwin-x86_64", type=Path)
     parser.add_argument("--windows-x86_64", type=Path)
@@ -145,7 +145,7 @@ def main() -> int:
     }
     platforms = collect_platforms(repo=args.repo, tag=tag, artifacts=artifacts)
     if not platforms:
-        print("NOTE: 没有任何已签名平台，不写 latest.json（检查更新会优雅失败）")
+        print("NOTE: 서명된 플랫폼이 없어 latest.json을 쓰지 않습니다(업데이트 확인은 정상적으로 실패 처리됨)")
         return 0
 
     out = Path(args.out)

@@ -47,7 +47,7 @@ def create_draft(project_id: str, body: CreateDraft, db: Session = Depends(get_d
     clips = db.query(Clip).filter(Clip.project_id == project_id, Clip.id.in_(body.clip_ids)).all()
     by_id = {str(c.id): c for c in clips}
     if any(cid not in by_id for cid in body.clip_ids):
-        raise HTTPException(404, "所选片段不属于当前项目")
+        raise HTTPException(404, "선택한 구간이 현재 프로젝트에 속하지 않습니다")
     scenes = [
         Scene(id=uuid.uuid4().hex, label=by_id[cid].title, start=by_id[cid].start_time, end=by_id[cid].end_time)
         for cid in body.clip_ids
@@ -77,7 +77,7 @@ def event_draft(project_id: str, event_id: str, db: Session = Depends(get_db)):
     prefs = Preferences.model_validate((project.processing_config or {}).get("creative", {}))
     event = next((e for e in s.store.read(project_id)["events"] if e["id"] == event_id), None)
     if not event:
-        raise HTTPException(404, "片段不存在")
+        raise HTTPException(404, "구간이 존재하지 않습니다")
     draft = Draft(
         id=uuid.uuid4().hex,
         title=event["label"],
@@ -97,7 +97,7 @@ def save(project_id: str, draft_id: str, body: Draft, db: Session = Depends(get_
     s = _studio()
     s.project_or_404(project_id, db)
     if draft_id != body.id:
-        raise HTTPException(422, "草稿 ID 不匹配")
+        raise HTTPException(422, "초안 ID가 일치하지 않습니다")
     s.call(s.validate_draft, project_id, body)
     return s.call(s.store.save_draft, project_id, body)
 
@@ -124,7 +124,7 @@ def duplicate(project_id: str, draft_id: str, body: DuplicateDraft, db: Session 
     s = _studio()
     project = s.project_or_404(project_id, db)
     if draft_id != body.draft.id:
-        raise HTTPException(422, "来源草稿 ID 不匹配")
+        raise HTTPException(422, "원본 초안 ID가 일치하지 않습니다")
     s.call(s.validate_draft, project_id, body.draft)
     result = s.call(s.store.duplicate_draft, project_id, body)
     project.processing_config = {
@@ -142,14 +142,14 @@ def suggest_quote_remix(
     s = _studio()
     s.project_or_404(project_id, db)
     if not any(d["id"] == draft_id for d in s.store.read(project_id)["drafts"]):
-        raise HTTPException(404, "草稿不存在")
+        raise HTTPException(404, "초안이 존재하지 않습니다")
     try:
         return quote_remix.suggest(body)
     except QuotaExhausted:
         raise HTTPException(422, {"code": "insufficient_quota", "message": sentence("insufficient_quota")}) from None
     except Exception as error:  # noqa: BLE001 - never echo raw provider errors or transcript text
         s.capture_studio_exception(error, "quote_remix")
-        raise HTTPException(502, "原话选句失败，请检查模型设置后重试；原稿未改动") from None
+        raise HTTPException(502, "원문 문장 선택에 실패했습니다. 모델 설정을 확인한 뒤 다시 시도하세요. 원고는 변경되지 않았습니다") from None
 
 
 @router.post("/{project_id}/rewrite")
@@ -157,10 +157,10 @@ def rewrite(project_id: str, body: RewriteRequest, db: Session = Depends(get_db)
     s = _studio()
     s.project_or_404(project_id, db)
     if not any(d["id"] == body.draft.id for d in s.store.read(project_id)["drafts"]):
-        raise HTTPException(404, "草稿不存在")
+        raise HTTPException(404, "초안이 존재하지 않습니다")
     try:
         result = s.intelligence.text_json(
-            '你是剪辑文案编辑。按用户要求优化 title 和 hook，保持事实；依据仅限原文与镜头证据。不能声称已修改镜头、声音或视频，也不能承诺投放效果。返回 {"title":"...","hook":"..."}。',
+            '당신은 편집 카피 에디터입니다. 사용자 요구에 맞춰 title과 hook을 다듬되 사실은 그대로 유지하세요. 근거는 원문과 장면 증거로만 한정합니다. 장면·소리·영상을 수정했다고 주장하거나 광고 효과를 약속해서는 안 됩니다. 한국어로 작성하고 {"title":"...","hook":"..."} 형식으로 반환하세요.',
             {
                 "instruction": body.instruction,
                 "language": body.draft.language,
@@ -173,16 +173,16 @@ def rewrite(project_id: str, body: RewriteRequest, db: Session = Depends(get_db)
         # only the reply's own shape is judged (not a dict, a missing key, a field the schema
         # rejects); a TypeError from our own code is not caught here and stays local/unexpected.
         if not isinstance(result, dict):
-            raise ModelResponseInvalid("模型返回的改写文案格式无效，请重试")
+            raise ModelResponseInvalid("모델이 반환한 수정 문구의 형식이 올바르지 않습니다. 다시 시도하세요")
         try:
             candidate = s.Draft.model_validate(
                 {**body.draft.model_dump(), "title": result["title"], "hook": result["hook"]}
             )
         except (KeyError, ValueError):  # pydantic's ValidationError is a ValueError
-            raise ModelResponseInvalid("模型返回的改写文案格式无效，请重试") from None
+            raise ModelResponseInvalid("모델이 반환한 수정 문구의 형식이 올바르지 않습니다. 다시 시도하세요") from None
     except Exception as error:  # noqa: BLE001 - report provider/format errors as HTTP 502
         s.capture_studio_exception(error, "rewrite")
-        raise HTTPException(502, "生成文案失败，请检查模型设置后重试；原稿未改动") from None
+        raise HTTPException(502, "문구 생성에 실패했습니다. 모델 설정을 확인한 뒤 다시 시도하세요. 원고는 변경되지 않았습니다") from None
     return candidate
 
 
@@ -190,7 +190,7 @@ def rewrite(project_id: str, body: RewriteRequest, db: Session = Depends(get_db)
 def hook_variants(project_id: str, body: Draft, db: Session = Depends(get_db)):
     """Generate 3 orthogonal opening hook headlines + grounded highlight lead-in candidates. Pure analysis."""
     s = _studio()
-    s._require_feature("studio_hook_studio_v1", "开场实验室暂未开启")
+    s._require_feature("studio_hook_studio_v1", "오프닝 랩이 아직 활성화되지 않았습니다")
     from backend.pipeline.quality import to_seconds
     from backend.services.publish_export import _load_srt_entries
     from backend.services.studio import hooks
@@ -198,7 +198,7 @@ def hook_variants(project_id: str, body: Draft, db: Session = Depends(get_db)):
     s.project_or_404(project_id, db)
     state = s.store.read(project_id)
     if not any(d["id"] == body.id for d in state.get("drafts", [])):
-        raise HTTPException(404, "草稿不存在")
+        raise HTTPException(404, "초안이 존재하지 않습니다")
 
     cues: list[tuple[float, float, str]] = []
     if body.packaging and body.packaging.cues:
@@ -228,7 +228,7 @@ def hook_variants(project_id: str, body: Draft, db: Session = Depends(get_db)):
         raise HTTPException(422, {"code": "insufficient_quota", "message": sentence("insufficient_quota")}) from None
     except Exception as error:  # noqa: BLE001 - report provider errors as HTTP 502
         s.capture_studio_exception(error, "hook_variants")
-        raise HTTPException(502, "生成开场方案失败，请检查模型设置后重试") from None
+        raise HTTPException(502, "오프닝 안 생성에 실패했습니다. 모델 설정을 확인한 뒤 다시 시도하세요") from None
 
 
 @router.get("/{project_id}/subtitles")
@@ -346,15 +346,15 @@ def auto_frame(project_id: str, body: Draft, db: Session = Depends(get_db)):
     video = s.call(s.jobs.source, project_id)
     info = _probe(video)
     if not info.get("width") or not info.get("height"):
-        raise HTTPException(422, "无法读取原视频尺寸")
+        raise HTTPException(422, "원본 영상 크기를 읽을 수 없습니다")
     try:
         return framing.auto_frame(video, body, int(info["width"]), int(info["height"]))
     except subprocess.TimeoutExpired as error:
         s.capture_studio_exception(error, "auto_frame")
-        raise HTTPException(504, "自动取景超时，可手动调整取景位置或缩短片段后再试") from None
+        raise HTTPException(504, "자동 프레이밍 시간이 초과되었습니다. 프레임 위치를 직접 조정하거나 구간을 줄인 뒤 다시 시도하세요") from None
     except Exception as error:  # noqa: BLE001 - report framing failures as HTTP 502
         s.capture_studio_exception(error, "auto_frame")
-        raise HTTPException(502, "自动取景失败，可手动调整取景位置") from None
+        raise HTTPException(502, "자동 프레이밍에 실패했습니다. 프레임 위치를 직접 조정할 수 있습니다") from None
 
 
 @router.post("/{project_id}/trim-silences")
@@ -393,7 +393,7 @@ def trim_silences(
         )
     except Exception as error:  # noqa: BLE001 - report audio analysis failures as HTTP 502
         s.capture_studio_exception(error, "trim_silences")
-        raise HTTPException(502, "去停顿分析失败，请稍后重试") from None
+        raise HTTPException(502, "휴지 제거 분석에 실패했습니다. 잠시 후 다시 시도해 주세요") from None
 
 
 def _variant_template_supports_aspect(template_kwargs: dict, aspect: str) -> bool:
@@ -427,9 +427,9 @@ def export(project_id: str, draft_id: str, body: ExportDraftRequest | None = Non
     state = s.store.read(project_id)
     raw = next((d for d in state["drafts"] if d["id"] == draft_id), None)
     if not raw:
-        raise HTTPException(404, "草稿不存在")
+        raise HTTPException(404, "초안이 존재하지 않습니다")
     if body and body.revision != raw["revision"]:
-        raise HTTPException(409, "草稿已在另一窗口更新，请重新加载后再导出")
+        raise HTTPException(409, "초안이 다른 창에서 업데이트되었습니다. 다시 불러온 뒤 내보내세요")
     draft = _validate_stored_draft(raw)
     s.call(s.validate_draft, project_id, draft)
     if body and body.clean_source:
@@ -510,7 +510,7 @@ class ExportNleRequest(BaseModel):
 def nle_destinations():
     """Detect local desktop NLE draft folders (JianyingPro / CapCut)."""
     s = _studio()
-    s._require_feature("studio_nle_export_v1", "剪辑工程导出暂未开启")
+    s._require_feature("studio_nle_export_v1", "편집 프로젝트 내보내기가 아직 활성화되지 않았습니다")
     from backend.core.path_utils import is_desktop_mode
     from backend.services.studio import nle_export
 
@@ -533,7 +533,7 @@ def nle_destinations():
 def export_nle(project_id: str, draft_id: str, body: ExportNleRequest, db: Session = Depends(get_db)):
     """Export a Studio draft as a native NLE project (Premiere/Resolve/FCP/EDL/Jianying/CapCut)."""
     s = _studio()
-    s._require_feature("studio_nle_export_v1", "剪辑工程导出暂未开启")
+    s._require_feature("studio_nle_export_v1", "편집 프로젝트 내보내기가 아직 활성화되지 않았습니다")
     from backend.core.path_utils import is_desktop_mode
     from backend.pipeline.quality import to_seconds
     from backend.services.publish_export import _load_srt_entries, _probe
@@ -543,9 +543,9 @@ def export_nle(project_id: str, draft_id: str, body: ExportNleRequest, db: Sessi
     state = s.store.read(project_id)
     raw = next((d for d in state["drafts"] if d["id"] == draft_id), None)
     if not raw:
-        raise HTTPException(404, "草稿不存在")
+        raise HTTPException(404, "초안이 존재하지 않습니다")
     if body.revision is not None and body.revision != raw["revision"]:
-        raise HTTPException(409, "草稿已在另一窗口更新，请重新加载后再导出")
+        raise HTTPException(409, "초안이 다른 창에서 업데이트되었습니다. 다시 불러온 뒤 내보내세요")
 
     draft = _validate_stored_draft(raw)
     s.call(s.validate_draft, project_id, draft)
@@ -575,9 +575,9 @@ def export_nle(project_id: str, draft_id: str, body: ExportNleRequest, db: Sessi
 
     if body.delivery == "local_draft":
         if not is_desktop_mode():
-            raise HTTPException(400, "本地草稿直写仅支持桌面版，请改用 ZIP 下载")
+            raise HTTPException(400, "로컬 초안 직접 쓰기는 데스크톱 버전에서만 지원합니다. ZIP 다운로드를 이용하세요")
         if body.format not in ("jianying", "capcut"):
-            raise HTTPException(422, "仅剪映或 CapCut 草稿支持直接写入本地目录")
+            raise HTTPException(422, "JianyingPro(剪映) 또는 CapCut 초안만 로컬 디렉터리에 직접 쓸 수 있습니다")
         dest = s.call(nle_export.write_local_jianying_draft, ir, body.format)
         return {
             "delivery": "local_draft",
@@ -611,7 +611,7 @@ def export_nle(project_id: str, draft_id: str, body: ExportNleRequest, db: Sessi
 def download_nle_archive(project_id: str, artifact_id: str, db: Session = Depends(get_db)):
     """Download a previously packaged NLE project archive."""
     s = _studio()
-    s._require_feature("studio_nle_export_v1", "剪辑工程导出暂未开启")
+    s._require_feature("studio_nle_export_v1", "편집 프로젝트 내보내기가 아직 활성화되지 않았습니다")
     from backend.services.studio import nle_export
 
     s.project_or_404(project_id, db)
@@ -619,7 +619,7 @@ def download_nle_archive(project_id: str, artifact_id: str, db: Session = Depend
     nle_dir = (s.store.directory(project_id) / "output" / "studio" / "nle").resolve()
     zip_path = (nle_dir / f"{safe_id}.zip").resolve()
     if zip_path.parent != nle_dir or not zip_path.is_file():
-        raise HTTPException(404, "工程文件不存在或已过期")
+        raise HTTPException(404, "프로젝트 파일이 존재하지 않거나 만료되었습니다")
     filename = f"{safe_id}.zip"
     meta_path = nle_dir / f"{safe_id}.json"
     if meta_path.is_file():
@@ -771,7 +771,7 @@ def draft_subtitles_srt(project_id: str, draft_id: str, db: Session = Depends(ge
     state = s.store.read(project_id)
     raw = next((d for d in state.get("drafts", []) if d.get("id") == draft_id), None)
     if not raw:
-        raise HTTPException(404, "草稿不存在")
+        raise HTTPException(404, "초안이 존재하지 않습니다")
     draft = _validate_stored_draft(raw)
     bilingual = draft.subtitle_mode == "bilingual"
 
@@ -864,7 +864,7 @@ def _validate_stored_draft(raw) -> Draft:
     except ValidationError:
         raise HTTPException(
             422,
-            "草稿数据不完整或格式已过期，请重新打开草稿编辑后再导出",
+            "초안 데이터가 불완전하거나 형식이 만료되었습니다. 초안 편집을 다시 연 뒤 내보내세요",
         ) from None
 
 
@@ -878,7 +878,7 @@ def clean_source_video(project_id: str, draft_id: str, download: bool = True, db
     state = s.store.read(project_id)
     raw = next((d for d in state.get("drafts", []) if d.get("id") == draft_id), None)
     if not raw:
-        raise HTTPException(404, "草稿不存在")
+        raise HTTPException(404, "초안이 존재하지 않습니다")
     draft = _validate_stored_draft(raw)
     s.call(s.validate_draft, project_id, draft)
     source_video = s.call(s.jobs.source, project_id)
@@ -904,7 +904,7 @@ def clean_source_video(project_id: str, draft_id: str, download: bool = True, db
             504,
             detail={
                 "code": "clean_export_timeout",
-                "message": "原片片段较长，直出处理超时，请缩短片段时长或稍后重试。",
+                "message": "원본 구간이 길어 직접 출력 처리 시간이 초과되었습니다. 구간 길이를 줄이거나 잠시 후 다시 시도하세요.",
             },
         ) from None
     except OSError as error:
@@ -917,10 +917,10 @@ def clean_source_video(project_id: str, draft_id: str, download: bool = True, db
                 },
             ) from None
         s.capture_studio_exception(error, "clean_source_video")
-        raise HTTPException(502, "纯净原片直出失败，请稍后重试") from None
+        raise HTTPException(502, "원본 그대로 출력에 실패했습니다. 잠시 후 다시 시도해 주세요") from None
     except Exception as error:  # noqa: BLE001 - report clean cut failure cleanly
         s.capture_studio_exception(error, "clean_source_video")
-        raise HTTPException(502, "纯净原片直出失败，请稍后重试") from None
+        raise HTTPException(502, "원본 그대로 출력에 실패했습니다. 잠시 후 다시 시도해 주세요") from None
     headers = _export_download_headers(draft.title, draft.id, clean_source=True) if download else {}
     return FileResponse(dest, media_type="video/mp4", headers=headers)
 
@@ -934,12 +934,12 @@ def rendered_video(project_id: str, job_id: str, download: bool = False, db: Ses
     state = s.store.read(project_id)
     job = next((j for j in state["jobs"] if j["job_id"] == job_id), None)
     if not job:
-        raise HTTPException(404, "导出不存在")
+        raise HTTPException(404, "내보내기가 존재하지 않습니다")
     if job["status"] != "completed":
-        raise HTTPException(409, "导出尚未完成")
+        raise HTTPException(409, "내보내기가 아직 완료되지 않았습니다")
     path = s.store.directory(project_id) / "output" / "studio" / f"{job_id}.mp4"
     if not path.is_file():
-        raise HTTPException(404, "导出文件已移除")
+        raise HTTPException(404, "내보내기 파일이 삭제되었습니다")
     if download:
         draft = next((d for d in state.get("drafts", []) if d.get("id") == job.get("draft_id")), None)
         title = (draft or {}).get("title") or job.get("title")

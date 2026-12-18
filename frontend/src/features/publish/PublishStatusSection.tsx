@@ -57,15 +57,15 @@ export default function PublishStatusSection({
           {results.map((r) => {
             const tone = r.skipped ? 'muted' : r.success ? 'ok' : 'error'
             const note = r.skipped
-              ? t('该平台未连接，已跳过')
+              ? t('연결되지 않아 건너뛰었습니다')
               : r.fallback_to_inbox
-                ? t('进了 TikTok 收件箱，需要在 App 里再发一次')
+                ? t('TikTok 받은편지함에 들어갔습니다. 앱에서 다시 게시하세요.')
                 : (r.error || r.message || '')
             return (
               <div key={r.platform} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', padding: '10px 0', borderTop: '1px solid var(--ac-line)' }}>
                 <StatusDot tone={tone} label={<>{platformLabel(r.platform || '')}{note ? <span style={{ color: 'var(--ac-muted)' }}> · {note}</span> : null}</>} />
                 {r.url && (
-                  <a href={r.url} onClick={(e) => { e.preventDefault(); void openExternalLink(r.url!) }} style={{ color: 'var(--ac-accent)', fontSize: 13 }}>{t('打开链接')}</a>
+                  <a href={r.url} onClick={(e) => { e.preventDefault(); void openExternalLink(r.url!) }} style={{ color: 'var(--ac-accent)', fontSize: 13 }}>{t('링크 열기')}</a>
                 )}
               </div>
             )
@@ -78,17 +78,17 @@ export default function PublishStatusSection({
         <div className="publish-submit">
           {pendingRecovery && hasActiveTracks ? (
             <Btn variant="cta" loading={phase === 'running' || phase === 'waiting'} disabled={savingFile} onClick={onRetryPending}>
-              {t('重试')}
+              {t('재시도')}
             </Btn>
           ) : ready && phase !== 'done' && phase !== 'partial' && phase !== 'scheduled' ? (
             <Btn variant="cta" loading={phase === 'running' || phase === 'waiting'} disabled={!targetConfirmed || !selectedCount || savingFile || submitBlocked || preflightBlocked} onClick={onPublish}>
-              {when === 'later' ? t('排期发布') : t('开始发布')}
+              {when === 'later' ? t('예약하기') : t('开始发布')}
             </Btn>
           ) : null}
           {(phase === 'done' || phase === 'partial' || phase === 'scheduled') && (
             <>
               {onViewCalendar && <Btn variant="cta" onClick={onViewCalendar}>{t('publish.composer.view_calendar')}</Btn>}
-              <Btn onClick={onViewHistory}>{t('查看发布记录')}</Btn>
+              <Btn onClick={onViewHistory}>{t('게시 기록 보기')}</Btn>
             </>
           )}
         </div>

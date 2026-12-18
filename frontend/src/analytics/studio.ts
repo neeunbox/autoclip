@@ -312,32 +312,32 @@ export function socialPublishErrorCode(job: PublishJobLike, settled?: PublishSet
   const text = snippets.join(' | ').toLowerCase()
 
   if (job?.remote?.status === 'not_found') return 'missing_resource'
-  if (/\b(?:401|403)\b|unauthoriz|forbidden|cookie|token|expired|re-?connect|auth(?:entication)?|login|not\s+configured|未登录|过期|授权|重新连接/.test(text)) {
+  if (/\b(?:401|403)\b|unauthoriz|forbidden|cookie|token|expired|re-?connect|auth(?:entication)?|login|not\s+configured|未登录|过期|授权|重新连接|로그인|만료|승인|재연결|인증/.test(text)) {
     return 'authentication'
   }
-  if (/\b429\b|rate\s*limit|too\s*many\s*requests|quota|频次|限流|额度/.test(text)) {
+  if (/\b429\b|rate\s*limit|too\s*many\s*requests|quota|频次|限流|额度|빈도|한도|할당량/.test(text)) {
     return 'rate_limited'
   }
-  if (/timed?\s*out|timeout|econnaborted|etimedout|超时/.test(text)) {
+  if (/timed?\s*out|timeout|econnaborted|etimedout|超时|시간\s*초과/.test(text)) {
     return 'timeout'
   }
   const httpMatch = text.match(/\b(?:http[_\s]*)?([45][0-9]{2})\b/)
   if (httpMatch && ERROR_CODE.test(`http_${httpMatch[1]}`)) {
     return `http_${httpMatch[1]}`
   }
-  if (/econnrefused|enotfound|err_network|network|socket|connection|dns|fetch\s*failed|网络/.test(text)) {
+  if (/econnrefused|enotfound|err_network|network|socket|connection|dns|fetch\s*failed|网络|네트워크/.test(text)) {
     return 'network'
   }
-  if (/not\s*found|missing|no\s+such\s+file|不存在|找不到/.test(text)) {
+  if (/not\s*found|missing|no\s+such\s+file|不存在|找不到|존재하지|찾을 수 없/.test(text)) {
     return 'missing_resource'
   }
-  if (/invalid|validation|too\s*long|too\s*large|aspect|format|duration|unsupported|参数|格式|时长|过大/.test(text)) {
+  if (/invalid|validation|too\s*long|too\s*large|aspect|format|duration|unsupported|参数|格式|时长|过大|매개변수|형식|길이|너무 큽/.test(text)) {
     return 'validation'
   }
-  if (/refused|rejected|banned|blocked|policy|violation|审核|拒绝|违规/.test(text)) {
+  if (/refused|rejected|banned|blocked|policy|violation|审核|拒绝|违规|심사|거부|위반/.test(text)) {
     return 'refused'
   }
-  if (/upstream|gateway|service\s+unavailable|bad\s+gateway|provider|服务器错误/.test(text)) {
+  if (/upstream|gateway|service\s+unavailable|bad\s+gateway|provider|服务器错误|서버 오류/.test(text)) {
     return 'provider_error'
   }
   return 'unknown'

@@ -47,11 +47,11 @@ export function codeFromRequestError(error: unknown, context: { emptyKey?: boole
   if (typeof status === 'number') {
     if (status === 422) {
       const detail = typeof e?.response?.data?.detail === 'string' ? e.response.data.detail : ''
-      if (context.emptyKey || /API Key|密钥/.test(detail)) return 'empty_key'
-      if (/图像识别|图片输入/.test(detail)) return 'vision_unsupported'
-      if (/生图模型|只能用于封面/.test(detail)) return 'image_model_in_analysis'
-      if (/地址|URL|url|控制台/.test(detail)) return 'bad_base_url'
-      if (/模型/.test(detail)) return 'model_not_found'
+      if (context.emptyKey || /API Key|密钥|키/.test(detail)) return 'empty_key'
+      if (/图像识别|图片输入|이미지 입력|이미지 인식/.test(detail)) return 'vision_unsupported'
+      if (/生图模型|只能用于封面|이미지 모델|표지용/.test(detail)) return 'image_model_in_analysis'
+      if (/地址|URL|url|控制台|주소|콘솔/.test(detail)) return 'bad_base_url'
+      if (/모델|모델/.test(detail)) return 'model_not_found'
       return 'invalid_request'
     }
     if (status === 401) return 'invalid_key'

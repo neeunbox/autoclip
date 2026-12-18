@@ -1,19 +1,19 @@
-# AutoClip TemplateSpec v2 速查表
+# AutoClip TemplateSpec v2 요약표
 
-## 1. 安全与确定性红线（违反会被 `registry.load_folder` 直接拒绝）
+## 1. 안전성·결정성 금지선(어기면 `registry.load_folder`가 바로 거부)
 
-- 画布尺寸固定 `1080×1920`、`30fps`、`aspects: [portrait]`。
-- 目录必须包含：`template.yaml`、`index.html`、`style.css`、`template.js`，且 `template.yaml` 里的 `id` 必须与目录名完全一致。
-- `template.js` 必须定义：
+- 캔버스 크기는 `1080×1920`, `30fps`, `aspects: [portrait]`로 고정입니다.
+- 폴더에는 `template.yaml`, `index.html`, `style.css`, `template.js`가 반드시 있어야 하고, `template.yaml`의 `id`는 폴더 이름과 정확히 같아야 합니다.
+- `template.js`에 반드시 정의할 것:
   - `window.setData(fill)`
-  - `window.renderFrame(seconds)` → 返回当前画面状态哈希字符串（相同状态不重复截图，大幅提速）
-  - `window.occupiedRects()` → 返回 `[{x, y, w, h}, ...]`
-- **严禁出现**：`Date.now`、`performance.now`、`fetch(`、`XMLHttpRequest`、`WebSocket`、`importScripts`、`sendBeacon`、`@keyframes`、`animation:`、任何外部 `http://` / `https://` 资源引用（SVG `xmlns` 除外）。
-- `progress_bar.height` 必须是**偶数像素**（`yuva420p` 要求）。
+  - `window.renderFrame(seconds)` → 현재 화면 상태의 해시 문자열을 반환(같은 상태는 다시 캡처하지 않아 크게 빨라짐)
+  - `window.occupiedRects()` → `[{x, y, w, h}, ...]`를 반환
+- **절대 금지**: `Date.now`, `performance.now`, `fetch(`, `XMLHttpRequest`, `WebSocket`, `importScripts`, `sendBeacon`, `@keyframes`, `animation:`, 모든 외부 `http://` / `https://` 리소스 참조(SVG `xmlns`는 예외).
+- `progress_bar.height`는 반드시 **짝수 픽셀**이어야 합니다(`yuva420p` 요구 사항).
 
 ---
 
-## 2. `template.yaml` 核心声明块
+## 2. `template.yaml` 핵심 선언 블록
 
 ```yaml
 id: xhs_tech_card
@@ -25,15 +25,15 @@ fit:
 canvas: {aspects: [portrait], overlay_px: [1080, 1920], fps: 30}
 base:
   framing: full_face          # full_face | window | square
-  face_y: 0.38                # 0..1，人脸目标纵坐标比例
-  head_zone: [260, 860]       # [top, bottom] px，人脸保护区
+  face_y: 0.38                # 0..1, 얼굴 목표 세로 위치 비율
+  head_zone: [260, 860]       # [top, bottom] px, 얼굴 보호 영역
   zoom:
     mode: creep               # creep | step
     creep: 0.04
     intro: {from: 1.06, dur: 0.8}
   transitions: {broll: cut, max: 1}
   grade: "eq=contrast=1.04:saturation=1.02"
-  step_window: false          # true 时 crop 模式启用节拍裁切窗口
+  step_window: false          # true면 crop 모드에서 박자 맞춤 자르기 창 사용
   scrim: {enabled: true, height: 840, color: "0x0E1014", mid_stop: 0.4, mid_alpha: 0.32, bottom_alpha: 0.76}
   progress_bar: {enabled: true, height: 4, inset_x: 48, y_from_bottom: 72, color: "0x5A8BFF@0.9"}
 overlay:
@@ -49,16 +49,16 @@ fields:
 audio: {bgm: none}
 cover: {layout: xhs_tech_card_3x4, from_overlay: true}
 caption_layout:
-  font_px: 48                 # 用于计算每行 CJK 字符预算
-  inset_px: 64                # 左右边距 px
-  source_limit: 34            # 英文原句预算
+  font_px: 48                 # 줄당 CJK 글자 수 예산 계산에 사용
+  inset_px: 64                # 좌우 여백 px
+  source_limit: 34            # 영어 원문 문장 예산
   paging_mode: phrase         # phrase | grouped_screen | sentence
-  screen_chars: null          # grouped_screen 时可限制单屏字数（如 8）
-  screen_sec: null            # grouped_screen 时可限制单屏时长（如 2.6）
-  hold_slack: 0               # 短闪句合并容忍字数
+  screen_chars: null          # grouped_screen일 때 한 화면 글자 수 제한 가능(예: 8)
+  screen_sec: null            # grouped_screen일 때 한 화면 표시 시간 제한 가능(예: 2.6)
+  hold_slack: 0               # 짧게 스치는 문장을 합칠 때 허용 글자 수
   bilingual_align: per_cue    # synced | per_cue | sentence_screens
-  strip_speaker_prefix: false # true 时去除字幕里的「讲者：」前缀
-  en_key_propagates: true     # 英文关键词命中时是否同步高亮中文
+  strip_speaker_prefix: false # true면 자막의 화자 접두어(「讲者：」) 제거
+  en_key_propagates: true     # 영어 키워드가 걸리면 중국어도 함께 강조할지
 meta:
   desc: {zh: "适合小红书技术访谈与干货观点切片", en: "Clean bilingual tech talk style"}
   tags: [tech, interview, bilingual]
@@ -71,28 +71,28 @@ qa: {}
 
 ---
 
-## 3. `window.setData(fill)` 常见字段结构
+## 3. `window.setData(fill)` 주요 필드 구조
 
 ```js
 {
-  kicker: "AI ENGINEER CODE",     // 顶部小标签（可选）
-  deck: "",                       // 副标题说明（可选）
+  kicker: "AI ENGINEER CODE",     // 상단 작은 라벨(선택)
+  deck: "",                       // 부제 설명(선택)
   moments: [
     {
-      t0: 0.2,                    // 出现时间（秒）
-      t1: 2.6,                    // 结束时间（秒）
-      speaker: "Lauren Tan",      // 当前讲者（可选）
+      t0: 0.2,                    // 등장 시각(초)
+      t1: 2.6,                    // 종료 시각(초)
+      speaker: "Lauren Tan",      // 현재 화자(선택)
       zh: [
         { s: "核心不是生成代码，", t0: 0.2, t1: 1.4, key: false, acc: false, hl: "" },
         { s: "而是验证代码。",     t0: 1.4, t1: 2.6, key: true,  acc: false, hl: "验证代码" }
       ],
-      en: [                       // 英文词用字段 w（不是 s）
+      en: [                       // 영어 단어는 필드 w 사용(s 아님)
         { w: "The", t0: 0.2, t1: 0.4, key: false },
         { w: "bottleneck", t0: 0.4, t1: 0.9, key: true }
       ]
     }
   ],
-  cards: [                        // 数字卡 / 术语卡（gloss / numbers）
+  cards: [                        // 숫자 카드 / 용어 카드(gloss / numbers)
     { kind: "gloss", t0: 1.0, t1: 4.0, term: "Harness", note: "约束 Agent 的自动化测试与门禁环境" }
   ]
 }

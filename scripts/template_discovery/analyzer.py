@@ -193,20 +193,20 @@ def classify_archetype(
 ) -> tuple[str, str]:
     """Map visual layout signals + track into one of our viral template archetypes."""
     if embedded_roi is not None and signals['aspect'] == 'landscape':
-        return 'streamer_split', '16:9 直播源含角落稳定摄像头，适合一键转全宽上下分屏'
+        return 'streamer_split', '16:9 라이브 소스에 모서리 고정 카메라가 있어 원클릭 전체 폭 상하 분할 화면 변환에 적합'
     if signals['has_top_bottom_bars']:
         if track == 'interview':
-            return 'interview_card', '上下留白卡片结构 + 居中主画面（访谈/播客卡片风）'
+            return 'interview_card', '상하 여백 카드 구조 + 중앙 메인 화면(인터뷰/팟캐스트 카드 스타일)'
         if track == 'knowledge':
-            return 'knowledge_note', '上下留白卡片结构（干货便签风）'
-        return 'headline_sandwich', '上下标题/字幕留白三明治结构（适合反转/吃瓜切片）'
+            return 'knowledge_note', '상하 여백 카드 구조(정보 메모 스타일)'
+        return 'headline_sandwich', '상하 제목/자막 여백 샌드위치 구조(반전/가십 클립에 적합)'
     if signals['has_split_seam'] or embedded_roi is not None:
-        return 'streamer_split', f"检测到水平分屏中缝 (y={signals['seam_y_ratio']})"
+        return 'streamer_split', f"수평 분할 화면 이음매 감지 (y={signals['seam_y_ratio']})"
     if signals['has_blur_canvas']:
-        return 'blur_canvas_16x9', '居中完整 16:9 + 上下模糊衬底（无摄像头纯游戏/电影感兜底）'
+        return 'blur_canvas_16x9', '중앙 전체 16:9 + 상하 블러 배경(카메라 없는 순수 게임/영화적 느낌의 기본 대안)'
     if track == 'gaming':
-        return 'full_bleed_pip', '全屏游戏主画面（适合全屏沉浸或大号圆角反应窗）'
-    return 'talking_head_kinetic', '全屏竖版口播 + 居中动态大字幕'
+        return 'full_bleed_pip', '전체 화면 게임 메인 화면(전체 화면 몰입이나 큰 둥근 모서리 리액션 창에 적합)'
+    return 'talking_head_kinetic', '전체 화면 세로형 토크 + 중앙 다이내믹 대형 자막'
 
 
 def analyze_candidate(
@@ -237,7 +237,7 @@ def analyze_candidate(
         return StyleAnalysis(
             archetype='talking_head_kinetic',
             aspect='portrait',
-            notes='未能获取关键帧或封面，仅保留元数据',
+            notes='키프레임이나 커버를 가져오지 못해 메타데이터만 유지',
         )
 
     # Use the middle keyframe (or thumbnail) as primary visual sample.
@@ -250,7 +250,7 @@ def analyze_candidate(
             archetype='talking_head_kinetic',
             aspect='portrait',
             keyframe_paths=[str(p) for p in kf_paths],
-            notes=f'图像解析失败: {exc}',
+            notes=f'이미지 분석 실패: {exc}',
         )
 
     archetype, note = classify_archetype(signals, track=cand.track, embedded_roi=embedded_roi)

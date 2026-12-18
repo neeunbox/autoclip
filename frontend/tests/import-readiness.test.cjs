@@ -199,10 +199,10 @@ function button(tree, label) {
 test('optional vision leaves a configured import ready to generate without a status strip', async () => {
   const view = render({ report: report({
     analysis: { ...check(true, 'configured', 'none'), label: 'qwen-plus' },
-    visual: { ...check(true, 'optional', 'none'), label: '未启用' },
+    visual: { ...check(true, 'optional', 'none'), label: '사용 안 함' },
   }) })
   assert.equal(view.tree.some(node => node.type === 'readiness-line' || node.props?.className === 'studio-readiness'), false)
-  await button(view.tree, '生成成片').props.onClick()
+  await button(view.tree, '영상 생성').props.onClick()
   assert.equal(view.calls.length, 1)
 })
 
@@ -218,7 +218,7 @@ test('the banner installs whisper and blocks an unready import', async () => {
   // #353: the local ASR button goes through the one recovery controller, never a page-owned install call.
   assert.deepEqual(opened.installs, ['open:whisper_not_installed', 'controller.install'])
   const unready = render({ report: failing, source: 'file', file: { name: 'clip.mp4' } })
-  await button(unready.tree, '生成成片').props.onClick()
+  await button(unready.tree, '영상 생성').props.onClick()
   assert.equal(unready.calls.length, 0)
 
   const withSubtitle = render({
@@ -226,7 +226,7 @@ test('the banner installs whisper and blocks an unready import', async () => {
     subtitle: { name: 'captions.srt' },
   })
   assert.equal(withSubtitle.tree.some(node => node.props?.className === 'studio-readiness'), false)
-  await button(withSubtitle.tree, '生成成片').props.onClick()
+  await button(withSubtitle.tree, '영상 생성').props.onClick()
   assert.equal(withSubtitle.calls.length, 1)
   assert.equal(withSubtitle.calls[0].get('subtitle'), '[object Object]')
 })
@@ -237,13 +237,13 @@ test('an unconfigured analysis model replaces the import zone and keeps a failed
     const view = render({ report: report({ analysis: check(false, code, 'settings_ai') }) })
     assert.equal(view.tree.some(node => node.type === ImportSetupCardMark), true, code)
     assert.equal(view.tree.some(node => node.type === 'textarea'), false, code)
-    assert.equal(button(view.tree, '生成成片'), undefined, code)
+    assert.equal(button(view.tree, '영상 생성'), undefined, code)
     assert.equal(readiness.analysisNeedsSetup(report({ analysis: check(false, code, 'settings_ai') })), true, code)
   }
   for (const code of ['validation_failed', 'model_validation_failed', 'settings_invalid']) {
     const view = render({ report: report({ analysis: check(false, code, 'settings_ai') }) })
     assert.equal(view.tree.some(node => node.type === ImportSetupCardMark), false, code)
-    assert.ok(button(view.tree, '生成成片'), code)
+    assert.ok(button(view.tree, '영상 생성'), code)
     assert.equal(readiness.analysisNeedsSetup(report({ analysis: check(false, code, 'settings_ai') })), false, code)
   }
     assert.equal(readiness.analysisNeedsSetup(null), false)
@@ -258,24 +258,24 @@ test('a failed provider check blocks generation and points at model settings', a
   const failing = report({ analysis: check(false, 'validation_failed', 'settings_ai') })
   assert.equal(readiness.submissionBlock(failing, true, true), 'analysis')
   const view = render({ report: failing })
-  assert.ok(view.tree.some(node => node.type === 'status' && String(node.props?.label || '').includes('未通过校验')))
-  await button(view.tree, '去设置修改').props.onClick()
+  assert.ok(view.tree.some(node => node.type === 'status' && String(node.props?.label || '').includes('모델 연결 확인에 실패했습니다')))
+  await button(view.tree, '설정에서 수정').props.onClick()
   assert.deepEqual(view.navigations, ['/settings?section=ai&return_import=1'])
-  await button(view.tree, '生成成片').props.onClick()
+  await button(view.tree, '영상 생성').props.onClick()
   assert.equal(view.calls.length, 0)
 })
 
 test('a failed model check names the selection and offers a model-level repair', async () => {
   const failing = report({ analysis: { ...check(false, 'model_validation_failed', 'settings_ai'), label: 'qwen4-max' } })
   const view = render({ report: failing })
-  assert.ok(view.tree.some(node => node.type === 'status' && String(node.props?.label).includes('更换型号')))
-  await button(view.tree, '生成成片').props.onClick()
+  assert.ok(view.tree.some(node => node.type === 'status' && String(node.props?.label).includes('다른 모델을 선택하거나 다시 테스트하세요')))
+  await button(view.tree, '영상 생성').props.onClick()
   assert.equal(view.calls.length, 0)
 })
 
 test('vision repair opens the vision settings section', async () => {
   const view = render({ report: report({ visual: check(false, 'not_configured', 'settings_vision') }) })
-  await button(view.tree, '视觉设置').props.onClick()
+  await button(view.tree, '비전 설정').props.onClick()
   assert.deepEqual(view.navigations, ['/settings?section=vision&return_import=1'])
 })
 
@@ -283,9 +283,9 @@ test('B5: failed separate vision validation blocks generation and offers repair'
   const failing = report({ visual: check(false, 'validation_failed', 'settings_vision') })
   assert.equal(readiness.submissionBlock(failing, true, true), 'visual')
   const view = render({ report: failing, subtitle: { name: 'fixture.srt' } })
-  await button(view.tree, '视觉设置').props.onClick()
+  await button(view.tree, '비전 설정').props.onClick()
   assert.deepEqual(view.navigations, ['/settings?section=vision&return_import=1'])
-  await button(view.tree, '生成成片').props.onClick()
+  await button(view.tree, '영상 생성').props.onClick()
   assert.equal(view.calls.length, 0)
 })
 
@@ -293,10 +293,10 @@ test('a text-only vision follow blocks generation with a clear message', async (
   const failing = report({ visual: check(false, 'vision_unsupported', 'settings_vision') })
   assert.equal(readiness.submissionBlock(failing, true, true), 'visual')
   const view = render({ report: failing })
-  assert.ok(view.tree.some(node => node.type === 'status' && String(node.props?.label || '').includes('不能看图')))
-  await button(view.tree, '视觉设置').props.onClick()
+  assert.ok(view.tree.some(node => node.type === 'status' && String(node.props?.label || '').includes('이미지를 볼 수 없습니다')))
+  await button(view.tree, '비전 설정').props.onClick()
   assert.deepEqual(view.navigations, ['/settings?section=vision&return_import=1'])
-  await button(view.tree, '生成成片').props.onClick()
+  await button(view.tree, '영상 생성').props.onClick()
   assert.equal(view.calls.length, 0)
 })
 
@@ -304,7 +304,7 @@ test('an installed runtime without its model offers the model download, not anot
   // RC156 Win QA #5: readiness used to report ready with only the runtime installed.
   const missing = report({ transcription: { ...check(false, 'whisper_model_missing', 'install_whisper'), model: 'small' } })
   const view = render({ report: missing, source: 'file', file: { name: 'clip.mp4' } })
-  assert.equal(button(view.tree, '安装 Whisper'), undefined)
+  assert.equal(button(view.tree, 'Whisper 설치'), undefined)
   const asrCard = view.tree.find(node => node.type === 'calm-asr-card')
   assert.ok(asrCard, 'missing model surfaces CalmAsrChoiceCard')
   await asrCard.props.onInstallLocal()
@@ -312,9 +312,9 @@ test('an installed runtime without its model offers the model download, not anot
   assert.equal(readiness.submissionBlock(missing, false, true), 'transcription')
   assert.equal(readiness.submissionBlock(missing, true, true), null)
   const downloading = render({ report: report({ transcription: { ...check(false, 'whisper_model_downloading', 'none'), model: 'small' } }) })
-  assert.ok(downloading.tree.some(node => node.type === 'status' && node.props?.label === '正在下载转写模型…' && node.props?.tone === 'accent'))
+  assert.ok(downloading.tree.some(node => node.type === 'status' && node.props?.label === '받아쓰기 모델을 다운로드하는 중…' && node.props?.tone === 'accent'))
   const unready = render({ report: missing, source: 'file', file: { name: 'clip.mp4' } })
-  await button(unready.tree, '生成成片').props.onClick()
+  await button(unready.tree, '영상 생성').props.onClick()
   assert.equal(unready.calls.length, 0)
 })
 
@@ -352,14 +352,14 @@ test('ASR readiness properties infer provider from the check code and never need
 
 test('R19 #115: a failed readiness probe is re-checked 3 times, then the import goes to the backend gate', async () => {
   const view = render({ report: null, probeFails: true })
-  await button(view.tree, '生成成片').props.onClick()
+  await button(view.tree, '영상 생성').props.onClick()
   assert.equal(view.probes.length, 3)
   assert.equal(view.calls.length, 1)
 })
 
 test('R19 #115: a re-check that recovers uses the fresh report (blocked by the local gate, no request)', async () => {
   const view = render({ report: null, probeValue: report({ transcription: check(false, 'whisper_not_installed', 'install_whisper') }) })
-  await button(view.tree, '生成成片').props.onClick()
+  await button(view.tree, '영상 생성').props.onClick()
   assert.equal(view.probes.length, 1)
   assert.equal(view.calls.length, 0)
   assert.ok(view.installs.includes('open:whisper_not_installed'))
@@ -369,14 +369,14 @@ const axios422 = detail => Object.assign(new Error('Request failed with status c
 
 test('R20 #168: a coded backend 422 opens the install prompt (and the installing prompt) from the code', async () => {
   const gate = render({ importError: axios422({ code: 'whisper_not_installed', message: 'any wording' }) })
-  await button(gate.tree, '生成成片').props.onClick()
+  await button(gate.tree, '영상 생성').props.onClick()
   assert.equal(gate.calls.length, 1)
   globalThis.__recoveryOpened = []
-  await button(gate.tree, '生成成片').props.onClick()
+  await button(gate.tree, '영상 생성').props.onClick()
   const wait = render({ importError: axios422({ code: 'whisper_installing', message: 'any wording' }) })
-  await button(wait.tree, '生成成片').props.onClick()
+  await button(wait.tree, '영상 생성').props.onClick()
   const failed = render({ importError: axios422({ code: 'whisper_install_failed', message: 'x' }) })
-  await button(failed.tree, '生成成片').props.onClick()
+  await button(failed.tree, '영상 생성').props.onClick()
   // #418 rewrite: the coded refusal opens the shared recovery controller with the code itself
   assert.deepEqual(globalThis.__recoveryOpened, ['whisper_not_installed', 'whisper_installing', 'whisper_install_failed'])
 })
@@ -384,7 +384,7 @@ test('R20 #168: a coded backend 422 opens the install prompt (and the installing
 test('R20 #168: the prompt is never chosen from the Chinese text; an uncoded 422 shows its message', async () => {
   const text = '需要先安装本地转写：视频没有字幕，所选的本地 Whisper 还没装好。'
   const view = render({ importError: axios422(text) })
-  await button(view.tree, '生成成片').props.onClick()
+  await button(view.tree, '영상 생성').props.onClick()
   assert.equal(view.errors.at(-1), text)
   const source = fs.readFileSync(path.join(__dirname, '../src/features/studio/CreativeImport.tsx'), 'utf8')
   assert.doesNotMatch(source, /startsWith\(LOCAL_TRANSCRIPTION/)
@@ -406,20 +406,20 @@ test('R21: the desktop follows the backend skippable flag instead of inferring t
 test('R19 #115: no settings file -> default local Whisper not installed, no SRT: blocked before start', async () => {
   // /studio/readiness with no settings document reports the defaults (whisper_local, not installed).
   const view = render({ report: report({ transcription: check(false, 'whisper_not_installed', 'install_whisper') }) })
-  await button(view.tree, '生成成片').props.onClick()
+  await button(view.tree, '영상 생성').props.onClick()
   assert.equal(view.calls.length, 0)
 })
 
 test('R22 #212: a whisper failure offers transcription settings (install entry), other failures keep model settings', () => {
   for (const code of ['whisper_not_installed', 'whisper_install_failed']) {
-    assert.deepEqual({ ...readiness.failureSettings(code) }, { label: '打开转写设置', to: '/settings?section=speech' })
+    assert.deepEqual({ ...readiness.failureSettings(code) }, { label: '전사 설정 열기', to: '/settings?section=speech' })
   }
   for (const code of ['llm_not_configured', '', null, undefined]) {
     assert.deepEqual({ ...readiness.failureSettings(code) }, { label: '模型设置', to: '/settings?section=ai' })
   }
   // a source failure is fixed with another file, not in settings.
   for (const code of ['source_unreadable', 'source_too_short', 'source_no_audio', 'source_not_found']) {
-    assert.deepEqual({ ...readiness.failureSettings(code) }, { label: '换一个视频', to: '/' })
+    assert.deepEqual({ ...readiness.failureSettings(code) }, { label: '다른 동영상 사용', to: '/' })
   }
 })
 
@@ -452,15 +452,15 @@ test('a selected OBS replay submits obs_capture_id with the home-selected platfo
 
 test('a matching platform subtitle probe starts import without local ASR under bundled defaults', async () => {
   const view = render({ withPlatformSubs: true, report: report({ transcription: check(false, 'whisper_not_installed', 'install_whisper') }) })
-  await button(view.tree, '生成成片').props.onClick()
+  await button(view.tree, '영상 생성').props.onClick()
   assert.equal(view.calls.length, 1)
   assert.equal(view.calls[0].get('url'), 'https://youtube.com/watch?v=video')
 })
 
 test('fresh users can open the sample or start connecting', () => {
   const view = render({ blocked: true })
-  assert.ok(button(view.tree, '先看示例'))
-  button(view.tree, '剪自己的视频').props.onClick()
+  assert.ok(button(view.tree, '예시 보기'))
+  button(view.tree, '내 영상 편집').props.onClick()
   assert.deepEqual(view.blocked, ['setup'])
 })
 
@@ -486,7 +486,7 @@ test('studio_auto_edit_v1 renders Mode/Skin controls in both layouts and submits
   })
   const classicModeSeg = nodes(classic.tree).find(node => node.type === 'segmented' && node.props?.ariaLabel === 'studio.autoEdit.title')
   assert.ok(classicModeSeg, 'classic layout should render Clip | Auto Edit toggle')
-  await button(classic.tree, '生成成片').props.onClick()
+  await button(classic.tree, '영상 생성').props.onClick()
   assert.equal(classic.calls.length, 1)
   assert.equal(classic.calls[0].get('workflow_mode'), 'auto_edit')
   assert.equal(classic.calls[0].get('motion_skin'), 'swiss_editorial')
@@ -498,7 +498,7 @@ test('studio_auto_edit_v1 renders Mode/Skin controls in both layouts and submits
   })
   const dropModeSeg = nodes(dropView.tree).find(node => node.type === 'segmented' && node.props?.ariaLabel === 'studio.autoEdit.title')
   assert.ok(dropModeSeg, 'import_drop_zone layout should also render Clip | Auto Edit toggle')
-  await button(dropView.tree, '生成成片').props.onClick()
+  await button(dropView.tree, '영상 생성').props.onClick()
   assert.equal(dropView.calls.length, 1)
   assert.equal(dropView.calls[0].get('workflow_mode'), 'auto_edit')
   assert.equal(dropView.calls[0].get('motion_skin'), 'warm_paper_collage')

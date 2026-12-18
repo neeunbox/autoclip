@@ -1,15 +1,15 @@
 """
-Bluesky ATProto 原生直连发布（零第三方网关、零额外 SDK 依赖）。
+Bluesky ATProto 네이티브 직접 연결 발행(서드파티 게이트웨이 없음, 추가 SDK 의존성 없음).
 
-使用 Bluesky Handle + App Password（https://bsky.app/settings/app-passwords）
-通过纯 HTTP XRPC 完成视频上传与发帖：
+Bluesky Handle + App Password(https://bsky.app/settings/app-passwords)를 사용해
+순수 HTTP XRPC로 영상 업로드와 게시를 수행합니다:
     1. POST {pds}/xrpc/com.atproto.server.createSession
     2. GET  {pds}/xrpc/com.atproto.server.getServiceAuth?aud=did:web:{pds_host}&lxm=com.atproto.repo.uploadBlob
     3. POST https://video.bsky.app/xrpc/app.bsky.video.uploadVideo?did={did}&name={filename}
     4. GET  https://video.bsky.app/xrpc/app.bsky.video.getJobStatus?jobId={jobId}
     5. POST {pds}/xrpc/com.atproto.repo.createRecord  (app.bsky.feed.post + app.bsky.embed.video)
 
-凭证仅保存在本机数据目录 bluesky.json（权限 0600），支持环境变量 BLUESKY_HANDLE / BLUESKY_APP_PASSWORD。
+자격 증명은 로컬 데이터 디렉터리의 bluesky.json(권한 0600)에만 저장되며, 환경 변수 BLUESKY_HANDLE / BLUESKY_APP_PASSWORD를 지원합니다.
 """
 from __future__ import annotations
 
@@ -84,7 +84,7 @@ def _validate_pds_url(url: str | None) -> str:
     cleaned = (url or DEFAULT_PDS_URL).strip().rstrip("/")
     parsed = urlparse(cleaned)
     if parsed.scheme != "https" or not parsed.netloc:
-        raise BlueskyError("PDS 地址必须是合法的 https:// 域名", 400)
+        raise BlueskyError("PDS 주소는 올바른 https:// 도메인이어야 합니다", 400)
     return cleaned
 
 
@@ -121,7 +121,7 @@ def save_config(handle: str, app_password: str, did: str = "", pds_url: str = DE
     cleaned_handle = normalize_handle(handle)
     cleaned_pass = (app_password or "").strip()
     if not cleaned_handle or not cleaned_pass:
-        raise BlueskyError("Bluesky Handle 与 App Password 不能为空", 400)
+        raise BlueskyError("Bluesky Handle과 App Password는 비워 둘 수 없습니다", 400)
     write_secret_json(
         config_path(),
         {"handle": cleaned_handle, "app_password": cleaned_pass, "did": did, "pds_url": _validate_pds_url(pds_url)},
@@ -144,8 +144,8 @@ def _raise_for_response(resp: requests.Response, what: str) -> dict[str, Any]:
     if resp.status_code >= 400:
         msg = payload.get("message") or payload.get("error") if isinstance(payload, dict) else None
         if resp.status_code == 401:
-            msg = msg or "Bluesky Handle 或 App Password 无效"
-        raise BlueskyError(f"{what}失败（HTTP {resp.status_code}）: {msg or payload}", resp.status_code, payload)
+            msg = msg or "Bluesky Handle 또는 App Password가 올바르지 않습니다"
+        raise BlueskyError(f"{what} 실패(HTTP {resp.status_code}): {msg or payload}", resp.status_code, payload)
     return payload if isinstance(payload, dict) else {"data": payload}
 
 
@@ -168,11 +168,11 @@ def create_session(
     pds_url: str = DEFAULT_PDS_URL,
     session: requests.Session | None = None,
 ) -> dict[str, Any]:
-    """向 PDS 申请 ATProto session，并解析账号真实 PDS 端点。"""
+    """PDS에 ATProto 세션을 요청하고 계정의 실제 PDS 엔드포인트를 해석합니다."""
     cleaned_handle = normalize_handle(handle)
     cleaned_pass = (app_password or "").strip()
     if not cleaned_handle or not cleaned_pass:
-        raise BlueskyError("Bluesky Handle 与 App Password 不能为空", 400)
+        raise BlueskyError("Bluesky Handle과 App Password는 비워 둘 수 없습니다", 400)
     base_pds = _validate_pds_url(pds_url)
     http = session or requests.Session()
     resp = http.post(
@@ -181,12 +181,12 @@ def create_session(
         json={"identifier": cleaned_handle, "password": cleaned_pass},
         timeout=20,
     )
-    data = _raise_for_response(resp, "Bluesky 登录")
+    data = _raise_for_response(resp, "Bluesky 로그인")
     access_jwt = str(data.get("accessJwt") or "").strip()
     did = str(data.get("did") or "").strip()
     resolved_handle = str(data.get("handle") or cleaned_handle).strip()
     if not access_jwt or not did:
-        raise BlueskyError("Bluesky 登录响应缺少 accessJwt 或 did")
+        raise BlueskyError("Bluesky 로그인 응답에 accessJwt 또는 did가 없습니다")
     resolved_pds = _extract_pds_from_diddoc(data.get("didDoc"), base_pds)
     return {
         "access_jwt": access_jwt,
@@ -239,10 +239,10 @@ def _get_service_auth(
         },
         timeout=20,
     )
-    data = _raise_for_response(resp, "获取 Bluesky 视频上传授权")
+    data = _raise_for_response(resp, "Bluesky 영상 업로드 인증 가져오기")
     token = str(data.get("token") or "").strip()
     if not token:
-        raise BlueskyError("Bluesky getServiceAuth 未返回 token")
+        raise BlueskyError("Bluesky getServiceAuth가 token을 반환하지 않았습니다")
     return token
 
 
@@ -271,7 +271,7 @@ def _upload_video_to_service(
         payload = resp.json()
     except ValueError:
         payload = {"raw": (resp.text or "")[:400]}
-    # HTTP 409 already_exists 可能直接带可用 blob，或带 jobId 供继续轮询
+    # HTTP 409 already_exists는 사용 가능한 blob을 바로 담고 있거나, 폴링을 이어갈 jobId를 담고 있을 수 있음
     if resp.status_code == 409 and isinstance(payload, dict):
         nested = payload.get("jobStatus") if isinstance(payload.get("jobStatus"), dict) else {}
         existing_blob = payload.get("blob") or nested.get("blob")
@@ -284,10 +284,10 @@ def _upload_video_to_service(
             }
         else:
             msg = payload.get("message") or payload.get("error")
-            raise BlueskyError(f"上传视频到 Bluesky 失败（HTTP 409）: {msg or payload}", 409, payload)
+            raise BlueskyError(f"Bluesky 영상 업로드 실패(HTTP 409): {msg or payload}", 409, payload)
     elif resp.status_code >= 400:
         msg = payload.get("message") or payload.get("error") if isinstance(payload, dict) else None
-        raise BlueskyError(f"上传视频到 Bluesky 失败（HTTP {resp.status_code}）: {msg or payload}", resp.status_code, payload)
+        raise BlueskyError(f"Bluesky 영상 업로드 실패(HTTP {resp.status_code}): {msg or payload}", resp.status_code, payload)
     else:
         job_status = payload.get("jobStatus") if isinstance(payload.get("jobStatus"), dict) else payload
 
@@ -296,7 +296,7 @@ def _upload_video_to_service(
 
     job_id = str(job_status.get("jobId") or "").strip() if isinstance(job_status, dict) else ""
     if not job_id:
-        raise BlueskyError("Bluesky 视频服务未返回 jobId")
+        raise BlueskyError("Bluesky 영상 서비스가 jobId를 반환하지 않았습니다")
 
     deadline = time.monotonic() + poll_timeout_sec
     while True:
@@ -311,17 +311,17 @@ def _upload_video_to_service(
         except ValueError:
             raw_status = {"raw": (status_resp.text or "")[:400]}
         info = raw_status.get("jobStatus") if isinstance(raw_status, dict) and isinstance(raw_status.get("jobStatus"), dict) else (raw_status if isinstance(raw_status, dict) else {})
-        # Bluesky 文档：already_exists 在 getJobStatus 中仍可携带可用 blob
+        # Bluesky 문서: already_exists는 getJobStatus에서도 사용 가능한 blob을 담을 수 있음
         if isinstance(info.get("blob"), dict):
             return info["blob"]
         if status_resp.status_code >= 400:
             msg = info.get("message") or info.get("error")
-            raise BlueskyError(f"查询 Bluesky 视频处理状态失败（HTTP {status_resp.status_code}）: {msg or raw_status}", status_resp.status_code, raw_status)
+            raise BlueskyError(f"Bluesky 영상 처리 상태 조회 실패(HTTP {status_resp.status_code}): {msg or raw_status}", status_resp.status_code, raw_status)
         state = str(info.get("state") or "").upper()
         if state in ("JOB_STATE_FAILED", "FAILED"):
-            raise BlueskyError(f"Bluesky 视频转码失败: {info.get('error') or info.get('message') or '未知错误'}")
+            raise BlueskyError(f"Bluesky 영상 트랜스코딩 실패: {info.get('error') or info.get('message') or '알 수 없는 오류'}")
         if time.monotonic() >= deadline:
-            raise BlueskyError("等待 Bluesky 视频转码超时，请稍后重试。")
+            raise BlueskyError("Bluesky 영상 트랜스코딩 대기 시간이 초과되었습니다. 잠시 뒤 다시 시도해 주세요.")
         time.sleep(poll_interval_sec)
 
 
@@ -348,7 +348,7 @@ def publish_clip(
     poll_interval_sec: float = VIDEO_POLL_INTERVAL_SEC,
     poll_timeout_sec: float = VIDEO_POLL_TIMEOUT_SEC,
 ) -> dict[str, Any]:
-    """导出（或复用成品变体）并通过 ATProto 直发到 Bluesky。"""
+    """내보내기(또는 완성본 변형 재사용) 후 ATProto로 Bluesky에 직접 발행합니다."""
     from backend.services.publish_export import (
         ExportRequest,
         export_clip,
@@ -356,13 +356,13 @@ def publish_clip(
     )
 
     if req.visibility != "public":
-        raise BlueskyError("Bluesky 帖子固定公开，无法设为「仅自己可见」。请将可见范围切为「公开」后再发布。", 400)
+        raise BlueskyError("Bluesky 게시물은 항상 공개이므로 「나만 보기」로 설정할 수 없습니다. 공개 범위를 「공개」로 바꾼 뒤 발행해 주세요.", 400)
     if req.scheduled_date:
-        raise BlueskyError("Bluesky 直连暂不支持定时发布，请选择「现在发」或通过海外聚合通道排期。", 400)
+        raise BlueskyError("Bluesky 직접 연결은 예약 발행을 아직 지원하지 않습니다. 「지금 발행」을 선택하거나 해외 통합 채널로 예약해 주세요.", 400)
 
     cfg = config or load_config()
     if not cfg.configured:
-        raise BlueskyError("还没有配置 Bluesky 账号（Handle + App Password）。", 400)
+        raise BlueskyError("Bluesky 계정(Handle + App Password)이 아직 설정되지 않았습니다.", 400)
 
     preset = req.preset or "douyin"
     if req.output_variant_id:
@@ -388,7 +388,7 @@ def publish_clip(
 
     video_path = Path(export["path"])
     if not video_path.exists() or video_path.stat().st_size == 0:
-        raise BlueskyError(f"成片不存在或为空: {video_path}")
+        raise BlueskyError(f"완성본이 없거나 비어 있습니다: {video_path}")
 
     http = session or requests.Session()
     auth = create_session(cfg.handle, cfg.app_password, pds_url=cfg.pds_url, session=http)
@@ -430,7 +430,7 @@ def publish_clip(
         json=record_body,
         timeout=30,
     )
-    created = _raise_for_response(post_resp, "发布 Bluesky 帖子")
+    created = _raise_for_response(post_resp, "Bluesky 게시물 발행")
     uri = str(created.get("uri") or "")
     rkey = uri.rsplit("/", 1)[-1] if "/" in uri else str(uuid.uuid4())
     post_url = f"https://bsky.app/profile/{auth['handle']}/post/{rkey}"
@@ -469,8 +469,8 @@ def publish_clip(
     try:
         _write_record(req.project_id, record)
     except OSError as exc:
-        logger.warning("Bluesky 已发布（%s），但本地写入记录失败: %s", post_url, exc)
-        record_warning = f"Bluesky 已发布（{post_url}），但本地写入记录失败：{exc}。请勿重复提交。"
+        logger.warning("Bluesky 발행됨(%s), 그러나 로컬 기록 저장 실패: %s", post_url, exc)
+        record_warning = f"Bluesky 발행됨({post_url}), 그러나 로컬 기록 저장 실패: {exc}. 중복 제출하지 마세요."
     out = {
         "ok": True,
         "provider": "bluesky",
@@ -519,7 +519,7 @@ def _run_job(job_id: str, req: BlueskyPublishRequest) -> None:
             job["warning"] = result["warning"]
         _remember_job(job, suppress_disk_error=True)
     except Exception as exc:
-        logger.exception("Bluesky 发布失败")
+        logger.exception("Bluesky 발행 실패")
         job.update(status="failed", error=str(exc)[:500])
         _remember_job(job, suppress_disk_error=True)
 

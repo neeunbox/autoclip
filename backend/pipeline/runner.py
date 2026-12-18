@@ -61,7 +61,7 @@ def _worker_loop() -> None:
         try:
             job()
         except Exception:
-            logger.exception("后台流水线任务执行异常: project=%s", project_id)
+            logger.exception("백그라운드 파이프라인 작업 실행 예외: project=%s", project_id)
         finally:
             with _queue_cond:
                 if is_import:
@@ -114,7 +114,7 @@ def process_video_pipeline(
     with _active_pipeline_lock:
         if project_id in _active_pipeline_projects:
             logger.warning(
-                "项目 %s 已有流水线在运行，跳过重复任务 %s", project_id, run_task_id
+                "프로젝트 %s에 이미 실행 중인 파이프라인이 있어 중복 작업 %s를 건너뜁니다", project_id, run_task_id
             )
             if task_row_id is not None:
                 try:
@@ -125,11 +125,11 @@ def process_video_pipeline(
                             TaskStatus.RUNNING,
                         ):
                             row.status = TaskStatus.CANCELLED
-                            row.error_message = "已有流水线在运行，已跳过重复任务"
+                            row.error_message = "이미 파이프라인이 실행 중이라 중복 작업을 건너뜀"
                             db.commit()
                 except Exception:
                     logger.warning(
-                        "更新重复跳过任务状态失败: task=%s",
+                        "중복 건너뜀 작업 상태 갱신 실패: task=%s",
                         task_row_id,
                         exc_info=True,
                     )
@@ -138,7 +138,7 @@ def process_video_pipeline(
                 "skipped": True,
                 "project_id": project_id,
                 "task_id": run_task_id,
-                "message": "已有流水线在运行，已跳过重复任务",
+                "message": "이미 파이프라인이 실행 중이라 중복 작업을 건너뜀",
             }
         _active_pipeline_projects.add(project_id)
 
@@ -153,13 +153,13 @@ def process_video_pipeline(
             if task is None:
                 task = Task(
                     name="视频处理流水线",
-                    description=f"处理项目 {project_id} 的完整视频流水线",
+                    description=f"프로젝트 {project_id} 전체 영상 파이프라인 처리",
                     task_type=TaskType.VIDEO_PROCESSING,
                     project_id=project_id,
                     celery_task_id=run_task_id,
                     status=TaskStatus.RUNNING,
                     progress=0,
-                    current_step="初始化",
+                    current_step="초기화",
                     total_steps=6,
                 )
                 db.add(task)
@@ -167,7 +167,7 @@ def process_video_pipeline(
                 task.celery_task_id = run_task_id
                 task.status = TaskStatus.RUNNING
                 task.started_at = datetime.utcnow()
-                task.current_step = "初始化"
+                task.current_step = "초기화"
             db.commit()
             resolved_row_id = task.id
 
@@ -212,12 +212,12 @@ def process_video_pipeline(
             task = db.query(Task).filter(Task.id == resolved_row_id).first()
             project = db.query(Project).filter(Project.id == project_id).first()
             if result.get("status") == "failed":
-                error_msg = result.get("error") or result.get("message") or "处理失败"
+                error_msg = result.get("error") or result.get("message") or "처리 실패"
                 if task:
                     task.status = TaskStatus.FAILED
                     task.error_message = error_msg
                     if result.get("stage"):
-                        task.current_step = f"失败于 {result['stage']}"
+                        task.current_step = f"{result['stage']} 단계에서 실패"
                     task.result_data = result
                 if project and not clips_only:
                     project.status = ProjectStatus.FAILED
@@ -234,7 +234,7 @@ def process_video_pipeline(
             if task:
                 task.status = TaskStatus.COMPLETED
                 task.progress = 100
-                task.current_step = "处理完成"
+                task.current_step = "처리 완료"
                 task.completed_at = datetime.utcnow()
                 task.result_data = result
             if project and not clips_only:
@@ -247,14 +247,14 @@ def process_video_pipeline(
                 "project_id": project_id,
                 "task_id": run_task_id,
                 "result": result,
-                "message": "视频处理流水线完成",
+                "message": "영상 처리 파이프라인 완료",
             }
 
     except ProjectDeleted:
-        logger.info("项目已删除，流水线已停止: %s", project_id)
+        logger.info("프로젝트가 삭제되어 파이프라인을 중지했습니다: %s", project_id)
         raise
     except Exception as exc:
-        error_msg = f"视频流水线处理失败: {exc}"
+        error_msg = f"영상 파이프라인 처리 실패: {exc}"
         logger.error(error_msg)
         try:
             with session_scope() as db:
@@ -274,7 +274,7 @@ def process_video_pipeline(
                         project.updated_at = datetime.utcnow()
                     db.commit()
         except Exception as db_error:
-            logger.error("更新任务状态失败: %s", db_error)
+            logger.error("작업 상태 갱신 실패: %s", db_error)
         raise
     finally:
         with _active_pipeline_lock:
@@ -298,7 +298,7 @@ def submit_video_pipeline_task(
             return {
                 "success": False,
                 "busy": True,
-                "error": "服务正在关闭，请稍后重试",
+                "error": "서비스가 종료 중이니 잠시 후 다시 시도하세요",
                 "reason_code": "queue_shutting_down",
                 "project_id": project_id,
             }
@@ -311,7 +311,7 @@ def submit_video_pipeline_task(
             return {
                 "success": False,
                 "skipped": True,
-                "error": "项目已有流水线在运行或排队中",
+                "error": "프로젝트 파이프라인이 이미 실행 중이거나 대기 중임",
                 "reason_code": "pipeline_already_active",
                 "project_id": project_id,
             }
@@ -319,7 +319,7 @@ def submit_video_pipeline_task(
             return {
                 "success": False,
                 "busy": True,
-                "error": "队列已满，请稍后重试",
+                "error": "대기열이 가득 찼으니 잠시 후 다시 시도하세요",
                 "reason_code": "queue_full",
                 "project_id": project_id,
             }
@@ -346,13 +346,13 @@ def submit_video_pipeline_task(
             if row is None:
                 row = Task(
                     name="视频处理流水线",
-                    description=f"处理项目 {project_id} 的完整视频流水线",
+                    description=f"프로젝트 {project_id} 전체 영상 파이프라인 처리",
                     task_type=TaskType.VIDEO_PROCESSING,
                     project_id=project_id,
                     celery_task_id=run_task_id,
                     status=TaskStatus.PENDING,
                     progress=0,
-                    current_step="排队等待中",
+                    current_step="대기열에서 기다리는 중",
                     total_steps=6,
                     task_config=cfg,
                 )
@@ -362,7 +362,7 @@ def submit_video_pipeline_task(
                 row.status = TaskStatus.PENDING
                 row.progress = 0
                 row.error_message = None
-                row.current_step = "排队等待中"
+                row.current_step = "대기열에서 기다리는 중"
                 row.task_config = {**(row.task_config or {}), **cfg}
             if mark_project_processing:
                 proj = db.query(Project).filter(Project.id == project_id).first()
@@ -374,7 +374,7 @@ def submit_video_pipeline_task(
     except Exception as exc:
         with _queue_cond:
             _queued_projects.discard(project_id)
-        logger.error("持久化流水线任务失败: %s", exc)
+        logger.error("파이프라인 작업 영속화 실패: %s", exc)
         return {
             "success": False,
             "error": str(exc),
@@ -399,7 +399,7 @@ def submit_video_pipeline_task(
             return {
                 "success": False,
                 "busy": True,
-                "error": "服务正在关闭，请稍后重试",
+                "error": "서비스가 종료 중이니 잠시 후 다시 시도하세요",
                 "reason_code": "queue_shutting_down",
                 "project_id": project_id,
             }
@@ -413,7 +413,7 @@ def submit_video_pipeline_task(
         "queue_task_id": persisted_id,
         "celery_task_id": run_task_id,
         "project_id": project_id,
-        "message": "视频处理任务已提交到单内核队列",
+        "message": "영상 처리 작업을 단일 대기열에 제출함",
     }
 
 
@@ -430,15 +430,15 @@ def submit_import_task(
     run_task_id = str(uuid.uuid4())
     with _queue_cond:
         if _shutting_down:
-            raise RuntimeError("服务正在关闭，请稍后重试")
+            raise RuntimeError("서비스가 종료 중이니 잠시 후 다시 시도하세요")
         if (
             project_id in _active_pipeline_projects
             or project_id in _active_import_projects
             or project_id in _queued_projects
         ):
-            raise RuntimeError("项目已有任务在运行或排队中")
+            raise RuntimeError("프로젝트 작업이 이미 실행 중이거나 대기 중임")
         if len(_pending_jobs) >= MAX_PENDING_PIPELINES:
-            raise RuntimeError("队列已满，请稍后重试")
+            raise RuntimeError("대기열이 가득 찼으니 잠시 후 다시 시도하세요")
         _queued_projects.add(project_id)
 
     persisted_id = task_row_id
@@ -457,13 +457,13 @@ def submit_import_task(
             if row is None:
                 row = Task(
                     name="本地视频导入处理",
-                    description=f"导入并预处理项目 {project_id}",
+                    description=f"프로젝트 {project_id} 가져오기 및 전처리",
                     task_type=TaskType.VIDEO_PROCESSING,
                     project_id=project_id,
                     celery_task_id=run_task_id,
                     status=TaskStatus.PENDING,
                     progress=0,
-                    current_step="排队等待中",
+                    current_step="대기열에서 기다리는 중",
                     total_steps=3,
                     task_config=cfg,
                 )
@@ -473,7 +473,7 @@ def submit_import_task(
                 row.status = TaskStatus.PENDING
                 row.progress = 0
                 row.error_message = None
-                row.current_step = "排队等待中"
+                row.current_step = "대기열에서 기다리는 중"
                 row.task_config = {**(row.task_config or {}), **cfg}
             db.commit()
             persisted_id = str(row.id)
@@ -512,7 +512,7 @@ def submit_import_task(
                         row.error_message = str(exc)[:2000]
                         db.commit()
             except Exception:
-                logger.warning("更新导入任务失败状态异常", exc_info=True)
+                logger.warning("가져오기 작업 실패 상태 갱신 중 예외", exc_info=True)
             raise
 
     setattr(_run, "_is_import_job", True)
@@ -520,7 +520,7 @@ def submit_import_task(
     with _queue_cond:
         if _shutting_down:
             _queued_projects.discard(project_id)
-            raise RuntimeError("服务正在关闭，请稍后重试")
+            raise RuntimeError("서비스가 종료 중이니 잠시 후 다시 시도하세요")
         _pending_jobs.append((project_id, _run))
         _ensure_worker_locked()
         _queue_cond.notify()
@@ -549,7 +549,7 @@ def reconcile_startup_tasks() -> int:
             project = db.query(Project).filter(Project.id == row.project_id).first()
             if project is None or not video_path or not Path(video_path).is_file():
                 row.status = TaskStatus.FAILED
-                row.error_message = "服务重启后源视频不可用，请重试"
+                row.error_message = "서비스 재시작 후 원본 영상을 쓸 수 없으니 다시 시도하세요"
                 if project is not None and project.status == ProjectStatus.PROCESSING:
                     project.status = ProjectStatus.FAILED
                     project.updated_at = datetime.utcnow()
@@ -557,7 +557,7 @@ def reconcile_startup_tasks() -> int:
                 continue
             if disable_resume:
                 row.status = TaskStatus.FAILED
-                row.error_message = "服务重启后任务已暂停，请手动重试"
+                row.error_message = "서비스 재시작으로 작업이 멈췄으니 직접 다시 시도하세요"
                 if project.status == ProjectStatus.PROCESSING:
                     project.status = ProjectStatus.FAILED
                     project.updated_at = datetime.utcnow()
@@ -585,5 +585,5 @@ def reconcile_startup_tasks() -> int:
                     continue
             resumed += 1
         except Exception:
-            logger.warning("重启续排遗留任务失败: project=%s", pid, exc_info=True)
+            logger.warning("재시작 후 남은 작업 재큐잉 실패: project=%s", pid, exc_info=True)
     return settled + resumed

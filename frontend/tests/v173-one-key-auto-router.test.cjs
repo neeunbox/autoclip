@@ -59,10 +59,10 @@ test('resolveConnectedProviderName maps raw built-in provider slugs (e.g. dashsc
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
   })
   const PROVIDERS = {
-    dashscope: { short: '阿里云百炼' },
+    dashscope: { short: '알리바바 클라우드 바이롄' },
     openai: { short: 'OpenAI' },
     deepseek: { short: 'DeepSeek' },
-    compatible: { short: '自定义兼容接口' },
+    compatible: { short: '사용자 지정 호환 API' },
   }
   const mod = { exports: {} }
   new Function('exports', 'PROVIDERS', outputText)(mod.exports, PROVIDERS)
@@ -71,12 +71,12 @@ test('resolveConnectedProviderName maps raw built-in provider slugs (e.g. dashsc
   // Raw slug in primary_provider_name + primary_provider -> friendly brand name
   assert.equal(
     resolveConnectedProviderName({ primary_provider: 'dashscope', primary_provider_name: 'dashscope' }, { provider: 'dashscope', name: 'dashscope' }),
-    '阿里云百炼',
+    '알리바바 클라우드 바이롄',
   )
   // Raw slug only in primary_provider_name (legacy/partial summary) -> friendly brand name
   assert.equal(
     resolveConnectedProviderName({ primary_provider: null, primary_provider_name: 'dashscope' }, null),
-    '阿里云百炼',
+    '알리바바 클라우드 바이롄',
   )
   assert.equal(
     resolveConnectedProviderName({ primary_provider: 'openai', primary_provider_name: 'openai' }, null),

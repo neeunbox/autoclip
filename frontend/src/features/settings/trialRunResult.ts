@@ -36,17 +36,17 @@ export function trialLines(result: TrialResultLike | null | undefined): TrialLin
     {
       key: 'context',
       tone: contextOk ? 'ok' : 'fail',
-      label: contextOk ? '上下文 ✓' : '上下文 ✗',
+      label: contextOk ? '컨텍스트 ✓' : '컨텍스트 ✗',
     },
     {
       key: 'rate',
       tone: rateLimited ? 'warn' : 'ok',
-      label: rateLimited ? '速率 ⚠（出现限流，长视频建议降并发）' : '速率 ✓',
+      label: rateLimited ? '속도 ⚠ (속도 제한 발생 — 긴 영상은 동시성 낮추세요)' : '속도 ✓',
     },
     {
       key: 'json',
       tone: jsonOk ? 'ok' : 'fail',
-      label: jsonOk ? '输出格式 ✓' : '输出格式 ✗',
+      label: jsonOk ? '출력 형식 ✓' : '출력 형식 ✗',
     },
   ]
 }
@@ -98,17 +98,17 @@ export function trialFailureDetail(result: TrialResultLike | null | undefined): 
     : undefined
   switch (reason) {
     case 'timeout':
-      return { key: '试跑请求超时（90 秒）。本地小算力模型可先保存后用短素材实测，或换更轻量的型号。' }
+      return { key: '시범 실행 요청 시간이 초과되었습니다(90초). 로컬 모델은 연결을 저장한 뒤 짧은 영상으로 직접 테스트하거나 더 가벼운 모델을 사용해 보세요.' }
     case 'connection':
-      return { key: '试跑时连接中断，请检查服务是否仍在运行或网络代理设置。' }
+      return { key: '시범 실행 중 연결이 끊어졌습니다. 서비스가 실행 중인지와 네트워크/프록시 설정을 확인해 주세요.' }
     case 'context_length':
-      return { key: '模型上下文长度不足以处理试跑样本，请改用更大上下文的型号或调小分块大小。' }
+      return { key: '모델의 컨텍스트 길이가 시범 샘플을 처리하기에 부족합니다. 더 큰 컨텍스트 모델로 변경하거나 청크 크기를 줄여 주세요.' }
     case 'http_error':
       return status !== undefined
-        ? { key: '试跑请求被服务商拒绝（HTTP {{status}}），请检查模型权限、额度或接口兼容性。', status }
-        : { key: '试跑请求失败，请检查模型权限、额度或接口兼容性。' }
+        ? { key: '제공업체가 시범 실행 요청을 거부했습니다(HTTP {{status}}). 모델 권한, 할당량 또는 엔드포인트 호환성을 확인해 주세요.', status }
+        : { key: '시범 실행 요청에 실패했습니다. 모델 권한, 할당량 또는 엔드포인트 호환성을 확인해 주세요.' }
     case 'invalid_json':
-      return { key: '模型已回复，但未按要求输出有效 JSON，建议换指令遵循更稳定的型号。' }
+      return { key: '모델이 응답했지만 요청한 유효한 JSON 형식으로 출력하지 않았습니다. 지시 따르기가 더 안정적인 모델을 권장합니다.' }
     default:
       return null
   }

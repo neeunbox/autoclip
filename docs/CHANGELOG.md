@@ -1,9 +1,9 @@
-# 更新日志
+# 변경 이력
 
-本文档记录了AutoClip项目的所有重要变更。
+이 문서는 AutoClip 프로젝트의 중요한 변경 사항을 모두 기록합니다.
 
-格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
-项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+형식은 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)를 따르고,
+프로젝트는 [유의적 버전](https://semver.org/lang/zh-CN/)을 따릅니다.
 
 ## [未发布]
 
@@ -20,10 +20,10 @@ _（本周尚无改动）_
 - **Pipeline, Runtime & CI Hardening (`#1255`, `#1238`, `#1234`, `#1236`, `#1233`, `#1104`, `#1241`, `#1242`)**: hardened `srt_acoustics` against `numpy` import/OOM (`CQ`/`D6`) and `download_recovery` against yt-dlp `RequestError` `UnicodeEncodeError` (`D8`) (`#1255`); tagged cloner `download_failed` (`D3`), guarded `formatDateTime` (`FRONTEND-Z`), and enforced UTF-8 subprocess I/O (`J`) (`#1238`); enforced subprocess timeouts and SQLite `busy_timeout`/WAL via AST contract (`#1234`); modularized `pipeline_adapter_parts/` (`#1236`); added Persian (`fa`) tray/quit labels (`#1104`) and official Homebrew Cask install docs across all 20 READMEs (`#1233`)
 
 #### 中文
-- **四大安全支柱全面加固（`#1243`、`#1244`、`#1248`、`#1249`、`#1250`）**：上线 OS 原生加密密钥存储（Windows DPAPI / macOS Keychain / Linux `0600` 文件回退并无感迁移，`#1249`）；设置接口密钥脱敏 + 非回环 Token 鉴权守卫 + Docker 回环绑定（`#1243`）；加固项目文件路径隔离、SSRF 防护、非回环 API 认证与代理可信主机校验（`#1244`）；落地 Studio Chromium 沙箱渲染与 `settings.py` 模块化拆分（`#1250`）；支持 `sponsor_promo` 前向兼容未知字段并接入 CI 依赖安全审计（`#1248`）
-- **贴 Key 零配置四层智能模型路由（`#1245`、`#1213`）**：粘贴密钥即自动完成四层能力匹配与零配置最优模型装配，修复 `compatible` 自定义接入归因口径（`#1245`），并在动态云服务商详情页直出「获取 API Key」与文档入口（`#1213`）
-- **渲染双层确定性自愈兜底与横屏/模板修复（`#1239`、`#1237`、`#1235`、`#1108`）**：新增两级确定性软件渲染自愈回退阶梯（`#1239`）；尊重点选 `landscape` 横屏覆盖（`#1005`）、修复 `podcast_en` 字幕重叠（`#1103`）及 `streamer_pip`/`gta_wasted` 构图（`#1155`/`#1158`）（`#1237`）；统一 Style Clone 与合成链路规范 `StyleDocument`（`#1235`）；落地零密钥渲染计划前置校验（`#1108`）
-- **稳定性根修与国际化/文档治理（`#1255`、`#1238`、`#1234`、`#1236`、`#1233`、`#1104`、`#1241`、`#1242`）**：加固 `srt_acoustics` 应对 `numpy` 导入/OOM 异常（`CQ`/`D6`）及 `download_recovery` 处理 yt-dlp `RequestError` 编码异常（`D8`）（`#1255`）；标记克隆器 `download_failed`（`D3`）、防护 `formatDateTime`（`FRONTEND-Z`）并强制子进程 UTF-8（`J`）（`#1238`）；通过 AST 契约强制子进程超时与 SQLite `busy_timeout`/WAL（`#1234`）；拆分 `pipeline_adapter_parts/`（`#1236`）；补齐波斯语（`fa`）托盘菜单与 macOS 退出文案（`#1104`）并在 20 语种 README 新增 Homebrew Cask 安装指引（`#1233`）
+- **4대 보안 기둥 전면 강화(`#1243`, `#1244`, `#1248`, `#1249`, `#1250`)**: OS 기본 암호화 키 저장소 도입(Windows DPAPI / macOS Keychain / Linux `0600` 파일 대체, 사용자 모르게 자동 이전, `#1249`); 설정 API의 키 가림 + 비루프백 토큰 인증 가드 + Docker 루프백 바인딩(`#1243`); 프로젝트 파일 경로 격리, SSRF 방어, 비루프백 API 인증, 프록시 신뢰 호스트 검사 강화(`#1244`); Studio Chromium 샌드박스 렌더링과 `settings.py` 모듈 분리(`#1250`); `sponsor_promo`가 모르는 필드를 앞으로도 받아들이도록 호환 처리하고 CI 의존성 보안 감사 연결(`#1248`)
+- **키만 붙여 넣으면 되는 무설정 4단계 스마트 모델 라우팅(`#1245`, `#1213`)**: 키를 붙여 넣으면 4단계 기능 매칭과 최적 모델 구성을 자동으로 끝내고, `compatible` 사용자 정의 연결의 귀속 기준을 수정(`#1245`), 동적 클라우드 업체 상세 페이지에 API 키 받기(获取 API Key)와 문서 링크를 바로 표시(`#1213`)
+- **렌더링 2단계 결정적 자가 복구 대체와 가로 화면/템플릿 수정(`#1239`, `#1237`, `#1235`, `#1108`)**: 2단계 결정적 소프트웨어 렌더링 자가 복구 대체 단계 추가(`#1239`); 직접 선택한 `landscape` 가로 화면 덮어쓰기 존중(`#1005`), `podcast_en` 자막 겹침(`#1103`)과 `streamer_pip`/`gta_wasted` 구도 수정(`#1155`/`#1158`)(`#1237`); Style Clone과 합성 경로의 표준 `StyleDocument` 통일(`#1235`); 키 없는 렌더링 계획 사전 검사 도입(`#1108`)
+- **안정성 근본 수정과 국제화/문서 정비(`#1255`, `#1238`, `#1234`, `#1236`, `#1233`, `#1104`, `#1241`, `#1242`)**: `srt_acoustics`의 `numpy` 가져오기/OOM 예외 대응(`CQ`/`D6`)과 `download_recovery`의 yt-dlp `RequestError` 인코딩 예외 처리(`D8`) 강화(`#1255`); 복제기 `download_failed` 표시(`D3`), `formatDateTime` 보호(`FRONTEND-Z`), 하위 프로세스 UTF-8 강제(`J`)(`#1238`); AST 계약으로 하위 프로세스 시간 제한과 SQLite `busy_timeout`/WAL 강제(`#1234`); `pipeline_adapter_parts/` 분리(`#1236`); 페르시아어(`fa`) 트레이 메뉴와 macOS 종료 문구 보강(`#1104`), 20개 언어 README에 Homebrew Cask 설치 안내 추가(`#1233`)
 
 ### Fixes & Improvements
 
@@ -32,12 +32,12 @@ _（本周尚无改动）_
 - **Deterministic Rendering & Template Fixes (PR #1239, #1237, #1235, #1108)**: Added 2-tier deterministic software render fallback (`#1239`), fixed `landscape` override, `podcast_en` overlap, and `streamer_pip`/`gta_wasted` framing (`#1237`), canonicalized `StyleDocument` across synthesis & clone jobs (`#1235`), and validated zero-key render plans before writing outputs (`#1108`).
 - **Reliability, Telemetry & Packaging Docs (PR #1255, #1238, #1234, #1236, #1104, #1233, #1241, #1242)**: Hardened `srt_acoustics` (`CQ`/`D6`) & `download_recovery` (`D8`) (`#1255`), tagged cloner `download_failed` (`D3`), guarded `formatDateTime` (`FRONTEND-Z`), and forced UTF-8 subprocesses (`J`) (`#1238`), enforced subprocess timeouts & SQLite `busy_timeout`/WAL (`#1234`), split `pipeline_adapter_parts/` (`#1236`), added `fa` tray/quit labels (`#1104`), added Homebrew Cask docs (`#1233`), restored root `CODE_SIGNING_POLICY.md` (`#1242`), and added CI caches (`#1241`).
 
-### 修复与改进
+### 수정 및 개선
 
-- **安全体系升级（PR #1243、#1244、#1248、#1249、#1250）**：落地 OS 原生加密密钥存储与无感迁移（`#1249`）、Studio Chromium 渲染沙箱（`#1250`）、设置脱敏与回环/Docker 安全守卫（`#1243`）、路径越界/SSRF/可信代理防御（`#1244`）以及 `sponsor_promo` 前向兼容和依赖审计（`#1248`）。
-- **零配置智能路由与服务商体验（PR #1245、#1213）**：实现贴 Key 即用的四层动态模型路由并修复 `compatible` 归因（`#1245`），在动态服务商详情页增加密钥与文档快捷入口（`#1213`）。
-- **渲染兜底与模板构图修复（PR #1239、#1237、#1235、#1108）**：落地双层确定性软件渲染自愈（`#1239`），修复横屏覆盖、`podcast_en` 字幕重叠与 `streamer_pip`/`gta_wasted` 构图（`#1237`），统一规范 `StyleDocument`（`#1235`）并校验零密钥渲染计划（`#1108`）。
-- **稳定性、编码守卫与工程基建（PR #1255、#1238、#1234、#1236、#1104、#1233、#1241、#1242）**：加固 `srt_acoustics`（`CQ`/`D6`）与 `download_recovery`（`D8`）（`#1255`），修复 `D3`/`FRONTEND-Z`/子进程 UTF-8（`#1238`），以 AST 契约强制子进程超时与 SQLite `busy_timeout`/WAL（`#1234`），拆分 `pipeline_adapter_parts/`（`#1236`），补齐 `fa` 托盘文案（`#1104`），全 README 增补 Homebrew Cask 安装命令（`#1233`），恢复根目录 `CODE_SIGNING_POLICY.md`（`#1242`）并启用 CI 缓存（`#1241`）。
+- **보안 체계 업그레이드(PR #1243, #1244, #1248, #1249, #1250)**: OS 기본 암호화 키 저장소와 자동 이전(`#1249`), Studio Chromium 렌더링 샌드박스(`#1250`), 설정 키 가림과 루프백/Docker 보안 가드(`#1243`), 경로 이탈/SSRF/신뢰 프록시 방어(`#1244`), `sponsor_promo` 향후 호환과 의존성 감사(`#1248`)를 도입했습니다.
+- **무설정 스마트 라우팅과 업체 사용 경험(PR #1245, #1213)**: 키만 붙여 넣으면 바로 쓰는 4단계 동적 모델 라우팅을 구현하고 `compatible` 귀속을 수정했으며(`#1245`), 동적 업체 상세 페이지에 키와 문서 바로가기를 추가했습니다(`#1213`).
+- **렌더링 대체와 템플릿 구도 수정(PR #1239, #1237, #1235, #1108)**: 2단계 결정적 소프트웨어 렌더링 자가 복구를 도입하고(`#1239`), 가로 화면 덮어쓰기, `podcast_en` 자막 겹침, `streamer_pip`/`gta_wasted` 구도를 수정했으며(`#1237`), 표준 `StyleDocument`를 통일하고(`#1235`) 키 없는 렌더링 계획을 검사합니다(`#1108`).
+- **안정성, 인코딩 가드와 개발 기반(PR #1255, #1238, #1234, #1236, #1104, #1233, #1241, #1242)**: `srt_acoustics`(`CQ`/`D6`)와 `download_recovery`(`D8`)를 강화하고(`#1255`), `D3`/`FRONTEND-Z`/하위 프로세스 UTF-8을 수정했으며(`#1238`), AST 계약으로 하위 프로세스 시간 제한과 SQLite `busy_timeout`/WAL을 강제하고(`#1234`), `pipeline_adapter_parts/`를 분리했으며(`#1236`), `fa` 트레이 문구를 보강하고(`#1104`), 모든 README에 Homebrew Cask 설치 명령을 추가했으며(`#1233`), 루트 `CODE_SIGNING_POLICY.md`를 복구하고(`#1242`) CI 캐시를 켰습니다(`#1241`).
 
 ## [1.7.7] - 2026-12-16
 
@@ -51,11 +51,11 @@ _（本周尚无改动）_
 - **Commerce 402 Recharge UX, PoYo Delisting & Repo Declutter (`#1171`, `#1172`, `#1176`, `#1179`, `#1224`, `#1225`)**: added amber HTTP 402 recharge UX with dynamic sponsor `rechargeTarget` and attributed APIMart `topup_url` recovery backed by a single provider/sponsor policy SoT, delisted PoYo AI cleanly with legacy compatibility preserved, added conversion/sponsor link contracts, and decluttered the repository root (`docs/CHANGELOG.md`, `packaging/mcpb/`)
 
 #### 中文
-- **Windows 渲染期看门狗防误杀与崩溃诊断（`#1177`）**：根治 Windows 活跃渲染（FFmpeg/AI）阶段看门狗误杀进程问题，并新增结构化 Windows 崩溃诊断采集
-- **全 Provider 统一实时 `/models` 404 自愈（`#1178`、`#1198`）**：淘汰硬编码 Gemini 模型回退表，在全部模型服务商统一落地基于实时 `/models` 探测的 404 自动切换自愈链路，并补齐抽帧容错、下载守卫与导出磁盘预检
-- **全仓原生 C 扩展安全守卫与 `timeline_empty` 确定性兜底（`#1167`、`#1192`、`#1230`）**：收敛可选原生 C 扩展加载器并接入全仓 AST 门禁防裸导入，修复 `srt_acoustics` / `editorial_v2` 异常绕过，补全 `timeline_empty` 确定性兜底与 `CV`/`CY`/`CT` 稳定性修复
-- **Style Clone Beta 可观测性与外置 JS 渲染器（`#1161`、`#1193`）**：新增 Style Clone Beta 可观测性埋点、纯文本路由与预览回退（`#1161`），并将字幕/图层 JS 渲染模板外置纳入 `node --check` 语法门禁（`#1193`）
-- **赞助商 402 充值承接、PoYo 下架与仓库规范整理（`#1171`、`#1172`、`#1176`、`#1179`、`#1224`、`#1225`）**：落地琥珀色 HTTP 402 充值引导 UX、动态赞助商 `rechargeTarget` 与归因 `topup_url` 统一策略源，平稳下架 PoYo AI（保留老配置兼容），补全配置转换埋点与 CI 契约校验，并完成仓库根目录精简重构
+- **Windows 렌더링 중 감시기 오작동 방지와 충돌 진단(`#1177`)**: Windows에서 렌더링(FFmpeg/AI)이 활발할 때 감시기가 프로세스를 잘못 종료하는 문제를 근본적으로 고치고, 구조화된 Windows 충돌 진단 수집을 추가
+- **모든 업체 공통 실시간 `/models` 404 자가 복구(`#1178`, `#1198`)**: 하드코딩된 Gemini 모델 대체 표를 없애고, 모든 모델 업체에 실시간 `/models` 조회 기반 404 자동 전환 자가 복구 경로를 통일 적용했으며, 프레임 추출 오류 허용, 다운로드 가드, 내보내기 디스크 사전 검사를 보강
+- **저장소 전체 네이티브 C 확장 안전 가드와 `timeline_empty` 결정적 대체(`#1167`, `#1192`, `#1230`)**: 선택적 네이티브 C 확장 로더를 하나로 모으고 저장소 전체 AST 검사로 직접 가져오기를 막았으며, `srt_acoustics` / `editorial_v2` 예외 우회를 수정하고 `timeline_empty` 결정적 대체와 `CV`/`CY`/`CT` 안정성 수정을 보완
+- **Style Clone Beta 관측성과 외부 JS 렌더러(`#1161`, `#1193`)**: Style Clone Beta 관측 지표, 텍스트 전용 라우팅, 미리보기 대체를 추가하고(`#1161`), 자막/레이어 JS 렌더링 템플릿을 외부 파일로 빼서 `node --check` 문법 검사에 포함(`#1193`)
+- **후원사 402 충전 안내, PoYo 내림, 저장소 정리(`#1171`, `#1172`, `#1176`, `#1179`, `#1224`, `#1225`)**: 호박색 HTTP 402 충전 안내 UX, 동적 후원사 `rechargeTarget`과 귀속 `topup_url`의 단일 정책 원천을 도입하고, PoYo AI를 매끄럽게 내렸으며(기존 설정 호환 유지), 설정 전환 지표와 CI 계약 검사를 보완하고 저장소 루트 폴더를 간소화
 
 ### Fixes & Improvements
 
@@ -65,13 +65,13 @@ _（本周尚无改动）_
 - **Style Clone Beta Reliability (PR #1161, #1193)**: Added Style Clone Beta observability, text-only model routing, and preview fallbacks (`#1161`); externalized caption/layer JS renderers with a `node --check` gate (`#1193`).
 - **Provider Commerce, Delisting & Repo Hygiene (PR #1152, #1171, #1172, #1176, #1179, #1224, #1225)**: Added amber 402 recharge UX, dynamic sponsor `rechargeTarget`, and unified `topup_url` policy SoT (`#1176`, `#1179`); delisted PoYo AI cleanly while keeping legacy configs functional (`#1172`); added provider save conversion telemetry & sponsor link CI contract (`#1171`); decluttered repository root (`#1225`) and updated README showcase (`#1152`) & ops triage routing (`#1224`).
 
-### 修复与改进
+### 수정 및 개선
 
-- **Windows 看门狗防误杀与崩溃诊断（PR #1177）**：消除 Windows 活跃渲染期间看门狗误杀并补全崩溃诊断采集。
-- **全服务商实时 `/models` 404 自愈与前置守卫（PR #1178、#1198）**：统一各 Provider 实时 `/models` 404 自愈并退役硬编码 Gemini 回退表（`#1198`），加固抽帧容错、下载清理守卫与导出磁盘预检（`#1178`）。
-- **原生扩展安全加载与 `timeline_empty` 兜底（PR #1167、#1192、#1230）**：保护 `srt_acoustics` 残缺 `numpy` 环境并允许 `editorial_v2` 安全回退（`#1167`），统一可选原生 C 扩展加载并接入 AST 门禁（`#1192`），补全裸导入清理、`timeline_empty` 确定性兜底与 `CV`/`CY`/`CT` 修复（`#1230`）。
-- **Style Clone Beta 稳定性升级（PR #1161、#1193）**：补齐可观测性、纯文本路由与预览回退（`#1161`），并外置字幕/图层 JS 渲染器接入 `node --check` 门禁（`#1193`）。
-- **商业化 402 承接、PoYo 下架与仓库整洁度治理（PR #1152、#1171、#1172、#1176、#1179、#1224、#1225）**：上线 402 充值提示 UX、动态赞助商充值目标与统一 `topup_url` 策略源（`#1176`、`#1179`）；下架 PoYo AI 入口并兼容历史配置（`#1172`）；落地服务商配置保存埋点与赞助链接契约（`#1171`）；完成根目录整洁度治理（`#1225`）及文档/反馈分流优化（`#1152`、`#1224`）。
+- **Windows 감시기 오작동 방지와 충돌 진단(PR #1177)**: Windows 렌더링 중 감시기의 잘못된 종료를 없애고 충돌 진단 수집을 보완했습니다.
+- **모든 업체 실시간 `/models` 404 자가 복구와 사전 가드(PR #1178, #1198)**: 업체별 실시간 `/models` 404 자가 복구를 통일하고 하드코딩된 Gemini 대체 표를 없앴으며(`#1198`), 프레임 추출 오류 허용, 다운로드 정리 가드, 내보내기 디스크 사전 검사를 강화했습니다(`#1178`).
+- **네이티브 확장 안전 로딩과 `timeline_empty` 대체(PR #1167, #1192, #1230)**: `srt_acoustics`의 깨진 `numpy` 환경을 보호하고 `editorial_v2`로 안전하게 대체되게 했으며(`#1167`), 선택적 네이티브 C 확장 로딩을 통일하고 AST 검사를 연결했고(`#1192`), 직접 가져오기 정리, `timeline_empty` 결정적 대체, `CV`/`CY`/`CT` 수정을 보완했습니다(`#1230`).
+- **Style Clone Beta 안정성 향상(PR #1161, #1193)**: 관측성, 텍스트 전용 라우팅, 미리보기 대체를 보완하고(`#1161`), 자막/레이어 JS 렌더러를 외부 파일로 빼서 `node --check` 검사에 연결했습니다(`#1193`).
+- **상업화 402 안내, PoYo 내림, 저장소 정돈(PR #1152, #1171, #1172, #1176, #1179, #1224, #1225)**: 402 충전 안내 UX, 동적 후원사 충전 대상, 통일된 `topup_url` 정책 원천을 도입했습니다(`#1176`, `#1179`). PoYo AI 입구를 내리고 기존 설정 호환을 유지했습니다(`#1172`). 업체 설정 저장 지표와 후원 링크 계약을 도입했습니다(`#1171`). 루트 폴더 정돈(`#1225`)과 문서/피드백 분류 개선(`#1152`, `#1224`)을 마쳤습니다.
 
 ## [1.7.6] - 2026-12-14
 
@@ -84,10 +84,10 @@ _（本周尚无改动）_
 - **Highlight Ordering, Multilingual Covers & Packaging (`#1131`, `#1136`, `#1137`, `#1145`)**: validated ordered highlight quotes across rolling subtitles (`#1131`); unified Hangul + Latin-Extended cover font fallback and added `portrait_layout` option for zero-key flows (`#1136`, integrated from `#1109`, thanks `@neeunbox`); synced Homebrew Cask (`autoclip.tv` homepage, macOS Ventura+) & WinGet 1.6.0 manifests (`#1137`), and updated MetaSota sponsor copy (`#1145`)
 
 #### 中文
-- **Wave 7 & 7.5 稳定性冲刺（`#1135`、`#1148`）**：扩容 SQLite `QueuePool` 并提前释放流媒体查询连接以根治连接池耗尽，修复章节边界、`timeline_empty` 与 `vision`/`provider_error` 救援绕过（`#1135`）；上线动态磁盘余量阈值、导入满盘 HTTP 507 拦截与批量队列自动暂停、`ModelResponseInvalid` 兜底挽救，以及无包装纯净原片导出的动态超时 504 保护（`#1148`）
-- **Style Clone Beta 风格克隆体系（`#1138`、`#1140`、`#1141`、`#1143`、`#1147`、`#1151`）**：升级 Style Clone（Beta）至 7 维正交 `CaptionStyleSpec` 与 `StyleDocument v2` 样式源，内置离线字形拟合与打包 OFL 中英文字体、像素级配色校准、横竖屏双画幅渲染、竖屏人脸与原片文字避让输入、自然语言微调/撤销/副本编辑、独立 Labs 开关修复以及 `Beta` 标签徽章
-- **Studio 零弹窗「文本剪辑」跨草稿混剪（`#1079`、`#1139`）**：原地支持 `分段 | 全文 | 剪辑` 并复用主播放器，可跨草稿挑选原话、调整顺序、锁定必留片段、试听、调用当前文字模型可选 AI 选句并另存限时副本，同时修复工程包字幕按成片顺序排列与 FCPXML 换行问题（集成自 `#1099`，感谢 `@Deeeeex`）
-- **高光排序、多语种封面与分发同步（`#1131`、`#1136`、`#1137`、`#1145`）**：修复省略引文与滚动字幕下的高光顺序校验与决胜排序（`#1131`）；统一韩文与拉丁扩展封面字体回退并新增零密钥 `portrait_layout` 选项（`#1136`，集成自 `#1109`，感谢 `@neeunbox`）；同步 Homebrew Cask（`autoclip.tv` 主页与 macOS Ventura 最低版本）与 WinGet 1.6.0 分发清单（`#1137`），并更新秘塔科技赞助文案（`#1145`）
+- **Wave 7 & 7.5 안정성 집중 작업(`#1135`, `#1148`)**: SQLite `QueuePool`을 늘리고 스트리밍 조회 연결을 일찍 풀어 연결 풀 고갈을 근본적으로 막았으며, 챕터 경계, `timeline_empty`, `vision`/`provider_error` 구제 우회를 수정(`#1135`); 동적 디스크 여유 임계값, 디스크 가득 참 시 가져오기 HTTP 507 차단과 일괄 대기열 자동 일시정지, `ModelResponseInvalid` 대체 구제, 포장 없는 깨끗한 원본 내보내기의 동적 시간 초과 504 보호 도입(`#1148`)
+- **Style Clone Beta 스타일 복제 체계(`#1138`, `#1140`, `#1141`, `#1143`, `#1147`, `#1151`)**: Style Clone(Beta)을 7축 직교 `CaptionStyleSpec`과 `StyleDocument v2` 스타일 원천으로 올리고, 오프라인 글리프 맞춤과 동봉 OFL 중·영 글꼴, 픽셀 단위 색 보정, 가로·세로 두 화면비 렌더링, 세로 화면 얼굴·원본 글자 피하기 입력, 자연어 미세 조정/되돌리기/사본 편집, 독립 Labs 스위치 수정, `Beta` 배지를 추가
+- **Studio 창 없는 텍스트 편집(文本剪辑) 초안 간 리믹스(`#1079`, `#1139`)**: 제자리에서 `분할 | 전문 | 편집`(`分段 | 全文 | 剪辑`)을 지원하고 메인 플레이어를 재사용하며, 초안을 넘나들며 원래 대사를 고르고 순서를 바꾸고 꼭 남길 구간을 고정하고 미리 듣고, 현재 텍스트 모델로 AI 문장 선택(선택 사항)을 써서 길이 제한 사본으로 저장 가능; 프로젝트 패키지 자막을 완성본 순서로 정렬하고 FCPXML 줄바꿈 문제도 수정(`#1099`에서 통합, `@Deeeeex`님 감사합니다)
+- **하이라이트 순서, 다국어 표지, 배포 동기화(`#1131`, `#1136`, `#1137`, `#1145`)**: 생략 인용과 흐르는 자막에서의 하이라이트 순서 검사와 동점 정렬 수정(`#1131`); 한글과 라틴 확장 표지 글꼴 대체를 통일하고 키 없는 `portrait_layout` 옵션 추가(`#1136`, `#1109`에서 통합, `@neeunbox`님 감사합니다); Homebrew Cask(`autoclip.tv` 홈페이지와 macOS Ventura 최소 버전)와 WinGet 1.6.0 배포 목록 동기화(`#1137`), 미타 테크(秘塔科技) 후원 문구 갱신(`#1145`)
 
 ### Fixes & Improvements
 
@@ -96,12 +96,12 @@ _（本周尚无改动）_
 - **Cross-Draft Text Quote Remix (PR #1139, #1079)**: Added zero-modal quote remix across drafts in the same Studio project with audition, optional AI picks on the active text connection, duration-capped copy saving, and playback-ordered subtitles / FCPXML line breaks (thanks `@Deeeeex`).
 - **Highlights, Multilingual Covers & Packaging (PR #1131, #1136, #1137, #1145)**: Validated ordered highlight quotes across rolling subtitles (`#1131`); unified Hangul + Latin-Extended cover font fallback and `portrait_layout` option (`#1136`, thanks `@neeunbox`); synced Homebrew Cask (`autoclip.tv` / `macos: :ventura`) & WinGet 1.6.0 manifests (`#1137`); updated MetaSota sponsor copy (`#1145`).
 
-### 修复与改进
+### 수정 및 개선
 
-- **Wave 7 & 7.5 稳定性修复（PR #1135、#1148）**：修复章节边界、扩容 SQLite `QueuePool` 并提前释放流媒体会话、补齐 `timeline_empty` 与 `vision`/`provider_error` 救援路径（`#1135`）；落地动态磁盘阈值 + 507 导入拦截 + 批量队列满盘暂停、`ModelResponseInvalid` 兜底及纯净原片导出动态超时 504（`#1148`）。
-- **Style Clone Beta（PR #1138、#1140、#1141、#1143、#1147、#1151）**：扩展蓝图几何/绘制 schema 并修复动画缓存摘要与视觉快速失败（`#1138`）；新增离线字形拟合、打包 OFL 字体、发光/角度/Emoji 与拉丁换行修复（`#1140`）；落地 7 维正交 `CaptionStyleSpec`、双语 CJK 拟合、像素配色校准与横竖屏双画幅渲染（`#1141`）；上线 `StyleDocument v2`、动态测量、语义绑定、多层布局与副本编辑（`#1143`）；优化克隆还原度与竖屏人脸/原片文字避让（`#1147`）；新增轻量 `Beta` 徽章（`#1151`）。
-- **Studio 跨草稿文本剪辑（PR #1139、#1079）**：支持同项目跨草稿原地选句混剪、试听、可选当前文字模型 AI 选句、限时副本保存及按成片顺序排列字幕与 FCPXML 换行修复（感谢 `@Deeeeex`）。
-- **高光排序、多语种封面与分发清单（PR #1131、#1136、#1137、#1145）**：修复省略引文与滚动字幕决胜排序（`#1131`）；统一韩文与拉丁扩展封面字体回退并新增 `portrait_layout`（`#1136`，感谢 `@neeunbox`）；同步 Homebrew Cask 与 WinGet 1.6.0 清单（`#1137`）；更新秘塔科技赞助文案（`#1145`）。
+- **Wave 7 & 7.5 안정성 수정(PR #1135, #1148)**: 챕터 경계를 수정하고 SQLite `QueuePool`을 늘리며 스트리밍 세션을 일찍 풀었고, `timeline_empty`와 `vision`/`provider_error` 구제 경로를 보완했습니다(`#1135`). 동적 디스크 임계값 + 507 가져오기 차단 + 디스크 가득 참 시 일괄 대기열 일시정지, `ModelResponseInvalid` 대체, 깨끗한 원본 내보내기 동적 시간 초과 504를 도입했습니다(`#1148`).
+- **Style Clone Beta(PR #1138, #1140, #1141, #1143, #1147, #1151)**: 블루프린트 기하/그리기 schema를 넓히고 애니메이션 캐시 요약과 비전 빠른 실패를 수정했습니다(`#1138`). 오프라인 글리프 맞춤, 동봉 OFL 글꼴, 발광/각도/Emoji와 라틴 줄바꿈 수정을 추가했습니다(`#1140`). 7축 직교 `CaptionStyleSpec`, 2개 언어 CJK 맞춤, 픽셀 색 보정, 가로·세로 두 화면비 렌더링을 도입했습니다(`#1141`). `StyleDocument v2`, 동적 측정, 의미 바인딩, 다층 레이아웃, 사본 편집을 출시했습니다(`#1143`). 복제 재현도와 세로 화면 얼굴/원본 글자 피하기를 개선했습니다(`#1147`). 가벼운 `Beta` 배지를 추가했습니다(`#1151`).
+- **Studio 초안 간 텍스트 편집(PR #1139, #1079)**: 같은 프로젝트 안에서 초안을 넘나들며 제자리에서 문장을 골라 리믹스하고, 미리 듣고, 현재 텍스트 모델의 AI 문장 선택(선택 사항)을 쓰고, 길이 제한 사본으로 저장하며, 자막을 완성본 순서로 정렬하고 FCPXML 줄바꿈을 수정했습니다(`@Deeeeex`님 감사합니다).
+- **하이라이트 순서, 다국어 표지, 배포 목록(PR #1131, #1136, #1137, #1145)**: 생략 인용과 흐르는 자막의 동점 정렬을 수정했습니다(`#1131`). 한글과 라틴 확장 표지 글꼴 대체를 통일하고 `portrait_layout`을 추가했습니다(`#1136`, `@neeunbox`님 감사합니다). Homebrew Cask와 WinGet 1.6.0 목록을 동기화했습니다(`#1137`). 미타 테크(秘塔科技) 후원 문구를 갱신했습니다(`#1145`).
 
 ## [1.7.5] - 2026-12-13
 
@@ -114,10 +114,10 @@ _（本周尚无改动）_
 - **Architecture Slimming, Package Distribution & Labs Polish (`#1090`, `#1106`, `#1117`, `#1119`)**: retired legacy AutoMotion v8/v10 engines (net `-29,054` lines) with packaged offline asset integrity guard (`#1117`), converged `AnalysisRecoveryPolicy` & shared LLM/vision retry helpers (`#1119`), added Homebrew Cask & WinGet 1.6.0 distribution manifests (`#1106`), and landed Sprint 1 AutoMotion blind-test fixes behind Labs (`#1090`)
 
 #### 中文
-- **全新统一发布台、全局发布日历、智能批量排期与首页卡片重设计（`#1116`、`#1118`、`#1120`–`#1122`、`#1125`、`#1127`–`#1129`）**：上线 55/45 统一发布编排台、全局交互式发布日历与详情抽屉、统一平台能力契约（`PlatformCapabilityContract`）与 `PublishJobRunner`、批量排期接口（`/publish/records` & `/batch-schedule`）、针对 X 平台的私密发布 Fail-Closed 拦截（`#1116`）、顶部分段导航、固定「导出 MP4」主按钮、Calm Premium 下拉控件与重新授权快捷入口，并重设计首页等高处理中项目卡片与取消操作
-- **Wave 6 稳定性冲刺与线上 P0/P1 修复（`#1097`、`#1100`、`#1105`、`#1110`、`#1113`–`#1115`）**：落地 Windows Whisper 子进程隔离（优先级/OMP 线程封顶/心跳/stderr 采集）与有界 SQLite `QueuePool` WAL（`#1115`）；交付 Wave 6 P0 四连修（Windows 看门狗与退出标记、`timeline_empty`、视觉/分析救援、ASR/SenseVoice，`#1113`）及 5 项线上 P1 修复（`#1111` 封面拉丁字形、下载 404 引导、SQLite 重试、渲染磁盘预检、`#1103`/`#1098` 字幕，`#1114`）；打包 `gsap.min.js` 与 Windows Chrome/Edge 自动探测（`#1110`）、修复抖音日语字幕重叠（`#1091`/`#1097`）并完成 Sentry 降噪与筛选前磁盘预检（`#1100`、`#1105`）
-- **全局 LLM 并发闸门、分片断点缓存与波斯语（`fa`）界面（`#979`、`#1048`）**：新增按 provider 隔离的文字与视觉推理并发准入控制（不阻塞验证探针），对 Gemini 和本地模型实施安全封顶，支持 1–8 云端并发热生效与中断后已验证字幕窗口续跑（`#1048`），并新增完整波斯语（`fa`）界面翻译（`#979`）
-- **架构大瘦身、包管理器分发清单与 Labs 打磨（`#1090`、`#1106`、`#1117`、`#1119`）**：彻底退役废弃 AutoMotion v8/v10 引擎（净删 29,054 行）并新增打包离线资产完整性校验（`#1117`）；收敛 `AnalysisRecoveryPolicy` 与统一 LLM/视觉重试助手（`#1119`）；新增 Homebrew Cask 与 WinGet 1.6.0 分发清单及自动化测试（`#1106`），并在默认关闭的 Labs 下合入 AutoMotion 盲测修复（`#1090`）
+- **새 통합 게시 스튜디오, 전체 게시 달력, 스마트 일괄 예약, 홈 카드 재디자인(`#1116`, `#1118`, `#1120`–`#1122`, `#1125`, `#1127`–`#1129`)**: 55/45 통합 게시 편성 화면, 전체 대화형 게시 달력과 상세 서랍, 통합 플랫폼 기능 계약(`PlatformCapabilityContract`)과 `PublishJobRunner`, 일괄 예약 API(`/publish/records` & `/batch-schedule`), X 플랫폼 비공개 게시 Fail-Closed 차단(`#1116`), 상단 구간 탐색, 고정 MP4 내보내기(导出 MP4) 주 버튼, Calm Premium 드롭다운과 재인증 바로가기를 출시하고, 홈의 처리 중 프로젝트 카드를 같은 높이로 재디자인하고 취소 동작을 추가
+- **Wave 6 안정성 집중 작업과 실서비스 P0/P1 수정(`#1097`, `#1100`, `#1105`, `#1110`, `#1113`–`#1115`)**: Windows Whisper 하위 프로세스 격리(우선순위/OMP 스레드 상한/하트비트/stderr 수집)와 상한 있는 SQLite `QueuePool` WAL 도입(`#1115`); Wave 6 P0 네 가지 연속 수정(Windows 감시기와 종료 표시, `timeline_empty`, 비전/분석 구제, ASR/SenseVoice, `#1113`)과 실서비스 P1 수정 5건(`#1111` 표지 라틴 글리프, 다운로드 404 안내, SQLite 재시도, 렌더링 디스크 사전 검사, `#1103`/`#1098` 자막, `#1114`) 전달; `gsap.min.js` 동봉과 Windows Chrome/Edge 자동 탐지(`#1110`), 더우인(抖音) 일본어 자막 겹침 수정(`#1091`/`#1097`), Sentry 잡음 줄이기와 선별 전 디스크 사전 검사 완료(`#1100`, `#1105`)
+- **전체 LLM 동시 실행 관문, 조각 이어하기 캐시, 페르시아어(`fa`) 화면(`#979`, `#1048`)**: provider별로 분리된 텍스트·비전 추론 동시 실행 허가 제어를 추가(검증 탐침은 막지 않음)하고, Gemini와 로컬 모델에 안전 상한을 두며, 클라우드 동시 실행 1–8 즉시 적용과 중단 뒤 검증된 자막 창 이어하기를 지원(`#1048`), 페르시아어(`fa`) 화면 번역 전체 추가(`#979`)
+- **구조 대폭 경량화, 패키지 관리자 배포 목록, Labs 다듬기(`#1090`, `#1106`, `#1117`, `#1119`)**: 폐기된 AutoMotion v8/v10 엔진을 완전히 없애고(순감 29,054줄) 동봉 오프라인 자산 무결성 검사를 추가(`#1117`); `AnalysisRecoveryPolicy`를 하나로 모으고 LLM/비전 재시도 도우미를 통일(`#1119`); Homebrew Cask와 WinGet 1.6.0 배포 목록과 자동 테스트 추가(`#1106`), 기본 꺼짐 Labs 아래에 AutoMotion 블라인드 테스트 수정 병합(`#1090`)
 
 ### Fixes & Improvements
 
@@ -126,12 +126,12 @@ _（本周尚无改动）_
 - **Global LLM Concurrency, Shard Cache & Persian (`fa`) Locale (PR #979, #1048)**: Added provider-scoped admission control across text & vision inference with 1–8 live cloud concurrency and resumable transcript shard cache (`#1048`), plus Persian (`fa`) UI localization (`#979`).
 - **Slim Architecture, Package Managers & Labs AutoMotion (PR #1090, #1106, #1117, #1119)**: Retired legacy AutoMotion v8/v10 engines (`-29,054` lines) with packaged offline asset integrity guard (`#1117`); converged `AnalysisRecoveryPolicy` and shared LLM/vision retry helpers (`#1119`); added Homebrew Cask & WinGet 1.6.0 manifests (`#1106`); landed Sprint 1 PiP 9:16 split & burned-caption guard behind Labs (`#1090`).
 
-### 修复与改进
+### 수정 및 개선
 
-- **统一发布台、全局发布日历与批量排期（PR #1116、#1118、#1120–#1122、#1125、#1127–#1129）**：新增统一平台能力契约、`PublishJobRunner`、`/publish/records` 与 `/batch-schedule`（`#1118`）、全局交互式发布日历与详情抽屉（`#1120`）、55/45 统一发布编排台与批量排期（`#1121`）、针对 X 的私密发布 Fail-Closed 拦截（`#1116`）；全面打磨 Calm Premium 选择器、顶部分段导航、固定导出 MP4 主按钮、国内 2×2 网格、首页等高处理中项目卡片与取消按钮、新手文案、重新授权快捷入口及 `toFixed` 防崩保护（`#1122`、`#1125`、`#1127`–`#1129`）。
-- **Wave 6 稳定性加固与线上修复（PR #1097、#1100、#1105、#1110、#1113–#1115）**：加固 Windows Whisper 隔离工作进程（优先级/OMP 封顶/心跳/stderr）与有界 SQLite `QueuePool`（`#1115`）；修复 Windows 看门狗与退出标记、`timeline_empty`、视觉/分析救援与 ASR/SenseVoice（`#1113`）；修复 `#1111` 封面拉丁字形、下载 404 引导、SQLite 重试、渲染磁盘守卫与 `#1103`/`#1098` 字幕（`#1114`）；打包 `gsap.min.js` 与 Windows Chrome/Edge 自动探测（`#1110`）；修复抖音日语字幕重叠（`#1091`/`#1097`）；清理 B 站 SSL、模型下载网络与 SenseVoice 回退 Sentry 噪音并新增筛选前磁盘预检（`#1100`、`#1105`）。
-- **全局 LLM 并发、分片断点缓存与波斯语界面（PR #979、#1048）**：落地按 provider 隔离的文字/视觉推理并发闸门、1–8 云端并发热生效与分片断点续跑缓存（`#1048`），新增波斯语（`fa`）UI 翻译（`#979`）。
-- **架构瘦身、包管理器清单与 Labs 优化（PR #1090、#1106、#1117、#1119）**：退役废弃 AutoMotion v8/v10 引擎（净减 29,054 行）并新增打包离线资产校验（`#1117`）；收敛 `AnalysisRecoveryPolicy` 与统一重试助手（`#1119`）；新增 Homebrew Cask 与 WinGet 1.6.0 分发清单（`#1106`）；在 Labs 下合入 AutoMotion PiP 9:16 分屏与防重烧字幕修复（`#1090`）。
+- **통합 게시 스튜디오, 전체 게시 달력, 일괄 예약(PR #1116, #1118, #1120–#1122, #1125, #1127–#1129)**: 통합 플랫폼 기능 계약, `PublishJobRunner`, `/publish/records`, `/batch-schedule`(`#1118`), 전체 대화형 게시 달력과 상세 서랍(`#1120`), 55/45 통합 게시 편성 화면과 일괄 예약(`#1121`), X 비공개 게시 Fail-Closed 차단(`#1116`)을 추가했습니다. Calm Premium 선택기, 상단 구간 탐색, 고정 MP4 내보내기 주 버튼, 국내 2×2 격자, 홈의 같은 높이 처리 중 프로젝트 카드와 취소 버튼, 처음 쓰는 사람용 문구, 재인증 바로가기, `toFixed` 충돌 방지 보호를 전반적으로 다듬었습니다(`#1122`, `#1125`, `#1127`–`#1129`).
+- **Wave 6 안정성 강화와 실서비스 수정(PR #1097, #1100, #1105, #1110, #1113–#1115)**: Windows Whisper 격리 작업 프로세스(우선순위/OMP 상한/하트비트/stderr)와 상한 있는 SQLite `QueuePool`을 강화했습니다(`#1115`). Windows 감시기와 종료 표시, `timeline_empty`, 비전/분석 구제, ASR/SenseVoice를 수정했습니다(`#1113`). `#1111` 표지 라틴 글리프, 다운로드 404 안내, SQLite 재시도, 렌더링 디스크 가드, `#1103`/`#1098` 자막을 수정했습니다(`#1114`). `gsap.min.js` 동봉과 Windows Chrome/Edge 자동 탐지를 넣었습니다(`#1110`). 더우인(抖音) 일본어 자막 겹침을 수정했습니다(`#1091`/`#1097`). 빌리빌리(B站) SSL, 모델 다운로드 네트워크, SenseVoice 대체 관련 Sentry 잡음을 정리하고 선별 전 디스크 사전 검사를 추가했습니다(`#1100`, `#1105`).
+- **전체 LLM 동시 실행, 조각 이어하기 캐시, 페르시아어 화면(PR #979, #1048)**: provider별로 분리된 텍스트/비전 추론 동시 실행 관문, 클라우드 동시 실행 1–8 즉시 적용, 조각 이어하기 캐시를 도입했습니다(`#1048`). 페르시아어(`fa`) UI 번역을 추가했습니다(`#979`).
+- **구조 경량화, 패키지 관리자 목록, Labs 개선(PR #1090, #1106, #1117, #1119)**: 폐기된 AutoMotion v8/v10 엔진을 없애고(순감 29,054줄) 동봉 오프라인 자산 검사를 추가했습니다(`#1117`). `AnalysisRecoveryPolicy`를 하나로 모으고 재시도 도우미를 통일했습니다(`#1119`). Homebrew Cask와 WinGet 1.6.0 배포 목록을 추가했습니다(`#1106`). Labs 아래에 AutoMotion PiP 9:16 화면 분할과 자막 중복 굽기 방지 수정을 병합했습니다(`#1090`).
 
 ## [1.7.4] - 2026-12-11
 
@@ -144,10 +144,10 @@ _（本周尚无改动）_
 - **Community Fixes, MiniMax M4, AutoMotion v11 Labs & Slim Waves 21–31 (`#1020`, `#1040`, `#1043`, `#1050`, `#1053`, `#1054`, `#1059`, `#1060`, `#1064`, `#1067`, `#1068`, `#1071`, `#1073`, `#1075`, `#1078`, `#1085`–`#1088`)**: added MiniMax M4 transcript & vision support (`#1020` by `@octo-patch`), preserved wrapped lines in single-language SRT cues (`#1043` by `@agerescue`), skipped zero-length (`start == end`) ASR cues (`#1087` by `@myml`), enabled `.ts` / `.mts` / `.m2ts` MPEG-TS uploads on project import (`#1088` by `@myml`); integrated fail-closed AutoMotion v11 behind Labs (`#1040`), upgraded macOS notarization to `notarytool submit --no-wait` with resilient status polling (`#1054`), updated macOS notarized release docs (`#1050`) and CogFoundry sponsor listing (`#1067`), and modularized core pipelines across Slim Waves 21–31
 
 #### 中文
-- **99% 成功率 Wave 4 & Wave 5 全链路加固（`#1051`、`#1052`、`#1055`、`#1056`、`#1058`、`#1080`–`#1084`）**：将异步路由中的阻塞同步调用卸载到线程池以保持 `/health` 持续响应（`PYTHON-FASTAPI-5Z`，`#1058`）；落地导入磁盘不足 507 预检、克隆器并发保护与 ETA 溢出根治（`#1051`）、视觉优先与字幕分析瞬断 `local_quick_cut` 草稿挽救（`#1052`、`#1080`）、HTTP 413 大窗口递归对半切分（`#1055`）、`yt-dlp` 混流失败 MKV/单流恢复与 macOS `Resources` 路径修复（`#1081`）、`ffmpeg` 进度心跳续时与渲染阶段断点续跑（`#1082`）、SenseVoice 异常自动回退 `whisper_local`（`#1083`）、Windows 自管道回环启动重试（`#1084`）以及 `editorial_serif` 中文字体与字幕烧录一致性修复（`#1039`、`#1056`）
-- **零弹窗内联 Smart Range Picker 与首页实时进度卡（`#1061`、`#1062`、`#1074`）**：新增三态零弹窗内联片段区间选择器，原生支持 URL `?t=` 时间戳、章节、12 帧胶片缩略图条、比例气泡与重复区间去重；首页进行中的项目卡片直接内联展示实时进度条、当前阶段与预计剩余时间
-- **全站 Calm Premium 视觉动效打磨与设置页一键切服务商（`#1045`、`#1063`、`#1069`、`#1070`、`#1076`、`#1077`）**：统一全站页面级骨架屏、共享轴切换动效、原生 `Dialog` 迁移、右上角 Calm Stacked Toast（`acToast`）与内联复制微反馈、服务商选择卡片描述 2 行截断 + Tooltip（`#1076`），并在设置页支持一键切换 AI 服务商与浅色模式表单优化
-- **社区贡献修复、MiniMax M4、AutoMotion v11 实验室与 Slim Waves 21–31（`#1020`、`#1040`、`#1043`、`#1050`、`#1053`、`#1054`、`#1059`、`#1060`、`#1064`、`#1067`、`#1068`、`#1071`、`#1073`、`#1075`、`#1078`、`#1085`–`#1088`）**：新增 MiniMax M4 文本与视觉模型支持（`#1020`，`@octo-patch`）、修复单语换行 SRT 被误拆双语导致丢第二行（`#1043`，`@agerescue`）、跳过 `start == end` 零长 ASR 字幕防整块转写失败（`#1087`，`@myml`）、项目导入接口支持 `.ts` / `.mts` / `.m2ts` MPEG-TS 视频上传（`#1088`，`@myml`）；在默认关闭的 Labs 下集成 AutoMotion v11 主链路（`#1040`），macOS 公证升级为 `notarytool submit --no-wait` + 抗 `-1001` 状态轮询（`#1054`），更新 macOS 公证发布说明（`#1050`）与 CogFoundry 赞助位（`#1067`），并完成 Slim Waves 21–31 后端核心引擎模块化拆分
+- **99% 성공률 Wave 4 & Wave 5 전 과정 강화(`#1051`, `#1052`, `#1055`, `#1056`, `#1058`, `#1080`–`#1084`)**: 비동기 라우트의 블로킹 동기 호출을 스레드 풀로 넘겨 `/health`가 계속 응답하게 함(`PYTHON-FASTAPI-5Z`, `#1058`). 가져오기 디스크 부족 507 사전 점검, 클로너 동시 실행 보호, ETA 오버플로 근본 수정(`#1051`), 비전 우선·자막 분석 일시 장애 시 `local_quick_cut` 초안 구제(`#1052`, `#1080`), HTTP 413 큰 창 재귀 반분할(`#1055`), `yt-dlp` 병합 실패 시 MKV/단일 스트림 복구와 macOS `Resources` 경로 수정(`#1081`), `ffmpeg` 진행 하트비트 연장과 렌더 단계 이어 하기(`#1082`), SenseVoice 오류 시 `whisper_local` 자동 대체(`#1083`), Windows 셀프 파이프 루프백 시작 재시도(`#1084`), `editorial_serif` 중국어 글꼴과 자막 번인 일관성 수정(`#1039`, `#1056`)
+- **팝업 없는 인라인 Smart Range Picker와 홈 실시간 진행 카드(`#1061`, `#1062`, `#1074`)**: 팝업 없는 3단계 인라인 구간 선택기 추가. URL `?t=` 타임스탬프, 챕터, 12프레임 필름 썸네일 띠, 비율 말풍선, 중복 구간 제거를 기본 지원함. 홈의 진행 중 프로젝트 카드에 실시간 진행 막대, 현재 단계, 남은 예상 시간을 바로 표시함
+- **사이트 전체 Calm Premium 시각 효과 다듬기와 설정 페이지 원클릭 서비스 제공자 전환(`#1045`, `#1063`, `#1069`, `#1070`, `#1076`, `#1077`)**: 사이트 전체 페이지 단위 스켈레톤 화면, 공유 축 전환 효과, 기본 `Dialog`로 이전, 오른쪽 위 Calm Stacked Toast(`acToast`), 인라인 복사 피드백, 서비스 제공자 선택 카드 설명 2줄 자르기 + Tooltip(`#1076`)을 통일함. 설정 페이지에서 AI 서비스 제공자 원클릭 전환과 라이트 모드 폼 개선을 지원함
+- **커뮤니티 기여 수정, MiniMax M4, AutoMotion v11 실험실, Slim Waves 21–31(`#1020`, `#1040`, `#1043`, `#1050`, `#1053`, `#1054`, `#1059`, `#1060`, `#1064`, `#1067`, `#1068`, `#1071`, `#1073`, `#1075`, `#1078`, `#1085`–`#1088`)**: MiniMax M4 텍스트·비전 모델 지원 추가(`#1020`, `@octo-patch`), 단일 언어 줄바꿈 SRT가 이중 언어로 잘못 나뉘어 둘째 줄이 사라지던 문제 수정(`#1043`, `@agerescue`), `start == end` 길이 0 ASR 자막을 건너뛰어 블록 전체 전사 실패 방지(`#1087`, `@myml`), 프로젝트 가져오기 API에 `.ts` / `.mts` / `.m2ts` MPEG-TS 영상 업로드 지원(`#1088`, `@myml`). 기본 꺼짐 Labs에 AutoMotion v11 메인 경로 통합(`#1040`), macOS 공증을 `notarytool submit --no-wait` + `-1001` 대비 상태 폴링으로 개선(`#1054`), macOS 공증 배포 안내(`#1050`)와 CogFoundry 후원 자리(`#1067`) 갱신, Slim Waves 21–31 백엔드 핵심 엔진 모듈 분리 완료
 
 ### Fixes & Improvements
 
@@ -157,13 +157,13 @@ _（本周尚无改动）_
 - **Smart Range Picker, Live Home Progress & Calm UI Craft (PR #1045, #1061–#1063, #1069, #1070, #1074, #1077)**: Delivered zero-modal Smart Range Picker with 12-frame filmstrip thumbnails, chapters, `?t=`, aspect-ratio bubble, and UrlPreview range deduplication (`#1062`, `#1074`); inline live progress bar, stage & ETA on Home cards (`#1061`); Calm Premium skeletons, shared-axis motion, Dialog migration, and top-right `acToast` (`#1063`, `#1069`, `#1070`, `#1077`); Settings 1-click provider switching and OBS/light-mode cleanup (`#1045`).
 - **AutoMotion v11 Labs, macOS Notarization & Slim Waves 21–31 (PR #1040, #1050, #1053, #1054, #1059, #1060, #1064, #1067, #1068, #1071, #1073, #1075, #1078, #1085, #1086)**: Integrated AutoMotion v11 behind fail-closed Labs (`#1040`); upgraded macOS notarization to `--no-wait` with resilient status polling (`#1054`); documented macOS Apple Developer ID notarization (`#1050`) and CogFoundry sponsor (`#1067`); modularized `chatgpt_siwc`, `llm_manager`, `sentry_setup`, `llm_emit`, `nle_export`, `llm_stream`, `legacy_migration`, `discourse_index`, `cover_brief`, `image_providers`, `cli`, `mcp_server`, `overlay_fill`, `render`, `cloner`, `stage4_compositor`, `stage1_profiler`, `pipeline`, `closure_verifier`, `game_highlights`, `import_queue`, and `intelligence`.
 
-### 修复与改进
+### 수정 및 개선
 
-- **99% 成功率 Wave 4（PR #1051、#1052、#1055、#1056、#1058）**：新增导入 `disk_full` HTTP 507、克隆器防错与 ETA 溢出根治（`#1051`）；视觉优先 `local_quick_cut` 救援与封面 429 熔断（`#1052`）；HTTP 413 停止误判限流并递归对半切窗（`#1055`）；修复封面标题、显式字幕烧录恢复与 `editorial_serif` 中文字体一致性（`#1039`、`#1056`）；卸载异步路由中的同步阻塞调用以根治 `/health` 看门狗超时（`PYTHON-FASTAPI-5Z`，`#1058`）。
-- **99% 成功率 Wave 5（PR #1080–#1084）**：字幕分析瞬时失败时挽救 `local_quick_cut` 草稿（`#1080`）；`yt-dlp` 混流失败改走 MKV/单流恢复并修复 macOS `Resources` 下 `ffmpeg` 路径（`#1081`）；新增 `ffmpeg` 进度心跳续时与渲染阶段自动续跑（`#1082`）；SenseVoice `RuntimeError` 自动回退 `whisper_local` 并细化模型下载网络错误分类（`#1083`）；Windows 自管道回环启动重试与 `SelectorEventLoopPolicy` 兜底（`#1084`）。
-- **社区贡献修复与模型扩展（PR #1020、#1043、#1076、#1087、#1088）**：新增 MiniMax M4 文本与视觉模型支持（`#1020`，感谢 `@octo-patch`）；修复单语换行 SRT 被误拆双语导致丢第二行（`#1043`，感谢 `@agerescue`）；服务商选择卡片描述 2 行截断并支持 Tooltip（`#1076`）；跳过 `start == end` 零长 ASR 字幕防整块转写失败（`#1087`，感谢 `@myml`）；项目导入接口支持 `.ts` / `.mts` / `.m2ts` MPEG-TS 视频上传（`#1088`，感谢 `@myml`）。
-- **Smart Range Picker、首页实时进度与 Calm UI 打磨（PR #1045、#1061–#1063、#1069、#1070、#1074、#1077）**：上线零弹窗 Smart Range Picker（URL `?t=`、章节、12 帧胶片缩略图条、比例气泡与预览区间去重，`#1062`、`#1074`）、首页卡片实时进度条/阶段/ETA（`#1061`）、全站骨架屏/共享轴动效/`Dialog` 统一与右上角 `acToast`（`#1063`、`#1069`、`#1070`、`#1077`）以及设置页一键切服务商与表单优化（`#1045`）。
-- **AutoMotion v11 Labs、macOS 公证抗断联与 Slim Waves 21–31（PR #1040、#1050、#1053、#1054、#1059、#1060、#1064、#1067、#1068、#1071、#1073、#1075、#1078、#1085、#1086）**：在默认关闭的 Labs 下接入 AutoMotion v11 主链路（`#1040`）；macOS 公证升级为 `--no-wait` 抗网络抖动轮询（`#1054`）；更新 macOS 公证发版说明（`#1050`）与 CogFoundry 赞助位（`#1067`）；完成 11 批核心后端与 Studio 模块拆分。
+- **99% 성공률 Wave 4(PR #1051, #1052, #1055, #1056, #1058)**: 가져오기 `disk_full` HTTP 507, 클로너 오류 방지, ETA 오버플로 근본 수정 추가(`#1051`). 비전 우선 `local_quick_cut` 구제와 표지 429 차단기(`#1052`). HTTP 413을 속도 제한으로 오판하지 않고 창을 재귀로 반분할(`#1055`). 표지 제목, 명시적 자막 번인 복구, `editorial_serif` 중국어 글꼴 일관성 수정(`#1039`, `#1056`). 비동기 라우트의 동기 블로킹 호출을 떼어 내 `/health` 감시 타임아웃 근본 수정(`PYTHON-FASTAPI-5Z`, `#1058`).
+- **99% 성공률 Wave 5(PR #1080–#1084)**: 자막 분석이 일시 실패할 때 `local_quick_cut` 초안 구제(`#1080`). `yt-dlp` 병합 실패 시 MKV/단일 스트림 복구로 전환하고 macOS `Resources` 아래 `ffmpeg` 경로 수정(`#1081`). `ffmpeg` 진행 하트비트 연장과 렌더 단계 자동 이어 하기 추가(`#1082`). SenseVoice `RuntimeError` 시 `whisper_local` 자동 대체, 모델 다운로드 네트워크 오류 분류 세분화(`#1083`). Windows 셀프 파이프 루프백 시작 재시도와 `SelectorEventLoopPolicy` 대비책(`#1084`).
+- **커뮤니티 기여 수정과 모델 확장(PR #1020, #1043, #1076, #1087, #1088)**: MiniMax M4 텍스트·비전 모델 지원 추가(`#1020`, `@octo-patch` 감사). 단일 언어 줄바꿈 SRT가 이중 언어로 잘못 나뉘어 둘째 줄이 사라지던 문제 수정(`#1043`, `@agerescue` 감사). 서비스 제공자 선택 카드 설명 2줄 자르기와 Tooltip 지원(`#1076`). `start == end` 길이 0 ASR 자막을 건너뛰어 블록 전체 전사 실패 방지(`#1087`, `@myml` 감사). 프로젝트 가져오기 API에 `.ts` / `.mts` / `.m2ts` MPEG-TS 영상 업로드 지원(`#1088`, `@myml` 감사).
+- **Smart Range Picker, 홈 실시간 진행, Calm UI 다듬기(PR #1045, #1061–#1063, #1069, #1070, #1074, #1077)**: 팝업 없는 Smart Range Picker 출시(URL `?t=`, 챕터, 12프레임 필름 썸네일 띠, 비율 말풍선, 미리보기 구간 중복 제거, `#1062`, `#1074`). 홈 카드 실시간 진행 막대/단계/ETA(`#1061`). 사이트 전체 스켈레톤 화면/공유 축 효과/`Dialog` 통일과 오른쪽 위 `acToast`(`#1063`, `#1069`, `#1070`, `#1077`). 설정 페이지 원클릭 서비스 제공자 전환과 폼 개선(`#1045`).
+- **AutoMotion v11 Labs, macOS 공증 연결 끊김 대비, Slim Waves 21–31(PR #1040, #1050, #1053, #1054, #1059, #1060, #1064, #1067, #1068, #1071, #1073, #1075, #1078, #1085, #1086)**: 기본 꺼짐 Labs에 AutoMotion v11 메인 경로 연결(`#1040`). macOS 공증을 네트워크 흔들림에 강한 `--no-wait` 폴링으로 개선(`#1054`). macOS 공증 배포 안내(`#1050`)와 CogFoundry 후원 자리(`#1067`) 갱신. 핵심 백엔드와 Studio 모듈 분리 11차례 완료.
 
 ## [1.7.3] - 2026-12-10
 
@@ -176,10 +176,10 @@ _（本周尚无改动）_
 - **99% Reliability Waves 1–3, `PYTHON-FASTAPI-BA` Fix & Modular Slim Waves 16–20 (`#1009`–`#1021`, `#1024`, `#1030`–`#1037`)**: added pre-submit disk guards, completed MP4 render reuse, low-RAM dual-load protection, dirty/truncated JSON salvage, `timeline_empty` rescue, `capabilities` 500 guard, analysis auto-bind, and `PYTHON-FASTAPI-BA` confirmed-preferences sanitization (`#1034`); expanded fail-closed Labs AutoMotion v10–v11.4 (20 Style Kits, Semantic B-Roll Director & pluggable `VideoGenProvider` kernel, `#1024`, `#1030`, `#1032`, `#1033`, `#1035`, `#1037`), added MetaSota sponsor (`#1031`), and modularized core backend/frontend engines (`#1009`, `#1012`, `#1013`, `#1016`, `#1017`)
 
 #### 中文
-- **macOS 官方 Apple Developer ID 正式签名与苹果公证（`#1028`、`#1036`）**：首次为 macOS arm64 安装包、内置 `.whl` 嵌套 Mach-O 二进制（按 PEP 427 更新 `RECORD` 哈希）与 DMG 接入个人 Apple Developer ID 证书签名、Hardened Runtime、`xcrun notarytool` 官方公证、`stapler` 钉票与 `spctl -a -vvv` 硬校验，双击打开彻底告别 Gatekeeper 未验证弹窗
-- **双语字幕全链路、统一字幕外观预设与纯净原片导出（`#1025`、`#1027`）**：端到端支持双语字幕（`D#855`），上线统一 `CaptionAppearance` 字幕样式预设与批量同步、整篇文稿复制、无字幕纯净原片导出（`#999`）以及 `editorial` 竖屏安全区对齐（`#1026`）
-- **单 Key 全能力智能路由与清爽 AI 总览卡（`#1022`、`#1029`）**：填写单个 API Key 即可自动分派分析/视觉/转写能力并具备运行期兜底回退，总览卡以友好品牌名称清晰呈现已连接服务商
-- **99% 成功率三波加固、`PYTHON-FASTAPI-BA` 修复与 Slim Waves 16–20 模块化（`#1009`–`#1021`、`#1024`、`#1030`–`#1037`）**：新增提交前磁盘守卫、已完成 MP4 渲染复用、低内存双加载防崩、脏/截断 JSON 挽救、`timeline_empty` 救援、`capabilities` 500 防护、分析模型自动绑定与确认偏好字段清洗（`PYTHON-FASTAPI-BA`，`#1034`）；实验室（默认关闭）升级 AutoMotion v10–v11.4（20 款 Style Kits、语义 B-Roll 导演与可插拔视频生成内核，`#1024`、`#1030`、`#1032`、`#1033`、`#1035`、`#1037`），新增秘塔科技赞助位（`#1031`），并完成后端/前端核心模块拆分（`#1009`、`#1012`、`#1013`、`#1016`、`#1017`）
+- **macOS 공식 Apple Developer ID 정식 서명과 Apple 공증(`#1028`, `#1036`)**: macOS arm64 설치 파일, 내장 `.whl` 안의 중첩 Mach-O 바이너리(PEP 427에 따라 `RECORD` 해시 갱신), DMG에 처음으로 개인 Apple Developer ID 인증서 서명, Hardened Runtime, `xcrun notarytool` 공식 공증, `stapler` 티켓 부착, `spctl -a -vvv` 엄격 검사를 적용함. 더블클릭으로 열 때 Gatekeeper 미확인 팝업이 더는 뜨지 않음
+- **이중 언어 자막 전 과정, 통합 자막 모양 프리셋, 깨끗한 원본 내보내기(`#1025`, `#1027`)**: 이중 언어 자막을 처음부터 끝까지 지원(`D#855`). 통합 `CaptionAppearance` 자막 스타일 프리셋과 일괄 동기화, 전체 원고 복사, 자막 없는 깨끗한 원본 내보내기(`#999`), `editorial` 세로 화면 안전 영역 정렬(`#1026`) 출시
+- **키 하나로 모든 기능 스마트 라우팅과 깔끔한 AI 개요 카드(`#1022`, `#1029`)**: API Key 하나만 넣으면 분석/비전/전사 기능을 자동 배분하고 실행 중 대체 경로도 갖춤. 개요 카드는 연결된 서비스 제공자를 친숙한 브랜드 이름으로 또렷이 보여 줌
+- **99% 성공률 3차 강화, `PYTHON-FASTAPI-BA` 수정, Slim Waves 16–20 모듈화(`#1009`–`#1021`, `#1024`, `#1030`–`#1037`)**: 제출 전 디스크 점검, 완성된 MP4 렌더 재사용, 메모리 부족 시 이중 로드 충돌 방지, 깨지거나 잘린 JSON 구제, `timeline_empty` 구제, `capabilities` 500 방어, 분석 모델 자동 연결, 확인 설정 필드 정리(`PYTHON-FASTAPI-BA`, `#1034`) 추가. 실험실(기본 꺼짐)을 AutoMotion v10–v11.4로 올림(Style Kits 20종, 의미 기반 B-Roll 연출, 교체 가능한 영상 생성 엔진, `#1024`, `#1030`, `#1032`, `#1033`, `#1035`, `#1037`). 미타 테크놀로지(秘塔科技) 후원 자리 추가(`#1031`). 백엔드/프런트엔드 핵심 모듈 분리 완료(`#1009`, `#1012`, `#1013`, `#1016`, `#1017`)
 
 ### Fixes & Improvements
 
@@ -190,14 +190,14 @@ _（本周尚无改动）_
 - **Labs AutoMotion v10–v11.4, VideoGenProvider Kernel & Sponsors (PR #1024, #1030, #1031, #1032, #1033, #1035, #1037)**: Added AutoMotion v10.1 4-layer plugin kernel & cinema blocks (`#1024`), pluggable `VideoGenProvider` (Metaso + Dreamina CLI, `#1030`), Semantic B-Roll Director (`#1032`), HTML/GSAP Style Kit engine & face auto-flip (`#1033`), high-info-gain mechanism beats & face-safe 9:16 split (`#1035`), and 20 distinct extract-taste Style Kits (`#1037`, all fail-closed behind Labs), plus MetaSota sponsor documentation (`#1031`).
 - **Slim Waves 16–20 Modularization & Observability (PR #1009, #1012, #1013, #1016, #1017)**: Added `RunLogContext` filter, project-isolated `run_heartbeat`, and silent fallback logging (`#1009`); modularized `quick-output.css`, `useModelSettings`, `EditingStylePicker` (`#1012`), `store_parts/`, `framing_parts/` (`#1013`), `llm_providers_parts/`, `provider_validation_parts/` (`#1016`), and `speech_parts/` (`#1017`).
 
-### 修复与改进
+### 수정 및 개선
 
-- **macOS Apple Developer ID 正式签名与公证（PR #1028、#1036）**：接入个人 Developer ID 正式签名、Hardened Runtime、`scripts/sign_macos_wheels.py`（签 `.whl` 内嵌 Mach-O 并按 PEP 427 重算 `RECORD`）、`xcrun notarytool` 苹果公证、`stapler` 钉票与 `spctl -a -vvv` 硬校验。
-- **双语字幕、统一字幕外观预设与纯净原片导出（PR #1025、#1027）**：端到端打通双语字幕生成与渲染（`D#855`）；新增统一 `CaptionAppearance` 样式预设、多切片批量同步、全文复制、无字幕纯净原片导出（`#999`）及 `editorial` 竖屏安全区校准（`#1026`）。
-- **单 Key 能力路由与清爽总览卡（PR #1022、#1029）**：支持单 Key 自动路由分析/视觉/转写与运行期兜底回退，并将已连接总览卡中的内置服务商标识映射为友好品牌名称。
-- **99% 成功率三波加固与 `PYTHON-FASTAPI-BA` 修复（PR #1011、#1014、#1019、#1021、#1034）**：补齐提交前磁盘预检、模型/视觉兜底、SQLite/启动/Zernio 加固与 `transcription_empty` 诊断（`#1011`）；新增已完成 MP4 渲染复用、低内存双加载防崩、脏/截断 JSON 挽救与 `timeline_empty` 救援（`#1014`）；修复 `capabilities` 500 防护、遥测盲区、分析模型自动绑定（`#1019`）、`B9/B3/#1005/D#1004` 反馈项（`#1021`），以及确认偏好清洗 `target_languages` / `ui_locale`（`PYTHON-FASTAPI-BA`，`#1034`）。
-- **Labs AutoMotion v10–v11.4、视频生成内核与赞助更新（PR #1024、#1030、#1031、#1032、#1033、#1035、#1037）**：在默认关闭的 Labs 下落地 AutoMotion v10.1 四层插件内核（`#1024`）、可插拔 `VideoGenProvider`（Metaso + Dreamina CLI，`#1030`）、语义 B-Roll 导演（`#1032`）、HTML/GSAP 风格套件与人脸自动翻转（`#1033`）、高信息增益机制卡与人脸安全 9:16 分屏（`#1035`）以及 20 款差异化 Style Kit（`#1037`），并新增秘塔科技（MiniMax H3）赞助说明（`#1031`）。
-- **Slim Waves 16–20 模块化拆分与可观测性（PR #1009、#1012、#1013、#1016、#1017）**：新增 `RunLogContext` 日志上下文、按项目隔离 `run_heartbeat` 与静默降级日志（`#1009`）；拆分 `quick-output.css`、`useModelSettings`、`EditingStylePicker`（`#1012`）、`store_parts/`、`framing_parts/`（`#1013`）、`llm_providers_parts/`、`provider_validation_parts/`（`#1016`）及 `speech_parts/`（`#1017`）。
+- **macOS Apple Developer ID 정식 서명과 공증(PR #1028, #1036)**: 개인 Developer ID 정식 서명, Hardened Runtime, `scripts/sign_macos_wheels.py`(`.whl` 안 Mach-O에 서명하고 PEP 427에 따라 `RECORD` 재계산), `xcrun notarytool` Apple 공증, `stapler` 티켓 부착, `spctl -a -vvv` 엄격 검사 적용.
+- **이중 언어 자막, 통합 자막 모양 프리셋, 깨끗한 원본 내보내기(PR #1025, #1027)**: 이중 언어 자막 생성과 렌더링을 처음부터 끝까지 연결(`D#855`). 통합 `CaptionAppearance` 스타일 프리셋, 여러 클립 일괄 동기화, 전문 복사, 자막 없는 깨끗한 원본 내보내기(`#999`), `editorial` 세로 화면 안전 영역 보정(`#1026`) 추가.
+- **키 하나 기능 라우팅과 깔끔한 개요 카드(PR #1022, #1029)**: 키 하나로 분석/비전/전사 자동 라우팅과 실행 중 대체 경로 지원. 연결됨 개요 카드의 내장 서비스 제공자 식별자를 친숙한 브랜드 이름으로 매핑.
+- **99% 성공률 3차 강화와 `PYTHON-FASTAPI-BA` 수정(PR #1011, #1014, #1019, #1021, #1034)**: 제출 전 디스크 사전 점검, 모델/비전 대체 경로, SQLite/시작/Zernio 강화, `transcription_empty` 진단 보완(`#1011`). 완성된 MP4 렌더 재사용, 메모리 부족 시 이중 로드 충돌 방지, 깨지거나 잘린 JSON 구제, `timeline_empty` 구제 추가(`#1014`). `capabilities` 500 방어, 텔레메트리 사각지대, 분석 모델 자동 연결(`#1019`), `B9/B3/#1005/D#1004` 피드백 항목(`#1021`), 확인 설정의 `target_languages` / `ui_locale` 정리(`PYTHON-FASTAPI-BA`, `#1034`) 수정.
+- **Labs AutoMotion v10–v11.4, 영상 생성 엔진, 후원 갱신(PR #1024, #1030, #1031, #1032, #1033, #1035, #1037)**: 기본 꺼짐 Labs에 AutoMotion v10.1 4계층 플러그인 엔진(`#1024`), 교체 가능한 `VideoGenProvider`(Metaso + Dreamina CLI, `#1030`), 의미 기반 B-Roll 연출(`#1032`), HTML/GSAP 스타일 킷과 얼굴 자동 반전(`#1033`), 정보량 높은 메커니즘 카드와 얼굴 안전 9:16 분할 화면(`#1035`), 서로 다른 Style Kit 20종(`#1037`) 적용. 미타 테크놀로지(秘塔科技, MiniMax H3) 후원 안내 추가(`#1031`).
+- **Slim Waves 16–20 모듈 분리와 관찰 가능성(PR #1009, #1012, #1013, #1016, #1017)**: `RunLogContext` 로그 컨텍스트, 프로젝트별로 분리된 `run_heartbeat`, 조용한 기능 축소 로그 추가(`#1009`). `quick-output.css`, `useModelSettings`, `EditingStylePicker`(`#1012`), `store_parts/`, `framing_parts/`(`#1013`), `llm_providers_parts/`, `provider_validation_parts/`(`#1016`), `speech_parts/`(`#1017`) 분리.
 
 ## [1.7.2] - 2026-12-09
 
@@ -210,10 +210,10 @@ _（本周尚无改动）_
 - **Pipeline Hardening, Telemetry Clarity & Slim Waves 8–15 (`#981`–`#983`, `#985`, `#987`, `#988`, `#990`, `#996`–`#998`, `#1001`)**: hardened single-kernel import handoff against duplicate reentry (`#982`), streamed Upload-Post multipart uploads with independent write timeouts (`#981`), separated watchdog timeouts from clean `exit:0` with wake-grace telemetry and lower Sentry noise (`#983`), retired the legacy 6-step orchestrator, and modularized backend/frontend/Tauri core modules with 4-way CI sharding and feature-flag parity (`#985`–`#1001`)
 
 #### 中文
-- **统一动态语音转写目录与丝滑转写体验（`#995`、`#1002`）**：新增签名动态 ASR 模型目录与 `large-v3-turbo` 灰度支持，提供按需安静引导卡、纯视觉跳过转写模式以及更清晰的两分组动态语音设置
-- **21 语种多语言生产架构（`#1000`）**：将输出语言与发布平台彻底解耦并落地统一 21 语种注册表，从根因修复跨语言字幕与包装漂移（`#975`）
-- **编辑级挑片引擎 v2 与首页/实验室体验升级（`#978`、`#984`、`#989`、`#991`、`#1003`）**：挑片升级至语篇索引、原话锚定与论点闭合（`#978`），并加固桌面端便携 Python 无 `numpy`/`PIL` 时的可选依赖降级（`#1003`）；全 20 语种新增设置实验室（Labs）与静默容错 AutoMotion 后端（`#984`），灰度接入首页单框一键启动（`studio_one_click_launcher_v1`，`#991`），并打磨新手引导、导入就绪态、密钥配置与编辑器布局（`#989`）
-- **主链路加固、遥测提纯与 Slim Waves 8–15 模块化瘦身（`#981`–`#983`、`#985`、`#987`、`#988`、`#990`、`#996`–`#998`、`#1001`）**：加固单核导入交接防重复重入（`#982`），Upload-Post 改为流式上传与独立写超时（`#981`），遥测精准区分看门狗超时与正常 `exit:0` 并增加休眠唤醒宽限期与 Sentry 降噪（`#983`）；彻底退役旧 6 步编排器，完成后端/前端/Tauri 核心模块拆分与 4 路 CI 分片及特性开关一致性校验（`#985`–`#1001`）
+- **통합 동적 음성 전사 목록과 매끄러운 전사 경험(`#995`, `#1002`)**: 서명된 동적 ASR 모델 목록과 `large-v3-turbo` 단계적 배포 지원 추가. 필요할 때만 뜨는 조용한 안내 카드, 영상만 보고 전사를 건너뛰는 모드, 더 명확한 2그룹 동적 음성 설정 제공
+- **21개 언어 다국어 제작 구조(`#1000`)**: 출력 언어와 배포 플랫폼을 완전히 분리하고 21개 언어 통합 등록표를 적용함. 언어 간 자막·포장 어긋남을 근본부터 수정(`#975`)
+- **편집 수준 클립 선택 엔진 v2와 홈/실험실 경험 개선(`#978`, `#984`, `#989`, `#991`, `#1003`)**: 클립 선택을 담화 색인, 원문 고정, 논점 마무리 방식으로 개선(`#978`). 데스크톱 휴대용 Python에 `numpy`/`PIL`이 없을 때 선택 의존성 축소 동작 강화(`#1003`). 20개 언어 전체에 설정 실험실(Labs)과 조용히 오류를 견디는 AutoMotion 백엔드 추가(`#984`). 홈 단일 입력창 원클릭 시작을 단계적으로 연결(`studio_one_click_launcher_v1`, `#991`). 신규 사용자 안내, 가져오기 준비 상태, 키 설정, 편집기 레이아웃 다듬기(`#989`)
+- **메인 경로 강화, 텔레메트리 정제, Slim Waves 8–15 모듈 경량화(`#981`–`#983`, `#985`, `#987`, `#988`, `#990`, `#996`–`#998`, `#1001`)**: 단일 코어 가져오기 인계에서 중복 재진입 방지(`#982`). Upload-Post를 스트리밍 업로드와 별도 쓰기 타임아웃으로 변경(`#981`). 텔레메트리가 감시 타임아웃과 정상 `exit:0`을 정확히 구분하고, 절전 해제 유예 시간과 Sentry 노이즈 감소 추가(`#983`). 예전 6단계 오케스트레이터를 완전히 은퇴시키고 백엔드/프런트엔드/Tauri 핵심 모듈 분리, CI 4분할, 기능 플래그 일관성 검사 완료(`#985`–`#1001`)
 
 ### Fixes & Improvements
 
@@ -224,14 +224,14 @@ _（本周尚无改动）_
 - **Import Handoff, Streaming Publish & Telemetry Accuracy (PR #981, #982, #983)**: Prevented duplicate single-kernel import reentry (`#982`), switched Upload-Post multipart uploads to streaming with an independent write timeout (`#981`), and distinguished watchdog timeouts from clean `exit:0` with wake-grace handling and Sentry noise reduction (`#983`).
 - **Slim Waves 8–15 Modularization & CI Parity (PR #985, #987, #988, #990, #996, #997, #998, #1001)**: Retired the legacy 6-step orchestrator, dead settings/sync routes, offline scripts, and unused CSS; split `src-tauri/backend_manager`, `settings.py`, `jobs.py`, `studio.py`, `stage4_composer`, `PlatformConnectors`, `StudioEditor`, and `PublishClipPage` into focused modules; sharded CI backend tests 4-way and enforced feature-flag parity.
 
-### 修复与改进
+### 수정 및 개선
 
-- **统一动态 ASR 目录与丝滑转写 UX（PR #995、#1002）**：新增带离线兜底的签名动态 ASR 模型目录与 `large-v3-turbo` 灰度能力，上线按需安静引导卡、纯视觉跳过转写流程与两分组动态语音设置。
-- **21 语种多语言生产架构（PR #1000）**：建立 21 语种统一注册表并解耦平台预设与目标语言，打通转写、挑片、字幕与包装全链路，根治 `#975`。
-- **编辑级挑片引擎 v2 与便携运行时可选依赖加固（PR #978、#1003）**：引入语篇索引、金句/原话对齐发现与论点闭合机制，显著提升短视频开场抓手与叙事完整度（`#978`）；加固 `editorial_v2` 与 `automotion` 在桌面端便携 Python 无 `numpy`/`PIL` 环境下的可选导入与安全降级（`#1003`）。
-- **设置实验室、1-Click 首页启动器与交互打磨（PR #984、#989、#991）**：全 20 语种新增 Labs 实验模块与静默容错 AutoMotion 后端（`#984`），在特性开关下接入首页单框一键启动（`#991`），并优化新手引导、导入就绪提示、密钥填写与编辑器布局（`#989`）。
-- **导入交接、流式发布与遥测提纯（PR #981、#982、#983）**：加固单核导入交接防止重复重入（`#982`）；Upload-Post 多段上传改为流式传输并配置独立写超时（`#981`）；区分看门狗超时与正常 `exit:0`、补充唤醒宽限期并清理 Sentry 噪声事件（`#983`）。
-- **Slim Waves 8–15 架构瘦身与 CI 分片（PR #985、#987、#988、#990、#996、#997、#998、#1001）**：退役旧 6 步编排器、废弃路由、离线脚本与无用样式，模块化拆分 `src-tauri/backend_manager`、`settings.py`、`jobs.py`、`studio.py`、`stage4_composer`、`PlatformConnectors`、`StudioEditor` 与 `PublishClipPage`，并将后端 CI 拆分为 4 路并行分片同时强制特性开关一致性校验。
+- **통합 동적 ASR 목록과 매끄러운 전사 UX(PR #995, #1002)**: 오프라인 대체 경로가 있는 서명된 동적 ASR 모델 목록과 `large-v3-turbo` 단계적 배포 기능 추가. 필요할 때만 뜨는 조용한 안내 카드, 영상만 보고 전사를 건너뛰는 흐름, 2그룹 동적 음성 설정 출시.
+- **21개 언어 다국어 제작 구조(PR #1000)**: 21개 언어 통합 등록표를 만들고 플랫폼 프리셋과 대상 언어를 분리. 전사, 클립 선택, 자막, 포장 전 과정을 연결해 `#975`를 근본 해결.
+- **편집 수준 클립 선택 엔진 v2와 휴대용 런타임 선택 의존성 강화(PR #978, #1003)**: 담화 색인, 명대사/원문 정렬 발견, 논점 마무리 방식을 도입해 짧은 영상 도입부 흡인력과 이야기 완결성을 크게 높임(`#978`). 데스크톱 휴대용 Python에 `numpy`/`PIL`이 없는 환경에서 `editorial_v2`와 `automotion`의 선택적 import와 안전한 기능 축소 강화(`#1003`).
+- **설정 실험실, 1-Click 홈 시작기, 상호작용 다듬기(PR #984, #989, #991)**: 20개 언어 전체에 Labs 실험 모듈과 조용히 오류를 견디는 AutoMotion 백엔드 추가(`#984`). 기능 플래그 아래 홈 단일 입력창 원클릭 시작 연결(`#991`). 신규 사용자 안내, 가져오기 준비 안내, 키 입력, 편집기 레이아웃 개선(`#989`).
+- **가져오기 인계, 스트리밍 배포, 텔레메트리 정제(PR #981, #982, #983)**: 단일 코어 가져오기 인계에서 중복 재진입 방지 강화(`#982`). Upload-Post 멀티파트 업로드를 스트리밍 전송으로 바꾸고 별도 쓰기 타임아웃 설정(`#981`). 감시 타임아웃과 정상 `exit:0`을 구분하고, 절전 해제 유예 시간을 보완하고, Sentry 노이즈 이벤트 정리(`#983`).
+- **Slim Waves 8–15 구조 경량화와 CI 분할(PR #985, #987, #988, #990, #996, #997, #998, #1001)**: 예전 6단계 오케스트레이터, 폐기된 라우트, 오프라인 스크립트, 쓰지 않는 스타일 제거. `src-tauri/backend_manager`, `settings.py`, `jobs.py`, `studio.py`, `stage4_composer`, `PlatformConnectors`, `StudioEditor`, `PublishClipPage`를 모듈로 분리. 백엔드 CI를 4개 병렬 분할로 나누고 기능 플래그 일관성 검사를 강제함.
 
 ## [1.7.1] - 2026-12-09
 
@@ -244,10 +244,10 @@ _（本周尚无改动）_
 - **Failover, Desktop Lifecycle & Publish Hardening (`#953`, `#954`, `#956`, `#957`, `#973`, `#976`)**: repaired `v1.7.0` cross-provider failover, provider-model mismatch guards, vision budget handling, and SenseVoice diagnostics (`#954`); hardened Tauri macOS process-group shutdown, Windows upgrade cleanup, IPC security pinning, 20-locale tray menus (`#956`), isolated subprocess `cv2` probing (preventing macOS first-import GIL stalls), and a `>=60s` health-watchdog tolerance (`#976`); added per-project store locks, queue cancellation deadlock fixes (`#953`), cross-filesystem `EXDEV`-safe publish-kit ZIP staging, and null-safe publish connector overview handling (`#973`)
 
 #### 中文
-- **全新 Studio 编辑器播放与整篇字幕编辑体验（`#945`/`#974`）**：支持原片顺播与成片预览一键切换（预览与下载严格同源）、长录屏无损快进预览、字幕分段与全文一键复制/整篇粘贴、点击字幕双时间跳转、句尾标点开关、可拖动分界线以及每条切片保持所选模板，全 20 语种齐全
-- **单轨 Studio 架构大收敛与持久化多任务队列（`#916`、`#961–#971`）**：桌面端与 Docker 统一收敛至单容器 SQLite 持久化批量队列（全面退役 Celery/Redis/Flower 五容器栈），退役旧版双轨手动切片/合集入口并通过零拷贝幂等桥接将历史老项目无缝映射为 Studio 草稿；物理删减 136 个死文件（净减 36,346 行），前端首屏 bundle 直降 76% 并支持 20 语种按需懒加载（新增波斯语 Farsi 全链路支持 `#872`）
-- **Windows HTML 模板压字幕、NLE 导出与多语种字幕精配（`#952`、`#955`、`#958`、`#967`、`#968`）**：根治 Windows Playwright `ProactorEventLoop` 模板与压字幕丢失（`#959`/`#960`）、VFR 音画字幕同步（`#946`）、20 语种智能包装（`#948`）与中文字幕简繁脚本精准匹配（`#952`）；升级切片首尾静音谷闭合与因果冷起句吸附（`#958`）；修复非整数帧率（`23.976/29.97/59.94 fps`）NLE EDL 切点偏移（`#967`）及原片已烧录字幕重复附加问题（`#968`）
-- **跨商容错、桌面生命周期与发布链路加固（`#953`、`#954`、`#956`、`#957`、`#973`、`#976`）**：修复 `v1.7.0` 跨服务商 Failover、服务商-模型错配守卫、视觉预算与 SenseVoice 诊断（`#954`）；加固 Tauri macOS 进程组零孤儿退出、Windows 覆盖升级清理、IPC 安全锁定、20 语种托盘（`#956`），改为独立子进程探活 `cv2` 根治 macOS 首次导入 GIL 阻塞并将健康守护容忍窗口放宽至 `>=60s`（`#976`）；补齐后端项目细粒度锁与队列取消防死锁（`#953`）、Docker 跨卷打包 ZIP 防 `EXDEV` 及前端发布连接器空指针容错（`#973`）
+- **새 Studio 편집기 재생과 전체 자막 편집 경험(`#945`/`#974`)**: 원본 순차 재생과 완성본 미리보기를 원클릭 전환(미리보기와 다운로드는 반드시 같은 소스), 긴 화면 녹화 무손실 빨리 감기 미리보기, 자막 구간·전문 원클릭 복사/전체 붙여넣기, 자막 클릭 시 두 시간축 이동, 문장 끝 문장부호 켜기/끄기, 끌어서 옮기는 구분선, 클립마다 선택한 템플릿 유지 지원. 20개 언어 모두 갖춤
+- **단일 경로 Studio 구조 대통합과 영구 저장 다중 작업 대기열(`#916`, `#961–#971`)**: 데스크톱과 Docker를 단일 컨테이너 SQLite 영구 일괄 대기열로 통합(Celery/Redis/Flower 5컨테이너 구성 완전 은퇴). 예전 이중 경로 수동 자르기/모음 입구를 은퇴시키고, 복사 없는 멱등 브리지로 기존 프로젝트를 Studio 초안으로 매끄럽게 연결. 죽은 파일 136개 삭제(순감 36,346줄), 프런트엔드 첫 화면 bundle 76% 감소, 20개 언어 필요 시 지연 로딩 지원(페르시아어 Farsi 전 과정 지원 추가 `#872`)
+- **Windows HTML 템플릿 자막 번인, NLE 내보내기, 다국어 자막 정밀 매칭(`#952`, `#955`, `#958`, `#967`, `#968`)**: Windows Playwright `ProactorEventLoop`에서 템플릿과 자막 번인이 사라지던 문제 근본 수정(`#959`/`#960`), VFR 음성·화면·자막 동기화(`#946`), 20개 언어 스마트 포장(`#948`), 중국어 자막 간체/번체 문자 정밀 매칭(`#952`). 클립 앞뒤 무음 구간 맞춤과 인과 관계 첫 문장 맞추기 개선(`#958`). 정수가 아닌 프레임 레이트(`23.976/29.97/59.94 fps`)에서 NLE EDL 컷 위치 어긋남(`#967`)과 원본에 이미 번인된 자막이 중복 추가되던 문제(`#968`) 수정
+- **서비스 제공자 간 장애 대응, 데스크톱 생명 주기, 배포 경로 강화(`#953`, `#954`, `#956`, `#957`, `#973`, `#976`)**: `v1.7.0` 서비스 제공자 간 Failover, 서비스 제공자-모델 불일치 방어, 비전 예산, SenseVoice 진단 수정(`#954`). Tauri macOS 프로세스 그룹 고아 없는 종료, Windows 덮어쓰기 업그레이드 정리, IPC 보안 잠금, 20개 언어 트레이 강화(`#956`). `cv2` 생존 확인을 별도 하위 프로세스로 바꿔 macOS 첫 가져오기 GIL 막힘을 근본 수정하고 상태 감시 허용 시간을 `>=60s`로 늘림(`#976`). 백엔드 프로젝트 세밀한 잠금과 대기열 취소 교착 방지 보완(`#953`), Docker 볼륨 간 ZIP 묶기 `EXDEV` 방지, 프런트엔드 배포 커넥터 null 참조 대비(`#973`)
 
 ### Fixes & Improvements
 
@@ -257,13 +257,13 @@ _（本周尚无改动）_
 - **Windows Playwright Templates, Multilingual Packaging, Subtitles & Clip Boundaries (PR #864/#872, #932, #937, #946, #948, #955, #958)**: Fixed Windows Playwright `ProactorEventLoop` HTML template and burned-in subtitle rendering (#959/#960), VFR subtitle sync (#946), 20-locale packaging (#948), Traditional Chinese handling (#937), `UserVars` / `camera_path` guards (#955), and zero-length Shorts scenes (#932); added Persian/Farsi (`fa`) support across ASR, packaging, captions, and UI (#872); improved clip boundary trimming for leading tail bleed, cold-open causal anchor absorption, and trailing stub removal (#958).
 - **Failover, Backend Concurrency, Tauri Lifecycle, Frontend Perf & Publish Hardening (PR #884, #886, #940, #953, #954, #956, #957, #973, #976)**: Repaired cross-provider failover, Gemini/DashScope endpoint and provider-model mismatch guards, vision budget accounting, and SenseVoice diagnostics (#954); added per-project store locks, queue cancellation deadlock fixes, event-loop unblocking, and subprocess hardening (#953); hardened Tauri macOS process-group sidecar shutdown, startup timeout, IPC pinning, CSP, 20-locale tray menus, Windows upgrade cleanup (#956), isolated subprocess `cv2` readiness probing with install-owner guard, and `>=60s` runtime health-watchdog tolerance (#976); lazy-loaded 20 locales & routes (`-76%` initial bundle) and fixed desktop pollers, editor lag, telemetry fields, cached project list refresh, batch instructions, branded outro discoverability, and quit guards (#884, #886, #940, #957); staged publish-kit ZIPs in the target directory for cross-filesystem `EXDEV` safety and guarded partial publish connector overview payloads (`AUTOCLIP-FRONTEND-W`, #973).
 
-### 修复与改进
+### 수정 및 개선
 
-- **Studio 编辑器播放与字幕编辑升级（PR #945、#974）**：支持原片顺播与成片预览切换（含成片时间轴和按导出剪点的字幕跳转，预览与下载使用同一成片版本；兼容预览中断可重试，自动准备仅做快速封装、完整转码由用户主动触发）；支持字幕分段与全文编辑、整篇复制粘贴、双时间跳转和去句尾标点开关，加固旧字幕匹配、场景外字幕补种与输入框重置；编辑面板支持跟手拖动调整宽度与模板卡片自动分布，所有适用自动切片沿用所选风格，自动取景回退时保留完整画面。
-- **NLE 导出修复与中文字幕简繁精配（PR #952、#967、#968）**：修复 `23.976`、`29.97`、`59.94 fps` 素材在非丢帧 CMX 3600 EDL 导出中的原片与时间线切点偏移（#967）；素材已有烧录字幕时 NLE 导出不再重复添加原字幕，同时保留显式编辑或翻译的字幕（#968）；Studio 链接导入选择中文字幕时精准匹配同字形的书写系统与地区标签，视频明确标注简/繁体时跳过异字形自动字幕（#952）。
-- **单轨 Studio 大收敛、老项目迁移与持久化队列（PR #916、#961、#962、#965、#966、#969、#970、#971）**：新增老项目与历史切片零拷贝幂等映射为 Studio 草稿与任务的迁移桥（#969）；退役旧版手动切片/合集双轨工作台 UI 与旧专属路由（#970）；退役 Celery/Redis/Flower 五容器栈，统一桌面端与单容器 Docker 至 SQLite 持久化多任务批量导入队列，支持重启续跑与托管素材副本（#916、#971）；物理清删 136 个死文件（净减 36,346 行），抽取共享 `ACSvgKit` 模板引擎（瘦身 55%）、统一多代 `title_art` 并加固模板包打包校验（#961、#962、#965、#966）。
-- **Windows Playwright 模板压字幕、多语种包装与切片边界优化（PR #864/#872、#932、#937、#946、#948、#955、#958）**：修复 Windows Playwright `ProactorEventLoop` 导致的 HTML 模板与压字幕丢失（#959/#960）、VFR 音画字幕同步（#946）、20 语种智能包装（#948）、繁中输出（#937）、`UserVars`/`camera_path` 守卫（#955）与 Shorts 零时长片段（#932）；全链路新增波斯语（Farsi）转写、包装、字幕与界面支持（#872）；升级切片边界裁切以收敛首尾静音谷、吸附因果冷起句并剔除尾残（#958）。
-- **跨商容错、并发锁、Tauri 退出清理、前端首屏提速与发布容错（PR #884、#886、#940、#953、#954、#956、#957、#973、#976）**：修复 `v1.7.0` 跨服务商 Failover、服务商-模型错配守卫、视觉预算与 SenseVoice 诊断（#954）；新增后端项目细粒度存储锁、队列取消防死锁、事件循环防阻塞与子进程加固（#953）；加固 Tauri macOS 进程组零孤儿退出、启动超时、IPC 安全锁定、CSP、20 语种托盘、Windows 覆盖升级清理（#956），改为独立子进程探活 `cv2`（含安装归属防撞保护）并将运行期健康守护容忍窗口放宽至 `>=60s`（#976）；20 语种与路由懒加载使首屏 bundle 缩小 76%，修复桌面轮询泄漏、编辑器卡顿、首页刷新闪烁、批量指令/品牌片尾入口与退出保存守卫（#884、#886、#940、#957）；修复 Docker 跨卷打包发布包 ZIP 触发 `EXDEV` 及前端发布连接器局部数据空指针（`AUTOCLIP-FRONTEND-W`，#973）。
+- **Studio 편집기 재생과 자막 편집 개선(PR #945, #974)**: 원본 순차 재생과 완성본 미리보기 전환 지원(완성본 타임라인과 내보내기 컷 기준 자막 이동 포함, 미리보기와 다운로드는 같은 완성본 사용, 호환 미리보기가 끊기면 재시도 가능, 자동 준비는 빠른 패키징만 하고 전체 트랜스코딩은 사용자가 직접 시작). 자막 구간·전문 편집, 전체 복사·붙여넣기, 두 시간축 이동, 문장 끝 문장부호 제거 스위치 지원. 예전 자막 매칭, 장면 밖 자막 보충, 입력창 초기화 강화. 편집 패널 너비를 손 따라 끌어서 조정, 템플릿 카드 자동 배치. 해당되는 모든 자동 클립이 선택한 스타일을 따르고, 자동 구도 잡기가 대체 경로로 갈 때 전체 화면 유지.
+- **NLE 내보내기 수정과 중국어 자막 간체/번체 정밀 매칭(PR #952, #967, #968)**: `23.976`, `29.97`, `59.94 fps` 소스를 non-drop-frame CMX 3600 EDL로 내보낼 때 원본과 타임라인 컷 위치가 어긋나던 문제 수정(#967). 소스에 이미 번인된 자막이 있으면 NLE 내보내기에서 원래 자막을 다시 넣지 않고, 직접 편집하거나 번역한 자막은 유지(#968). Studio 링크 가져오기에서 중국어 자막을 고르면 같은 자형의 문자 체계와 지역 태그를 정확히 매칭하고, 영상에 간체/번체가 명시되어 있으면 다른 자형의 자동 자막은 건너뜀(#952).
+- **단일 경로 Studio 대통합, 기존 프로젝트 이전, 영구 저장 대기열(PR #916, #961, #962, #965, #966, #969, #970, #971)**: 기존 프로젝트와 과거 클립을 복사 없이 멱등하게 Studio 초안과 작업으로 연결하는 이전 브리지 추가(#969). 예전 수동 자르기/모음 이중 경로 작업대 UI와 전용 라우트 은퇴(#970). Celery/Redis/Flower 5컨테이너 구성을 은퇴시키고 데스크톱과 단일 컨테이너 Docker를 SQLite 영구 다중 작업 일괄 가져오기 대기열로 통합, 재시작 후 이어 하기와 관리되는 소스 사본 지원(#916, #971). 죽은 파일 136개 삭제(순감 36,346줄), 공용 `ACSvgKit` 템플릿 엔진 분리(55% 경량화), 여러 세대 `title_art` 통일, 템플릿 팩 패키징 검사 강화(#961, #962, #965, #966).
+- **Windows Playwright 템플릿 자막 번인, 다국어 포장, 클립 경계 개선(PR #864/#872, #932, #937, #946, #948, #955, #958)**: Windows Playwright `ProactorEventLoop` 때문에 HTML 템플릿과 자막 번인이 사라지던 문제(#959/#960), VFR 음성·화면·자막 동기화(#946), 20개 언어 스마트 포장(#948), 번체 중국어 출력(#937), `UserVars`/`camera_path` 방어(#955), Shorts 길이 0 구간(#932) 수정. 페르시아어(Farsi) 전사, 포장, 자막, 화면 지원을 전 과정에 추가(#872). 클립 경계 자르기를 개선해 앞뒤 무음 구간을 줄이고, 인과 관계 첫 문장에 맞추고, 끝 잔여물을 제거(#958).
+- **서비스 제공자 간 장애 대응, 동시성 잠금, Tauri 종료 정리, 프런트엔드 첫 화면 속도 향상, 배포 오류 대비(PR #884, #886, #940, #953, #954, #956, #957, #973, #976)**: `v1.7.0` 서비스 제공자 간 Failover, 서비스 제공자-모델 불일치 방어, 비전 예산, SenseVoice 진단 수정(#954). 백엔드 프로젝트 세밀한 저장소 잠금, 대기열 취소 교착 방지, 이벤트 루프 막힘 방지, 하위 프로세스 강화 추가(#953). Tauri macOS 프로세스 그룹 고아 없는 종료, 시작 타임아웃, IPC 보안 잠금, CSP, 20개 언어 트레이, Windows 덮어쓰기 업그레이드 정리 강화(#956). `cv2` 생존 확인을 별도 하위 프로세스로 바꾸고(설치 소유 충돌 보호 포함) 실행 중 상태 감시 허용 시간을 `>=60s`로 늘림(#976). 20개 언어와 라우트 지연 로딩으로 첫 화면 bundle 76% 축소. 데스크톱 폴링 누수, 편집기 버벅임, 홈 새로고침 깜빡임, 일괄 명령/브랜드 엔딩 입구, 종료 저장 방어 수정(#884, #886, #940, #957). Docker 볼륨 간 배포 패키지 ZIP 묶기에서 생기던 `EXDEV`와 프런트엔드 배포 커넥터 일부 데이터 null 참조 수정(`AUTOCLIP-FRONTEND-W`, #973).
 
 ## [1.7.0] - 2026-12-07
 
@@ -276,10 +276,10 @@ _（本周尚无改动）_
 - **Desktop Environment, Download, Editor & Per-Clip Render Resilience**: added macOS/Windows wake locks, non-ASCII/long-path safe staging, `<2 GB` disk prechecks, a 5-tier YouTube client ladder with daily rate-limited `yt-dlp` hot updates & rollback, cached hardware-encoder probing, per-clip plain-safe retry with partial delivery, HTML template preservation in the clip editor, and Japanese Kana / extended-Latin cover font fixes
 
 #### 中文
-- **全链路自动容错与断点自愈（`v1.7.0` 成功率总攻版）**：新增同服务商多候选模型自动故障转移、跨已验证备用商 2 跳自动逃生（含 401/402/429 断点暂停续跑）以及分析后持久化断点与本地长片预算兜底抢救，大幅压低上游抽风与进程重启导致的中断失败
-- **配置保存 2 秒真实探活 + 最新模型自动前置**：保存设置时 2 秒实测真实结构化 JSON 与视觉能力，按实时 `/models` 语义版本自动前置最新一代模型并支持 404/429/503 自愈切换与 Gemini 极速探活；全 20 语言高亮「推荐 · 实测稳出」认证预设与清晰赞助标识，并对弱型号给出温和提醒
-- **「永不空手而归」终极保底链与双轨转写互备**：无人工字幕时自动复用并清洗平台自动字幕，打通云端↔本地 ASR 互备与视觉↔字幕多模态降级；大模型持续输出异常时自动启用本地音频能量/语义保底切片（显式标注「快速保底成片 · 可编辑导出」）
-- **桌面环境自愈、下载 5 级梯子、编辑器模板保留与逐片保底渲染**：新增 macOS/Windows 防休眠锁、非 ASCII/超长路径安全暂存、`<2 GB` 磁盘预检、YouTube 5 级客户端阶梯与每日限频 `yt-dlp` 热更新回滚、硬件编码器指纹缓存、单片失败降级纯净重试与部分交付、编辑器保留 HTML 模板样式以及日文纯假名/扩展拉丁封面字体修复
+- **전 구간 자동 장애 허용과 중단 지점 자가 복구(`v1.7.0` 성공률 총력판)**: 같은 서비스 제공자 안 여러 후보 모델 자동 장애 전환, 검증된 예비 제공자로 넘어가는 2단계 자동 탈출(401/402/429 중단 지점 일시 정지 후 이어 하기 포함), 분석 후 중단 지점 영구 저장과 로컬 장편 예산 최후 구제를 추가해 상위 서비스 불안정과 프로세스 재시작으로 인한 중단 실패를 크게 줄였습니다
+- **설정 저장 시 2초 실측 확인 + 최신 모델 자동 앞 배치**: 설정을 저장할 때 2초 동안 실제 구조화 JSON과 비전 기능을 실측하고, 실시간 `/models` 시맨틱 버전에 따라 최신 세대 모델을 자동으로 앞에 두며 404/429/503 자가 복구 전환과 Gemini 고속 확인을 지원합니다. 20개 언어 전체에서 추천 · 실측 안정 출력(推荐 · 实测稳出) 인증 프리셋과 명확한 후원 표시를 강조하고, 약한 모델에는 부드러운 경고를 보여 줍니다
+- **'절대 빈손으로 돌아가지 않는' 최종 보장 체인과 이중 전사 상호 백업**: 사람이 만든 자막이 없으면 플랫폼 자동 자막을 재사용하고 정리하며, 클라우드↔로컬 ASR 상호 백업과 비전↔자막 멀티모달 강등을 연결했습니다. 대형 모델이 계속 이상한 출력을 내면 로컬 오디오 에너지/의미 기반 보장 클립을 자동으로 사용합니다(빠른 보장 클립 · 편집해서 내보내기 가능(快速保底成片 · 可编辑导出)으로 명시)
+- **데스크톱 환경 자가 복구, 다운로드 5단계 사다리, 편집기 템플릿 유지와 클립별 보장 렌더링**: macOS/Windows 절전 방지 잠금, 비 ASCII/초장문 경로 안전 임시 저장, `<2 GB` 디스크 사전 점검, YouTube 5단계 클라이언트 사다리와 하루 횟수 제한 `yt-dlp` 핫 업데이트 롤백, 하드웨어 인코더 지문 캐시, 클립 하나 실패 시 깨끗한 재시도 강등과 부분 전달, 편집기에서 HTML 템플릿 스타일 유지, 일본어 가나 전용/확장 라틴 표지 글꼴 수정을 추가했습니다
 
 ### Fixes & Improvements
 
@@ -288,12 +288,12 @@ _（本周尚无改动）_
 - **Ultimate Fallback Chain, Auto-Captions, Checkpoints & Dual-Track ASR (PR #881, #882, #901, #902, #905)**: Added same-language platform auto-caption recovery and deduplication; wired visual→subtitle fallback, minimal-prompt retry, and the deterministic `local_fallback_slicer` with explicit UI badge and `fallback_origin` telemetry split; added fingerprint-verified `production_checkpoint.json`, wider local LLM budgets (60m/180m/40m) with `JobDurationExceeded` rescue, cloud↔local ASR mutual fallback, subtitle→visual fallback, jittered `file_lock` backoff, and stdlib socketpair noise filtering.
 - **Desktop Environment, Download, Editor, Render & 3-Round Sentry Hardening (PR #871, #874, #875, #879, #888, #889, #890, #892, #894, #895, #897, #907, #910, #917, #927, #928, #929)**: Preserved HTML template styles during clip-editor exports (#869) and added per-frame `framing_track.json` sidecar export; fixed Windows SIWC OAuth vision 401, SQLite transient retries, Windows `framing.py` `FileExistsError`, UTF-8 subprocess decoding on GBK Windows, Japanese Kana & extended-Latin cover font selection, `cancelled` / `DownloadError` telemetry attribution, `cloner.py` `ContextVar` concurrency, and Zernio/Bilibili error handling; added Level-4 `libx264` fallback, cached hardware-encoder probe, per-clip plain-safe retry with partial delivery, desktop wake locks, ASCII staging, 5-tier YouTube `yt-dlp` ladder + atomic hot-update rollback, and the 30-scenario Hell Matrix gate (`scripts/verify_success_rate_matrix.py`).
 
-### 修复与改进
+### 수정 및 개선
 
-- **多层服务商故障转移、本地上下文与中转网关兼容加固（PR #877、#878、#893、#905、#931、#933、#938）**：为预设模型补齐非鉴权/非欠费异常下的同商多候选切换、跨已验证备用商 2 跳逃生、401/402/429 保留 SRT/Step1–4 断点续跑及多层重试栈上限；新增本地 Ollama/LM Studio 上下文探测与思考控制、Gemini 3.x/4.x 视觉低思考及 400 重试、`reasoning_content` 结构化 JSON 挽救、中文欠费/地区封锁/本地 OOM 止损分类（20 语种文案）、胜算云（`ssy`）路由 `architecture`/`support_apis` 识别与视频模型拦截；修复 PoYo、APIMart（默认 `qwen3.8-flash` 与全语种赞助标识）、CometAPI（视觉默认 `gemini-2.5-flash`）与 Infistar 协议兼容问题。
-- **2 秒保存期探活、最新模型动态排序与认证配置 UI（PR #880、#885、#896、#920、#921、#927、#928）**：升级保存期快速探活为真实 JSON（`json_incompatible`）与视觉实测并支持一键切换推荐模型；按实时 `/models` 语义版本号自动前置最新通用模型并支持 404/429/503 自动自愈探活与 Gemini `thinkingLevel="LOW"` 提速；精简服务商列表卡片，全 20 语种接入「推荐 · 实测稳出」高亮、弱型号提示与模型分组翻译，同步落地认证配置分层 SQL 与每晚自动探活。
-- **终极保底切片、自动字幕、持久化断点与双轨 ASR（PR #881、#882、#901、#902、#905）**：补齐平台自动字幕兜底清洗、视觉→纯字幕与极简 Prompt 重试、确定性本地保底切片器、卡片标注与 `fallback_origin` 独立埋点分流；新增带源文件指纹校验的 `production_checkpoint.json` 持久化断点、本地模型 60m/180m/40m 预算与超时抢救、云端↔本地 ASR 互备、字幕→视觉兜底、`file_lock` 抖动退避与 socketpair 噪声过滤。
-- **桌面环境自愈、编辑器模板、渲染加固与三轮 Sentry 专项清零（PR #871、#874、#875、#879、#888、#889、#890、#892、#894、#895、#897、#907、#910、#917、#927、#928、#929）**：编辑器编辑自动草稿时保留并生效 HTML 模板样式（#869），新增逐帧 `framing_track.json` 导出；根治 Windows SIWC OAuth 视觉 401、Windows SQLite 瞬时重试、`framing.py` `FileExistsError`、中文 Windows GBK 子进程 UTF-8 解码、日文纯假名与扩展拉丁封面字体回退、`cancelled`/`DownloadError` 成功率归因纠偏、模板克隆 `ContextVar` 并发竞态与 Zernio/B 站报错降级；新增第 4 级纯净 `libx264` 软编兜底、硬件编码缓存、单片纯净重试与部分交付、防休眠锁、ASCII 安全暂存、YouTube 5 级客户端阶梯热更新回滚以及 30 场景地狱矩阵门禁。
+- **다층 서비스 제공자 장애 전환, 로컬 컨텍스트, 중계 게이트웨이 호환 강화(PR #877, #878, #893, #905, #931, #933, #938)**: 프리셋 모델에 인증/잔액 부족이 아닌 오류일 때 같은 제공자 안 여러 후보 전환, 검증된 예비 제공자로 2단계 탈출, 401/402/429에서 SRT/Step1–4 중단 지점을 유지한 이어 하기, 다층 재시도 스택 상한을 보완했습니다. 로컬 Ollama/LM Studio 컨텍스트 감지와 사고 제어, Gemini 3.x/4.x 비전 저사고 모드와 400 재시도, `reasoning_content` 구조화 JSON 구제, 중국어 잔액 부족/지역 차단/로컬 OOM 손실 차단 분류(20개 언어 문구), 성산윈(胜算云)(`ssy`) 라우팅의 `architecture`/`support_apis` 인식과 비디오 모델 차단을 추가했습니다. PoYo, APIMart(기본 `qwen3.8-flash`와 전 언어 후원 표시), CometAPI(비전 기본 `gemini-2.5-flash`), Infistar 프로토콜 호환 문제를 수정했습니다.
+- **2초 저장 시 확인, 최신 모델 동적 정렬, 인증 설정 UI(PR #880, #885, #896, #920, #921, #927, #928)**: 저장 시 빠른 확인을 실제 JSON(`json_incompatible`)과 비전 실측으로 올리고 추천 모델로 한 번에 전환할 수 있게 했습니다. 실시간 `/models` 시맨틱 버전 번호에 따라 최신 범용 모델을 자동으로 앞에 두고 404/429/503 자동 자가 복구 확인과 Gemini `thinkingLevel="LOW"` 가속을 지원합니다. 서비스 제공자 목록 카드를 간결하게 하고, 20개 언어 전체에 추천 · 실측 안정 출력(推荐 · 实测稳出) 강조, 약한 모델 안내, 모델 그룹 번역을 넣었으며, 인증 설정 계층 SQL과 매일 밤 자동 확인을 함께 적용했습니다.
+- **최종 보장 클립, 자동 자막, 영구 중단 지점, 이중 ASR(PR #881, #882, #901, #902, #905)**: 플랫폼 자동 자막 최후 정리, 비전→자막 전용과 최소 Prompt 재시도, 결정적 로컬 보장 클립 생성기, 카드 표시와 `fallback_origin` 별도 추적 분리를 보완했습니다. 원본 파일 지문 검증이 들어간 `production_checkpoint.json` 영구 중단 지점, 로컬 모델 60m/180m/40m 예산과 시간 초과 구제, 클라우드↔로컬 ASR 상호 백업, 자막→비전 최후 수단, `file_lock` 지터 백오프와 socketpair 잡음 필터를 추가했습니다.
+- **데스크톱 환경 자가 복구, 편집기 템플릿, 렌더링 강화와 세 차례 Sentry 집중 정리(PR #871, #874, #875, #879, #888, #889, #890, #892, #894, #895, #897, #907, #910, #917, #927, #928, #929)**: 편집기에서 자동 초안을 편집할 때 HTML 템플릿 스타일을 유지하고 적용하며(#869), 프레임별 `framing_track.json` 내보내기를 추가했습니다. Windows SIWC OAuth 비전 401, Windows SQLite 일시 오류 재시도, `framing.py` `FileExistsError`, 중국어 Windows GBK 하위 프로세스 UTF-8 디코딩, 일본어 가나 전용과 확장 라틴 표지 글꼴 대체, `cancelled`/`DownloadError` 성공률 원인 분류 바로잡기, 템플릿 복제 `ContextVar` 동시성 경쟁, Zernio/빌리빌리(B 站) 오류 강등을 근본적으로 고쳤습니다. 4단계 깨끗한 `libx264` 소프트웨어 인코딩 최후 수단, 하드웨어 인코딩 캐시, 클립 하나 깨끗한 재시도와 부분 전달, 절전 방지 잠금, ASCII 안전 임시 저장, YouTube 5단계 클라이언트 사다리 핫 업데이트 롤백, 30개 시나리오 지옥 매트릭스 관문을 추가했습니다.
 
 ## [1.6.9] - 2026-12-05
 
@@ -306,10 +306,10 @@ _（本周尚无改动）_
 - Improved **editing, rendering & usability**: preserve source framerates up to 60fps, respect explicit output language overrides, add one-click full subtitle copy, allow cancelling Whisper downloads and active runs, and harden editor saves & trim rebasing
 
 #### 中文
-- **主链路稳定性与防崩自愈全面升级**：本地转写与 3D 抠像/取景隔离至受保护子进程，异常重启后支持有界自动断点续跑，新增渲染前磁盘空间守卫与任务进行时的托盘启停二次确认
-- **本地模型、转写与链接下载容错加固**：本地 Ollama 自动按 `num_ctx` 缩放挑片窗口并自动剔除不兼容参数，拓宽 Gemini 503/404 回退链，Whisper 与 SenseVoice 双向自动兜底并支持批量排队转写，新增独立 `yt-dlp` 热更新通道与失效代理/YouTube 下载回退
-- **全新统一 13 平台一键发布连接器**：精简平台选择器并接入统一发布网关（支持 Zernio 与 Bluesky 覆盖 13 大主流社媒平台）
-- **剪辑、渲染与交互体验优化**：最高保留 60fps 原片帧率与成比例码率、严格遵循用户指定的输出语言、新增一键复制全文字幕、支持随时取消 Whisper 安装与停止运行中任务，并加固编辑器保存序列化与裁剪回写
+- **주 파이프라인 안정성과 충돌 방지 자가 복구 전면 강화**: 로컬 전사와 3D 누끼/구도 잡기를 보호된 하위 프로세스로 격리하고, 비정상 재시작 후 범위가 정해진 자동 이어 하기를 지원하며, 렌더링 전 디스크 공간 보호와 작업 중 트레이 시작/종료 재확인을 추가했습니다
+- **로컬 모델, 전사, 링크 다운로드 장애 허용 강화**: 로컬 Ollama가 `num_ctx`에 맞춰 클립 선택 창을 자동으로 조정하고 호환되지 않는 매개변수를 자동으로 빼며, Gemini 503/404 대체 체인을 넓혔습니다. Whisper와 SenseVoice가 서로 자동 백업하고 일괄 대기열 전사를 지원하며, 별도 `yt-dlp` 핫 업데이트 채널과 실패한 프록시/YouTube 다운로드 대체를 추가했습니다
+- **새로운 통합 13개 플랫폼 원클릭 게시 커넥터**: 플랫폼 선택기를 간결하게 하고 통합 게시 게이트웨이를 연결했습니다(Zernio와 Bluesky로 13개 주요 소셜 미디어 플랫폼 지원)
+- **편집, 렌더링, 상호작용 경험 개선**: 원본 프레임 속도를 최대 60fps까지 유지하고 비트레이트를 비례 조정하며, 사용자가 지정한 출력 언어를 엄격히 따르고, 전체 자막 원클릭 복사를 추가했습니다. Whisper 설치 취소와 실행 중 작업 중지를 언제든 할 수 있게 하고, 편집기 저장 직렬화와 자르기 반영을 강화했습니다
 
 ### Fixes & Improvements
 
@@ -320,14 +320,14 @@ _（本周尚无改动）_
 - **Editor, Render & Output Polish (PR #818, #822, #835, #839)**: Respected explicit user output language overrides (#815); preserved source framerate up to 60fps with proportional bitrate scaling; added one-click full subtitle copy and hardened `COMMIT_SAVED` boundaries; serialized in-flight editor saves, rebased cue trims, and logged sanitized render stderr (#824).
 - **Scheduled Provider Promotions & Docs Cleanup (PR #833, #836, #842, #843, #844)**: Added scheduled launch (`starts_at`) and auto-expiry (`ends_at`) windows for dynamic sponsor configs; migrated website links across 20 READMEs to `autoclip.tv` and pruned obsolete internal docs.
 
-### 修复与改进
+### 수정 및 개선
 
-- **子进程防崩隔离与异常重启断点续跑（PR #852、#857、#859、#860、#862）**：将 `faster-whisper`、ONNX 人物抠像与 `cv2` 画面追踪隔离至短生命周期受控子进程并带实时进度与降级兜底，底层异常不再拖垮主后端；新增意外重启后的有界自动断点续跑、托盘停启 `QuitGuard` 二次确认以及渲染前磁盘空间守卫。
-- **主链路自愈、超长分片与自适应预算（PR #819、#821、#847、#848、#849、#850、#853、#861）**：加固结构化输出自修复与降级（#803）；引入进度心跳自适应任务预算与视觉超时降帧（#801）；对超长 Step 1/Step 2 与挑片窗口按超时/上下文超限自动拆分；仅产出短高光时结算为 `partial`，并按 Ollama `num_ctx` 自动缩放本地挑片窗口；补齐 Ollama 400 参数剥离、Gemini 503/404 扩链回退、视觉 429 重试、渲染 `loudnorm`/静态裁切降级、HTML `ffv1` 编码尾部宽容度与 SIWC 瞬断重试。
-- **本地转写与链接下载加固（PR #820、#823、#837、#840、#841、#851、#858、#866、#867）**：新增独立 `yt-dlp` 热更新通道、失效代理直连绕过、YouTube SABR 客户端回退与非 YouTube 格式兜底；实现本地 Whisper/SenseVoice 双向自动兜底、SenseVoice 批量并发排队转写（#856）、PyAV→FFmpeg 解码恢复、Whisper 安装/任务运行随时取消（#838）、不支持链接明确报错（#831）及 `opencv-python-headless<5` 运行时自愈。
-- **统一 13 平台发布连接器（PR #832）**：上线统一 Platform Connectors 交互、精简 `PlatformPicker` 及 `PublishGateway`（Zernio + Bluesky）。
-- **编辑器、高帧率渲染与输出语言优化（PR #818、#822、#835、#839）**：严格遵循用户显式指定的输出语言（#815）；保留最高 60fps 原片帧率并按比例缩放码率；新增一键复制全文字幕并加固 `COMMIT_SAVED` 边界；串行化编辑器并发保存、修正裁剪字幕偏移并记录脱敏渲染错误（#824）。
-- **定时配置窗口与文档整理（PR #833、#836、#842、#843、#844）**：支持动态服务商配置的定时上线（`starts_at`）与到期自动下线（`ends_at`）窗口；20 语 README 官网链接迁移至 `autoclip.tv` 并清理过时文档。
+- **하위 프로세스 충돌 격리와 비정상 재시작 후 이어 하기(PR #852, #857, #859, #860, #862)**: `faster-whisper`, ONNX 인물 누끼, `cv2` 화면 추적을 수명이 짧은 제어 하위 프로세스로 격리하고 실시간 진행률과 강등 대체를 붙여, 하위 계층 오류가 더는 주 백엔드를 무너뜨리지 않습니다. 예기치 않은 재시작 후 범위가 정해진 자동 이어 하기, 트레이 중지/시작 `QuitGuard` 재확인, 렌더링 전 디스크 공간 보호를 추가했습니다.
+- **주 파이프라인 자가 복구, 초장문 분할, 적응형 예산(PR #819, #821, #847, #848, #849, #850, #853, #861)**: 구조화 출력 자가 수리와 강등을 강화했습니다(#803). 진행률 하트비트 기반 적응형 작업 예산과 비전 시간 초과 시 프레임 줄이기를 도입했습니다(#801). 너무 긴 Step 1/Step 2와 클립 선택 창은 시간 초과/컨텍스트 초과 시 자동으로 나눕니다. 짧은 하이라이트만 나오면 `partial`로 정산하고, Ollama `num_ctx`에 맞춰 로컬 클립 선택 창을 자동 조정합니다. Ollama 400 매개변수 제거, Gemini 503/404 확장 체인 대체, 비전 429 재시도, 렌더링 `loudnorm`/정적 자르기 강등, HTML `ffv1` 인코딩 끝부분 허용 범위, SIWC 순간 끊김 재시도를 보완했습니다.
+- **로컬 전사와 링크 다운로드 강화(PR #820, #823, #837, #840, #841, #851, #858, #866, #867)**: 별도 `yt-dlp` 핫 업데이트 채널, 실패한 프록시 직접 연결 우회, YouTube SABR 클라이언트 대체, YouTube 외 형식 최후 수단을 추가했습니다. 로컬 Whisper/SenseVoice 상호 자동 백업, SenseVoice 일괄 동시 대기열 전사(#856), PyAV→FFmpeg 디코딩 복구, Whisper 설치/작업 실행 언제든 취소(#838), 지원하지 않는 링크 명확한 오류(#831), `opencv-python-headless<5` 런타임 자가 복구를 구현했습니다.
+- **통합 13개 플랫폼 게시 커넥터(PR #832)**: 통합 Platform Connectors 상호작용, 간결해진 `PlatformPicker`, `PublishGateway`(Zernio + Bluesky)를 출시했습니다.
+- **편집기, 고프레임 렌더링, 출력 언어 개선(PR #818, #822, #835, #839)**: 사용자가 명시한 출력 언어를 엄격히 따릅니다(#815). 원본 프레임 속도를 최대 60fps까지 유지하고 비트레이트를 비례 조정합니다. 전체 자막 원클릭 복사를 추가하고 `COMMIT_SAVED` 경계를 강화했습니다. 편집기 동시 저장을 직렬화하고, 자른 자막 오프셋을 바로잡으며, 민감 정보를 가린 렌더링 오류를 기록합니다(#824).
+- **예약 설정 기간과 문서 정리(PR #833, #836, #842, #843, #844)**: 동적 서비스 제공자 설정의 예약 공개(`starts_at`)와 만료 자동 내림(`ends_at`) 기간을 지원합니다. 20개 언어 README의 공식 사이트 링크를 `autoclip.tv`로 옮기고 오래된 문서를 정리했습니다.
 
 ## [1.6.8] - 2026-12-03
 
@@ -340,10 +340,10 @@ _（本周尚无改动）_
 - Resolved **4 confirmed Major issues** from PR #794 (SIWC cancellation propagation, model-specific validation failure precedence, classic bare fallback layout safety, live updater deferral check) and **portrait HTML template aspect guard & editorial right-rail caption bounds** (PR #782, Refs #765, thanks `@YxYL6125`)
 
 #### 中文
-- **统一 `VideoCard` 与极简 3-Tab 编辑器收口**：统一高光片、草稿与成片卡片视觉与交互（影院暗底、不遮挡时长角标、行内改标题、轻量反馈弹窗、常显模板与可视化抽帧封面生成器），编辑器收敛为清爽三栏（`画面 | 字幕 | 封面`），并正式提供 **NLE 工程无损导出**（剪映 / CapCut / Premiere / DaVinci / FCP）
-- 修复 **#798 一键竖屏后自动保存无限循环**（草稿版本号每 1.5 秒自增、永远判定未保存）与 **#796 竖屏原片在 `classic` / `tiktok` 下异常出现模糊背景条**的问题
-- 修复 **v1.6.7 主链路 P1 稳定性聚类**（PR #800，关联 #799）：超长视频窗口（`source_window`）透传至视觉分析防止秒崩、缓存 Ollama 混合思考模型被拒参数并兼容正文帧号方括号、DeepSeek 零余额调用前免费预检（零计费拦截 HTTP 402）、Windows 无字幕链接重试前置 `preflight.check` 阻断 `whisper_not_installed` 死循环
-- 合入 **PR #794 四项高危修复**（SIWC 取消信号穿透、单模型校验失败优先级、经典裸视频兜底 `window` 布局容错、自动更新延迟判断读取实时任务数）以及 **PR #782 竖屏 HTML 模板切横屏保护与 `editorial` 字幕右侧安全区收敛**（关联 #765，感谢 `@YxYL6125`）
+- **`VideoCard` 통합과 간결한 3탭 편집기 정리**: 하이라이트 클립, 초안, 완성 클립 카드의 모양과 동작을 통일했습니다(극장식 어두운 배경, 가리지 않는 길이 배지, 줄 안 제목 수정, 가벼운 피드백 팝업, 항상 보이는 템플릿, 시각적 프레임 추출 표지 생성기). 편집기는 깔끔한 세 칸(`画面 | 字幕 | 封面`, 화면 | 자막 | 표지)으로 정리했고, **NLE 프로젝트 무손실 내보내기**(젠잉(剪映) / CapCut / Premiere / DaVinci / FCP)를 정식 제공합니다
+- **#798 원클릭 세로 화면 후 자동 저장 무한 반복**(초안 버전 번호가 1.5초마다 올라 항상 저장 안 됨으로 판단) 문제와 **#796 세로 원본이 `classic` / `tiktok`에서 흐린 배경 띠가 잘못 나오는** 문제를 수정했습니다
+- **v1.6.7 주 파이프라인 P1 안정성 묶음** 수정(PR #800, 관련 #799): 초장편 영상 창(`source_window`)을 비전 분석까지 전달해 즉시 충돌을 막고, Ollama 혼합 사고 모델이 거부한 매개변수를 캐시하며 본문 프레임 번호 대괄호를 호환합니다. DeepSeek 잔액 0 호출 전 무료 사전 점검(과금 없이 HTTP 402 차단), Windows 자막 없는 링크 재시도 전에 `preflight.check`를 두어 `whisper_not_installed` 무한 반복을 막습니다
+- **PR #794 고위험 수정 4건**(SIWC 취소 신호 전달, 단일 모델 검증 실패 우선순위, 클래식 순수 영상 최후 수단 `window` 레이아웃 허용, 자동 업데이트 지연 판단 시 실시간 작업 수 읽기)과 **PR #782 세로 HTML 템플릿의 가로 전환 보호와 `editorial` 자막 오른쪽 안전 영역 조정**(관련 #765, `@YxYL6125` 감사)을 합쳤습니다
 
 ### Fixes & Improvements
 
@@ -354,14 +354,14 @@ _（本周尚无改动）_
 - **Portrait HTML Template Aspect Guard & Editorial Caption Bounds (PR #782, Refs #765, thanks `@YxYL6125`)**: Skipped portrait-only HTML overlays (`downgrade_reason="aspect_mismatch"`) when exporting non-portrait drafts, scaled fallback ASS `PlayRes` and nameplate geometry to the actual output dimensions, bounded `#zh .p.acc` wrapping with centered pop origin, and tightened `editorial` right safe inset (`140px`) on right-rail platforms (`douyin`, `tiktok`, `instagram_reels`, `youtube_shorts`).
 - **Docs & Sponsor Housekeeping (PR #784, #791, #795)**: Added SSY Cloud sponsor credits across all 20 READMEs and fixed broken links in `SECURITY.md` (thanks `@es-77`).
 
-### 修复与改进
+### 수정 및 개선
 
-- **统一 `VideoCard`、极简 3-Tab 编辑器与可视化封面生成器**：将原有三种卡片统一为 `VideoCard`，同步画幅/时长/封面与行内标题编辑，优化反馈弹窗与首屏常显模板；重构双栏编辑器并保留 `画面 | 字幕 | 封面` 三大核心标签页，新增抽帧可视化封面与大图预览。
-- **一键竖屏自动保存循环修复（#798）**：在 `COMMIT_SAVED` 中传入 `sentSnapshot` 比对发送快照，避免后端补全 `CropPoint.ease = 0` 等默认值后被误判为持续未保存而无限触发 1.5s 自动保存。
-- **v1.6.7 主链路 P1 稳定性与 #796 竖屏模糊修复（PR #800，关联 #799、#796）**：`intelligence.analyze()` 与 `analyze_game_chapters()` 接入 `source_window` 窗口校验与采样；为 Ollama 混合思考模型新增 10 分钟参数拒绝缓存并在 `decode_json()` 中兼容正文方括号引用；为 DeepSeek 接入 `GET /user/balance` 免费预检（0 余额零计费拦下 402）；在 `retry_command` 补齐无字幕本地素材 `preflight.check`；竖屏原片在无人物轨迹时保持 `crop` 不再强加模糊背景条，并透传 `portrait_layout`。
-- **SIWC、模型校验、渲染兜底与更新弹窗加固（PR #794）**：SIWC 流式解析穿透取消/删除/重启异常；账号未知探测告警不再屏蔽已明确失败的单模型校验；经典渲染裸视频兜底将 `window` 布局归一为 `fit`；桌面更新提示改为读取实时活跃任务数决定是否延迟弹出。
-- **竖屏 HTML 模板画幅守卫与 `editorial` 字幕安全区（PR #782，关联 #765，感谢 `@YxYL6125`）**：草稿切换非竖屏导出时跳过仅支持竖屏的 HTML 叠加层（遥测记录 `aspect_mismatch`）并按实际画幅缩放经典 ASS 与铭牌；约束 `editorial` 强调词折行与居中缩放，并在抖音/TikTok/Reels/Shorts 下收紧右侧安全边距至 `140px`。
-- **文档与赞助商整理（PR #784、#791、#795）**：20 语 README 同步胜算云赞助商说明，修复 `SECURITY.md` 失效相对链接（感谢 `@es-77`）。
+- **`VideoCard` 통합, 간결한 3탭 편집기, 시각적 표지 생성기**: 기존 세 종류 카드를 `VideoCard`로 통일하고 화면 비율/길이/표지와 줄 안 제목 편집을 맞췄으며, 피드백 팝업과 첫 화면 상시 템플릿을 개선했습니다. 2단 편집기를 재구성하면서 `画面 | 字幕 | 封面`(화면 | 자막 | 표지) 세 가지 핵심 탭을 유지하고, 프레임 추출 시각적 표지와 큰 그림 미리 보기를 추가했습니다.
+- **원클릭 세로 화면 자동 저장 반복 수정(#798)**: `COMMIT_SAVED`에 `sentSnapshot`을 넘겨 보낸 스냅숏과 비교해, 백엔드가 `CropPoint.ease = 0` 같은 기본값을 채운 뒤 계속 저장 안 됨으로 잘못 판단해 1.5s 자동 저장이 끝없이 실행되는 문제를 막았습니다.
+- **v1.6.7 주 파이프라인 P1 안정성과 #796 세로 화면 흐림 수정(PR #800, 관련 #799, #796)**: `intelligence.analyze()`와 `analyze_game_chapters()`에 `source_window` 창 검증과 샘플링을 연결했습니다. Ollama 혼합 사고 모델용 10분 매개변수 거부 캐시를 추가하고 `decode_json()`에서 본문 대괄호 인용을 호환합니다. DeepSeek에 `GET /user/balance` 무료 사전 점검을 연결했습니다(잔액 0이면 과금 없이 402 차단). `retry_command`에 자막 없는 로컬 소재용 `preflight.check`를 보완했습니다. 세로 원본에 인물 궤적이 없으면 `crop`을 유지해 흐린 배경 띠를 억지로 넣지 않고, `portrait_layout`을 전달합니다.
+- **SIWC, 모델 검증, 렌더링 최후 수단, 업데이트 팝업 강화(PR #794)**: SIWC 스트리밍 파싱이 취소/삭제/재시작 예외를 그대로 전달합니다. 계정 알 수 없음 감지 경고가 이미 명확히 실패한 단일 모델 검증을 더는 가리지 않습니다. 클래식 렌더링 순수 영상 최후 수단에서 `window` 레이아웃을 `fit`으로 통일합니다. 데스크톱 업데이트 안내는 실시간 활성 작업 수를 읽어 팝업 지연 여부를 정합니다.
+- **세로 HTML 템플릿 화면 비율 보호와 `editorial` 자막 안전 영역(PR #782, 관련 #765, `@YxYL6125` 감사)**: 초안을 세로가 아닌 형식으로 내보낼 때 세로 전용 HTML 오버레이를 건너뛰고(원격 측정에 `aspect_mismatch` 기록) 실제 화면 비율에 맞춰 클래식 ASS와 이름표를 조정합니다. `editorial` 강조어 줄바꿈과 가운데 확대/축소를 제한하고, 더우인(抖音)/TikTok/Reels/Shorts에서 오른쪽 안전 여백을 `140px`로 좁혔습니다.
+- **문서와 후원사 정리(PR #784, #791, #795)**: 20개 언어 README에 성산윈(胜算云) 후원사 설명을 맞추고, `SECURITY.md`의 깨진 상대 링크를 수정했습니다(`@es-77` 감사).
 
 ## [1.6.7] - 2026-12-02
 
@@ -374,10 +374,10 @@ _（本周尚无改动）_
 - Integrated community fixes for **Final Cut Pro FCPXML 1.10 schema order** (`#770`, thanks `@Deeeeex`), **macOS `Heiti SC` Chinese subtitle rendering hang** (`#778`, fixes `#777`, thanks `@pedroberaldo87`), **Korean Hangul full-width caption wrapping** (`#776`, thanks `@jasonkim9068`), and **DashScope ASR `/v1` URL normalization**
 
 #### 中文
-- 修复 **ChatGPT 订阅登录（Beta）连接测试、设置保存与成片失败**（#771、#773、#772、#759）：修复 SSE 流 UTF-8 解码与事件解析、`JOSEError` 令牌校验、`network_error`/`stream_interrupted`/403/404 错误精准归类、OAuth 连接保存就绪判定，并支持在设置页直接刷新展示账号可用模型列表
-- 全面加固 **Google Gemini 404 与 503 自动回退**：官方 Gemini 文本、视觉与连接测试现已覆盖 `gemini-2.5-*`、`gemini-3.*` 与 `gemini-3-flash-preview` 下线 404 及剪辑任务期间 503 过载回退（支持 404 → 503 链式继续回退至 `gemini-3.5-flash-lite`）
-- 修复 **Ollama 本地 404/400 失败与 `cover_frame` 视觉重复刷错**：修复 Ollama `model '...' not found` 404 误报为 `bad_base_url` 的问题（解锁连接测试自动切换本机已拉取模型）；剥离顶层 `reasoning_effort` 并对本地 400 增加非流式重试；为 `cover_frame` 增加 `(base_url, model)` 熔断器与本机候选图上限，并在预设模型视觉 400 不支持时自动切换同服务商视觉模型（解决 APIMart `deepseek-v4-flash` 高频 400）
-- 合入社区修复：**Final Cut Pro FCPXML 1.10 子元素顺序**（PR #770，感谢 `@Deeeeex`）、**macOS 中文字幕 `STHeiti` → `Heiti SC` 卡死修复**（PR #778，修复 #777，感谢 `@pedroberaldo87`）、**韩文音节全角字幕换行宽度**（PR #776，感谢 `@jasonkim9068`），以及 **DashScope 云端转写 `/v1` 地址规范化**
+- **ChatGPT 구독 로그인(Beta) 연결 테스트, 설정 저장, 영상 생성 실패** 수정(#771, #773, #772, #759): SSE 스트림 UTF-8 디코딩과 이벤트 파싱, `JOSEError` 토큰 검증, `network_error`/`stream_interrupted`/403/404 오류의 정확한 분류, OAuth 연결 저장 준비 판정을 고치고, 설정 페이지에서 계정이 쓸 수 있는 모델 목록을 바로 새로 고쳐 보여 줍니다
+- **Google Gemini 404·503 자동 대체** 전면 강화: 공식 Gemini 텍스트·비전·연결 테스트가 이제 `gemini-2.5-*`, `gemini-3.*`, `gemini-3-flash-preview` 지원 종료 404와 클립 작업 중 503 과부하 시 대체 모델로 넘어갑니다(404 → 503 연쇄 시 `gemini-3.5-flash-lite`까지 계속 대체)
+- **Ollama 로컬 404/400 실패와 `cover_frame` 비전 오류 반복** 수정: Ollama `model '...' not found` 404가 `bad_base_url`로 잘못 보고되던 문제를 고쳐 연결 테스트가 이미 받아 둔 로컬 모델로 자동 전환되게 했습니다. 최상위 `reasoning_effort`를 제거하고 로컬 400에 비스트리밍 재시도를 추가했습니다. `cover_frame`에 `(base_url, model)` 서킷 브레이커와 로컬 후보 이미지 상한을 두고, 프리셋 모델이 비전 400으로 지원하지 않으면 같은 서비스의 비전 모델로 자동 전환합니다(APIMart `deepseek-v4-flash` 잦은 400 해결)
+- 커뮤니티 수정 반영: **Final Cut Pro FCPXML 1.10 하위 요소 순서**(PR #770, `@Deeeeex` 감사), **macOS 중국어 자막 `STHeiti` → `Heiti SC` 멈춤 수정**(PR #778, #777 수정, `@pedroberaldo87` 감사), **한글 음절 전각 자막 줄바꿈 너비**(PR #776, `@jasonkim9068` 감사), **DashScope 클라우드 전사 `/v1` 주소 정규화**
 
 ### Fixes & Improvements
 
@@ -392,18 +392,18 @@ _（本周尚无改动）_
 - **Korean Hangul Caption Layout Width (PR #776, thanks `@jasonkim9068`)**: Counted precomposed Hangul syllables as full-width cells in `caption_layout.py` so Korean and mixed Korean/Latin lines wrap within the line limit.
 - **Release Tooling Guardrail**: Extended `scripts/bump_version.py` to keep `server.json`, `mcpb/manifest.json`, and `mcpb/pyproject.toml` synchronized and verified in `--check`.
 
-### 修复与改进
+### 수정 및 개선
 
-- **ChatGPT 订阅登录（SIWC）流式传输、保存就绪与实时模型列表（#771、#773、#772、#759）**：将 `openai_responses_transport.py` 改为显式 UTF-8 字节流解码并接入 `budget_watch` 与取消检查点，补全 `response.done`、对象 `delta`、`output_text.done` 及 `failed`/`incomplete` 终态处理；在 `verify_id_token` 中捕获 `JOSEError` 且在 JWKS 短暂不可达时不阻断已刷新令牌；全量映射 SIWC 传输错误码避免落入 `unknown`；在前端 `connectionReady`/`persistableConnection` 中识别已连接 OAuth 状态；并在设置页接入实时模型发现与刷新按钮。
-- **挑片窗口二分、重试、5xx/传输异常分类、代理直连一致与热重载原子性**：在挑片遇到上下文超限（`413`/超长 `400`）或输出截断（`finish_reason=length/max_tokens`）时自动将窗口二分续跑，多窗口遇到内容拦截跳过单窗保留其余片段；将挑片传输重试（最多 3 次指数退避）与格式修复（2 次）解耦计数，多窗口瞬时失败只丢该窗口保留其余成功片段；精准归类全部 5xx（含 Cloudflare 520–524 HTML 与 529 JSON）、HTML `200` 错页（`bad_endpoint`）、Gemini 内容拦截/空候选（`ModelResponseInvalid`）及真实传输/断流异常；为生产 OpenAI/Gemini 请求补齐坏代理直连回退；将 `LLMManager` 热重载改为先建后换，暴露 `init_error_type` 区分初始化异常与缺密钥，未分类 `unknown` 探测告警不再永久阻断生成，并统一用 `is_local_model` 判定本地并发（内网/IPv6 Ollama 并发=1）。
-- **Gemini 404 与 503 自动回退**：在 `GeminiProvider.call()`、Studio `vision_call()` 与 `provider_validation._validate_resolved()` 中接入统一的 `gemini_fallback_candidates()` 回退策略，覆盖 `gemini-2.5-*`、`gemini-3.*`、`gemini-3-flash-preview` 404、剪辑任务 503 过载、404 → 503 链式回退，并记住 404 回退成功后的模型避免后续分片重复踩 404。
-- **Ollama 404/400 与 `cover_frame` 视觉保护**：在 `upstream_errors.py` 中将 `model ... not found` 404 识别为 `MODEL_NOT_FOUND`；剥离顶层 `reasoning_effort` 并对本地地址 400 补齐一次非流式重试；将模型视觉 400 拒收归类为 `vision_unsupported` 并对预设模型自动替换同服务商视觉模型；在 `cover_design.py` 中对本地模型限缩至 3 张 256px 缩略图并加入 10 分钟 `(base_url, model)` 熔断器。
-- **任务编排、视觉/时间线兜底、渲染与自动更新防中断加固**：旧版 4 步时间线全被过滤时自动放宽最短时长下限；视觉高光按条剔除越界候选并在精扫超时时保留粗扫结果；边界精修按 `AUTO_RENDER_LIMIT` 收敛、遵守本地并发并在步骤超时后降级为句界对齐；渲染进度写入遇锁超时不再中断健康成片；`confirm_project` 释放全局锁后再做外部探测；渲染遇到瞬时文件锁（`WinError 32` 等）在结算为 `partial` 前自动重试一次；断点续跑同时识别转写写入 `metadata/*.srt` 的字幕并在“从头重做”时清理；渲染期翻译 300s 步骤超时降级保留原字幕；手动内容切片零草稿准确报错 `timeline_empty`；补齐内置 `NotoSansSC-Medium.ttf` 字体兜底、`ffprobe` 视频流尾部裁切、HTML 覆盖层全量异常降级经典渲染、超长开头文案自动截断省略号、`preflight` 时长探测兜底、产物改名重试、临时目录安全清理、Whisper `HF_HUB_DOWNLOAD_TIMEOUT` / `HF_HUB_ETAG_TIMEOUT` 生效修复，以及存在制作中项目时延迟弹出桌面自动更新并禁用一键重启。
-- **DashScope 云端转写 URL 规范化**：在 `cloud_transcription.py` 中去除末尾 `/v1` 后再拼接 `/api/v1`，避免拼出 `/v1/api/v1` 404。
-- **FCPXML 1.10 节点顺序修复（PR #770，感谢 `@Deeeeex`）**：按 FCPXML 1.10 DTD 规范调整 `nle_export.py` 中 `<asset-clip>` 子元素顺序（`<adjust-transform>` 位于 `<marker>` 与 `<title>` 之前）。
-- **macOS `Heiti SC` 字幕字体回退、全新 Retina 拖入安装 DMG 与冒烟验证（PR #778，修复 #777，感谢 `@pedroberaldo87`）**：将 macOS 字幕默认回退字体从不存在的 `STHeiti` 替换为系统内置 `Heiti SC`，在 `scripts/verify_macos_bundle.py` 中开启真实中文字幕渲染验证，并全新设计了 macOS DMG 安装界面（`@2x` Retina 引导背景、精排左右卡片与箭头动线、`Applications` 快捷入口与自定义卷标图标）。
-- **韩文全角字幕换行宽度修复（PR #776，感谢 `@jasonkim9068`）**：在 `caption_layout.py` 中将预组合韩文音节按全角宽度计算，修复韩文及韩英混排字幕超宽溢出。
-- **发版版本号同步防呆**：扩展 `scripts/bump_version.py`，同步更新并校验 `server.json`、`mcpb/manifest.json` 与 `mcpb/pyproject.toml`。
+- **ChatGPT 구독 로그인(SIWC) 스트리밍 전송, 저장 준비, 실시간 모델 목록(#771, #773, #772, #759)**: `openai_responses_transport.py`를 명시적 UTF-8 바이트 스트림 디코딩으로 바꾸고 `budget_watch`와 취소 체크포인트를 연결했으며, `response.done`, 객체 `delta`, `output_text.done`, `failed`/`incomplete` 종료 상태 처리를 보완했습니다. `verify_id_token`에서 `JOSEError`를 잡고 JWKS가 잠시 닿지 않을 때도 새로 고친 토큰을 막지 않습니다. SIWC 전송 오류 코드를 모두 매핑해 `unknown`으로 빠지지 않게 했고, 프런트엔드 `connectionReady`/`persistableConnection`에서 연결된 OAuth 상태를 인식하며, 설정 페이지에 실시간 모델 검색과 새로 고침 버튼을 붙였습니다.
+- **클립 찾기 창 이분할, 재시도, 5xx/전송 예외 분류, 프록시·직접 연결 일치, 핫 리로드 원자성**: 클립 찾기가 컨텍스트 초과(`413`/초과 길이 `400`)나 출력 잘림(`finish_reason=length/max_tokens`)을 만나면 창을 자동으로 둘로 나눠 이어서 실행하고, 여러 창 실행 중 콘텐츠 차단을 만나면 그 창만 건너뛰고 나머지 구간은 유지합니다. 클립 찾기 전송 재시도(최대 3회 지수 백오프)와 형식 복구(2회)를 따로 세고, 여러 창에서 일시 실패가 나면 그 창만 버리고 나머지 성공 구간은 유지합니다. 모든 5xx(Cloudflare 520–524 HTML과 529 JSON 포함), HTML `200` 오류 페이지(`bad_endpoint`), Gemini 콘텐츠 차단/빈 후보(`ModelResponseInvalid`), 실제 전송/끊김 예외를 정확히 분류합니다. 운영 OpenAI/Gemini 요청에 잘못된 프록시일 때 직접 연결로 대체하는 처리를 보완했습니다. `LLMManager` 핫 리로드를 먼저 만들고 바꾸는 방식으로 고쳤고, `init_error_type`을 노출해 초기화 오류와 키 누락을 구분하며, 분류되지 않은 `unknown` 점검 경고가 더 이상 생성을 영구히 막지 않습니다. 또 `is_local_model`로 로컬 동시 실행을 통일해 판정합니다(내부망/IPv6 Ollama 동시 실행=1).
+- **Gemini 404·503 자동 대체**: `GeminiProvider.call()`, Studio `vision_call()`, `provider_validation._validate_resolved()`에 공통 `gemini_fallback_candidates()` 대체 전략을 연결해 `gemini-2.5-*`, `gemini-3.*`, `gemini-3-flash-preview` 404, 클립 작업 503 과부하, 404 → 503 연쇄 대체를 처리하고, 404 대체에 성공한 모델을 기억해 이후 조각에서 같은 404를 반복하지 않게 했습니다.
+- **Ollama 404/400과 `cover_frame` 비전 보호**: `upstream_errors.py`에서 `model ... not found` 404를 `MODEL_NOT_FOUND`로 인식합니다. 최상위 `reasoning_effort`를 제거하고 로컬 주소 400에 비스트리밍 재시도를 한 번 추가했습니다. 모델의 비전 400 거부를 `vision_unsupported`로 분류하고 프리셋 모델은 같은 서비스의 비전 모델로 자동 교체합니다. `cover_design.py`에서 로컬 모델은 256px 썸네일 3장으로 줄이고 10분짜리 `(base_url, model)` 서킷 브레이커를 넣었습니다.
+- **작업 조율, 비전/타임라인 안전망, 렌더링과 자동 업데이트 중단 방지 강화**: 구버전 4단계 타임라인이 모두 걸러지면 최소 길이 하한을 자동으로 완화합니다. 비전 하이라이트는 범위를 벗어난 후보만 하나씩 빼고, 정밀 스캔이 시간 초과되면 대략 스캔 결과를 유지합니다. 경계 정밀 조정은 `AUTO_RENDER_LIMIT`에 맞추고 로컬 동시 실행 수를 지키며, 단계 시간 초과 후에는 문장 경계 맞춤으로 낮춥니다. 렌더링 진행 기록이 잠금 시간 초과를 만나도 정상 영상 생성을 중단하지 않습니다. `confirm_project`는 전역 잠금을 푼 뒤 외부 점검을 합니다. 렌더링이 일시적 파일 잠금(`WinError 32` 등)을 만나면 `partial`로 확정하기 전에 한 번 자동 재시도합니다. 이어서 실행할 때 전사가 `metadata/*.srt`에 쓴 자막도 인식하고 "처음부터 다시"를 고르면 지웁니다. 렌더링 중 번역이 300s 단계 시간 초과되면 원래 자막을 유지하도록 낮춥니다. 수동 콘텐츠 자르기에서 초안이 0개면 `timeline_empty`를 정확히 보고합니다. 내장 `NotoSansSC-Medium.ttf` 글꼴 대체, `ffprobe` 비디오 스트림 끝 자르기, HTML 오버레이 전체 예외 시 기본 렌더링으로 낮추기, 너무 긴 시작 문구 자동 말줄임, `preflight` 길이 점검 대체, 결과물 이름 바꾸기 재시도, 임시 폴더 안전 정리, Whisper `HF_HUB_DOWNLOAD_TIMEOUT` / `HF_HUB_ETAG_TIMEOUT` 적용 수정을 보완했고, 제작 중인 프로젝트가 있으면 데스크톱 자동 업데이트 알림을 미루고 원클릭 재시작을 막습니다.
+- **DashScope 클라우드 전사 URL 정규화**: `cloud_transcription.py`에서 끝의 `/v1`을 지운 뒤 `/api/v1`을 붙여 `/v1/api/v1` 404가 생기지 않게 했습니다.
+- **FCPXML 1.10 노드 순서 수정(PR #770, `@Deeeeex` 감사)**: FCPXML 1.10 DTD 규격에 맞게 `nle_export.py`의 `<asset-clip>` 하위 요소 순서를 고쳤습니다(`<adjust-transform>`가 `<marker>`와 `<title>`보다 앞).
+- **macOS `Heiti SC` 자막 글꼴 대체, 새 Retina 끌어다 놓기 설치 DMG와 스모크 검증(PR #778, #777 수정, `@pedroberaldo87` 감사)**: macOS 자막 기본 대체 글꼴을 존재하지 않는 `STHeiti`에서 시스템 내장 `Heiti SC`로 바꾸고, `scripts/verify_macos_bundle.py`에서 실제 중국어 자막 렌더링 검증을 켰으며, macOS DMG 설치 화면을 새로 디자인했습니다(`@2x` Retina 안내 배경, 정돈된 좌우 카드와 화살표 동선, `Applications` 바로 가기와 사용자 지정 볼륨 아이콘).
+- **한글 전각 자막 줄바꿈 너비 수정(PR #776, `@jasonkim9068` 감사)**: `caption_layout.py`에서 완성형 한글 음절을 전각 너비로 계산해 한국어와 한영 혼합 자막이 너비를 넘치던 문제를 고쳤습니다.
+- **배포 버전 번호 동기화 실수 방지**: `scripts/bump_version.py`를 확장해 `server.json`, `mcpb/manifest.json`, `mcpb/pyproject.toml`을 함께 갱신하고 검증합니다.
 
 ## [1.6.6] - 2026-12-01
 
@@ -416,10 +416,10 @@ _（本周尚无改动）_
 - Added **Source Timeline** on the project results page (#761), expanded the **Turnkey MCP Agent Ecosystem** (#758), fixed the **Windows Sign in with ChatGPT 2560-byte Credential Manager loop** via DPAPI (#760), and updated the default blank OpenAI cover model to `gpt-image-2.5-flare` (#764)
 
 #### 中文
-- 全新升级 **Studio 三栏精剪工作台**：左侧可折叠草稿列表、底部连续多镜头虚拟时间轴（支持修剪、分割、撤销/重做与自动保存）、画面直拖取景与右侧分 Tab 检查器
-- 新增 **「开场 · 黄金前 3 秒」（Hook Studio）**：一键生成 3 种角度的开场大字方案并支持多选批量存为新版本，同时独立支持「高光原声前置」开关，可试听并把精彩片段前置到 `0:00` 冷开场
-- 新增 **剪辑工程无损导出（NLE Export）**：支持导出 **Premiere Pro / DaVinci Resolve（XML）**、**Final Cut Pro（FCPXML）**、**EDL** 与 **剪映 / CapCut 草稿**（桌面端支持直写本机剪映/CapCut 草稿目录），完整保留分段、画幅构图、字幕与 `[HOOK]` 标记
-- 新增项目结果页**原片时间线**与全量切片翻页修复（#761）、升级 **MCP Agent 工具生态**（#758）、修复 **Windows 端 ChatGPT 订阅登录 2560 字节凭据超限死循环**（#760），并将 OpenAI 封面留空默认模型更新为 `gpt-image-2.5-flare`（#764）
+- **Studio 3단 정밀 편집 작업대** 전면 업그레이드: 왼쪽 접이식 초안 목록, 아래쪽 연속 멀티 장면 가상 타임라인(다듬기, 나누기, 실행 취소/다시 실행, 자동 저장 지원), 화면 직접 끌어 구도 잡기, 오른쪽 탭 나뉜 검사기
+- **"시작 · 황금 첫 3초"(开场 · 黄金前 3 秒, Hook Studio)** 추가: 각도가 다른 시작 큰 글씨 안 3가지를 한 번에 만들고 여러 개를 골라 새 버전으로 한꺼번에 저장할 수 있습니다. 별도의 "하이라이트 원음 앞에 붙이기"(高光原声前置) 스위치로 미리 듣고 멋진 구간을 `0:00` 콜드 오픈으로 앞에 붙일 수 있습니다
+- **편집 프로젝트 무손실 내보내기(NLE Export)** 추가: **Premiere Pro / DaVinci Resolve(XML)**, **Final Cut Pro(FCPXML)**, **EDL**, **젠잉(剪映) / CapCut 초안** 내보내기를 지원하며(데스크톱에서는 이 PC의 젠잉/CapCut 초안 폴더에 바로 씀), 구간, 화면 구도, 자막, `[HOOK]` 표시를 모두 유지합니다
+- 프로젝트 결과 페이지에 **원본 영상 타임라인** 추가와 전체 클립 페이지 넘김 수정(#761), **MCP Agent 도구 생태계** 업그레이드(#758), **Windows ChatGPT 구독 로그인 2560바이트 자격 증명 초과 무한 반복** 수정(#760), OpenAI 표지 모델을 비워 둘 때의 기본 모델을 `gpt-image-2.5-flare`로 변경(#764)
 
 ### Fixes & Improvements
 
@@ -432,16 +432,16 @@ _（本周尚无改动）_
 - **Windows Sign in with ChatGPT Credential Storage (#760)**: Switched Windows SIWC token storage to per-user DPAPI encrypted files (`_WindowsDpapiStore`) with atomic unique temporary file replacement to bypass Windows Credential Manager's 2560-byte `CRED_MAX_CREDENTIAL_BLOB_SIZE` limit, transparently migrating and cleaning up legacy `WinVaultKeyring` entries on read/write/delete.
 - **OpenAI Default Cover Model (#764, thanks `@pcbeingused33`)**: Updated the blank-model fallback for OpenAI-compatible cover generation and editing from deprecated `gpt-image-1` to `gpt-image-2.5-flare`.
 
-### 修复与改进
+### 수정 및 개선
 
-- **Studio 三栏精剪工作台（`studio_workbench_v2`）**：将 `StudioEditor` 升级为左侧可折叠草稿条、中部画幅预览与连续多镜头虚拟时间轴（支持修剪把手、`S` 键分割、一键去停顿、撤销/重做与 1.5s 自动保存）、右侧分 Tab 属性检查器的三栏桌面工作台，支持画面直拖取景，并在首页项目卡片与项目详情页新增快捷切换入口。
-- **「开场 · 黄金前 3 秒」（`studio_hook_studio_v1`）**：新增 `Scene.role`（`main` / `hook`）并预留多轨音频结构 `Draft.audio_tracks`；新增 `POST /api/v1/studio/{project_id}/hook-variants` 接口生成 3 个角度的开场大字文案与严基于原片字幕的高光前置候选；右侧新增独立解耦的「开场大字方案」（支持多选批量「存为新版本」）与「高光原声前置」试听/一键前置开关，并同步输出 NLE `[HOOK]` 标记与 `studio_hook_applied` 埋点。
-- **剪辑工程无损导出（`studio_nle_export_v1`）**：新增 `nle_export.py` 与 `/nle/destinations`、`/export-nle`、`/nle/{artifact_id}` 接口，支持导出 Premiere / DaVinci Resolve（FCP7 XML）、Final Cut Pro（FCPXML 1.10）、CMX 3600 EDL 及剪映 / CapCut 草稿工程（支持 ZIP 下载与桌面端一键直写本机草稿目录），并接入导出弹窗模式切换器与 `studio_nle_exported` 埋点。
-- **新功能 Feature Flag 开关与后端熔断**：为 `studio_workbench_v2`、`studio_nle_export_v1`、`studio_hook_studio_v1` 全链路接入前后端特性开关（默认开启），支持远程/设置页本地开关、`autoclip_safe_mode` 安全模式全关及后端 `AUTOCLIP_FLAGS` 503 紧急熔断。
-- **项目结果页原片时间线与切片翻页修复（#761，感谢 `@Deeeeex`）**：新增 `SourceTimeline` 组件按原片时码浏览草稿镜头或已有切片并点击跳转上下文；修复 `projectApi.getClips` 旧版仅拉取第 1 页（20 条）的问题，改为全量翻页去重并补充未加载完整提示与重试按钮；修复发布页异步封面响应覆盖用户编辑的竞态。
-- **MCP Agent 生态扩展（#758）**：在 `mcp_server.py`、`skills/autoclip`、`.cursor/rules/autoclip.mdc` 与 `mcpb/manifest.json` 中补齐 `list_recordings`、OBS 游戏高光流、MCP 提示词模板与 Agent 使用配方。
-- **Windows ChatGPT 订阅登录凭据超限修复（#760）**：在 Windows 端默认使用用户态 DPAPI 加密文件存储 SIWC OAuth 凭据（采用唯一临时文件原子替换），彻底规避 Windows Credential Manager 2560 字节上限导致的登录成功后仍被踢回未登录的问题，并在读取/写入/注销时自动迁移并清理旧凭据库残留。
-- **OpenAI 封面默认模型更新（#764，感谢 `@pcbeingused33`）**：修复 OpenAI 兼容封面生成与编辑在模型留空时仍回落至已停用 `gpt-image-1` 的问题，统一更新为 `gpt-image-2.5-flare`。
+- **Studio 3단 정밀 편집 작업대(`studio_workbench_v2`)**: `StudioEditor`를 왼쪽 접이식 초안 줄, 가운데 화면 미리 보기와 연속 멀티 장면 가상 타임라인(다듬기 손잡이, `S` 키 나누기, 원클릭 쉼 제거, 실행 취소/다시 실행, 1.5s 자동 저장 지원), 오른쪽 탭 나뉜 속성 검사기로 된 3단 데스크톱 작업대로 업그레이드했습니다. 화면을 직접 끌어 구도를 잡을 수 있고, 첫 화면 프로젝트 카드와 프로젝트 상세 페이지에 빠른 전환 입구를 추가했습니다.
+- **"시작 · 황금 첫 3초"(开场 · 黄金前 3 秒, `studio_hook_studio_v1`)**: `Scene.role`(`main` / `hook`)을 추가하고 멀티 트랙 오디오 구조 `Draft.audio_tracks`를 미리 마련했습니다. `POST /api/v1/studio/{project_id}/hook-variants` 엔드포인트를 추가해 각도 3가지의 시작 큰 글씨 문구와, 원본 자막에만 근거한 하이라이트 앞붙이기 후보를 만듭니다. 오른쪽에 서로 독립된 "시작 큰 글씨 안"(开场大字方案, 여러 개 골라 한꺼번에 "새 버전으로 저장"(存为新版本) 지원)과 "하이라이트 원음 앞에 붙이기"(高光原声前置) 미리 듣기/원클릭 앞붙이기 스위치를 추가했고, NLE `[HOOK]` 표시와 `studio_hook_applied` 분석 이벤트도 함께 내보냅니다.
+- **편집 프로젝트 무손실 내보내기(`studio_nle_export_v1`)**: `nle_export.py`와 `/nle/destinations`, `/export-nle`, `/nle/{artifact_id}` 엔드포인트를 추가해 Premiere / DaVinci Resolve(FCP7 XML), Final Cut Pro(FCPXML 1.10), CMX 3600 EDL, 젠잉(剪映) / CapCut 초안 프로젝트 내보내기를 지원하고(ZIP 다운로드와 데스크톱에서 이 PC 초안 폴더에 원클릭 바로 쓰기 지원), 내보내기 창 모드 전환기와 `studio_nle_exported` 분석 이벤트를 연결했습니다.
+- **새 기능 Feature Flag 스위치와 백엔드 차단**: `studio_workbench_v2`, `studio_nle_export_v1`, `studio_hook_studio_v1`에 프런트엔드·백엔드 전 구간 기능 스위치(기본 켜짐)를 연결했고, 원격/설정 페이지 로컬 스위치, `autoclip_safe_mode` 안전 모드 전체 끄기, 백엔드 `AUTOCLIP_FLAGS` 503 긴급 차단을 지원합니다.
+- **프로젝트 결과 페이지 원본 타임라인과 클립 페이지 넘김 수정(#761, `@Deeeeex` 감사)**: `SourceTimeline` 컴포넌트를 추가해 원본 영상 타임코드 기준으로 초안 장면이나 기존 클립을 둘러보고 눌러서 해당 위치로 이동할 수 있습니다. `projectApi.getClips`가 예전에는 첫 페이지(20개)만 가져오던 문제를 고쳐 전체 페이지를 넘기며 중복을 없애고, 다 불러오지 못했을 때 안내와 재시도 버튼을 추가했습니다. 게시 페이지에서 비동기 표지 응답이 사용자 편집을 덮어쓰던 경쟁 상태도 고쳤습니다.
+- **MCP Agent 생태계 확장(#758)**: `mcp_server.py`, `skills/autoclip`, `.cursor/rules/autoclip.mdc`, `mcpb/manifest.json`에 `list_recordings`, OBS 게임 하이라이트 흐름, MCP 프롬프트 템플릿, Agent 사용 레시피를 보완했습니다.
+- **Windows ChatGPT 구독 로그인 자격 증명 초과 수정(#760)**: Windows에서 SIWC OAuth 자격 증명을 기본으로 사용자 영역 DPAPI 암호화 파일에 저장하고(고유 임시 파일 원자적 교체 방식), Windows Credential Manager 2560바이트 상한 때문에 로그인에 성공해도 다시 로그아웃 상태로 튕기던 문제를 완전히 피했습니다. 읽기/쓰기/로그아웃 때 예전 자격 증명 저장소 잔여물을 자동으로 옮기고 정리합니다.
+- **OpenAI 표지 기본 모델 갱신(#764, `@pcbeingused33` 감사)**: OpenAI 호환 표지 생성·편집에서 모델을 비워 두면 지원이 끝난 `gpt-image-1`로 돌아가던 문제를 고쳐 `gpt-image-2.5-flare`로 통일했습니다.
 
 ## [1.6.5] - 2026-11-30
 
@@ -454,10 +454,10 @@ _（本周尚无改动）_
 - Fixed Sign in with ChatGPT (Beta) timeout crashes, Gemini 2.5 Flash probes, "Street" lower third (#751), 4 Windows preview MP4s (`yuv420p`), title toggle (#742), subtitle numbers/sizing (#749/#750), Japanese landscape/SDK, Ollama `qwen3.5`/`gemma4` 400 retries (#752), and Docker self-hosting (#728–#731)
 
 #### 中文
-- Studio 编辑页新增「**一键去停顿**（Tight Cut）」：自动剪掉口播中的长停顿与气口，智能避开说话字幕并同步跟随人物取景，支持一键还原
-- 首屏引导升级「**免 API Key 极速开局**」：直接露出「用 ChatGPT 订阅登录（免密钥）」与「本机 Ollama 自动发现一键连接」，大幅降低新用户首片门槛
-- 加固国内网络下本地 Whisper 模型下载：新增 **魔搭 ModelScope 直连兜底源** 与卡顿超时保护，彻底解决 `hf-mirror` 跳转 `xethub.hf.co` 卡在 0 字节的问题
-- 修复 ChatGPT 订阅分析超时崩溃、Gemini 2.5 Flash 探活失败、「街头快剪」纯黑下底（#751）、4 款 Windows 模板预览 `yuv420p`、画面标题开关（#742）、数字/时间断行与旋转字号（#749/#750）、日语横屏与 SDK、Ollama `qwen3.5`/`gemma4` 400 重试（#752）与 Docker 自托管（#728–#731）
+- Studio 편집 페이지에 "**원클릭 쉼 제거**"(一键去停顿, Tight Cut) 추가: 말하는 영상의 긴 쉼과 숨 쉬는 틈을 자동으로 잘라 내고, 말하는 자막 구간은 똑똑하게 피하며 인물 따라가기 구도도 맞춰 줍니다. 원클릭 되돌리기를 지원합니다
+- 첫 화면 안내를 "**API Key 없이 빠른 시작**"(免 API Key 极速开局)으로 업그레이드: "ChatGPT 구독으로 로그인(키 필요 없음)"과 "이 PC Ollama 자동 발견 원클릭 연결"을 바로 보여 주어 새 사용자의 첫 영상 문턱을 크게 낮췄습니다
+- 중국 내 네트워크에서 로컬 Whisper 모델 다운로드 강화: **모다(魔搭) ModelScope 직접 연결 대체 소스**와 멈춤 시간 초과 보호를 추가해 `hf-mirror`가 `xethub.hf.co`로 넘어가며 0바이트에서 멈추던 문제를 완전히 해결했습니다
+- ChatGPT 구독 분석 시간 초과 충돌, Gemini 2.5 Flash 점검 실패, "거리 빠른 편집"(街头快剪) 검은 하단(#751), Windows 템플릿 미리 보기 4종 `yuv420p`, 화면 제목 스위치(#742), 숫자/시간 줄바꿈과 회전 글자 크기(#749/#750), 일본어 가로 화면과 SDK, Ollama `qwen3.5`/`gemma4` 400 재시도(#752), Docker 자체 호스팅(#728–#731) 수정
 
 ### Fixes & Improvements
 
@@ -471,17 +471,17 @@ _（本周尚无改动）_
 - **Docker, Logging & Contributor Docs (#728 / #729 / #730 / #731 / #747, thanks `@wqlC`, `@thanhhfishyu`, `@Zotixxx`)**: Fixed Linux `child_guard.py` killing Whisper install subprocesses under Docker PID 1 (#728); preserved Uvicorn `AccessFormatter` tuple arguments during secret redaction (#729); served built web assets from FastAPI in `mode="web"` with corrected Docker Compose ports/healthchecks (#730); untracked runtime artifacts (`backend/dump.rdb`, `backend/system_health_report.json`, #731); added English contributing guide (`CONTRIBUTING.en.md`, #747).
 - **Release Infrastructure**: Integrated two-phase SignPath Foundation Windows Authenticode signing pipeline with post-signing Tauri updater `.exe.sig` re-signing in `Desktop Build` (enabled for test signing now, ready for production release signing once the SignPath production certificate is issued).
 
-### 修复与改进
+### 수정 및 개선
 
-- **一键去停顿（Tight Cut）**：新增 `POST /api/v1/studio/{project_id}/trim-silences` 接口与 Studio 编辑页「一键去停顿」按钮；复用内置 FFmpeg `silencedetect` 检测长停顿，自动避开字幕说话区间并保留 `0.14s` 自然换气，切分镜头时同步重映射 `crop_track` 人物跟随关键帧，支持一键还原停顿。
-- **免 API Key 极速开局引导**：新增纯本地 800ms 探测接口 `GET /api/v1/settings/ollama/detect`（自动过滤 embedding 模型并推荐对话模型），并在首页 `ImportSetupCard` 直接提供「一键连接本机 Ollama」与「用 ChatGPT 订阅登录（免密钥）」入口。
-- **Whisper 国内下载防卡死（魔搭 ModelScope 兜底）**：当 `huggingface.co` 不可达时自动优先走 ModelScope 官方 `Systran/faster-whisper-*` 直连源写入标准离线缓存目录，同时补齐 `HF_HUB_DOWNLOAD_TIMEOUT` / `HF_HUB_ETAG_TIMEOUT` 防止 `hf-mirror` 跳转 `xethub.hf.co` 长时间卡在 0 字节。
-- **ChatGPT 订阅通道与 Gemini 2.5 Flash 探活修复**：修复 `ChatGPTSubscriptionProvider` 将 `(connect, read)` 超时二元组重复嵌套传入 `requests.post` 导致双端分析必现 `Invalid timeout`（`analyze / timeout`）的问题，并补齐流式读取超时捕获；为官方 `gemini-2.5-flash` 连接测试与试跑探测补齐 `thinking_budget: 0`，避免 `maxOutputTokens=16` 被默认思考耗尽导致测试连接失败。
-- **街头快剪全画幅优化与 Windows 模板预览修复（#751）**：内置「街头快剪（`street`）」模板由原先上方 1290px 窗口 + 下方纯黑底改为全画幅 `1080×1920` 铺底与底部半透明暗色渐变遮罩（无字幕或无说话人标签时自动隐藏遮罩），同时完整保留 `1.00 ↔ 1.22` 节奏推进；将 `streamer_split`、`gta_wasted`、`streamer_pip`、`meme_setup` 4 套模板预览视频由 `yuvj420p` 重编码为标准 `yuv420p`，解决 Windows WebView2 预览解码失败问题。
-- **字幕排版、画面标题开关与导出字号修复（#742 / #749 / #750，感谢 `@HEOJUNFO`）**：为模板成片新增「画面标题/片头」开关（`Packaging.title_enabled`），关闭后可隐藏 `podcast_dark` 等模板画面内压制的片头标题卡与顶部大标题，同时保留封面图标题（#742）；修复数字与时间里的 `,` / `:` / `：`（如 `1,000,000`、`10:30`、`16:9`）被误判为断句符导致插空格或从数字中间换行的问题（#749）；修复原画竖屏、`layout=none` 及手机 `90°/270°` 旋转视频导出时字幕行宽与字号未按实际输出画幅计算的问题，并将字幕缓存键升级为 `_captions-v3`（#750）。
-- **日语支持补全与本地 Ollama 稳定性（#752）**：将日语保留逻辑同步补齐至 `youtube_long` 横屏导出与标题生成，为共享模板 SDK（`ac-template-sdk.js`）新增日语标签（`ja`）与非中文国际兜底；为本地 Ollama `qwen3`/`qwen3.5`/`gemma4` 请求同时传入 OpenAI 兼容的 `reasoning_effort: "none"` 与 `think: false`（对话与视觉链路遇本地 HTTP 400 自动剥离思考参数重试一次），并在 Studio JSON 解析中兼容剥离未闭合的 `<think>` 标签（#752）；在 `pytest` 环境下阻断诊断模块向线上 Cloudflare Worker 上报测试数据。
-- **Docker 自托管、日志与贡献文档（#728 / #729 / #730 / #731 / #747，感谢 `@wqlC`、`@thanhhfishyu`、`@Zotixxx`）**：修复 Docker 容器 PID 1 环境下 `child_guard.py` 误杀 Whisper 安装子进程（#728）；修复日志脱敏破坏 Uvicorn 访问日志五元组格式导致报错（#729）；支持 `mode="web"` 直接托管前端构建产物并修正 Compose 端口与健康检查（#730）；移除误跟踪的运行时文件（#731）；新增英文贡献指南 `CONTRIBUTING.en.md`（#747）。
-- **发版与签名基础设施**：在 `Desktop Build` 中接入 SignPath Foundation Windows 两阶段 Authenticode 代码签名流程与签名后 Tauri 更新器 `.exe.sig` 重签逻辑（现已可用于测试签名验证，待 SignPath 正式证书签发后一键开启正式版签名）。
+- **원클릭 쉼 제거(Tight Cut)**: `POST /api/v1/studio/{project_id}/trim-silences` 엔드포인트와 Studio 편집 페이지 "원클릭 쉼 제거"(一键去停顿) 버튼을 추가했습니다. 내장 FFmpeg `silencedetect`로 긴 쉼을 찾고, 자막 말하는 구간은 자동으로 피하며 `0.14s`의 자연스러운 숨 간격을 남깁니다. 장면을 나눌 때 `crop_track` 인물 따라가기 키프레임도 함께 다시 매핑하고, 원클릭으로 쉼을 되돌릴 수 있습니다.
+- **API Key 없이 빠른 시작 안내**: 로컬 전용 800ms 점검 엔드포인트 `GET /api/v1/settings/ollama/detect`를 추가했습니다(embedding 모델은 자동으로 빼고 대화 모델을 추천). 첫 화면 `ImportSetupCard`에 "이 PC Ollama 원클릭 연결"(一键连接本机 Ollama)과 "ChatGPT 구독으로 로그인(키 필요 없음)"(用 ChatGPT 订阅登录（免密钥）) 입구를 바로 둡니다.
+- **Whisper 중국 내 다운로드 멈춤 방지(모다(魔搭) ModelScope 대체)**: `huggingface.co`에 닿지 않으면 ModelScope 공식 `Systran/faster-whisper-*` 직접 연결 소스를 먼저 써서 표준 오프라인 캐시 폴더에 저장하고, `HF_HUB_DOWNLOAD_TIMEOUT` / `HF_HUB_ETAG_TIMEOUT`을 보완해 `hf-mirror`가 `xethub.hf.co`로 넘어가며 0바이트에서 오래 멈추지 않게 했습니다.
+- **ChatGPT 구독 경로와 Gemini 2.5 Flash 점검 수정**: `ChatGPTSubscriptionProvider`가 `(connect, read)` 시간 제한 튜플을 `requests.post`에 이중으로 감싸 넘겨 양쪽 OS 분석에서 항상 `Invalid timeout`(`analyze / timeout`)이 나던 문제를 고치고, 스트리밍 읽기 시간 초과 처리도 보완했습니다. 공식 `gemini-2.5-flash` 연결 테스트와 시험 실행 점검에 `thinking_budget: 0`을 넣어 `maxOutputTokens=16`이 기본 생각 토큰으로 다 소진돼 연결 테스트가 실패하던 문제를 막았습니다.
+- **거리 빠른 편집 전체 화면 최적화와 Windows 템플릿 미리 보기 수정(#751)**: 내장 "거리 빠른 편집"(街头快剪, `street`) 템플릿을 위쪽 1290px 창 + 아래쪽 검은 바탕에서 전체 화면 `1080×1920` 배경과 아래쪽 반투명 어두운 그라데이션 덮개로 바꿨습니다(자막이나 화자 라벨이 없으면 덮개 자동 숨김). `1.00 ↔ 1.22` 리듬 확대는 그대로 유지합니다. `streamer_split`, `gta_wasted`, `streamer_pip`, `meme_setup` 템플릿 미리 보기 영상 4개를 `yuvj420p`에서 표준 `yuv420p`로 다시 인코딩해 Windows WebView2 미리 보기 디코딩 실패를 해결했습니다.
+- **자막 배치, 화면 제목 스위치, 내보내기 글자 크기 수정(#742 / #749 / #750, `@HEOJUNFO` 감사)**: 템플릿 영상에 "화면 제목/오프닝"(画面标题/片头) 스위치(`Packaging.title_enabled`)를 추가해, 끄면 `podcast_dark` 등 템플릿 화면에 입혀진 오프닝 제목 카드와 위쪽 큰 제목을 숨기고 표지 이미지 제목은 유지합니다(#742). 숫자와 시간 안의 `,` / `:` / `：`(예: `1,000,000`, `10:30`, `16:9`)를 문장 구분 기호로 잘못 판단해 공백을 넣거나 숫자 중간에서 줄을 바꾸던 문제를 고쳤습니다(#749). 원본 세로 화면, `layout=none`, 휴대폰 `90°/270°` 회전 영상을 내보낼 때 자막 줄 너비와 글자 크기를 실제 출력 화면 기준으로 계산하지 않던 문제를 고치고, 자막 캐시 키를 `_captions-v3`로 올렸습니다(#750).
+- **일본어 지원 보완과 로컬 Ollama 안정성(#752)**: 일본어 유지 로직을 `youtube_long` 가로 화면 내보내기와 제목 생성까지 넓히고, 공유 템플릿 SDK(`ac-template-sdk.js`)에 일본어 라벨(`ja`)과 중국어가 아닌 국제 기본값을 추가했습니다. 로컬 Ollama `qwen3`/`qwen3.5`/`gemma4` 요청에 OpenAI 호환 `reasoning_effort: "none"`과 `think: false`를 함께 넘기고(대화와 비전 경로가 로컬 HTTP 400을 만나면 생각 매개변수를 빼고 한 번 재시도), Studio JSON 파싱에서 닫히지 않은 `<think>` 태그도 걷어 냅니다(#752). `pytest` 환경에서는 진단 모듈이 운영 Cloudflare Worker에 테스트 데이터를 보내지 못하게 막았습니다.
+- **Docker 자체 호스팅, 로그, 기여 문서(#728 / #729 / #730 / #731 / #747, `@wqlC`, `@thanhhfishyu`, `@Zotixxx` 감사)**: Docker 컨테이너 PID 1 환경에서 `child_guard.py`가 Whisper 설치 하위 프로세스를 잘못 죽이던 문제를 고쳤습니다(#728). 로그 비밀 가리기가 Uvicorn 접속 로그 5요소 튜플 형식을 깨뜨려 오류가 나던 문제를 고쳤습니다(#729). `mode="web"`에서 프런트엔드 빌드 결과물을 바로 제공하고 Compose 포트와 상태 점검을 바로잡았습니다(#730). 잘못 추적되던 실행 시 파일을 뺐습니다(#731). 영어 기여 안내 `CONTRIBUTING.en.md`를 추가했습니다(#747).
+- **배포와 서명 기반 시설**: `Desktop Build`에 SignPath Foundation Windows 2단계 Authenticode 코드 서명 절차와 서명 후 Tauri 업데이터 `.exe.sig` 재서명 로직을 연결했습니다(지금은 테스트 서명 검증에 쓸 수 있고, SignPath 정식 인증서가 발급되면 원클릭으로 정식 버전 서명을 켭니다).
 
 ## [1.6.4] - 2026-11-29
 
@@ -494,10 +494,10 @@ _（本周尚无改动）_
 - Improved Japanese & Spanish subtitle layout and fixed Ollama and MiniMax provider connections
 
 #### 中文
-- 新增「✦ 克隆风格」：上传参考视频或链接，一键复刻同款剪辑模板并实拍预览
-- 新增 2 套动效模板，常用模板支持自定义品牌主色、字号与 3D 景深
-- 新增 ChatGPT 订阅免 API Key 登录（Beta），有会员即可直接出片
-- 优化日语与西语等外语字幕排版，修复本地 Ollama 与 MiniMax 连接问题
+- "✦ 스타일 복제"(✦ 克隆风格) 추가: 참고 영상이나 링크를 올리면 같은 편집 템플릿을 원클릭으로 재현하고 실제 영상으로 미리 봅니다
+- 모션 템플릿 2종 추가, 자주 쓰는 템플릿에서 브랜드 대표 색, 글자 크기, 3D 깊이를 직접 정할 수 있습니다
+- ChatGPT 구독으로 API Key 없이 로그인(Beta) 추가, 구독만 있으면 바로 영상을 만들 수 있습니다
+- 일본어·스페인어 등 외국어 자막 배치를 다듬고, 로컬 Ollama와 MiniMax 연결 문제를 고쳤습니다
 
 ### What's New
 
@@ -511,28 +511,28 @@ _（本周尚无改动）_
 - **Multilingual Subtitles & Editorial Layout (#721 / #726 / #722)**: Fixed accented Latin words (such as Spanish) being split mid-word during word-level ASR alignment, removed overly aggressive subtitle truncation in the `editorial` template, and restored spacing between multi-phrase captions (#726); properly detected Japanese as `ja` and preserved Japanese subtitles/copy on international platforms (#721); added a toggle in editorial templates to hide the source channel attribution badge (#722).
 - **Provider & MCP Reliability (#695 / #716)**: Fixed local Ollama `qwen3.5:9b` "Test & Enable" health check failures (#695); migrated `minimax-cn` / `minimax` presets to the OpenAI-compatible `/v1` endpoint and `MiniMax-M3.1-Flash` with backward compatibility for legacy URLs (#716); ignored unexpanded `${AUTOCLIP_API_KEY}` placeholders on MCP startup so saved desktop keys are never overwritten; synced all new UI strings and docs across all 20 locales.
 
-### 新增
+### 추가
 
-- **应用内「✦ 克隆风格」与模板管理**：在模板选择器（含空状态）点击「✦ 克隆风格」，上传参考视频或粘贴链接即可自动解析配色、排版、动效与 3D 景深并生成可复用模板；支持用当前导入视频直接渲染 3 秒实拍预览、自然语言多轮微调、一键撤销，并在「我的模板」中完成 `.zip` 模板包的导入、导出与卸载。
-- **品牌色记忆（Brand Kit）与 2 套全新动效标杆模板**：新增 **重锤动效（`kinetic_slam_pro`）** 与 **流光卡片（`cinema_card_motion`）** 2 套时间轴动效模板；连同 12 套高频官方旗舰模板（共 14 套，含全部 5 套 3D 景深模板）均支持单行实时调节主色、字号（`S/M/L`）与 3D 景深，并可一键「存为品牌色 / 套用品牌色」。
-- **第三方 AI 订阅免 API Key 接入（Beta）**：在「设置 → AI 模型 → 官方供应商」顶部新增「Sign in with ChatGPT」桌面端一键登录（凭证仅存于系统钥匙串 / Windows DPAPI，支持视觉能力自探降级，并配备云端熔断开关）；同步在 MCP 与 CLI 中新增零 API Key 拆步出片（`prepare_media` + `render_from_plan` / `autoclip ingest` + `render`），让 Claude Code、Codex、Cursor 等用户直接复用自身订阅额度出片。
-- **Codex & Claude Code 官方插件市场（#725，感谢 `@GamerDubz`）**：仓库根目录新增插件市场清单与 `.mcp.json`，支持 `codex plugin marketplace add zhouxiaoka/autoclip` 或 Claude Code `/plugin marketplace add zhouxiaoka/autoclip` 一键安装 `autoclip`、`template-cloner` 技能与官方 `autoclip-mcp` 服务。
+- **앱 안 "✦ 스타일 복제"(✦ 克隆风格)와 템플릿 관리**: 템플릿 선택기(빈 상태 포함)에서 "✦ 스타일 복제"를 누르고 참고 영상을 올리거나 링크를 붙여 넣으면 색 구성, 글자 배치, 모션, 3D 깊이를 자동으로 분석해 다시 쓸 수 있는 템플릿을 만듭니다. 지금 가져온 영상으로 3초 실제 미리 보기를 바로 렌더링하고, 자연어로 여러 번 미세 조정하며, 원클릭 실행 취소를 할 수 있고, "내 템플릿"(我的模板)에서 `.zip` 템플릿 묶음을 가져오기·내보내기·제거할 수 있습니다.
+- **브랜드 색 기억(Brand Kit)과 새 모션 대표 템플릿 2종**: **해머 모션(重锤动效, `kinetic_slam_pro`)**과 **빛 흐름 카드(流光卡片, `cinema_card_motion`)** 타임라인 모션 템플릿 2종을 추가했습니다. 자주 쓰는 공식 대표 템플릿 12종(모두 14종, 3D 깊이 템플릿 5종 전부 포함)과 함께 한 줄에서 대표 색, 글자 크기(`S/M/L`), 3D 깊이를 실시간으로 조절하고 원클릭으로 "브랜드 색으로 저장 / 브랜드 색 적용"(存为品牌色 / 套用品牌色)할 수 있습니다.
+- **외부 AI 구독으로 API Key 없이 연결(Beta)**: "설정 → AI 모델 → 공식 공급자"(设置 → AI 模型 → 官方供应商) 맨 위에 "Sign in with ChatGPT" 데스크톱 원클릭 로그인을 추가했습니다(자격 증명은 시스템 키체인 / Windows DPAPI에만 저장, 비전 기능 자동 점검 후 낮추기 지원, 클라우드 차단 스위치 포함). MCP와 CLI에도 API Key 없이 단계를 나눠 영상을 만드는 방식(`prepare_media` + `render_from_plan` / `autoclip ingest` + `render`)을 추가해 Claude Code, Codex, Cursor 등의 사용자가 자기 구독 사용량으로 바로 영상을 만들 수 있습니다.
+- **Codex & Claude Code 공식 플러그인 마켓플레이스(#725, `@GamerDubz` 감사)**: 저장소 루트에 플러그인 마켓플레이스 목록과 `.mcp.json`을 추가해 `codex plugin marketplace add zhouxiaoka/autoclip` 또는 Claude Code `/plugin marketplace add zhouxiaoka/autoclip`로 `autoclip`, `template-cloner` 스킬과 공식 `autoclip-mcp` 서비스를 한 번에 설치할 수 있습니다.
 
-### 修复与改进
+### 수정 및 개선
 
-- **多语言字幕与杂志风排版（#721 / #726 / #722）**：修复西语等带重音符号的拉丁语词汇被拦腰切词导致 ASR 词级时间戳对齐失效的问题，移除 `editorial` 模板对字幕的超宽强制截断并补齐多短语空格（#726）；将日语正确识别为 `ja` 并在海外平台保留日语字幕与文案（#721）；为编辑风模板新增可隐藏原频道/出处角标的开关（#722）。
-- **模型服务商与 MCP 兼容性（#695 / #716）**：修复本地 Ollama `qwen3.5:9b`「测试并启用」探活失败问题（#695）；`minimax-cn` / `minimax` 预设切换至 OpenAI 兼容 `/v1` 与 `MiniMax-M3.1-Flash` 并自动兼容旧路径（#716）；MCP 启动自动忽略未展开的 `${AUTOCLIP_API_KEY}` 占位符，避免覆盖桌面端已保存密钥；全套新界面文案与文档同步覆盖全部 20 语种。
+- **다국어 자막과 매거진 스타일 배치(#721 / #726 / #722)**: 스페인어 등 강세 기호가 있는 라틴 문자 단어가 중간에서 잘려 ASR 단어 단위 타임스탬프 맞춤이 실패하던 문제를 고치고, `editorial` 템플릿이 자막을 너비 초과로 강제로 자르던 처리를 없애고 여러 구절 사이 공백을 보완했습니다(#726). 일본어를 `ja`로 바르게 인식하고 해외 플랫폼에서 일본어 자막과 문구를 유지합니다(#721). 편집 스타일 템플릿에 원본 채널/출처 배지를 숨길 수 있는 스위치를 추가했습니다(#722).
+- **모델 공급자와 MCP 호환성(#695 / #716)**: 로컬 Ollama `qwen3.5:9b` "테스트 후 사용"(测试并启用) 점검 실패를 고쳤습니다(#695). `minimax-cn` / `minimax` 프리셋을 OpenAI 호환 `/v1`과 `MiniMax-M3.1-Flash`로 바꾸고 예전 경로도 자동으로 호환합니다(#716). MCP 시작 시 펼쳐지지 않은 `${AUTOCLIP_API_KEY}` 자리 표시자를 자동으로 무시해 데스크톱에 저장된 키를 덮어쓰지 않습니다. 새 화면 문구와 문서를 20개 언어 전체에 맞췄습니다.
 
 ## [1.6.3] - 2026-11-27
 
 ### 要点
 
 #### 中文
-- 模板库扩充至 34 套（内置 5 套 + 29 套热更新旗舰模板），新增本地 ONNX 3 层 3D 景深引擎与 `template-cloner` Skill
-- 界面语言与文档由 13 语扩展至 20 语（新增意大利语、波兰语、泰语、荷兰语、乌克兰语、印地语、阿拉伯语及 RTL 支持）
-- 支持多视频批量导入独立队列（#701）、持久化默认导出目录（#700）、首页一键开关品牌片尾，以及成片卡片 `👎` 轻量反馈标签
-- 修复阿里云百炼默认候选模型 403/额度不足自动兜底（#602）、0 片段保护、坏系统代理直连兜底与多处 Windows 稳定性问题
-- 新增中英双语 2 分钟桌面版图文动图快速上手指南，并升级 `Pillow` / `tar` 安全依赖
+- 템플릿 라이브러리를 34종(내장 5종 + 핫업데이트 플래그십 템플릿 29종)으로 늘리고, 로컬 ONNX 3레이어 3D 심도 엔진과 `template-cloner` Skill을 추가했습니다
+- 인터페이스 언어와 문서를 13개 언어에서 20개 언어로 확장했습니다(이탈리아어, 폴란드어, 태국어, 네덜란드어, 우크라이나어, 힌디어, 아랍어 및 RTL 지원 추가)
+- 여러 영상 일괄 가져오기 독립 대기열(#701), 기본 내보내기 폴더 기억(#700), 홈 화면에서 브랜드 엔딩 원클릭 켜기/끄기, 완성본 카드의 `👎` 간단 피드백 태그를 지원합니다
+- 알리바바 클라우드 바이롄(百炼) 기본 후보 모델의 403/한도 부족 시 자동 대체(#602), 0클립 보호, 잘못된 시스템 프록시의 직접 연결 대체, 여러 Windows 안정성 문제를 수정했습니다
+- 중국어·영어 2분짜리 데스크톱판 이미지·GIF 빠른 시작 가이드를 추가하고, `Pillow` / `tar` 보안 의존성을 올렸습니다
 
 #### English
 - Expanded to 34 templates (5 built-in + 29 hot-updatable flagship templates) with a local ONNX 3-layer 3D depth engine and `template-cloner` skill
@@ -541,30 +541,30 @@ _（本周尚无改动）_
 - Fixed Bailian preset-model 403/quota fallback (#602), 0-clip protection, broken system-proxy direct fallback, and Windows file-lock / timezone / audio-probe resilience
 - Added bilingual 2-minute Quickstart guides with real UI walkthrough GIFs, and patched `Pillow` / `tar` CVEs
 
-### 新增
+### 추가
 
-- **34 套视觉模板 & 本地 ONNX 3D 景深引擎**：新增 29 套热更新旗舰模板（杂志衬线、电影宽幅、红黑钩子、KPI 数据卡、卡拉 OK 胶囊等），其中 5 套支持本地 CPU 运行的 `PP-HumanSeg` ONNX 3 层景深合成，文字自然穿行于人物背后；同步开放 `skills/template-cloner` 复刻技能与模板征集表单。
-- **20 语种界面与文档**：在 13 语基础上新增意大利语（`it`）、波兰语（`pl`）、泰语（`th`）、荷兰语（`nl`）、乌克兰语（`uk`）、印地语（`hi`）与阿拉伯语（`ar`，支持 RTL 布局与窄卡防溢出）。
-- **批处理与创作者效率**：支持一次导入多条视频并进入独立项目队列（含幂等账本，#701）；桌面端支持记住默认导出目录（#700）；首页导入页新增「自动添加品牌片尾」开关；成片卡片新增 `👎` 轻量问题反馈标签（文字遮挡、封面文案、构图裁切、选段不佳、音画同步）。
-- **云端动态服务商与新手引导**：支持停服内置服务商从目录隐藏（#715）、云端配置服务商角标/多语言/首启弹窗解耦；新增中英双语 2 分钟图文动图快速上手教程（`docs/QUICKSTART.md` / `docs/QUICKSTART.en.md`）及 `Show and tell` 防误投下载提示。
+- **34종 시각 템플릿 & 로컬 ONNX 3D 심도 엔진**: 핫업데이트 플래그십 템플릿 29종(매거진 세리프, 시네마 와이드, 빨강·검정 훅, KPI 데이터 카드, 노래방 캡슐 등)을 추가했습니다. 이 중 5종은 로컬 CPU에서 도는 `PP-HumanSeg` ONNX 3레이어 심도 합성을 지원해 글자가 인물 뒤로 자연스럽게 지나갑니다. `skills/template-cloner` 복제 스킬과 템플릿 모집 양식도 함께 공개했습니다.
+- **20개 언어 인터페이스와 문서**: 기존 13개 언어에 이탈리아어(`it`), 폴란드어(`pl`), 태국어(`th`), 네덜란드어(`nl`), 우크라이나어(`uk`), 힌디어(`hi`), 아랍어(`ar`, RTL 레이아웃과 좁은 카드 넘침 방지 지원)를 추가했습니다.
+- **일괄 처리와 크리에이터 효율**: 영상 여러 개를 한 번에 가져와 독립 프로젝트 대기열에 넣을 수 있습니다(멱등 장부 포함, #701). 데스크톱판은 기본 내보내기 폴더를 기억합니다(#700). 홈 가져오기 화면에 「브랜드 엔딩 자동 추가(自动添加品牌片尾)」 스위치를 추가했습니다. 완성본 카드에 `👎` 간단 문제 피드백 태그(자막 가림, 표지 문구, 구도 잘림, 구간 선택 미흡, 음성·화면 싱크)를 추가했습니다.
+- **클라우드 동적 서비스 제공자와 초보자 안내**: 서비스 종료된 내장 제공자를 목록에서 숨길 수 있습니다(#715). 클라우드 설정 제공자의 배지·다국어·첫 실행 팝업을 분리했습니다. 중국어·영어 2분짜리 이미지·GIF 빠른 시작 튜토리얼(`docs/QUICKSTART.md` / `docs/QUICKSTART.en.md`)과 `Show and tell` 잘못된 다운로드 문의 방지 안내를 추가했습니다.
 
-### 修复与改进
+### 수정 및 개선
 
-- **模型校验与连接稳定性**：修复阿里云百炼默认候选模型返回 403/额度不足时未顺延尝试 `qwen-plus` 的问题（#602）；坏系统代理时快速测试与试跑探测均自动回退直连（#704）；细分磁盘满、网络断连与 `httpx` 超时错误归类（#694 / #709）；加快 PyPI 不可达时切国内镜像速度（#711）。
-- **0 片段保护与成片质量**：`clip_finder` 放宽孤立短高光的最小时长兜底，`youtube_long` 在无容器时长探测时按草稿跨度推导；`autoclip doctor` 增加 FFmpeg `libass` 检测；竖屏 `TagPill` 与双行字幕分离防遮挡；自动封面标题清洗 ASR 口吃与填充词。
-- **Windows 与 Sentry 稳定性**：提升 `file_lock` 并发超时并增加 Windows 瞬时 `PermissionError` 重试；`sample()` 帧提取增加精准 seek 回退；容错 `game_highlights` 非规范模型响应；`_convert_utc_to_local` 改用标准库固定 `UTC+8` 避免 `pytz` 报 `UnknownTimeZoneError`；可选音频静音探测遇到 `OSError` 时安全降级继续出片；修复模板预览播放 `AbortError` 与动态预览缺失报错。
-- **安全与合规**：升级 `Pillow 13.0.0`（CVE-2026-112393）与 `tar 7.5.19`（CVE-2026-59873），新增 SignPath Foundation `CODE_SIGNING_POLICY.md`。
+- **모델 검증과 연결 안정성**: 알리바바 클라우드 바이롄(百炼) 기본 후보 모델이 403/한도 부족을 반환할 때 `qwen-plus`로 넘어가 시도하지 않던 문제를 수정했습니다(#602). 시스템 프록시가 잘못된 경우 빠른 테스트와 시험 실행 탐지가 모두 직접 연결로 자동 대체됩니다(#704). 디스크 가득 참, 네트워크 끊김, `httpx` 시간 초과 오류 분류를 세분화했습니다(#694 / #709). PyPI에 접속할 수 없을 때 중국 국내 미러로 더 빨리 전환합니다(#711).
+- **0클립 보호와 완성본 품질**: `clip_finder`가 고립된 짧은 하이라이트의 최소 길이 하한을 완화하고, `youtube_long`은 컨테이너 길이 탐지가 없을 때 초안 구간으로 추정합니다. `autoclip doctor`에 FFmpeg `libass` 검사를 추가했습니다. 세로 화면 `TagPill`과 두 줄 자막을 분리해 가림을 막았습니다. 자동 표지 제목에서 ASR 말더듬과 군말을 정리합니다.
+- **Windows와 Sentry 안정성**: `file_lock` 동시 실행 시간 초과를 늘리고 Windows 일시적 `PermissionError` 재시도를 추가했습니다. `sample()` 프레임 추출에 정밀 seek 대체를 추가했습니다. `game_highlights`의 비정형 모델 응답을 허용합니다. `_convert_utc_to_local`이 표준 라이브러리 고정 `UTC+8`을 써서 `pytz`의 `UnknownTimeZoneError`를 피합니다. 선택적 오디오 무음 탐지가 `OSError`를 만나면 안전하게 기능을 낮추고 계속 영상을 만듭니다. 템플릿 미리보기 재생 `AbortError`와 동적 미리보기 누락 오류를 수정했습니다.
+- **보안과 규정 준수**: `Pillow 13.0.0`(CVE-2026-112393)과 `tar 7.5.19`(CVE-2026-59873)로 올리고, SignPath Foundation `CODE_SIGNING_POLICY.md`를 추가했습니다.
 
 ## [1.6.2] - 2026-11-26
 
 ### 要点
 
 #### 中文
-- 新增 3 款短视频包装模板，并支持模板卡片悬停动态预览
-- 渲染中断或部分失败时支持一键续渲剩余版本，保留已完成成片、无需重跑分析
-- 新增 30 分钟以上长视频本地转写提醒与「只处理前 30 分钟」快捷选项
-- 优化 Gemini、DeepSeek、百炼与本地 Ollama 的模型兼容性与解析稳定性，显著提升出片成功率
-- 更新提示默认折叠展示完整更新条目，并修复多处下载重试、Windows 文件占用与界面异常
+- 숏폼 포장 템플릿 3종을 추가하고, 템플릿 카드에 마우스를 올리면 동적 미리보기를 보여 줍니다
+- 렌더링이 중단되거나 일부 실패하면 남은 버전을 원클릭으로 이어서 렌더링합니다. 완료된 완성본은 남기고 분석을 다시 돌리지 않습니다
+- 30분 이상 긴 영상의 로컬 받아쓰기 안내와 「앞 30분만 처리」 빠른 옵션을 추가했습니다
+- Gemini, DeepSeek, 바이롄(百炼), 로컬 Ollama의 모델 호환성과 파싱 안정성을 개선해 영상 생성 성공률을 크게 높였습니다
+- 업데이트 안내를 기본으로 접어 두고 전체 업데이트 항목을 보여 주며, 여러 다운로드 재시도, Windows 파일 점유, 화면 오류를 수정했습니다
 
 #### English
 - Added 3 new short-video templates with animated hover previews on template cards
@@ -573,735 +573,735 @@ _（本周尚无改动）_
 - Improved Gemini, DeepSeek, Bailian, and local Ollama reliability and parsing to raise clip success rates
 - Collapsed update notes by default with full bullet lists, and fixed download retries, Windows file locks, and UI errors
 
-### 新增
+### 추가
 
-- 模板库新增 `highlight_note`、`meme_setup`、`clean_pill` 3 款短视频包装模板，模板卡片支持悬停动态视频预览，并支持内置与云端模板统一混排展示。
-- 支持渲染断点续跑与局部续渲：应用重启中断或部分版本失败时，首页置顶「上次重启中断的制作」一键续跑入口，详情页新增「继续渲染未完成版本」，直接续渲剩余片段并保留已完成成片。
-- 链接与本地文件导入新增 30 分钟以上长视频本地转写防超时提醒，支持一键「只处理前 30 分钟」。
-- 应用内更新弹窗默认折叠更新说明，展开后按条目完整展示并自动匹配当前界面语言；制作进行中安装更新会给出中断提醒。
-- 服务商额度不足时在详情页与设置页提供直达余额/充值的快捷入口。
+- 템플릿 라이브러리에 `highlight_note`, `meme_setup`, `clean_pill` 숏폼 포장 템플릿 3종을 추가했습니다. 템플릿 카드는 마우스를 올리면 동적 영상 미리보기를 보여 주고, 내장 템플릿과 클라우드 템플릿을 한 목록에 섞어 보여 줍니다.
+- 렌더링 중단 지점부터 이어 하기와 부분 재렌더링을 지원합니다. 앱 재시작으로 중단되거나 일부 버전이 실패하면 홈 상단에 「지난번 재시작으로 중단된 제작(上次重启中断的制作)」 원클릭 이어 하기 입구가 나타나고, 상세 화면에 「완료되지 않은 버전 계속 렌더링(继续渲染未完成版本)」을 추가했습니다. 남은 클립만 이어서 렌더링하고 완료된 완성본은 남깁니다.
+- 링크와 로컬 파일 가져오기에 30분 이상 긴 영상의 로컬 받아쓰기 시간 초과 방지 안내를 추가하고, 원클릭 「앞 30분만 처리(只处理前 30 分钟)」를 지원합니다.
+- 앱 안 업데이트 팝업은 업데이트 설명을 기본으로 접어 둡니다. 펼치면 항목별로 모두 보여 주고 현재 화면 언어에 자동으로 맞춥니다. 제작 중에 업데이트를 설치하면 중단 경고를 보여 줍니다.
+- 서비스 제공자 한도가 부족하면 상세 화면과 설정 화면에 잔액 확인/충전 바로 가기를 제공합니다.
 
-### 修复与改进
+### 수정 및 개선
 
-- 优化 Gemini、DeepSeek、百炼与本地 Ollama 的模型调用与解析稳定性：更新 Gemini 默认模型并在遇到已下线预设时自动回退、修复原生端点路径问题、默认关闭结构化步骤不必要思考、放行英文素材原语种标题、放宽本地模型任务预算与小模型 JSON/思考块容错。
-- 改进转写与下载恢复：链接预览前置检查本地转写就绪状态、空转写（含游戏解说素材）支持自动回退视觉高光出片、修复百炼云端转写带尾斜杠地址报错、提升视频下载重试与 YouTube HLS 片段失败回退能力、增强 Whisper 模型下载网络抖动重试并放宽常见视频格式导入。
-- 修复 Windows 场景下成片落盘、HTML 模板叠层、临时音频清理与示例项目复制的文件占用和磁盘空间提示问题，并修复模板预览、设置离开拦截、OBS 设置与数据库并发锁等多处异常。
+- Gemini, DeepSeek, 바이롄(百炼), 로컬 Ollama의 모델 호출과 파싱 안정성을 개선했습니다. Gemini 기본 모델을 갱신하고 종료된 프리셋을 만나면 자동으로 대체합니다. 네이티브 엔드포인트 경로 문제를 수정했습니다. 구조화 단계의 불필요한 사고(thinking)를 기본으로 껐습니다. 영어 소재는 원래 언어 제목을 허용합니다. 로컬 모델 작업 예산을 늘리고 소형 모델의 JSON/사고 블록 오류를 더 너그럽게 처리합니다.
+- 받아쓰기와 다운로드 복구를 개선했습니다. 링크 미리보기 전에 로컬 받아쓰기 준비 상태를 먼저 확인합니다. 받아쓰기가 비어 있으면(게임 해설 소재 포함) 시각 하이라이트로 자동 대체해 영상을 만듭니다. 바이롄(百炼) 클라우드 받아쓰기 주소 끝에 슬래시가 있을 때의 오류를 수정했습니다. 영상 다운로드 재시도와 YouTube HLS 조각 실패 대체를 강화했습니다. Whisper 모델 다운로드의 네트워크 흔들림 재시도를 강화하고 흔한 영상 형식 가져오기를 넓혔습니다.
+- Windows 환경에서 완성본 저장, HTML 템플릿 오버레이, 임시 오디오 정리, 예제 프로젝트 복사 시의 파일 점유와 디스크 공간 안내 문제를 수정했습니다. 템플릿 미리보기, 설정 화면 이탈 차단, OBS 설정, 데이터베이스 동시 잠금 등 여러 오류도 수정했습니다.
 
 ## [1.6.1] - 2026-11-25
 
-### 新增
+### 추가
 
-- 支持签名 `v2` 云端动态服务商配置：无需发版即可热更新增、删、改、查 OpenAI 兼容服务商及其多语言信息、推荐顺序与状态通知；已保存的兼容连接在服务商下线后仍保持可用。
-- 支持云端动态模板库与社区模板导入：内置滚动 `templates-catalog` 目录、支持导入/卸载 `.zip` 自定义模板包（13 语），新增 GTA VI 创作者包及 3 款游戏分屏 / 画中画模板，并优化单行模板轮播与 YuNet 主播摄像头 ROI 自动识别。
-- 自定义 OpenAI 兼容连接支持 HTTP Header 键值对、`reasoning_effort` 和服务商附加 JSON 参数；模型列表、连接测试及文字/视觉调用使用同一配置，Header 值不会随公开设置返回。未配置时保持原行为。（#640 / #643）
-- 服务商列表新增未保存修改提示徽章（#668），并支持 DeepSeek Flash 官方视觉模型识别（#692）。
+- 서명된 `v2` 클라우드 동적 서비스 제공자 설정을 지원합니다. 새 버전 배포 없이 OpenAI 호환 제공자와 그 다국어 정보, 추천 순서, 상태 알림을 핫업데이트로 추가·삭제·수정·조회할 수 있습니다. 저장해 둔 호환 연결은 제공자가 내려간 뒤에도 계속 쓸 수 있습니다.
+- 클라우드 동적 템플릿 라이브러리와 커뮤니티 템플릿 가져오기를 지원합니다. 순환 갱신되는 `templates-catalog` 목록을 내장하고, `.zip` 사용자 정의 템플릿 묶음 가져오기/제거(13개 언어)를 지원합니다. GTA VI 크리에이터 묶음과 게임 화면 분할 / PIP 템플릿 3종을 추가하고, 한 줄 템플릿 회전과 YuNet 스트리머 카메라 ROI 자동 인식을 개선했습니다.
+- 사용자 정의 OpenAI 호환 연결에 HTTP Header 키-값, `reasoning_effort`, 제공자 추가 JSON 매개변수를 넣을 수 있습니다. 모델 목록, 연결 테스트, 텍스트/시각 호출이 같은 설정을 쓰며, Header 값은 공개 설정 응답에 포함되지 않습니다. 설정하지 않으면 기존 동작을 유지합니다. (#640 / #643)
+- 서비스 제공자 목록에 저장하지 않은 변경 표시 배지를 추가했고(#668), DeepSeek Flash 공식 시각 모델 인식을 지원합니다(#692).
 
-### 修复与改进
+### 수정 및 개선
 
-- 修复日语假名全角字幕排版计算（#669）及 10 项社区提交的边界与稳定性问题（#678–#687）。
-- 修复 9 项线上 Sentry 报错，涵盖异步下载与子进程超时容错、Windows 关停套接字异常收敛、SSE 响应断连处理、字幕与媒体边缘空值防御，以及前端设置与播放器边界异常。
-- 仓库默认说明统一为英文主 README，并将 12 语说明与辅助脚本归档整理至 `docs/`、`docker/` 与 `scripts/`。
+- 일본어 가나 전각 자막 배치 계산(#669)과 커뮤니티가 보낸 경계·안정성 문제 10건(#678–#687)을 수정했습니다.
+- 운영 중 Sentry 오류 9건을 수정했습니다. 비동기 다운로드와 하위 프로세스 시간 초과 허용, Windows 종료 시 소켓 예외 정리, SSE 응답 끊김 처리, 자막과 미디어 경계의 빈 값 방어, 프런트엔드 설정과 플레이어 경계 오류를 포함합니다.
+- 저장소 기본 설명을 영어 메인 README로 통일하고, 12개 언어 설명과 보조 스크립트를 `docs/`, `docker/`, `scripts/`로 정리했습니다.
 
 ## [1.6.0] - 2026-11-23
 
-### 直播回放与游戏高光
+### 라이브 다시보기와 게임 하이라이트
 
-- 首页新增「直播回放」独立入口，支持 OBS Studio、Twitch、YouTube、Kick、Discord 等 6 个渠道：桌面版支持连接 Twitch / YouTube 频道浏览已结束场次，所有渠道均支持直接导入本地录像并保留来源记录；OBS 手动选场统一回到首页确认发布平台与成片规格，并在后台异步准备与优先无损裁剪。
-- Twitch 频道连接后支持整场公开归档一键异步导入（带实时下载进度与取消检查点）；修复并发提交锁、离线断开、翻页选场保留、未连频道不触发系统钥匙串弹窗以及过滤 YouTube 未录像场次。
-- OBS 下播自动出片支持官方 OpenAI 与 Gemini 端点、清除已保存密码、修改自动化设置不断连及握手事件缓冲；升级通用游戏高光管线，降低单游戏偏置、收紧视觉复核与计数调用预算，并对 8–15 秒独立短高光支持补上下文/拼片与独立成片两级策略。
+- 홈에 「라이브 다시보기(直播回放)」 독립 입구를 추가했습니다. OBS Studio, Twitch, YouTube, Kick, Discord 등 6개 채널을 지원합니다. 데스크톱판은 Twitch / YouTube 채널에 연결해 끝난 방송을 둘러볼 수 있고, 모든 채널에서 로컬 녹화를 바로 가져오며 출처 기록을 남깁니다. OBS 수동 방송 선택은 홈으로 돌아와 게시 플랫폼과 완성본 규격을 확인하며, 백그라운드에서 비동기로 준비하고 무손실 자르기를 우선합니다.
+- Twitch 채널에 연결하면 방송 전체 공개 보관본을 원클릭으로 비동기 가져오기 할 수 있습니다(실시간 다운로드 진행률과 취소 체크포인트 포함). 동시 제출 잠금, 오프라인 연결 끊김, 페이지 넘김 시 방송 선택 유지, 채널 미연결 시 시스템 키체인 팝업이 뜨지 않게, YouTube 미녹화 방송 걸러 내기를 수정했습니다.
+- OBS 방송 종료 후 자동 영상 생성이 공식 OpenAI와 Gemini 엔드포인트를 지원하고, 저장된 비밀번호 지우기, 자동화 설정 변경 시 연결 유지, 핸드셰이크 이벤트 버퍼를 추가했습니다. 범용 게임 하이라이트 파이프라인을 개선해 특정 게임 쏠림을 줄이고, 시각 재검토와 개수 호출 예산을 줄였으며, 8–15초 독립 짧은 하이라이트에 앞뒤 맥락 보충/이어 붙이기와 독립 완성본의 2단계 전략을 지원합니다.
 
-### 多语言与剪辑体验
+### 다국어와 편집 경험
 
-- 界面语言、桌面托盘菜单与项目说明从 8 语扩展至 13 语：新增繁体中文（`zh-TW`，支持自动识别 `zh-TW / zh-HK / zh-Hant`）、德语、印尼语、土耳其语、越南语。
-- 统一成片与草稿卡片布局，支持在结果页原地切换平台重做并保留既有成片，完善竖版默认构图与排版规则。
-- 修复阿拉伯语字幕排版与标点/音符处理问题。
+- 인터페이스 언어, 데스크톱 트레이 메뉴, 프로젝트 설명을 8개 언어에서 13개 언어로 확장했습니다. 번체 중국어(`zh-TW`, `zh-TW / zh-HK / zh-Hant` 자동 인식 지원), 독일어, 인도네시아어, 튀르키예어, 베트남어를 추가했습니다.
+- 완성본과 초안 카드 레이아웃을 통일하고, 결과 화면에서 바로 플랫폼을 바꿔 다시 만들면서 기존 완성본을 남길 수 있게 했습니다. 세로 기본 구도와 배치 규칙을 다듬었습니다.
+- 아랍어 자막 배치와 문장 부호/음표 처리 문제를 수정했습니다.
 
-### 服务商与稳定性修复
+### 서비스 제공자와 안정성 수정
 
-- 官方 Gemini 文本补全改为直连原生 REST 接口并保留网络错误归因，修复兼容接口报错导致的分析中断。
-- 设置页新增 CometAPI、Novita AI、PoYo AI 预设服务商与官方图标，并支持按界面语言展示对应的服务商推荐与引导链接。
-- 设置页样本试跑失败时直接展示明确原因；一次挑片模型调用失败统一归类为可理解的阶段提示，不再误报未分类异常。
-- 修复 Windows 含中文或非 ASCII 安装路径与临时目录下自动取景（人脸构图）与画面质检报错的问题。
+- 공식 Gemini 텍스트 완성은 네이티브 REST 인터페이스로 직접 연결하고 네트워크 오류 원인을 유지합니다. 호환 인터페이스 오류로 분석이 중단되던 문제를 수정했습니다.
+- 설정 화면에 CometAPI, Novita AI, PoYo AI 프리셋 제공자와 공식 아이콘을 추가하고, 화면 언어에 맞는 제공자 추천과 안내 링크를 보여 줍니다.
+- 설정 화면의 샘플 시험 실행이 실패하면 명확한 원인을 바로 보여 줍니다. 한 번의 클립 선택 모델 호출 실패는 이해하기 쉬운 단계 안내로 묶어, 분류되지 않은 예외로 잘못 보고하지 않습니다.
+- Windows에서 설치 경로나 임시 폴더에 중국어 또는 비 ASCII 문자가 있을 때 자동 프레이밍(얼굴 구도)과 화면 품질 검사가 오류를 내던 문제를 수정했습니다.
 
 ## [1.5.9] - 2026-11-18
 
-- 首次打开可直接看示例或连接模型剪自己的视频。导入支持直接附字幕，补配转写后可接着使用原素材；成片可直接播放、下载，发布工具按需展开。
-- 文件导入时，选视频按钮和格式提示居中对齐。选好后可查看文件名并更换素材。
-- 选择剪辑风格时，「新闻」和「电影」会用同一段示例访谈展示构图和字幕，封面和播放预览都有实际画面。
-- 导入页仅在需要处理配置问题时给出提示，正常生成时隐藏模型、转写、画面和视频工具的状态列表。
+- 처음 열면 예제를 바로 보거나 모델을 연결해 자기 영상을 자를 수 있습니다. 가져올 때 자막을 바로 붙일 수 있고, 받아쓰기를 보충한 뒤 원래 소재를 이어서 쓸 수 있습니다. 완성본은 바로 재생·다운로드할 수 있고, 게시 도구는 필요할 때 펼칩니다.
+- 파일을 가져올 때 영상 선택 버튼과 형식 안내를 가운데 정렬합니다. 선택한 뒤 파일 이름을 보고 소재를 바꿀 수 있습니다.
+- 편집 스타일을 고를 때 「뉴스(新闻)」와 「영화(电影)」는 같은 예제 인터뷰로 구도와 자막을 보여 주고, 표지와 재생 미리보기 모두 실제 화면을 씁니다.
+- 가져오기 화면은 설정 문제를 처리해야 할 때만 안내를 보여 주고, 정상 생성 중에는 모델, 받아쓰기, 화면, 영상 도구 상태 목록을 숨깁니다.
 
-### 默认模型
+### 기본 모델
 
-- 百炼支持为分析和画面理解选择 qwen4-max、为封面选择 qwen-image-2.1-pro。可以先保存账号，稍后补齐用途。一键配置保留已手选的模型。制作时，固定型号失效会提示更换，智能选择可以尝试同服务商的其他型号。
-- 单个型号测试失败或旧转写型号失效时，可继续使用同账号的其他型号。离开设置前可以保存或放弃修改，多个窗口同时改同一项时会提示重新载入。
+- 바이롄(百炼)은 분석과 화면 이해에 qwen4-max, 표지에 qwen-image-2.1-pro를 고를 수 있습니다. 계정을 먼저 저장하고 용도는 나중에 채울 수 있습니다. 원클릭 설정은 직접 고른 모델을 유지합니다. 제작 중 고정 모델이 무효가 되면 교체를 안내하고, 스마트 선택은 같은 제공자의 다른 모델을 시도할 수 있습니다.
+- 모델 하나의 테스트가 실패하거나 예전 받아쓰기 모델이 무효가 되어도 같은 계정의 다른 모델을 계속 쓸 수 있습니다. 설정을 떠나기 전에 변경을 저장하거나 버릴 수 있고, 여러 창에서 같은 항목을 동시에 고치면 다시 불러오라고 안내합니다.
 
-- 重新打开服务商详情后，可用已保存的密钥测试和保存。快速测试与试跑优先使用选中的分析模型，保存设置直接写入，快速测试与样本试跑由用户主动触发。限流与额度耗尽分别提示。
-- OpenRouter 详情支持直接粘贴密钥。首次使用密钥向导会从账号列表选择分析模型，也支持手动填写模型 ID。
+- 서비스 제공자 상세를 다시 열면 저장된 키로 테스트하고 저장할 수 있습니다. 빠른 테스트와 시험 실행은 선택한 분석 모델을 먼저 쓰고, 설정 저장은 바로 기록하며, 빠른 테스트와 샘플 시험 실행은 사용자가 직접 실행합니다. 속도 제한과 한도 소진을 따로 안내합니다.
+- OpenRouter 상세에 키를 바로 붙여 넣을 수 있습니다. 첫 사용 키 마법사는 계정 모델 목록에서 분석 모델을 고르며, 모델 ID를 직접 입력할 수도 있습니다.
 
-- 在用途下拉框中搜索服务商或型号，选择后保存。已配置的云服务商在首次取得账号模型列表前也可选择预设分析型号，也可先保存服务商再选型号。首次迁移旧配置时，百炼和 DeepSeek 等已保存的独立服务商账号也可供切换。
+- 용도 드롭다운에서 제공자나 모델을 검색해 고른 뒤 저장합니다. 설정된 클라우드 제공자는 계정 모델 목록을 처음 받아 오기 전에도 프리셋 분석 모델을 고를 수 있고, 제공자를 먼저 저장한 뒤 모델을 고를 수도 있습니다. 예전 설정을 처음 옮길 때 바이롄(百炼), DeepSeek 등 저장된 독립 제공자 계정도 전환에 쓸 수 있습니다.
 
-### 剪辑结果与发布
+### 편집 결과와 게시
 
-- 自动制作和手动导出的成片使用同款可播放卡片，手动草稿保留版本及导出进度。发布文案支持独立编辑、保存和取消；封面随成片自动生成，也可直接重新生成。有图像模型时优先使用模型，未配置时使用视频画面在本机排版。
+- 자동 제작과 수동 내보내기 완성본이 같은 재생 가능 카드를 쓰고, 수동 초안은 버전과 내보내기 진행률을 유지합니다. 게시 문구를 따로 편집·저장·취소할 수 있습니다. 표지는 완성본과 함께 자동으로 만들어지고 바로 다시 만들 수도 있습니다. 이미지 모델이 있으면 모델을 먼저 쓰고, 없으면 영상 화면으로 이 컴퓨터에서 배치합니다.
 
-- 手动竖版高光草稿会保留导入时选择的设计模板，也可在编辑页切换模板后重新导出。
-- 跨语言包装在现有时限内为字幕翻译预留时间。样式生成不完整时，结果页会说明保留了译文还是原文。
-- 在结果页点「再做一版」即可调整同一份素材的制作参数，查看新方案后确认制作。已有草稿和导出会保留。
+- 수동 세로 하이라이트 초안은 가져올 때 고른 디자인 템플릿을 유지하며, 편집 화면에서 템플릿을 바꿔 다시 내보낼 수도 있습니다.
+- 다른 언어 포장은 기존 시간 제한 안에서 자막 번역 시간을 따로 남겨 둡니다. 스타일 생성이 불완전하면 결과 화면에서 번역문을 남겼는지 원문을 남겼는지 설명합니다.
+- 결과 화면에서 「한 버전 더 만들기(再做一版)」를 누르면 같은 소재의 제작 매개변수를 조정하고, 새 방안을 본 뒤 제작을 확정할 수 있습니다. 기존 초안과 내보낸 결과는 남습니다.
 
-- 有草稿的项目按导出状态显示预览、编辑和下载；来源切片与合集可展开查看。发布页可预览和下载所选版本，未配置发布账号时可直接前往设置。
+- 초안이 있는 프로젝트는 내보내기 상태에 따라 미리보기, 편집, 다운로드를 보여 줍니다. 원본 클립과 모음은 펼쳐 볼 수 있습니다. 게시 화면에서 고른 버전을 미리 보고 다운로드할 수 있고, 게시 계정이 설정되지 않았으면 바로 설정으로 갈 수 있습니다.
 
-### 失败恢复与诊断
+### 실패 복구와 진단
 
-- 旧项目续跑时使用新的字幕高光下限。链接素材在本机缺失时，卡片重试会重新下载并沿用已确认的制作方案。
-- 额度耗尽时显示充值或更换令牌的提示，切换密钥后会独立检查余额。
-- 保存诊断到本机后可查看导出位置，也可单独提交。短片段转码期间仍可操作其他项目，重启会继续处理待上传或待删除的诊断。
+- 예전 프로젝트를 이어서 돌릴 때 새 자막 하이라이트 하한을 씁니다. 링크 소재가 이 컴퓨터에 없으면 카드 재시도가 다시 다운로드하고 이미 확정한 제작 방안을 그대로 씁니다.
+- 한도가 소진되면 충전이나 토큰 교체 안내를 보여 주고, 키를 바꾼 뒤 잔액을 따로 확인합니다.
+- 진단을 이 컴퓨터에 저장한 뒤 내보낸 위치를 보거나 따로 제출할 수 있습니다. 짧은 클립을 변환하는 동안에도 다른 프로젝트를 다룰 수 있고, 재시작하면 업로드 대기나 삭제 대기 중인 진단을 계속 처리합니다.
 
 ### 要点
 
-相对 1.5.8，这些改动已经合入候选分支 `integration/1.5.9-rc`（截至 #607，`70c3a97a`；说明本身再往后的提交以分支最新为准）。还没有打 tag，也没有转成正式版。下面按三件事分开：已合入代码、生产环境、安装包验收。
+1.5.8 대비 이 변경들은 후보 브랜치 `integration/1.5.9-rc`에 합쳐졌습니다(#607, `70c3a97a`까지. 이 설명 이후 커밋은 브랜치 최신 상태를 기준으로 합니다). 아직 tag를 달지 않았고 정식판으로 바꾸지도 않았습니다. 아래는 세 가지로 나눠 봅니다: 합쳐진 코드, 운영 환경, 설치 패키지 검수.
 
-- 已合入代码：失败更容易看懂，制作中断和超时会停在明确的一步，竖屏铺满保持 9:16，赞助推荐改为 APIMart。新安装会自动上传失败诊断和本地视频的压缩短片段，用来提高出片成功率；完整原片默认不上传。第一次任务在当前页面变成失败时，有一条几秒后消失的说明，只说会收集这次错误信息，不需要点确认。用链接导入时只发送清洗后的来源链接和日志，不上传下载下来的视频。
-- 生产环境：诊断接收服务早于「链接只传地址、不传视频」这次修改。还没有核对生产服务是否已经更新，不能写成端到端已上线。官网下载仍应指向当前正式版，不把这个候选写成最新正式版。
-- 安装包验收：更早一次双端包不是这个提交。文档合入后的最终候选还要再打一次 Windows x64 和 macOS arm64 统一包，才能做装包验收。
+- 합쳐진 코드: 실패를 이해하기 쉬워졌고, 제작 중단과 시간 초과는 명확한 단계에서 멈추며, 세로 꽉 채우기는 9:16을 유지하고, 후원 추천은 APIMart로 바뀌었습니다. 새로 설치하면 실패 진단과 로컬 영상의 압축 짧은 클립을 자동으로 올려 영상 생성 성공률을 높이는 데 씁니다. 원본 영상 전체는 기본으로 올리지 않습니다. 첫 작업이 현재 화면에서 실패로 바뀌면 몇 초 뒤 사라지는 안내가 한 줄 나오며, 이번 오류 정보를 모은다는 것만 알리고 확인을 누를 필요는 없습니다. 링크로 가져올 때는 정리된 출처 링크와 로그만 보내고, 내려받은 영상은 올리지 않습니다.
+- 운영 환경: 진단 수신 서비스는 「링크는 주소만 보내고 영상은 보내지 않음」 수정보다 먼저 만들어졌습니다. 운영 서비스가 갱신되었는지 아직 확인하지 않았으므로 끝에서 끝까지 출시되었다고 쓸 수 없습니다. 공식 사이트 다운로드는 여전히 현재 정식판을 가리켜야 하며, 이 후보를 최신 정식판으로 쓰지 않습니다.
+- 설치 패키지 검수: 더 이전에 만든 양쪽 플랫폼 패키지는 이 커밋이 아닙니다. 문서가 합쳐진 뒤 최종 후보로 Windows x64와 macOS arm64 통합 패키지를 다시 만들어야 설치 검수를 할 수 있습니다.
 
-### 失败和制作
+### 실패와 제작
 
-- 字幕高光的最短片段从 20 秒改为 10 秒。容器时长和字幕结尾用同一条 10 秒下限；不到 20 秒、但够 10 秒的口播可以出片，不再在付费选片之后因为差零点几秒被丢掉。8 分钟及以上的时长档不变。
-- 桌面服务意外退出后，失败记录会带上退出方式和当时的阶段，便于区分真崩溃和误杀。正常退出不会当成崩溃。
-- 下载、链接和模型返回里原先笼统的「意外失败」，会归到能看懂的原因。找不到视频、需要登录、链接不是视频页，都会给出下一步。
-- 赞助服务商一类额度会在开始前核对。余额不足时不再空跑，重试改为「核对余额并测试连接」，并写明这次没有发出计费请求，或发出了几次可能计费的请求。探测失败时仍允许继续制作。
-- 分析用的模型槽不再接受图片模型。
-- 失败卡在项目列表和详情里使用同一套说明和恢复入口。下载失败会写明原因；下载超时后不再把模型设置留在打不开的状态。
-- 制作中阻止休眠要等系统确认锁定后才显示。释放失败会再试，避免电脑在制作结束后仍不休眠。
-- 字幕包装和发布文案有单独的时间上限。超时会保留已经做好的部分并继续导出；取消、删除和整次制作超时不会被这些步骤的重试拖住。
-- 挑片时，额度、登录和接口错误不再被当成格式错误反复重试。空字幕会按实际内容重新转写。人物取景的本地扫描不再占用模型请求的时间，避免扫描结束后把还有时间的任务误判为超时。
-- 选定铺满模板时，竖屏成片保持 9:16 裁切。这一点用合成画面验证过；真实用户成片的观感还没有单独验收。
+- 자막 하이라이트의 최소 클립 길이를 20초에서 10초로 바꿨습니다. 컨테이너 길이와 자막 끝에 같은 10초 하한을 씁니다. 20초가 안 되지만 10초는 되는 말하기 영상도 만들 수 있고, 유료 클립 선택 뒤에 영점 몇 초 차이로 버려지지 않습니다. 8분 이상 길이 구간은 바뀌지 않습니다.
+- 데스크톱 서비스가 예기치 않게 종료되면 실패 기록에 종료 방식과 당시 단계를 남겨, 진짜 충돌과 잘못된 강제 종료를 구분하기 쉽게 했습니다. 정상 종료는 충돌로 보지 않습니다.
+- 다운로드, 링크, 모델 응답에서 막연했던 「예기치 않은 실패(意外失败)」를 이해할 수 있는 원인으로 분류합니다. 영상을 찾을 수 없음, 로그인 필요, 링크가 영상 페이지가 아님은 모두 다음 할 일을 알려 줍니다.
+- 후원 서비스 제공자 종류의 한도는 시작 전에 확인합니다. 잔액이 부족하면 더 이상 헛돌지 않고, 재시도는 「잔액 확인 및 연결 테스트(核对余额并测试连接)」로 바뀌며, 이번에 과금 요청을 보내지 않았는지 또는 과금될 수 있는 요청을 몇 번 보냈는지 적어 줍니다. 탐지가 실패해도 제작은 계속할 수 있습니다.
+- 분석용 모델 슬롯은 더 이상 이미지 모델을 받지 않습니다.
+- 실패 카드는 프로젝트 목록과 상세에서 같은 설명과 복구 입구를 씁니다. 다운로드 실패는 원인을 적고, 다운로드 시간 초과 뒤에 모델 설정이 열리지 않는 상태로 남지 않습니다.
+- 제작 중 절전 방지는 시스템이 잠금을 확인한 뒤에 표시합니다. 해제에 실패하면 다시 시도해, 제작이 끝난 뒤에도 컴퓨터가 잠들지 않는 일을 막습니다.
+- 자막 포장과 게시 문구에는 따로 시간 상한이 있습니다. 시간이 넘으면 이미 만든 부분을 남기고 내보내기를 계속합니다. 취소, 삭제, 제작 전체 시간 초과가 이 단계들의 재시도에 붙잡히지 않습니다.
+- 클립을 고를 때 한도, 로그인, 인터페이스 오류를 형식 오류로 보고 반복 재시도하지 않습니다. 빈 자막은 실제 내용에 따라 다시 받아씁니다. 인물 프레이밍의 로컬 스캔이 모델 요청 시간을 잡아먹지 않아, 스캔이 끝난 뒤 시간이 남은 작업을 시간 초과로 잘못 판단하지 않습니다.
+- 꽉 채우기 템플릿을 고르면 세로 완성본은 9:16 자르기를 유지합니다. 이 점은 합성 화면으로 검증했고, 실제 사용자 완성본의 보기 느낌은 아직 따로 검수하지 않았습니다.
 
-### 推荐和统计
+### 추천과 통계
 
-- 赞助推荐改为 APIMart，Infistar 推广已撤下。迟到的推广快照、重启后的序号和解码失败不再把推广丢掉。
-- 匿名使用统计减少重复上报。崩溃上报继续避开旧版本和画面理解里的已知噪音，不改变出片成功率的统计口径。
+- 후원 추천을 APIMart로 바꾸고 Infistar 홍보는 내렸습니다. 늦게 도착한 홍보 스냅숏, 재시작 뒤의 순번, 디코딩 실패 때문에 홍보가 사라지지 않습니다.
+- 익명 사용 통계의 중복 보고를 줄였습니다. 충돌 보고는 계속 예전 버전과 화면 이해의 알려진 잡음을 피하며, 영상 생성 성공률의 통계 기준은 바꾸지 않습니다.
 
-### 帮助改进
+### 개선 돕기
 
-- 没有保存过选择时，失败诊断和压缩短片段会自动上传，不必先点确认。项目在当前页面从进行中变成失败时，底部出现一条大约 7 秒后消失的说明，只说会收集这次错误信息，可以打开现有设置。已经关掉的选择会写成这次不会发送，也不会被改回去。看过一次后不再出现。素材范围仍写在设置里。
-- 本地视频默认上传失败附近的压缩短片段，大约 60 秒，画面有上限；没有失败时间时用片头约 60 秒。客户端不上传超过 40MB（41943040 字节）的短片段。完整原片默认关闭，只有你打开后才按原文件上传。
-- 用链接导入时，只发送清洗后的来源链接和脱敏日志，不上传下载下来的视频，也不为诊断转码。链接里的账号、签名、密钥和本地路径不会发出去；普通视频编号可以保留。清洗不了就只发诊断、不发链接。
-- 已上传的诊断由服务端在 14 天后删除。内容只用于排查和改进，不用于训练，不含密钥、字幕正文、项目名或个人路径。
-- 失败卡仍可以先预览再单独提交。这一次的素材要逐项勾选。预览里的来源链接和实际提交一致。
-- 生产诊断服务还没有按这次「链接只传地址」核对更新。候选分支里的桌面行为不能写成生产已经端到端可用。
+- 선택을 저장한 적이 없으면 실패 진단과 압축 짧은 클립을 자동으로 올리며, 먼저 확인을 누를 필요가 없습니다. 프로젝트가 현재 화면에서 진행 중에서 실패로 바뀌면 아래쪽에 약 7초 뒤 사라지는 안내가 한 줄 나옵니다. 이번 오류 정보를 모은다는 것만 알리고, 기존 설정을 열 수 있습니다. 이미 끈 선택은 이번에 보내지 않는다고 표시하며 다시 켜지지 않습니다. 한 번 본 뒤에는 다시 나오지 않습니다. 소재 범위는 여전히 설정에 적혀 있습니다.
+- 로컬 영상은 기본으로 실패 지점 근처의 압축 짧은 클립(약 60초, 화질 상한 있음)을 올립니다. 실패 시점이 없으면 앞부분 약 60초를 씁니다. 클라이언트는 40MB(41943040바이트)를 넘는 짧은 클립을 올리지 않습니다. 원본 전체는 기본으로 꺼져 있고, 직접 켰을 때만 원본 파일 그대로 올립니다.
+- 링크로 가져올 때는 정리된 출처 링크와 민감 정보를 지운 로그만 보내고, 내려받은 영상은 올리지 않으며 진단용으로 변환하지도 않습니다. 링크 안의 계정, 서명, 키, 로컬 경로는 보내지 않습니다. 일반 영상 번호는 남길 수 있습니다. 정리할 수 없으면 진단만 보내고 링크는 보내지 않습니다.
+- 올린 진단은 서버가 14일 뒤 삭제합니다. 내용은 문제 해결과 개선에만 쓰고 학습에는 쓰지 않으며, 키, 자막 본문, 프로젝트 이름, 개인 경로는 들어 있지 않습니다.
+- 실패 카드에서 여전히 먼저 미리 본 뒤 따로 제출할 수 있습니다. 이번 소재는 항목마다 체크해야 합니다. 미리보기의 출처 링크는 실제 제출 내용과 같습니다.
+- 운영 진단 서비스는 이번 「링크는 주소만 보냄」에 맞춰 갱신되었는지 아직 확인하지 않았습니다. 후보 브랜치의 데스크톱 동작을 운영에서 끝에서 끝까지 쓸 수 있다고 쓰면 안 됩니다.
 
 ## [1.5.8] - 2026-11-02
 
 ### 要点
 
-这一版主要让出片更稳。唯一的新功能是密钥引导：从剪贴板识别密钥，或用中转站可选的链接，确认后才写入。
+이번 버전은 주로 영상 생성을 더 안정적으로 만들었습니다. 유일한 새 기능은 키 안내입니다. 클립보드에서 키를 인식하거나, 중계 서비스가 선택적으로 제공하는 링크를 쓰며, 확인한 뒤에만 저장합니다.
 
-- 单次制作有时间上限。超时会停下来并可以重试，不再一直停在「正在制作」。长思考改为边生成边读取，中途不容易被掐断。
-- 制作过程有阶段进度条。失败时会说明停在哪一步；如果这次请求可能已经计费，会提示先核对余额并测试连接。
-- 视频不存在、受到限制，或模型服务暂时不可用时，用一句中文说明原因和下一步。桌面服务被意外结束时会自动再启动。
-- 复制 API 密钥后可以识别剪贴板；支持 New API 的中转站也可以选配 `autoclip://` 链接。确认后才保存，不会默认写到某一家。
-- 字幕不再断在虚词上，标点也不会落到行首或行尾；成片按标准响度导出。短的画面叠加不再把成片截断。
+- 한 번의 제작에 시간 상한이 있습니다. 시간을 넘기면 멈추고 다시 시도할 수 있으며, 더 이상 「제작 중(正在制作)」에 계속 멈춰 있지 않습니다. 긴 사고(thinking)는 생성하면서 읽도록 바꿔 중간에 끊기기 어렵습니다.
+- 제작 과정에 단계 진행 막대가 있습니다. 실패하면 어느 단계에서 멈췄는지 알려 주고, 이번 요청이 이미 과금됐을 수 있으면 먼저 잔액을 확인하고 연결을 테스트하라고 안내합니다.
+- 영상이 없거나 제한됐거나 모델 서비스를 잠시 쓸 수 없을 때, 원인과 다음 단계를 한 문장으로 설명합니다. 데스크톱 서비스가 예기치 않게 종료되면 자동으로 다시 시작합니다.
+- API 키를 복사한 뒤 클립보드를 인식할 수 있습니다. New API를 지원하는 중계 서비스는 `autoclip://` 링크도 선택적으로 설정할 수 있습니다. 확인한 뒤에만 저장하며, 특정 업체에 기본으로 저장하지 않습니다.
+- 자막이 더 이상 허사에서 끊기지 않고, 문장부호가 줄 앞이나 줄 끝에 떨어지지도 않습니다. 완성 영상은 표준 음량으로 내보냅니다. 짧은 화면 오버레이가 더 이상 완성 영상을 잘라 먹지 않습니다.
 
-### 新增
+### 추가
 
-- M1：`studio_generation_finished` 补齐 `source_duration_sec` / `platform_count` / `is_first_success_device` / `attempt_index_on_device`；成功率 SQL 增加一次成功、从未成功、按 provider 三图。
+- M1: `studio_generation_finished`에 `source_duration_sec` / `platform_count` / `is_first_success_device` / `attempt_index_on_device`를 보충했습니다. 성공률 SQL에 첫 시도 성공, 한 번도 성공하지 못함, provider별 그래프 3개를 추가했습니다.
 
-- 服务商卡片标出实测成功率（高 / 中 / 低）和典型耗时。推荐里赞助服务商仍排在最前，其后按成功率从高到低；成功率偏低的留在热门，不进推荐。首次设置选「其他」时，会建议先连接 DeepSeek（中文界面在 DeepSeek 与通义里取更高一档）。
-- 从任意网站复制 API 密钥后，回到窗口，或在设置里点「识别剪贴板中的密钥」，会判断剪贴板像不像密钥。像的话底部出现提示，确认后才写入。前缀或接口地址能对上唯一一家预置服务商时预选它；对不上、互相矛盾，或只是普通 `sk-` 时由你自己选，不会落到赞助服务商。已有密钥时是替换，取消则保留原来的。无效密钥、没有权限或额度不足会说明没有通过校验，生成仍会被拦住。（#493）
-- 支持 New API 一类中转站选配一行 `autoclip://` 链接（`key` 与地址占位符）。点开后只出现确认框，确认才保存密钥。不配这条链接也能照常填写。（#493）
+- 서비스 제공자 카드에 실측 성공률(높음 / 중간 / 낮음)과 일반 소요 시간을 표시합니다. 추천에서는 후원 서비스 제공자가 여전히 맨 앞이고, 그 뒤는 성공률이 높은 순입니다. 성공률이 낮은 곳은 인기 목록에 남고 추천에는 들어가지 않습니다. 첫 설정에서 「기타(其他)」를 고르면 먼저 DeepSeek 연결을 권합니다(중국어 화면에서는 DeepSeek와 퉁이(通义) 중 등급이 높은 쪽).
+- 아무 웹사이트에서 API 키를 복사한 뒤 창으로 돌아오거나, 설정에서 「클립보드의 키 인식(识别剪贴板中的密钥)」을 누르면 클립보드 내용이 키처럼 보이는지 판단합니다. 키처럼 보이면 하단에 안내가 뜨고, 확인한 뒤에만 저장합니다. 접두어나 엔드포인트 주소가 미리 설정된 서비스 제공자 한 곳과만 맞으면 그곳을 미리 선택합니다. 맞는 곳이 없거나 서로 모순되거나 평범한 `sk-`뿐이면 직접 고르게 하며, 후원 서비스 제공자로 넘어가지 않습니다. 이미 키가 있으면 교체하고, 취소하면 기존 키를 유지합니다. 잘못된 키, 권한 없음, 한도 부족이면 검증을 통과하지 못했다고 알려 주고, 생성은 계속 막힙니다. (#493)
+- New API 계열 중계 서비스가 `autoclip://` 링크 한 줄(`key`와 주소 자리표시자)을 선택적으로 설정할 수 있습니다. 링크를 열면 확인 창만 뜨고, 확인해야 키를 저장합니다. 이 링크를 설정하지 않아도 평소처럼 입력할 수 있습니다. (#493)
 
-### 修复
-
-
+### 수정
 
 
-- Windows / 桌面关主窗与托盘退出的「正在制作」判定与状态栏 keep-awake 对齐：除 `status=processing` 外，也认 `pending` 以及 `studio_generation_status∈{screening,production,rendering}`。制作中（含「制作中，已阻止休眠」/「制作中 · 查看进度」）关窗必弹「正在制作 / 后台继续 / 仍然退出」，不再在状态滞后窗口直接 `confirm_quit`。（Win e2e tip 25970f2c M3）
 
-- macOS 应用菜单「退出 AutoClip」与 Cmd+Q：用自定义 `MenuItem`（id `quit` + `CmdOrCtrl+Q`）替换 muda 预定义 Quit（`terminate:`，事件环销毁后无法 `prevent_exit`），经 `on_menu_event` 与托盘退出共用 `close-requested`；制作中弹出「正在制作 / 后台继续 / 仍然退出」，选后台继续则进程继续跑。文案随 `set_tray_language` 切换。`ExitRequested` 拦截仍保留作窗销毁等兜底。须 Mac 真机冒烟后再认定生效。（接 #556 假修复）
 
-- 桌面后端被重新拉起后，首页项目列表也会立刻刷新（不再最多等 30 秒轮询），制作中被中断的项目能尽快显示「应用刚重启，这次制作已中断，请重试。」与重试入口。工作室侧此前已由 #502 覆盖。（#487）
-- 首页失败项目卡与工作室一致：空文案或裸「错误」也会写出步骤（下载/转写/分析/制作）和人话原因；有计费调用时附带核对余额提示。Win tip 验收时失败卡未拍到，多半是项目仍在制作中；此补强避免首页只剩「处理失败」。（#491）
-- 本地小模型（如 Ollama 的 qwen2.5:7b）没能给出可用时间线时，首页项目卡只写「失败」和一句原因，不展示话题数或字幕块数。已连接云端或本机更大的模型时，可以「切换并重试」；没有替代模型时去配置。设置里选中这类模型仍有一行提示，不阻止保存。（#428）
-- 导出成片（经典样式和 HTML 模板）按 −14 LUFS 做两遍响度归一；测不到响度时仍用原来的重采样。
-- 烧录字幕避头尾，英文不断在 a/the/of/to/and 上；句首 `>>` 和单独的 uh/um 不再写进字幕。说话人分段仍看原文。
-- HTML 叠加层改成重复最后一帧，短叠加层不再把成片截断；杂志风的循环遮罩仍在画面结束时停下。新生成的叠加层时长对不上就丢弃。
-- 抖动检测把 0.12 采样像素以下的相位噪声记为 0。静止镜头上大约 6 像素以上的晃动仍会失败。
-- 云端转写按 150 秒分段。限流、网关和音频过长会写成一句中文，不再只报笼统的 provider_error。
-- 88API 的 504 网关页和「没有可用渠道」按上游暂不可用重试，不再当成模型不存在而去换分析模型。
-- 封面校对成功拉到的模型列表缓存 60 秒；列表超时则跳过校对，不发送已下线的模型 id。
-- 同一草稿有多条成片时，导出使用打开的那一条的模板；对不上就按画幅匹配，不再默认用第一条。
-- 分析模型被自动替换后，设置页提示本次改用的模型，并可一键保存。设置文件不会被静默改写。
-- 单次制作有总时长上限，默认 20 分钟。到点后停止，并提示已超过时间上限、可以重试；服务商一直很慢时可以换一个更快的模型。不再停在「正在制作可发布成片」。本地语音转写不计入这 20 分钟。（#492）
-- 测试连接必须看到非空回答。空白、没有选项的成功响应，以及带错误的响应都算失败。百炼上清单内的 Qwen 混合思考模型，测试连接也会关闭深度思考。（#492）
-- 内容分析和画面理解改为边生成边读取。长思考不再因为整包等待被网关或读超时从中间掐断；服务商不支持流式时，退回一次整包读取。测试连接仍是一次非流式请求，并检查回答不为空。单次制作的时间上限仍然有效。（#494）
-- 视频不存在或已被删除时，说明换一个视频，不再记成意外错误。人机验证、私密或地区限制用一句说明，不再带状态码。模型服务返回 503 时，提示暂时不可用、请稍后重试。（#495）
-- 出错时指向的设置位置统一为「设置 → 服务商与模型」；转写是「设置 → 默认模型 → 语音转字幕」。（#495）
-- 桌面后端被意外结束时会自动再启动（约 1 秒、2 秒、4 秒，最多 3 次）。自己退出、从托盘停止或为更新而关闭时，不会再拉起来。（#495）
-- 密钥无效、额度不足、限流、服务暂不可用这类服务商已经明确回答的失败，记在匿名使用统计里，不再当成程序崩溃上报。同一设备每天的崩溃上报有上限，其后抽样。模型请求结束时会带上失败类型。统计若已关闭，启动不会再把它打开；更换匿名标识后，之后的事件用新的标识。提交反馈时如果统计服务短暂繁忙，会再试几次。（#496）
-- 工作室制作中保留阶段进度（素材准备、字幕、分析、片段、导出），转写结束后不再只剩「正在制作可发布成片」。进度条显示阶段名称和百分比；长时间思考会在当前阶段内缓慢前进，完成前不会显示 100%。估算进度会标明以阶段为准，并提示模型步骤最多约 20 分钟。失败时写出步骤和原因，并给出下一步（测试连接、重试或打开设置）。已经产生计费调用时，说明这次请求可能已由服务商计费，建议核对余额并测试连接后再重试，不显示金额。（#491）
-- 链接下载在音视频合并、封装期间不再停在「下载中 99%」。合并一开始改为「正在合并音视频」，进度条改为进行中，已用时间继续走。下载百分比仍最高到 99，不会把合并画成下载条还在往前走。（#487）
-- 桌面后端被自动重新拉起后，工作室会立刻重新读取项目。之前停在「正在制作」的画面会换成这次中断后的失败说明，不必先切走窗口。网络失败的快速重试次数不变；后端还没回来时，也不会一直空转请求。（#487）
-- YouTube 要求登录确认，或来源被拒绝时，失败页的主按钮回到导入并展开「使用浏览器登录状态」，不必再到高级偏好里找折叠项。浏览器正开着、读不到登录信息时，提示先完全退出，或换一个已登录的浏览器。这不保证网站会放行下载。（#481）
+- Windows / 데스크톱에서 주 창을 닫거나 트레이에서 종료할 때의 「제작 중(正在制作)」 판정을 상태 표시줄 keep-awake와 맞췄습니다. `status=processing` 외에 `pending`과 `studio_generation_status∈{screening,production,rendering}`도 제작 중으로 봅니다. 제작 중(「제작 중, 절전 차단됨(制作中，已阻止休眠)」/「제작 중 · 진행 상황 보기(制作中 · 查看进度)」 포함)에 창을 닫으면 반드시 「제작 중 / 백그라운드에서 계속 / 그래도 종료(正在制作 / 后台继续 / 仍然退出)」 창을 띄우며, 상태가 늦게 반영되는 동안 바로 `confirm_quit`하지 않습니다. (Win e2e tip 25970f2c M3)
+
+- macOS 앱 메뉴 「AutoClip 종료(退出 AutoClip)」와 Cmd+Q: muda의 미리 정의된 Quit(`terminate:`, 이벤트 루프가 해제된 뒤라 `prevent_exit` 불가)를 사용자 정의 `MenuItem`(id `quit` + `CmdOrCtrl+Q`)으로 바꾸고, `on_menu_event`를 거쳐 트레이 종료와 같은 `close-requested`를 씁니다. 제작 중이면 「제작 중 / 백그라운드에서 계속 / 그래도 종료(正在制作 / 后台继续 / 仍然退出)」 창을 띄우고, 백그라운드에서 계속을 고르면 프로세스가 계속 돕니다. 문구는 `set_tray_language`에 따라 바뀝니다. `ExitRequested` 가로채기는 창 해제 등의 안전장치로 남겨 둡니다. 실제 Mac에서 스모크 테스트한 뒤에 적용됐다고 판단해야 합니다. (#556의 가짜 수정 후속)
+
+- 데스크톱 백엔드가 다시 실행되면 홈 화면 프로젝트 목록도 바로 새로 고칩니다(최대 30초 폴링을 기다리지 않음). 제작 중 끊긴 프로젝트는 「앱이 방금 다시 시작되어 이번 제작이 중단되었습니다. 다시 시도해 주세요.(应用刚重启，这次制作已中断，请重试。)」와 다시 시도 버튼을 빨리 보여 줍니다. 작업실 쪽은 이전에 #502로 처리됐습니다. (#487)
+- 홈 화면 실패 프로젝트 카드를 작업실과 맞췄습니다. 문구가 비었거나 그냥 「오류(错误)」만 있어도 단계(다운로드/전사/분석/제작)와 알아듣기 쉬운 원인을 적습니다. 과금된 호출이 있으면 잔액 확인 안내를 붙입니다. Win tip 검수 때 실패 카드가 찍히지 않은 것은 대개 프로젝트가 아직 제작 중이었기 때문입니다. 이 보강으로 홈 화면에 「처리 실패(处理失败)」만 남는 일을 막습니다. (#491)
+- 로컬 소형 모델(예: Ollama의 qwen2.5:7b)이 쓸 수 있는 타임라인을 내지 못하면, 홈 화면 프로젝트 카드에는 「실패(失败)」와 원인 한 문장만 적고 주제 수나 자막 블록 수는 보여 주지 않습니다. 클라우드나 이 컴퓨터의 더 큰 모델이 연결돼 있으면 「바꿔서 다시 시도(切换并重试)」할 수 있고, 대체 모델이 없으면 설정으로 갑니다. 설정에서 이런 모델을 고르면 여전히 안내 한 줄이 나오지만 저장은 막지 않습니다. (#428)
+- 완성 영상 내보내기(클래식 스타일과 HTML 템플릿)는 −14 LUFS 기준 2패스 음량 정규화를 합니다. 음량을 측정하지 못하면 기존 리샘플링을 그대로 씁니다.
+- 자막 굽기에서 줄 앞뒤 금칙을 지키고, 영어는 a/the/of/to/and에서 끊지 않습니다. 문장 앞의 `>>`와 단독 uh/um은 자막에 넣지 않습니다. 화자 구간은 여전히 원문을 기준으로 합니다.
+- HTML 오버레이는 마지막 프레임을 반복하도록 바꿔, 짧은 오버레이가 더 이상 완성 영상을 잘라 먹지 않습니다. 매거진 스타일의 반복 마스크는 여전히 화면이 끝날 때 멈춥니다. 새로 만든 오버레이의 길이가 맞지 않으면 버립니다.
+- 흔들림 검사는 0.12 샘플 픽셀 미만의 위상 노이즈를 0으로 봅니다. 고정 샷에서 약 6픽셀 이상 흔들리면 여전히 실패합니다.
+- 클라우드 전사는 150초 단위로 나눕니다. 요청 제한, 게이트웨이, 오디오가 너무 긴 경우를 한 문장으로 적으며, 더 이상 막연한 provider_error만 내지 않습니다.
+- 88API의 504 게이트웨이 페이지와 「사용 가능한 채널 없음(没有可用渠道)」은 상위 서비스 일시 불가로 보고 다시 시도합니다. 더 이상 모델이 없다고 보고 분석 모델을 바꾸지 않습니다.
+- 표지 교정에서 성공적으로 받아 온 모델 목록은 60초 동안 캐시합니다. 목록 요청이 시간 초과되면 교정을 건너뛰고, 내려간 모델 id를 보내지 않습니다.
+- 같은 초안에 완성 영상이 여러 개 있으면, 내보낼 때 열려 있는 영상의 템플릿을 씁니다. 맞는 것이 없으면 화면 비율로 맞추며, 더 이상 기본으로 첫 번째를 쓰지 않습니다.
+- 분석 모델이 자동으로 바뀌면 설정 페이지에 이번에 대신 쓴 모델을 알리고, 한 번에 저장할 수 있습니다. 설정 파일을 몰래 고치지 않습니다.
+- 한 번의 제작에 전체 시간 상한이 있으며 기본 20분입니다. 시간이 되면 멈추고 시간 상한을 넘었으니 다시 시도할 수 있다고 알립니다. 서비스 제공자가 계속 느리면 더 빠른 모델로 바꿀 수 있습니다. 더 이상 「게시용 완성 영상 제작 중(正在制作可发布成片)」에 멈추지 않습니다. 로컬 음성 전사는 이 20분에 포함하지 않습니다. (#492)
+- 연결 테스트는 비어 있지 않은 답을 받아야 통과합니다. 빈 응답, 선택지가 없는 성공 응답, 오류가 섞인 응답은 모두 실패로 봅니다. 바이롄(百炼)의 목록에 있는 Qwen 혼합 사고 모델은 연결 테스트에서도 깊은 사고를 끕니다. (#492)
+- 콘텐츠 분석과 화면 이해는 생성하면서 읽도록 바꿨습니다. 긴 사고가 응답 전체를 기다리다 게이트웨이나 읽기 시간 초과로 중간에 끊기지 않습니다. 서비스 제공자가 스트리밍을 지원하지 않으면 한 번에 통째로 읽는 방식으로 돌아갑니다. 연결 테스트는 여전히 비스트리밍 요청 한 번이며, 답이 비어 있지 않은지 확인합니다. 한 번의 제작 시간 상한은 그대로 유효합니다. (#494)
+- 영상이 없거나 삭제됐으면 다른 영상으로 바꾸라고 안내하며, 예기치 않은 오류로 기록하지 않습니다. 사람 확인, 비공개, 지역 제한은 한 문장으로 설명하고 상태 코드를 붙이지 않습니다. 모델 서비스가 503을 돌려주면 잠시 쓸 수 없으니 나중에 다시 시도하라고 알립니다. (#495)
+- 오류 때 가리키는 설정 위치를 「설정 → 서비스 제공자와 모델(设置 → 服务商与模型)」로 통일했습니다. 전사는 「설정 → 기본 모델 → 음성을 자막으로(设置 → 默认模型 → 语音转字幕)」입니다. (#495)
+- 데스크톱 백엔드가 예기치 않게 종료되면 자동으로 다시 시작합니다(약 1초, 2초, 4초 간격, 최대 3번). 스스로 종료했거나, 트레이에서 멈췄거나, 업데이트 때문에 닫은 경우에는 다시 띄우지 않습니다. (#495)
+- 잘못된 키, 한도 부족, 요청 제한, 서비스 일시 불가처럼 서비스 제공자가 이미 분명하게 답한 실패는 익명 사용 통계에 기록하고, 프로그램 충돌로 보고하지 않습니다. 같은 기기의 하루 충돌 보고에 상한을 두고, 그 뒤로는 표본만 보냅니다. 모델 요청이 끝날 때 실패 유형을 함께 보냅니다. 통계를 이미 껐다면 시작할 때 다시 켜지 않습니다. 익명 식별자를 바꾸면 이후 이벤트는 새 식별자를 씁니다. 피드백을 보낼 때 통계 서비스가 잠시 바쁘면 몇 번 더 시도합니다. (#496)
+- 작업실은 제작 중 단계 진행(소재 준비, 자막, 분석, 클립, 내보내기)을 유지하며, 전사가 끝난 뒤 「게시용 완성 영상 제작 중(正在制作可发布成片)」만 남지 않습니다. 진행 막대에 단계 이름과 퍼센트를 표시합니다. 긴 사고는 현재 단계 안에서 천천히 나아가며, 끝나기 전에는 100%를 표시하지 않습니다. 추정 진행률은 단계 기준임을 밝히고, 모델 단계는 최대 약 20분이라고 알립니다. 실패하면 단계와 원인을 적고 다음 단계(연결 테스트, 다시 시도, 설정 열기)를 제시합니다. 과금된 호출이 이미 있었으면 이번 요청이 서비스 제공자에게 과금됐을 수 있으니 잔액을 확인하고 연결을 테스트한 뒤 다시 시도하라고 안내하며, 금액은 표시하지 않습니다. (#491)
+- 링크 다운로드는 오디오·비디오 병합과 패키징 중에 더 이상 「다운로드 중 99%(下载中 99%)」에 멈추지 않습니다. 병합이 시작되면 「오디오·비디오 병합 중(正在合并音视频)」으로 바뀌고, 진행 막대는 진행 중 표시로 바뀌며 경과 시간은 계속 흐릅니다. 다운로드 퍼센트는 여전히 최대 99이며, 병합을 다운로드 막대가 계속 나아가는 것처럼 그리지 않습니다. (#487)
+- 데스크톱 백엔드가 자동으로 다시 실행되면 작업실이 바로 프로젝트를 다시 읽습니다. 「제작 중(正在制作)」에 멈춰 있던 화면은 이번 중단에 대한 실패 설명으로 바뀌며, 먼저 창을 전환할 필요가 없습니다. 네트워크 실패 시 빠른 재시도 횟수는 그대로입니다. 백엔드가 아직 돌아오지 않았을 때도 계속 헛돌며 요청하지 않습니다. (#487)
+- YouTube가 로그인 확인을 요구하거나 출처가 거부되면, 실패 페이지의 주 버튼이 가져오기로 돌아가 「브라우저 로그인 상태 사용(使用浏览器登录状态)」을 펼칩니다. 고급 설정에서 접힌 항목을 찾을 필요가 없습니다. 브라우저가 열려 있어 로그인 정보를 읽지 못하면 먼저 완전히 종료하거나 로그인된 다른 브라우저로 바꾸라고 안내합니다. 이것으로 사이트가 다운로드를 허용한다고 보장하지는 않습니다. (#481)
 
 ## [1.5.7] - 2026-10-21
 
 ### 要点
 
-这一版主要让出片更稳，字幕更好看，第一次上手更顺。
+이번 버전은 주로 영상 생성을 더 안정적으로, 자막을 더 보기 좋게, 처음 쓰기를 더 쉽게 만들었습니다.
 
-- 长句子不会再被裁掉，会自动分成几屏依次显示；字幕跟着画面一句一句换，不再卡在第一句。
-- 制作页可以直接打开或关闭字幕；新增杂志风、街头快剪两种剪辑风格；成片不再把封面式大标题烧进画面，标题只留在封面图。（#483 #485）
-- 街头快剪左下人名条会带上公开标题里的嘉宾名（有依据才显示）。（#486）
-- 设置页空搜索时，推荐服务商把 APIMart 排在第一；可当语言 / 画面理解服务商选用。（#479 #488）
-- 填好 AI 服务以后马上就能生成，不用刷新页面；可以添加任何 OpenAI 兼容的 AI 服务。
-- 需要下载本地转写时，会提前告诉你要下多大、大概多久，也可以改用云端转写。
-- 素材不满足平台要求时（比如 YouTube 横屏要 3 分钟以上），生成前就会提醒你。
-- 网络抖动或服务繁忙时会自动重试；出错时用一句中文说清楚原因和怎么办；失败的项目可以一键重试。
-- Windows 上安装本地转写更快更稳；开着代理也能正常下载成片。
+- 긴 문장이 더 이상 잘리지 않고 자동으로 여러 화면에 나눠 차례로 표시합니다. 자막이 화면에 맞춰 한 문장씩 바뀌며, 첫 문장에 멈춰 있지 않습니다.
+- 제작 페이지에서 자막을 바로 켜거나 끌 수 있습니다. 매거진 스타일과 스트리트 퀵컷 두 가지 편집 스타일을 추가했습니다. 완성 영상에 표지식 큰 제목을 더 이상 굽지 않고, 제목은 표지 이미지에만 남깁니다. (#483 #485)
+- 스트리트 퀵컷의 왼쪽 아래 이름표에 공개 제목 속 게스트 이름을 넣습니다(근거가 있을 때만 표시). (#486)
+- 설정 페이지에서 빈 검색일 때 추천 서비스 제공자 중 APIMart를 첫 번째에 둡니다. 언어 / 화면 이해 서비스 제공자로 고를 수 있습니다. (#479 #488)
+- AI 서비스를 입력하면 페이지를 새로 고치지 않아도 바로 생성할 수 있습니다. OpenAI 호환 AI 서비스라면 무엇이든 추가할 수 있습니다.
+- 로컬 전사를 내려받아야 할 때 얼마나 크고 대략 얼마나 걸리는지 미리 알려 주며, 클라우드 전사로 바꿀 수도 있습니다.
+- 소재가 플랫폼 요구를 만족하지 않으면(예: YouTube 가로 영상은 3분 이상 필요) 생성 전에 알려 줍니다.
+- 네트워크가 불안정하거나 서비스가 바쁘면 자동으로 다시 시도합니다. 오류가 나면 원인과 해결 방법을 한 문장으로 알려 줍니다. 실패한 프로젝트는 한 번에 다시 시도할 수 있습니다.
+- Windows에서 로컬 전사 설치가 더 빠르고 안정적입니다. 프록시를 켜 둬도 완성 영상을 정상적으로 내려받을 수 있습니다.
 
-### 详细改动
+### 상세 변경
 
-- 街头快剪人名条：成片 `speakers` 为空时，仍可用公开标题里的嘉宾名生成左下人名条；没有依据就不显示。封面标题继续只出现在封面图，不烧进成片。（#486）
+- 스트리트 퀵컷 이름표: 완성 영상의 `speakers`가 비어 있어도 공개 제목 속 게스트 이름으로 왼쪽 아래 이름표를 만들 수 있습니다. 근거가 없으면 표시하지 않습니다. 표지 제목은 계속 표지 이미지에만 나오고 완성 영상에 굽지 않습니다. (#486)
 
-- 设置 → 服务商与模型：空搜索、全部筛选时，推荐列表把 APIMart 排在第一；88API 与 Infistar 的相对顺序不变。（#488）
+- 설정 → 서비스 제공자와 모델: 빈 검색, 전체 필터일 때 추천 목록에서 APIMart를 첫 번째에 둡니다. 88API와 Infistar의 상대 순서는 그대로입니다. (#488)
 
-- 设置里可选用 APIMart 作为语言 / 画面理解服务商（预设地址与一键获取链接已写入目录）。（#479）
+- 설정에서 APIMart를 언어 / 화면 이해 서비스 제공자로 고를 수 있습니다(기본 주소와 한 번에 받기 링크를 목록에 넣었습니다). (#479)
 
-- APIMart 目录卡片改用官方 M 标，能力标为语言、图像、视频。（#484）
+- APIMart 목록 카드에 공식 M 로고를 쓰고, 기능을 언어, 이미지, 영상으로 표시합니다. (#484)
 
-- 杂志风和街头快剪的成片不再把整句中文烧成封面式大标题：杂志风整句不再用衬线金句，街头快剪中文字幕改成字幕字号且不再整句变黄。封面标题不变，中英文字幕仍在。（#483 #485）
-- 桌面导入接受 `news`（新闻）和 `cinema`（电影）两种 `html_template`。模板资源随桌面后端一起打包，选中后可以开始渲染。（#485）
+- 매거진 스타일과 스트리트 퀵컷 완성 영상에 중국어 문장 전체를 표지식 큰 제목으로 굽지 않습니다. 매거진 스타일은 문장 전체에 세리프 명문구를 더 이상 쓰지 않고, 스트리트 퀵컷 중국어 자막은 자막 글자 크기로 바꾸고 문장 전체를 노랗게 하지 않습니다. 표지 제목은 그대로이고, 중국어·영어 자막도 그대로 있습니다. (#483 #485)
+- 데스크톱 가져오기에서 `news`(뉴스)와 `cinema`(영화) 두 가지 `html_template`을 받습니다. 템플릿 리소스는 데스크톱 백엔드와 함께 패키징되며, 고르면 렌더링을 시작할 수 있습니다. (#485)
 
-- 杂志风和街头快剪的叠加层按 1080 预览规格对齐（字号、动效、金句高亮等与选片预览一致）；经典 ASS 与其它平台预设不变。（#478）
+- 매거진 스타일과 스트리트 퀵컷의 오버레이를 1080 미리보기 규격에 맞췄습니다(글자 크기, 모션, 명문구 강조 등이 클립 선택 미리보기와 같음). 클래식 ASS와 다른 플랫폼 프리셋은 그대로입니다. (#478)
 
-- HTML 竖屏（杂志风 / 街头快剪）按 9:16 窗口构图，避免说话人被裁出画面；合影改为模糊铺底。（#477 #480）
+- HTML 세로 영상(매거진 스타일 / 스트리트 퀵컷)은 9:16 창으로 구도를 잡아 화자가 화면 밖으로 잘리지 않게 합니다. 단체 화면은 흐린 배경 깔기로 바꿨습니다. (#477 #480)
 
-- 竖屏取景在字幕没有说话人标签时，仍跟着真正在说话的人（含侧脸），不再裁到正对镜头的听众；人名条与画面人物一致。（#482）
+- 세로 프레이밍은 자막에 화자 표시가 없어도 실제로 말하는 사람(옆얼굴 포함)을 따라가며, 카메라를 정면으로 보는 청중으로 잘리지 않습니다. 이름표와 화면 속 인물이 일치합니다. (#482)
 
-- 关掉字幕时，不再把较短成片的 HTML 叠层缓存用到较长成片上，避免长片渲染失败。（#475）
+- 자막을 끄면 짧은 완성 영상의 HTML 오버레이 캐시를 긴 완성 영상에 쓰지 않아, 긴 영상 렌더링 실패를 막습니다. (#475)
 
-- 画面理解用的模型如果服务商已经不再提供（例如下架后返回找不到模型），会按该账号当前的模型列表自动换一个还能看图的模型再试一次，不用改设置。（#471）
-- 百炼封面核对标题时，如果原来的看图模型已经下架，会按当前账号的模型列表换一个再试，不用改设置。（#474）
-- 画面分析选了只能处理文字的模型（例如 deepseek-flash）时，导入前会说明这个模型不能看图；不会再把它当成已配置，也不会把这次失败说成输出被截断。（#471）
+- 화면 이해용 모델을 서비스 제공자가 더 이상 제공하지 않으면(예: 내려간 뒤 모델을 찾을 수 없다고 응답), 그 계정의 현재 모델 목록에서 아직 이미지를 볼 수 있는 모델로 자동으로 바꿔 한 번 더 시도하며, 설정을 고칠 필요가 없습니다. (#471)
+- 바이롄(百炼)이 표지 제목을 확인할 때 원래 이미지 모델이 내려갔으면, 현재 계정의 모델 목록에서 다른 모델로 바꿔 다시 시도하며, 설정을 고칠 필요가 없습니다. (#474)
+- 화면 분석에 텍스트만 처리하는 모델(예: deepseek-flash)을 고르면 가져오기 전에 이 모델은 이미지를 볼 수 없다고 알립니다. 더 이상 설정된 것으로 취급하지 않고, 이번 실패를 출력이 잘렸다고 말하지도 않습니다. (#471)
 
-- 模型不能看图时，提示只让你到「设置 → 模型」换一个能看图的模型，不再建议打开或关闭「画面识别」。（#470）
+- 모델이 이미지를 볼 수 없을 때 「설정 → 모델(设置 → 模型)」에서 이미지를 볼 수 있는 모델로 바꾸라고만 안내하며, 「화면 인식(画面识别)」을 켜거나 끄라고 권하지 않습니다. (#470)
 
-- 主制作页增加「字幕」开关，与设置页「自动成片压字幕」读写同一项，默认开启。关闭后成片不带字幕，标题保留。
+- 주 제작 페이지에 「자막(字幕)」 스위치를 추가했습니다. 설정 페이지의 「자동 완성 영상에 자막 넣기(自动成片压字幕)」와 같은 항목을 읽고 쓰며 기본은 켜짐입니다. 끄면 완성 영상에 자막이 없고 제목은 남습니다.
 
-- 关闭字幕后，杂志风和街头快剪仍使用与开着字幕时相同的大标题（大小、位置和停留时间不变），只去掉字幕。（#472）
+- 자막을 꺼도 매거진 스타일과 스트리트 퀵컷은 자막을 켰을 때와 같은 큰 제목(크기, 위치, 표시 시간 동일)을 쓰고, 자막만 뺍니다. (#472)
 
-- 在剪辑页重新导出杂志风或街头快剪成片时，会保持原来选中的风格，不再退回经典访谈样式；字幕开着或关着都一样。（#473）
+- 편집 페이지에서 매거진 스타일이나 스트리트 퀵컷 완성 영상을 다시 내보내면 원래 고른 스타일을 유지하며, 클래식 인터뷰 스타일로 되돌아가지 않습니다. 자막을 켜도 꺼도 같습니다. (#473)
 
-- 上游模型返回 401/403 时使用独立失败码 `llm_auth_invalid`，显示八语密钥无效/过期提示；未配置密钥仍使用 `llm_not_configured`。同步事件白名单和成功率查询。
+- 상위 모델이 401/403을 돌려주면 별도 실패 코드 `llm_auth_invalid`를 쓰고, 8개 언어로 키 무효/만료 안내를 보여 줍니다. 키를 설정하지 않은 경우는 여전히 `llm_not_configured`를 씁니다. 이벤트 허용 목록과 성공률 쿼리도 함께 맞췄습니다.
 
-- 自定义服务商获取模型列表接入专用 `/models` 客户端，失败不再用缓存或目录冒充成功；修改地址或密钥后忽略旧响应。控制台主机和地址锁定统一读取预设目录，允许 Infistar API 主机；ASR 时间戳支持由后端适配器决定。移除无效的场景复选框，获取列表的错误不回显地址或密钥。
+- 사용자 정의 서비스 제공자의 모델 목록 가져오기를 전용 `/models` 클라이언트로 연결했습니다. 실패하면 캐시나 목록을 성공인 척 쓰지 않으며, 주소나 키를 고친 뒤에는 옛 응답을 무시합니다. 콘솔 호스트와 주소 잠금은 프리셋 목록에서 함께 읽고, Infistar API 호스트를 허용합니다. ASR 타임스탬프 지원 여부는 백엔드 어댑터가 정합니다. 쓸모없는 시나리오 체크박스를 없앴고, 목록 가져오기 오류에 주소나 키를 다시 보여 주지 않습니다.
 
-- 设置页可添加自定义 OpenAI 兼容服务商：填写名称、接口地址和密钥，拉取模型列表或手动加模型 ID，并选择类型 / 视觉。首次启动改为选择 88API、Infistar 或其他服务商；赞助商一键获取只打开注册页（deeplink 写入另做）。SenseVoice 首次启用复用 Whisper 的准备模型进度行。不做「从剪贴板粘贴」。埋点不含密钥、完整 URL、用户路径或用户文本。
+- 설정 페이지에서 사용자 정의 OpenAI 호환 서비스 제공자를 추가할 수 있습니다. 이름, 엔드포인트 주소, 키를 입력하고, 모델 목록을 가져오거나 모델 ID를 직접 추가하며, 유형 / 시각 기능을 고릅니다. 첫 실행에서는 88API, Infistar 또는 기타 서비스 제공자를 고르도록 바꿨습니다. 후원사 한 번에 받기는 가입 페이지만 엽니다(deeplink 저장은 따로 작업). SenseVoice를 처음 켤 때 Whisper의 모델 준비 진행 줄을 그대로 씁니다. 「클립보드에서 붙여넣기(从剪贴板粘贴)」는 하지 않습니다. 이벤트 수집에는 키, 전체 URL, 사용자 경로, 사용자 텍스트가 들어가지 않습니다.
 
-- 设置页增加「默认模型」四格（精彩片段分析 / 画面理解 / 语音转字幕 / 封面生成）：每格可「智能选择」（`model_source=preset`，只在同一服务商的推荐列表里降级）或「固定」（`model_source=user`）。封面继续用现有 `cover` + `cover_enabled`（关闭即用视频帧）。画面理解可跟随分析模型；跟随或所选模型没有视觉能力时保存标红，不拦截保存。配音 / 配乐仅「即将支持」占位，默认模型区没有视频用途。旧文件缺 `model_source` 的已填模型按 `user` 读。埋点只报来源枚举，不含模型 id 或用户内容。在 U1 服务商列表与 P3 地址来源 API 上提供四格选择。
-- 设置页「服务商与模型」改为预设 JSON 驱动的列表与详情：推荐 / 热门 / 本机·免费 / 更多，支持按名称搜索和能力筛选。未连接的服务商也显示，点「配置」或「一键获取」进入详情引导填写密钥；更多默认收起。打开未连接服务商只显示表单，不写入空连接；保存时丢掉未引用且没有密钥的草稿，保留已有地址的兼容连接。已保存的自定义兼容网关可在列表里修复。没有通用地址的服务商（Azure / Bedrock / Vertex / Cloudflare）不进下拉、不当默认连接。本机 ASR 仅在真正就绪时显示为可用。本版不移植第三方 UI。埋点不携带密钥、完整 URL、路径或用户文本。八语文案已补齐。默认模型四格见下述 U2 功能；自定义服务商新增见上述功能。
-- 设置页锁定地址改为读取 `backend/presets/provider_presets.json`，不再在 `provider_endpoint` 里写死各家 URL。地址规范化只走 `#364` 的 `provider_url`（去掉重复的 `/v1` 规则）；误贴的 `/chat/completions` 仍会截掉。规范化只改写、不拦截保存；控制台域名仍标红提示。
-- 服务商与模型预设改为单一数据源 `backend/presets/provider_presets.json`（约 38 家）。后端 `cloud_presets` / `local_presets` / `DEFAULT_MODELS` 与前端 `providers` / `modelDefaults` 都从这份 JSON 读取；现有地址和默认型号保持不变。wheel / CLI·MCP ZIP 把该文件打进 `backend` 包，用 `importlib.resources` 定位。不含远程拉取，也不改设置页布局。空地址预设继续显示接入指南；用户填写自己的 OpenAI 兼容接口并通过验证后才可用于各用途或智能默认，修改地址或密钥后须重新验证。
-- 服务商门槛矩阵读取 `backend/presets/provider_presets.json` 的显示名和聊天地址输入，默认型号始终保留 `matrix.py` 的 live 默认（Gemini 为 `gemini-3.5-flash-lite`），不受产品目录覆盖。`*_MODEL` 仍可覆盖。不改写产品 JSON，日志与报告继续脱敏，不打印密钥。
-- 门槛 live 默认不写进产品 JSON：Gemini 聊天地址补 `/v1beta/openai`（产品目录 `gemini-3.8-flash` 只有 `/v1beta`），DashScope 默认 `qwen-plus`。
+- 설정 페이지에 「기본 모델(默认模型)」 4칸(하이라이트 분석 / 화면 이해 / 음성을 자막으로 / 표지 생성)을 추가했습니다. 칸마다 「스마트 선택(智能选择)」(`model_source=preset`, 같은 서비스 제공자의 추천 목록 안에서만 낮춤)이나 「고정(固定)」(`model_source=user`)을 고를 수 있습니다. 표지는 기존 `cover` + `cover_enabled`를 계속 씁니다(끄면 영상 프레임 사용). 화면 이해는 분석 모델을 따라갈 수 있습니다. 따라가거나 고른 모델에 시각 기능이 없으면 저장 시 빨갛게 표시하되 저장은 막지 않습니다. 더빙 / 배경음악은 「곧 지원(即将支持)」 자리표시만 있고, 기본 모델 영역에 영상 용도는 없습니다. 옛 파일에서 `model_source`가 없는데 모델이 입력돼 있으면 `user`로 읽습니다. 이벤트 수집은 출처 열거값만 보내고 모델 id나 사용자 내용은 넣지 않습니다. U1 서비스 제공자 목록과 P3 주소 출처 API 위에서 4칸 선택을 제공합니다.
+- 설정 페이지 「서비스 제공자와 모델(服务商与模型)」을 프리셋 JSON 기반의 목록과 상세 화면으로 바꿨습니다. 추천 / 인기 / 로컬·무료 / 더 보기로 나누고, 이름 검색과 기능 필터를 지원합니다. 연결하지 않은 서비스 제공자도 보여 주며, 「설정(配置)」이나 「한 번에 받기(一键获取)」를 누르면 상세 화면에서 키 입력을 안내합니다. 더 보기는 기본으로 접혀 있습니다. 연결하지 않은 서비스 제공자를 열면 양식만 보여 주고 빈 연결을 저장하지 않습니다. 저장할 때 참조되지 않고 키도 없는 초안은 버리고, 주소가 있는 호환 연결은 남깁니다. 저장된 사용자 정의 호환 게이트웨이는 목록에서 고칠 수 있습니다. 공통 주소가 없는 서비스 제공자(Azure / Bedrock / Vertex / Cloudflare)는 드롭다운에 넣지 않고 기본 연결로 쓰지 않습니다. 로컬 ASR은 실제로 준비됐을 때만 사용 가능으로 표시합니다. 이번 버전에서 서드파티 UI는 옮겨 오지 않았습니다. 이벤트 수집에는 키, 전체 URL, 경로, 사용자 텍스트가 들어가지 않습니다. 8개 언어 문구를 모두 채웠습니다. 기본 모델 4칸은 아래 U2 기능을, 사용자 정의 서비스 제공자 추가는 위 기능을 보세요.
+- 설정 페이지의 잠긴 주소는 `backend/presets/provider_presets.json`에서 읽도록 바꿨고, 더 이상 `provider_endpoint`에 업체별 URL을 하드코딩하지 않습니다. 주소 정규화는 `#364`의 `provider_url`만 거칩니다(중복 `/v1` 제거 규칙). 잘못 붙여 넣은 `/chat/completions`는 여전히 잘라 냅니다. 정규화는 고쳐 쓰기만 하고 저장은 막지 않습니다. 콘솔 도메인은 여전히 빨갛게 표시합니다.
+- 서비스 제공자와 모델 프리셋을 단일 데이터 소스 `backend/presets/provider_presets.json`(약 38곳)으로 바꿨습니다. 백엔드 `cloud_presets` / `local_presets` / `DEFAULT_MODELS`와 프런트엔드 `providers` / `modelDefaults`가 모두 이 JSON에서 읽습니다. 기존 주소와 기본 모델은 그대로입니다. wheel / CLI·MCP ZIP은 이 파일을 `backend` 패키지에 넣고 `importlib.resources`로 찾습니다. 원격 가져오기는 없고, 설정 페이지 배치도 바꾸지 않습니다. 주소가 빈 프리셋은 계속 연결 안내를 보여 줍니다. 사용자가 직접 OpenAI 호환 엔드포인트를 입력하고 검증을 통과해야 각 용도나 스마트 기본값에 쓸 수 있으며, 주소나 키를 고치면 다시 검증해야 합니다.
+- 서비스 제공자 관문 매트릭스는 `backend/presets/provider_presets.json`의 표시 이름과 채팅 주소 입력을 읽습니다. 기본 모델은 항상 `matrix.py`의 live 기본값(Gemini는 `gemini-3.5-flash-lite`)을 유지하며, 제품 목록에 덮어쓰이지 않습니다. `*_MODEL`로는 여전히 덮어쓸 수 있습니다. 제품 JSON은 고치지 않고, 로그와 보고서는 계속 민감 정보를 가리며 키를 출력하지 않습니다.
+- 관문 live 기본값은 제품 JSON에 쓰지 않습니다. Gemini 채팅 주소에 `/v1beta/openai`를 보충하고(제품 목록의 `gemini-3.8-flash`는 `/v1beta`만 있음), DashScope 기본값은 `qwen-plus`입니다.
 
-- 埋点生产者收口：`os` 只发 `macos`/`windows`/`linux`，出片/设置终态 `outcome` 只发 `success`/`error`/`partial`，版本只报 `app_version`，QA/MCP/反馈补齐公共信封，旧事件打 `legacy=true`。不发 key、完整 URL、用户路径、标题、转写；`feedback_submitted` 仍可带用户正文和联系方式。
-- 发版增加服务商端到端门槛：Linux 无界面后端按固定素材矩阵出片，本地 mock 覆盖 429 / 503 / 断线和中途杀后端。PR / push 只跑 mock。夜间只跑 DeepSeek + Gemini 免费/低价档 2–3 条；预发布把 10 条拆给 5 家（每家 2 条，按 ISO 周轮转）。真实 88API / DeepSeek / Gemini / DashScope / Infistar 在 GitHub Environment `provider-e2e` 配好 key 后才跑，没配就跳过并写进报告。缺 `*_MODEL` 时用最便宜默认模型（88API `deepseek-v4-flash`，Infistar `gpt-4o-mini`，DeepSeek `deepseek-flash`，Gemini `gemini-3.5-flash-lite`，DashScope `qwen-flash`）。88API 门槛地址为 `https://api.88api.ai/v1`。故障注入期望类型用 `UpstreamErrorType`（`rate_limited` / `upstream_unavailable` / `connection`），应拦下组合要求 `billable_calls_before_failure = 0`。Mock 应成功当次 ≥95%。Live 先 fail-closed（任一服务商失败、缺/空/无法解析的报告、或条数少于计划必须红），再叠加用例库近 5 次、满 20 条后滚动 ≥95%。月度估费硬顶 ¥300。**fail-closed 已核对；88API 单探针（`api.88api.ai` + `deepseek-v4-flash`）已通过，完整发版仍走分层 live。**
-- 模型设置增加 `source=preset|user`（连接地址 `base_url_source`、用途模型 `model_source`）。旧文件已填的模型记为 `user`（不自动降级）；迁不了的用途保留 API Key，重置为该服务商推荐默认，并提示一次。预设表更新只影响新连接，已保存的连接冻结，有更新时提示。不含密钥、完整 URL 或用户正文。（1.5.7 P3）
-- 设置页与自定义服务商「获取模型列表」改为自写的 `/models` 拉取：OpenAI 兼容 / Anthropic / Gemini 分页、15 秒超时、最多 20 页 / 2000 条；错误走现有 `upstream_errors` 分层（地址、密钥、超时、断连），不回传密钥、完整 URL 或上游原文。账号列表与预设 `candidates` 求交后回填下拉（推荐在前，只信账号；自定义无候选则用账号列表）。校验与 `POST /settings/ai-models/fetch-list` 共用同一实现。
+- 이벤트 생산자 정리: `os`는 `macos`/`windows`/`linux`만 보내고, 영상 생성/설정 최종 상태 `outcome`은 `success`/`error`/`partial`만 보내며, 버전은 `app_version`만 보고합니다. QA/MCP/피드백에 공통 봉투를 채웠고, 옛 이벤트에는 `legacy=true`를 붙입니다. key, 전체 URL, 사용자 경로, 제목, 전사 내용은 보내지 않습니다. `feedback_submitted`는 여전히 사용자 본문과 연락처를 담을 수 있습니다.
+- 릴리스에 서비스 제공자 end-to-end 관문을 추가했습니다. Linux 무화면 백엔드가 고정 소재 매트릭스로 영상을 만들고, 로컬 mock이 429 / 503 / 연결 끊김과 도중의 백엔드 강제 종료를 다룹니다. PR / push에서는 mock만 돌립니다. 야간에는 DeepSeek + Gemini 무료/저가 등급 2–3건만 돌리고, 사전 릴리스에서는 10건을 5곳에 나눕니다(곳마다 2건, ISO 주 단위로 순환). 실제 88API / DeepSeek / Gemini / DashScope / Infistar는 GitHub Environment `provider-e2e`에 key를 설정해야 돌고, 설정이 없으면 건너뛰고 보고서에 적습니다. `*_MODEL`이 없으면 가장 싼 기본 모델을 씁니다(88API `deepseek-v4-flash`, Infistar `gpt-4o-mini`, DeepSeek `deepseek-flash`, Gemini `gemini-3.5-flash-lite`, DashScope `qwen-flash`). 88API 관문 주소는 `https://api.88api.ai/v1`입니다. 장애 주입의 기대 유형은 `UpstreamErrorType`(`rate_limited` / `upstream_unavailable` / `connection`)을 쓰고, 막아야 하는 조합은 `billable_calls_before_failure = 0`을 요구합니다. Mock은 해당 회차 성공률 ≥95%여야 합니다. Live는 먼저 fail-closed(서비스 제공자 하나라도 실패, 보고서 없음/빈 보고서/해석 불가, 또는 건수가 계획보다 적으면 반드시 빨강)로 판정하고, 그 위에 사례 목록의 최근 5회, 20건이 찬 뒤의 이동 성공률 ≥95%를 더합니다. 월 예상 비용 상한은 ¥300입니다. **fail-closed는 확인했습니다. 88API 단일 탐침(`api.88api.ai` + `deepseek-v4-flash`)은 통과했고, 전체 릴리스는 여전히 단계별 live를 거칩니다.**
+- 모델 설정에 `source=preset|user`(연결 주소 `base_url_source`, 용도 모델 `model_source`)를 추가했습니다. 옛 파일에 이미 입력된 모델은 `user`로 기록합니다(자동으로 낮추지 않음). 옮길 수 없는 용도는 API Key를 남기고 그 서비스 제공자의 추천 기본값으로 되돌리며, 한 번 알립니다. 프리셋 표가 바뀌어도 새 연결에만 영향을 주고, 저장된 연결은 고정되며 업데이트가 있으면 알립니다. 키, 전체 URL, 사용자 본문은 들어가지 않습니다. (1.5.7 P3)
+- 설정 페이지와 사용자 정의 서비스 제공자의 「모델 목록 가져오기(获取模型列表)」를 직접 만든 `/models` 요청으로 바꿨습니다. OpenAI 호환 / Anthropic / Gemini 페이지 나누기, 15초 시간 초과, 최대 20페이지 / 2000개입니다. 오류는 기존 `upstream_errors` 분류(주소, 키, 시간 초과, 연결 끊김)를 거치며, 키, 전체 URL, 상위 원문을 돌려주지 않습니다. 계정 목록과 프리셋 `candidates`의 교집합으로 드롭다운을 채웁니다(추천이 앞, 계정 목록만 믿음; 사용자 정의에 후보가 없으면 계정 목록 사용). 검증과 `POST /settings/ai-models/fetch-list`는 같은 구현을 씁니다.
 
-- 88API 服务商预设接口地址改为 `https://api.88api.ai/v1`（与 provider-e2e 回归一致）。已保存的 `https://88api.ai/v1` 不改写，仍可继续使用。（1.5.7）
+- 88API 서비스 제공자 프리셋의 엔드포인트 주소를 `https://api.88api.ai/v1`로 바꿨습니다(provider-e2e 회귀와 동일). 저장된 `https://88api.ai/v1`는 고치지 않으며 계속 쓸 수 있습니다. (1.5.7)
 
-- 内容分析对 `invalid_response` / `timeline_empty` 自动重试，每种最多再试 2 次（不含首次）。（1.5.7 #8）HTTP 瞬时错误的退避与付费前 ASR 预检见线 C。
-- 设置页接口地址保存和输入时规范化：去掉空白和尾部 `/`，缺 scheme 时按本机/公网补 `http`/`https`，OpenAI 兼容地址自动补或去重 `/v1`（百炼专属主机、Gemini 官方路径、fal.run 按各自约定）。只改写，不拦截保存。
+- 콘텐츠 분석은 `invalid_response` / `timeline_empty`에서 자동으로 다시 시도하며, 종류마다 최대 2번 더 시도합니다(첫 시도 제외). (1.5.7 #8) HTTP 일시 오류의 백오프와 유료 호출 전 ASR 사전 점검은 라인 C를 보세요.
+- 설정 페이지의 엔드포인트 주소는 저장하고 입력할 때 정규화합니다. 공백과 끝의 `/`를 없애고, scheme이 없으면 로컬/공용에 따라 `http`/`https`를 붙이며, OpenAI 호환 주소는 `/v1`을 자동으로 붙이거나 중복을 없앱니다(바이롄(百炼) 전용 호스트, Gemini 공식 경로, fal.run은 각자 규칙대로). 고쳐 쓰기만 하고 저장은 막지 않습니다.
 
-- 启动时检查更新：复用现有 GitHub Release / Tauri updater（`latest.json`）。发现新版本时弹出提醒，确认后再下载；同一版本一天最多提醒一次；设置页和提醒弹层可关闭提醒，关闭后仍可手动检查。检查请求不带用户标识；网络失败、限流或离线时静默，不阻塞启动。
-- 新增上游错误分类与成功率埋点字段契约（`upstream_errors` / `llm_telemetry`，前端 `successRateContract`）：按 OpenAI、new-api、Gemini、DeepSeek 等响应区分密钥、余额、权限/分组、模型不存在、地址错误、限流、5xx、超时/断连、截断；只提供分类与脱敏，不改现有调用链或上报。八语补齐对应提示 key。
-- 出片成功率埋点（只上报，不改界面）：每次模型 `call` / `vision_call` 上报 `llm_request_finished`；生成/出片终态带 run 级字段，失败时有 `error_code` 和 `failure_stage`；导入探针与提交上报 `asr_readiness_checked`；为设置页校验预留 `provider_validation_finished`。Sentry `user.id` 与 PostHog 匿名 `distinct_id` 对齐。未登记事件或缺必填字段由 `event_catalog.json` 校验测试拦住。不上报 key、提示词、字幕或完整 URL。不删除旧事件。`feedback_submitted` 仍带用户主动填写的 `text` / `contact`；反馈弹窗补充告知：内容和联系方式会发送给开发者，用于回复和创建 GitHub Issue。
+- 시작할 때 업데이트 확인: 기존 GitHub Release / Tauri updater(`latest.json`)를 그대로 씁니다. 새 버전을 찾으면 알림을 띄우고, 확인한 뒤에 내려받습니다. 같은 버전은 하루에 최대 한 번 알립니다. 설정 페이지와 알림 창에서 알림을 끌 수 있고, 끈 뒤에도 직접 확인할 수 있습니다. 확인 요청에는 사용자 식별자를 넣지 않습니다. 네트워크 실패, 요청 제한, 오프라인일 때는 조용히 넘어가며 시작을 막지 않습니다.
+- 상위 오류 분류와 성공률 이벤트 필드 계약을 추가했습니다(`upstream_errors` / `llm_telemetry`, 프런트엔드 `successRateContract`). OpenAI, new-api, Gemini, DeepSeek 등의 응답에 따라 키, 잔액, 권한/그룹, 모델 없음, 주소 오류, 요청 제한, 5xx, 시간 초과/연결 끊김, 잘림을 구분합니다. 분류와 민감 정보 가리기만 제공하고, 기존 호출 흐름이나 보고는 바꾸지 않습니다. 8개 언어에 해당 안내 key를 채웠습니다.
+- 영상 생성 성공률 이벤트(보고만 하고 화면은 바꾸지 않음): 모델 `call` / `vision_call`마다 `llm_request_finished`를 보냅니다. 생성/영상 생성 최종 상태에 run 단위 필드를 붙이고, 실패하면 `error_code`와 `failure_stage`가 있습니다. 가져오기 탐침과 제출 때 `asr_readiness_checked`를 보냅니다. 설정 페이지 검증용으로 `provider_validation_finished`를 마련해 두었습니다. Sentry `user.id`와 PostHog 익명 `distinct_id`를 맞췄습니다. 등록되지 않은 이벤트나 필수 필드가 빠진 경우는 `event_catalog.json` 검증 테스트가 막습니다. key, 프롬프트, 자막, 전체 URL은 보내지 않습니다. 옛 이벤트는 지우지 않습니다. `feedback_submitted`는 여전히 사용자가 직접 입력한 `text` / `contact`를 담습니다. 피드백 창에 내용과 연락처가 개발자에게 전송되어 답장과 GitHub Issue 생성에 쓰인다는 안내를 덧붙였습니다.
 
-- 设置页 API Key 保存和输入去掉首尾空格（含换行），避免粘贴时带上空格导致 401。
+- 설정 페이지의 API Key는 저장하고 입력할 때 앞뒤 공백(줄바꿈 포함)을 없애, 붙여 넣을 때 공백이 섞여 401이 나는 일을 막습니다.
 
-- 重试与付费前预检引用 `classify_upstream_error`：只对 `rate_limited` / `upstream_unavailable` / `timeout` / `connection` 重试，每种最多再试 2 次（不含首次请求）；401/402/403/404 及余额、权限、模型不存在不再重试，按分类提示。429 遵守 Retry-After，否则按 2/4/8/16/32 秒加抖动退避，并把并发减半；单块失败等其余块跑完，不拖垮整单。后端在付费调用（含画面初筛）之前检查转写是否就绪，未就绪直接拦下；API / MCP / CLI 同一条闸门。（1.5.7 线 C）
-- `model_source=preset` 时，同服务商候选按固定顺序（赞助商 → 热门 → 其他）在频率限制（`limit_requests` / `rate_limit_exceeded`）后换下一个型号；额度不足不换；手选与缺省 `source` 不自动降级。候选型号只作用于当次调用，不改共享 `settings` / `current_provider`。#358 每种可重试错误最多再试 2 次的预算跨候选共用，不按候选重置；每个分块最多 6 次 HTTP（含 `LLM_SDK_MAX_RETRIES`）。不改用户配置，不换服务商。（1.5.7 R1）
+- 재시도와 유료 호출 전 사전 점검은 `classify_upstream_error`를 씁니다. `rate_limited` / `upstream_unavailable` / `timeout` / `connection`만 다시 시도하며, 종류마다 최대 2번 더 시도합니다(첫 요청 제외). 401/402/403/404와 잔액, 권한, 모델 없음은 더 이상 다시 시도하지 않고 분류에 맞게 안내합니다. 429는 Retry-After를 따르고, 없으면 2/4/8/16/32초에 지터를 더한 백오프를 쓰며 동시 실행 수를 절반으로 줄입니다. 블록 하나가 실패해도 나머지 블록이 끝날 때까지 기다리며, 전체 작업을 무너뜨리지 않습니다. 백엔드는 유료 호출(화면 1차 선별 포함) 전에 전사가 준비됐는지 확인하고, 준비되지 않았으면 바로 막습니다. API / MCP / CLI가 같은 관문을 씁니다. (1.5.7 라인 C)
+- `model_source=preset`일 때 같은 서비스 제공자의 후보를 정해진 순서(후원사 → 인기 → 기타)로, 빈도 제한(`limit_requests` / `rate_limit_exceeded`) 뒤에 다음 모델로 바꿉니다. 한도 부족이면 바꾸지 않습니다. 직접 고른 경우와 `source`가 없는 경우는 자동으로 낮추지 않습니다. 후보 모델은 해당 호출에만 쓰고, 공유 `settings` / `current_provider`는 바꾸지 않습니다. #358의 재시도 가능 오류별 최대 2번 추가 시도 예산은 후보 사이에서 함께 쓰며, 후보마다 초기화하지 않습니다. 분할 블록마다 HTTP는 최대 6번입니다(`LLM_SDK_MAX_RETRIES` 포함). 사용자 설정을 바꾸지 않고, 서비스 제공자도 바꾸지 않습니다. (1.5.7 R1)
 
-- 发布 autoclip-mcp 时推送标签 `mcp-v<version>`。该标签走 pypi environment，只允许从 `mcp-v*` 部署。
-- 设置页保存前做接入校验：识别控制台域名、截掉误贴的 `/chat/completions`；88API / Infistar / DeepSeek / Gemini / 百炼 / OpenAI 锁定预设地址，只有「自定义兼容」和本机可改。地址规范化复用已合入的 `provider_url`（只改写、不拦截保存）；Key strip 已由 #360 落地，本分支不再重复实现。保存前 `GET /models` 再对所选模型发约 16 token 的真实小请求，按第 0 步 `upstream_errors` 分类提示（地址错、密钥无效、无权限/分组、余额不足、模型不存在）。校验失败仍可保存但标红，生成前拦住；通过后用 `/models` 回填模型下拉。埋点 `provider_validation_finished`（`provider`、`base_url_host`、`result` 为 success/failed/skipped、`upstream_error_type`，不上报密钥或完整 URL）。
+- autoclip-mcp를 배포할 때 `mcp-v<version>` 태그를 푸시합니다. 이 태그는 pypi environment를 거치며, `mcp-v*`에서만 배포할 수 있습니다.
+- 설정 페이지에서 저장 전에 연결 검증을 합니다. 콘솔 도메인을 알아보고, 잘못 붙여 넣은 `/chat/completions`를 잘라 냅니다. 88API / Infistar / DeepSeek / Gemini / 바이롄(百炼) / OpenAI는 프리셋 주소를 잠그고, 「사용자 정의 호환(自定义兼容)」과 로컬만 고칠 수 있습니다. 주소 정규화는 이미 합쳐진 `provider_url`을 다시 씁니다(고쳐 쓰기만 하고 저장은 막지 않음). Key strip은 이미 #360으로 들어갔으므로 이 브랜치에서 다시 구현하지 않습니다. 저장 전에 `GET /models` 후 고른 모델에 약 16 token짜리 실제 작은 요청을 보내고, 0단계 `upstream_errors` 분류에 따라 안내합니다(주소 오류, 키 무효, 권한/그룹 없음, 잔액 부족, 모델 없음). 검증에 실패해도 저장은 되지만 빨갛게 표시하고 생성 전에 막습니다. 통과하면 `/models`로 모델 드롭다운을 채웁니다. 이벤트 `provider_validation_finished`(`provider`, `base_url_host`, `result`는 success/failed/skipped, `upstream_error_type`; 키나 전체 URL은 보내지 않음).
 
-- Whisper 模型下载完成后，导入前检查立刻显示转写就绪：下载线程已校验完整快照时直接采用这个结果，不再等磁盘重扫。Windows 验收里看到的「下载完仍提示缺模型」主要是验收脚本在下载前就读了检查结果（仓库脚本已改为下载后再读）；检查与下载用的是同一缓存目录（含 hf-mirror 回退）。（1.5.7 Windows 验收）
+- Whisper 모델 다운로드가 끝나면 가져오기 전 점검에 전사 준비 완료가 바로 표시됩니다. 다운로드 스레드가 완전한 스냅숏을 이미 검증했으면 그 결과를 바로 쓰고, 디스크를 다시 훑을 때까지 기다리지 않습니다. Windows 검수에서 본 「다운로드가 끝났는데도 모델이 없다고 안내(下载完仍提示缺模型)」는 주로 검수 스크립트가 다운로드 전에 점검 결과를 읽었기 때문입니다(저장소 스크립트는 다운로드 뒤에 읽도록 고쳤습니다). 점검과 다운로드는 같은 캐시 폴더를 씁니다(hf-mirror 대체 포함). (1.5.7 Windows 검수)
 
-- Windows 验收脚本判断更新清单时只看清单本身：版本号格式、目标平台、下载地址和签名是否齐全，线上 latest.json 仍是旧版本也算可读；虚拟机连不上 github.com 记为环境受阻，不再报 `updater_manifest_readable=false`。线上 latest.json 未改动。（1.5.7 Windows 验收）
+- Windows 검수 스크립트는 업데이트 매니페스트를 판단할 때 매니페스트 자체만 봅니다. 버전 번호 형식, 대상 플랫폼, 다운로드 주소, 서명이 모두 있는지 확인하며, 온라인 latest.json이 아직 옛 버전이어도 읽을 수 있으면 통과입니다. 가상 머신이 github.com에 연결되지 않으면 환경 문제로 기록하고, 더 이상 `updater_manifest_readable=false`를 보고하지 않습니다. 온라인 latest.json은 바꾸지 않았습니다. (1.5.7 Windows 검수)
 
-- 分析偏好写入画面识别（`analysis_mode=visual`）后能读回来：`PUT /studio/analysis-preferences` 会同步改 `ai-model-settings.json` 里的同名字段。此前该接口只写 `analysis-preferences.json`，而读取优先用模型设置文件，所以返回 200 后立刻再读仍是 `auto`，静音素材指定高光会被当成未开画面识别而在导入阶段拒绝（1.5.7 Mac 验收，画面识别阻塞）。
+- 분석 설정에 화면 인식(`analysis_mode=visual`)을 저장한 뒤 다시 읽을 수 있습니다. `PUT /studio/analysis-preferences`가 `ai-model-settings.json`의 같은 이름 필드도 함께 고칩니다. 이전에는 이 API가 `analysis-preferences.json`에만 쓰는데 읽기는 모델 설정 파일을 우선했기 때문에, 200을 받은 직후 다시 읽어도 `auto`였습니다. 그래서 무음 소재에서 하이라이트를 지정하면 화면 인식이 꺼진 것으로 보고 가져오기 단계에서 거부했습니다(1.5.7 Mac 검수, 화면 인식 차단).
 
-- 画面识别选片提示不再限定为游戏实况：表演、运动、音乐视频视觉桥段、操作演示等有可见看点的素材也可以提名；`other` 表示非游戏但有观看价值的片段。菜单/领奖/加载画面仍会过滤。（1.5.7 Mac 验收：纯音乐视频走画面识别返回「没有找到可用镜头」）
+- 화면 인식 클립 선택 프롬프트를 더 이상 게임 실황으로 한정하지 않습니다. 공연, 스포츠, 뮤직비디오의 시각적 장면, 조작 시연처럼 볼거리가 보이는 소재도 후보로 올릴 수 있습니다. `other`는 게임은 아니지만 볼 가치가 있는 구간입니다. 메뉴/시상/로딩 화면은 여전히 걸러 냅니다. (1.5.7 Mac 검수: 순수 뮤직비디오가 화면 인식에서 「쓸 수 있는 장면을 찾지 못함(没有找到可用镜头)」을 반환)
 
-- 桌面安装包（macOS、Windows）自带 playwright Python 包，不带浏览器：杂志风和街头快剪用系统浏览器渲染，Windows 用 Edge（`channel=msedge`），macOS 用 Chrome（`channel=chrome`，并传入探测到的路径，装在 `~/Applications` 也能找到）。此前安装包里没有 playwright，也没有任何入口去装它，两端选了这两种风格都会退回经典（`missing_runtime`）。找不到 Chrome 或 Edge 时仍然退回经典，并在导出结果里提示安装 Google Chrome（8 种语言）。构建时检查 playwright 已打进安装包且没有夹带浏览器。（1.5.7 验收，W157-F7）
+- 데스크톱 설치 파일(macOS, Windows)은 playwright Python 패키지를 함께 담고 브라우저는 담지 않습니다. 매거진 스타일과 스트리트 퀵컷은 시스템 브라우저로 렌더링하며, Windows는 Edge(`channel=msedge`), macOS는 Chrome(`channel=chrome`, 찾아낸 경로를 넘겨 `~/Applications`에 설치돼 있어도 찾음)을 씁니다. 이전에는 설치 파일에 playwright가 없고 설치할 방법도 없어서, 두 플랫폼 모두 이 두 스타일을 고르면 클래식으로 돌아갔습니다(`missing_runtime`). Chrome이나 Edge를 찾지 못하면 여전히 클래식으로 돌아가며, 내보내기 결과에 Google Chrome 설치를 안내합니다(8개 언어). 빌드할 때 playwright가 설치 파일에 들어갔고 브라우저는 섞여 들어가지 않았는지 확인합니다. (1.5.7 검수, W157-F7)
 
-- 升级后第一次启动不再沿用旧版本的功能开关：本机开关缓存记下写入时的版本号，版本不同就作废；PostHog SDK 从上次会话恢复的开关值，在本次会话的开关响应回来之前也不采用，这段时间按构建默认值走。此前从 1.5.6 升级后首次启动会读到 `pkg_templates_v1=false`，`pkg_template_picker_visual` 缺失，剪辑风格选择不出现。（W157-N3）
+- 업그레이드 후 첫 실행에서 옛 버전의 기능 스위치를 더 이상 그대로 쓰지 않습니다. 로컬 스위치 캐시에 저장 시점의 버전 번호를 기록하고, 버전이 다르면 무효로 합니다. PostHog SDK가 지난 세션에서 복원한 스위치 값도 이번 세션의 스위치 응답이 오기 전에는 쓰지 않으며, 그동안은 빌드 기본값을 따릅니다. 이전에는 1.5.6에서 업그레이드한 뒤 첫 실행에 `pkg_templates_v1=false`를 읽고 `pkg_template_picker_visual`이 빠져서, 편집 스타일 선택이 나오지 않았습니다. (W157-N3)
 
-- 来源守卫拒绝写请求时先读完请求体再回 403。此前客户端带 `Connection: close` 时，后端回完就关连接，请求体还没读，Windows 会直接重置连接，客户端拿不到 403，只看到 ConnectionAbortedError 10053；Windows 冒烟脚本因此报错并结束桌面应用，表现为桌面退出码 1（1.5.7 Windows 验收，W157-F5）。
+- 출처 보호가 쓰기 요청을 거부할 때 요청 본문을 다 읽은 뒤 403을 돌려줍니다. 이전에는 클라이언트가 `Connection: close`를 보내면 백엔드가 응답 직후 연결을 닫아 요청 본문을 읽지 않았고, Windows가 연결을 바로 재설정해서 클라이언트는 403을 받지 못하고 ConnectionAbortedError 10053만 보았습니다. 그 때문에 Windows 스모크 스크립트가 오류를 내고 데스크톱 앱을 끝내, 데스크톱 종료 코드 1로 나타났습니다(1.5.7 Windows 검수, W157-F5).
 
-- 桌面端向 PostHog 请求功能开关时带上 `app_version`（如 `1.5.7`，纯 `主.次.补丁` 格式），远程开关可以按版本定向（例如 `app_version` 大于等于 1.5.7，semver）。远程值和本机缓存仍优先于构建默认值，包括 `false`；1.5.7 默认打开的开关需要在 PostHog 里把 1.5.7 及以上版本定向为打开。（W157-F6，撤回 #348 的“远程不能关闭”规则）
+- 데스크톱이 PostHog에 기능 스위치를 요청할 때 `app_version`(예: `1.5.7`, 순수 `주.부.패치` 형식)을 넣어, 원격 스위치를 버전별로 지정할 수 있습니다(예: `app_version`이 1.5.7 이상, semver). 원격 값과 로컬 캐시는 여전히 빌드 기본값보다 우선하며 `false`도 마찬가지입니다. 1.5.7에서 기본으로 켜는 스위치는 PostHog에서 1.5.7 이상 버전을 켜짐으로 지정해야 합니다. (W157-F6, #348의 "원격으로 끌 수 없음" 규칙 철회)
 
-- 读不到素材时长和素材不足 1 秒分成两种提示、两个错误码（`source_unreadable` / `source_too_short`）。ffprobe 读不到时长时先用 ffmpeg 解码再读一次；仍读不到时把去掉路径的 ffprobe 报错写进日志和失败记录，并上报。（#345）
+- 소재 길이를 읽지 못한 경우와 소재가 1초 미만인 경우를 두 가지 안내, 두 가지 오류 코드(`source_unreadable` / `source_too_short`)로 나눴습니다. ffprobe가 길이를 읽지 못하면 먼저 ffmpeg로 디코딩해 다시 읽습니다. 그래도 읽지 못하면 경로를 뺀 ffprobe 오류를 로그와 실패 기록에 쓰고 보고합니다. (#345)
 
-- 导入页读取导入前检查结果时逐层做空值判断，返回值缺少 `checks` 或单项检查时不再报 TypeError。（AUTOCLIP-FRONTEND-C）
+- 가져오기 페이지가 가져오기 전 점검 결과를 읽을 때 단계마다 빈 값을 확인해, 반환값에 `checks`나 개별 점검 항목이 없어도 TypeError를 내지 않습니다. (AUTOCLIP-FRONTEND-C)
 
-- 新增杂志风和街头快剪两种 HTML 剪辑风格。得分靠前的竖版成片可以用所选风格，其余仍走经典包装；风格组件没装好或叠加失败时回到经典，不挡住出片。硬件编码不可用时改用原来的软件编码。开关 `pkg_templates_v1` 默认打开（#335），关掉后出片方式与上一版相同。（#314 #315 #316 #317）
+- 매거진 스타일과 스트리트 퀵컷 두 가지 HTML 편집 스타일을 추가했습니다. 점수가 높은 세로 완성 영상은 고른 스타일을 쓰고, 나머지는 여전히 클래식 포장을 거칩니다. 스타일 구성 요소가 제대로 설치되지 않았거나 오버레이에 실패하면 클래식으로 돌아가며 영상 생성을 막지 않습니다. 하드웨어 인코딩을 쓸 수 없으면 기존 소프트웨어 인코딩을 씁니다. 스위치 `pkg_templates_v1`은 기본으로 켜져 있고(#335), 끄면 영상 생성 방식이 이전 버전과 같습니다. (#314 #315 #316 #317)
 
-- 导入页用剪辑风格卡片选择杂志风、街头快剪或经典，悬停时播放一段无声预览。开关 `pkg_template_picker_visual` 默认打开；预览视频和封面图都打包在安装包里，离线可用，预览加载失败时显示静态封面。关掉开关时用文字选项选剪辑风格。（#319）
+- 가져오기 페이지에서 편집 스타일 카드로 매거진 스타일, 스트리트 퀵컷, 클래식을 고르며, 마우스를 올리면 소리 없는 미리보기를 재생합니다. 스위치 `pkg_template_picker_visual`은 기본으로 켜져 있습니다. 미리보기 영상과 표지 이미지는 모두 설치 파일에 들어 있어 오프라인에서도 쓸 수 있고, 미리보기를 불러오지 못하면 정지 표지를 보여 줍니다. 스위치를 끄면 텍스트 선택지로 편집 스타일을 고릅니다. (#319)
 
-- 成片质检默认只记录、不拦截。开关 `qa_gate_blocking` 默认 shadow。（#318）
+- 완성 영상 품질 검사는 기본으로 기록만 하고 막지 않습니다. 스위치 `qa_gate_blocking`은 기본 shadow입니다. (#318)
 
-- 拼接成片时转义路径里的空格和特殊字符，避免拼错片段。`pkg_templates_v1` 关闭时，经典渲染的 ffmpeg 命令与上一版保持一致。（#320）
+- 완성 영상을 이어 붙일 때 경로의 공백과 특수 문자를 이스케이프해, 클립을 잘못 잇는 일을 막습니다. `pkg_templates_v1`을 끄면 클래식 렌더링의 ffmpeg 명령은 이전 버전과 같습니다. (#320)
 
-- 同时装了本地转写和人物识别组件时，自动取景不再因 numpy 版本冲突报错：人物识别组件加载失败时保持默认取景，并提示重新安装，不再返回 502。（#330，PYTHON-FASTAPI-40）
+- 로컬 전사와 인물 인식 구성 요소를 함께 설치해도 자동 프레이밍이 numpy 버전 충돌로 오류를 내지 않습니다. 인물 인식 구성 요소를 불러오지 못하면 기본 프레이밍을 유지하고 다시 설치하라고 안내하며, 더 이상 502를 돌려주지 않습니다. (#330, PYTHON-FASTAPI-40)
 
-- 人物识别组件加载失败后，不再把已加载的 numpy 一并卸掉。此前同一次运行里接着用本地 Whisper 转写会报 RecursionError，显示为「本地 Whisper 生成字幕失败」（1.5.7 Mac 验收发现，#331）。
+- 인물 인식 구성 요소를 불러오지 못한 뒤, 이미 불러온 numpy까지 함께 내리지 않습니다. 이전에는 같은 실행 안에서 이어서 로컬 Whisper로 전사하면 RecursionError가 나서 「로컬 Whisper 자막 생성 실패(本地 Whisper 生成字幕失败)」로 표시됐습니다(1.5.7 Mac 검수에서 발견, #331).
 
-- 桌面安装包构建时，打包检查把按需安装的 playwright 列为可选运行时，不再因此中断构建。（#329；1.5.7 起 playwright 改为随安装包提供，见 W157-F7）
+- 데스크톱 설치 파일을 빌드할 때 패키징 점검이 필요할 때 설치하는 playwright를 선택 런타임으로 보고, 더 이상 그 때문에 빌드를 멈추지 않습니다. (#329; 1.5.7부터 playwright는 설치 파일에 함께 들어감, W157-F7 참고)
 
-- OpenAI 的 o 系列、gpt-5 及更新型号（如 gpt-6-luna）连接测试和分析不再报 400「max_tokens 不受支持」：这些型号改发 max_completion_tokens，其它接口收到同样的 400 时自动改用新参数重试一次。DeepSeek、百炼、Ollama 等兼容接口不受影响。Fixes #333（#334）
+- OpenAI의 o 시리즈, gpt-5 이후 모델(예: gpt-6-luna)은 연결 테스트와 분석에서 더 이상 400 「max_tokens를 지원하지 않음(max_tokens 不受支持)」을 내지 않습니다. 이 모델들에는 max_completion_tokens를 보내고, 다른 엔드포인트가 같은 400을 받으면 새 매개변수로 한 번 자동 재시도합니다. DeepSeek, 바이롄(百炼), Ollama 등 호환 엔드포인트는 영향이 없습니다. Fixes #333 (#334)
 
-- 分析模式为自动时，gpt-6.x 能被认出是能看图的模型，不再按仅文字处理；gpt-5.x 照旧。o 系列按 OpenAI 文档区分：o1、o1-pro、o3、o3-pro、o4-mini 能看图，o1-mini、o1-preview、o3-mini 只收文字；语音、实时、转写、搜索型号也不再被当成视觉模型（1.5.7 Windows 验收，#340）。
+- 분석 모드가 자동이면 gpt-6.x를 이미지를 볼 수 있는 모델로 알아보고, 텍스트 전용으로 처리하지 않습니다. gpt-5.x는 그대로입니다. o 시리즈는 OpenAI 문서대로 나눕니다. o1, o1-pro, o3, o3-pro, o4-mini는 이미지를 볼 수 있고, o1-mini, o1-preview, o3-mini는 텍스트만 받습니다. 음성, 실시간, 전사, 검색 모델도 더 이상 시각 모델로 취급하지 않습니다(1.5.7 Windows 검수, #340).
 
-- 导入前检查的「画面分析」一项和制作流程用同一套能力判断。模型能力选「自动识别」时，gpt-6.x、gpt-4o-mini 这类能看图的模型不再显示「未配置画面理解模型」；o3-mini 这类只收文字的模型仍提示去设置。设置页的模型列表和 `autoclip doctor` / MCP `check_environment` 也按同样的规则标注。通用 OpenAI 兼容网关仍需在设置里明确选择能力（1.5.7 Windows 验收，#341）。
+- 가져오기 전 점검의 「화면 분석(画面分析)」 항목은 제작 흐름과 같은 기능 판정을 씁니다. 모델 기능을 「자동 인식(自动识别)」으로 고르면 gpt-6.x, gpt-4o-mini처럼 이미지를 볼 수 있는 모델에 더 이상 「화면 이해 모델이 설정되지 않음(未配置画面理解模型)」을 표시하지 않습니다. o3-mini처럼 텍스트만 받는 모델은 여전히 설정으로 가라고 안내합니다. 설정 페이지의 모델 목록과 `autoclip doctor` / MCP `check_environment`도 같은 규칙으로 표시합니다. 일반 OpenAI 호환 게이트웨이는 여전히 설정에서 기능을 명확히 골라야 합니다(1.5.7 Windows 검수, #341).
 
-- 自动安装人物识别组件时，同一时间只装一次。此前每条竖屏任务都会启动安装，两个线程会互相清掉对方正在写的目录。安装超时或旧文件被占用时，只记一条带原因的警告，不再打异常堆栈（1.5.7 Windows 验收，#340）。
+- 인물 인식 구성 요소를 자동 설치할 때 한 번에 하나만 설치합니다. 이전에는 세로 작업마다 설치를 시작해, 두 스레드가 서로 쓰고 있는 폴더를 지웠습니다. 설치 시간 초과나 옛 파일이 사용 중일 때는 원인이 담긴 경고 한 줄만 남기고, 예외 스택을 출력하지 않습니다(1.5.7 Windows 검수, #340).
 
-- 人物识别组件安装和 Whisper 用同一套 pip 安装逻辑：先连官方 PyPI，15 分钟内没装好或 180 秒没有输出就换清华镜像；设置了 PIP_INDEX_URL 时只用它。此前国内网络下会一直停在 5%，15 分钟超时后反复重来。编辑器里显示真实进度和当前在下载哪个包。自动安装失败后 30 分钟内竖屏任务不再自动重装，直接用完整画面；编辑器里点「重新安装」不受限（1.5.7 Windows 验收 W157-F1，#342）。
+- 인물 인식 구성 요소 설치는 Whisper와 같은 pip 설치 로직을 씁니다. 먼저 공식 PyPI에 연결하고, 15분 안에 설치되지 않거나 180초 동안 출력이 없으면 칭화대 미러(清华镜像)로 바꿉니다. PIP_INDEX_URL을 설정하면 그것만 씁니다. 이전에는 중국 내 네트워크에서 5%에 계속 멈췄다가 15분 시간 초과 뒤 계속 다시 시작했습니다. 편집기에 실제 진행률과 지금 내려받는 패키지를 보여 줍니다. 자동 설치가 실패하면 30분 동안 세로 작업은 자동으로 다시 설치하지 않고 전체 화면을 그대로 씁니다. 편집기에서 「다시 설치(重新安装)」를 누르는 것은 제한하지 않습니다(1.5.7 Windows 검수 W157-F1, #342).
 
-- 按需安装组件时，pip 子进程不再继承后端的 stdin 和控制台：stdin 接到空设备；Windows 上无窗口并放进独立进程组，其他系统放进独立会话。避免控制台事件在 pip 和后端之间互相波及（1.5.7 Windows 桌面冒烟排查，#344）。
+- 구성 요소를 필요할 때 설치할 때 pip 하위 프로세스가 더 이상 백엔드의 stdin과 콘솔을 물려받지 않습니다. stdin은 null 장치에 연결하고, Windows에서는 창 없이 독립 프로세스 그룹에, 다른 시스템에서는 독립 세션에 넣습니다. 콘솔 이벤트가 pip와 백엔드 사이에서 서로 번지는 일을 막습니다(1.5.7 Windows 데스크톱 스모크 조사, #344).
 
-- pip 安装子进程不再比后端活得久：Windows 上放进后端自己的 Job Object（关闭即杀）；Linux 上设 PDEATHSIG；POSIX 上退出或收到 SIGTERM 时杀掉整个进程组。另外维护一份在跑子进程的登记表，取消安装和后端关闭（shutdown、atexit）时都会结束 pip。取消安装不进入自动重试冷却。修复后端不由桌面壳启动时 pip 成为孤儿进程约 5 分钟的问题（1.5.7 Windows S3，#344）。
+- pip 설치 하위 프로세스가 더 이상 백엔드보다 오래 살지 않습니다. Windows에서는 백엔드 자신의 Job Object에 넣고(닫으면 종료), Linux에서는 PDEATHSIG를 설정하며, POSIX에서는 종료하거나 SIGTERM을 받으면 프로세스 그룹 전체를 끝냅니다. 또 실행 중인 하위 프로세스 등록표를 두어, 설치 취소와 백엔드 종료(shutdown, atexit) 때 모두 pip를 끝냅니다. 설치 취소는 자동 재시도 대기 시간에 들어가지 않습니다. 백엔드를 데스크톱 셸이 띄우지 않았을 때 pip가 약 5분 동안 고아 프로세스가 되던 문제를 고쳤습니다(1.5.7 Windows S3, #344).
 
-- 组件安装失败原因分类更准确：连不上 pip 源（连接被拒、连接重置、超时、代理或证书错误、DNS 解析失败等）不再被说成“没有可用的预编译包，请更新 AutoClip”，改为提示检查网络或代理，或设置 PIP_INDEX_URL。只有在没有网络错误、确实没有可用 wheel 时，才提示没有预编译包。Whisper 和人物识别组件都适用，界面按 8 种语言显示（`error_code`）。换到清华镜像后，每个阶段的进度文案都带上当前源名（1.5.7 W157-F2 / W157-F3，#344）。
+- 구성 요소 설치 실패 원인 분류가 더 정확해졌습니다. pip 소스에 연결하지 못한 경우(연결 거부, 연결 재설정, 시간 초과, 프록시나 인증서 오류, DNS 조회 실패 등)를 더 이상 "쓸 수 있는 사전 컴파일 패키지가 없으니 AutoClip을 업데이트하세요"라고 말하지 않고, 네트워크나 프록시를 확인하거나 PIP_INDEX_URL을 설정하라고 안내합니다. 네트워크 오류가 없고 실제로 쓸 수 있는 wheel이 없을 때만 사전 컴파일 패키지가 없다고 안내합니다. Whisper와 인물 인식 구성 요소 모두 해당하며, 화면에는 8개 언어로 표시합니다(`error_code`). 칭화대 미러로 바꾼 뒤에는 단계마다 진행 문구에 현재 소스 이름을 붙입니다(1.5.7 W157-F2 / W157-F3, #344).
 
-- Windows 新装后在应用里安装本地 Whisper，不再因为 pip 回溯到只有源码包的旧版本、现场编译一个多小时后失败（1.5.7 Windows 验收）。现在只装预编译包，Windows 上 faster-whisper、av、ctranslate2、onnxruntime、tokenizers 钉在有 cp313 win_amd64 wheel 的版本；先连官方 PyPI，失败或超时再换清华镜像；碰到要编译、没有可用预编译包或超时就马上停，并写清原因。（#339）
+- Windows를 새로 설치한 뒤 앱에서 로컬 Whisper를 설치할 때, pip가 소스 패키지만 있는 옛 버전으로 거슬러 올라가 한 시간 넘게 현장 컴파일하다 실패하는 일이 없어졌습니다(1.5.7 Windows 검수). 이제 사전 컴파일 패키지만 설치하며, Windows에서는 faster-whisper, av, ctranslate2, onnxruntime, tokenizers를 cp313 win_amd64 wheel이 있는 버전으로 고정합니다. 먼저 공식 PyPI에 연결하고, 실패하거나 시간 초과면 칭화대 미러로 바꿉니다. 컴파일이 필요하거나, 쓸 수 있는 사전 컴파일 패키지가 없거나, 시간 초과가 나면 바로 멈추고 원인을 분명히 적습니다. (#339)
 
-- MCP 把任务状态写到数据目录。没有记录时状态是 unknown，工作进程已经不在时是 interrupted，不再把还在的项目目录当成已完成。可以取消正在进行的任务：停掉这条渲染，清掉临时文件，已完成的成片保留。可以列出剪辑风格。CLI 的 `--template` 和 MCP 的 `template` 接受杂志风、街头快剪或经典。取消、风格列表和 `--template` 由 `mcp_v2_tools` 控制，该开关默认打开（#335）。（#323）
+- MCP는 작업 상태를 데이터 폴더에 씁니다. 기록이 없으면 상태는 unknown, 작업 프로세스가 이미 없으면 interrupted이며, 남아 있는 프로젝트 폴더를 완료로 보지 않습니다. 진행 중인 작업을 취소할 수 있습니다. 이 렌더링을 멈추고 임시 파일을 지우며, 이미 완성된 영상은 남깁니다. 편집 스타일 목록을 볼 수 있습니다. CLI의 `--template`와 MCP의 `template`는 매거진 스타일, 스트리트 퀵컷, 클래식을 받습니다. 취소, 스타일 목록, `--template`는 `mcp_v2_tools`가 제어하며, 이 스위치는 기본으로 켜져 있습니다(#335). (#323)
 
-- 打开匿名使用统计后，CLI 和 MCP 会记录调用了哪个工具、是否成功和耗时，不包含路径、文件名或密钥。统计关闭时不发送。（#325）
+- 익명 사용 통계를 켜면 CLI와 MCP가 어떤 도구를 호출했는지, 성공했는지, 걸린 시간을 기록하며, 경로, 파일 이름, 키는 넣지 않습니다. 통계를 끄면 보내지 않습니다. (#325)
 
-- 给助手用的说明改为按成片、封面、文案和发布包来使用；只要旧切片时改读参考说明。文档里的版本号改为读取已安装的包，不再写死。（#321 #322）
+- 어시스턴트용 설명을 완성 영상, 표지, 문구, 게시 패키지 기준으로 쓰도록 바꿨습니다. 옛 클립만 필요할 때는 참고 설명을 읽습니다. 문서의 버전 번호는 설치된 패키지에서 읽도록 바꿔, 더 이상 하드코딩하지 않습니다. (#321 #322)
 
-- autoclip-mcp 随 1.5.7 发布到 PyPI，发布后可用 uvx。（#324）
+- autoclip-mcp는 1.5.7과 함께 PyPI에 배포되며, 배포 후 uvx로 쓸 수 있습니다. (#324)
 
-- autoclip-mcp 已发布到 PyPI，`uvx autoclip-mcp` 可以直接安装并启动 MCP server。文档补上 Claude Code、Cursor、Codex 的 uvx 配置，模型密钥都从环境变量 `AUTOCLIP_API_KEY` 读取，配置里不写明文。（#328）
+- autoclip-mcp를 PyPI에 배포했습니다. `uvx autoclip-mcp`로 바로 설치하고 MCP server를 시작할 수 있습니다. 문서에 Claude Code, Cursor, Codex의 uvx 설정을 보충했으며, 모델 키는 모두 환경 변수 `AUTOCLIP_API_KEY`에서 읽고 설정에 평문으로 쓰지 않습니다. (#328)
 
-- 剪辑风格默认打开：`pkg_templates_v1`、`pkg_template_picker_visual` 和 `mcp_v2_tools` 默认打开，关闭匿名统计或没拉到远程开关时也是打开。PostHog 远程值（含 `false`）、本机覆盖或 `AUTOCLIP_FLAGS=...=off` 可以关回去，安全模式 `autoclip_safe_mode` 会把它们关掉。导入页默认用风格卡片选风格。`qa_gate_blocking` 默认 shadow，只记录、不拦截。导入页默认选杂志风；CLI 不带 `--template`、MCP 不传 `template` 时默认经典，两边默认值有意不同，见 docs/CLI_AND_MCP.md。（#335）
+- 편집 스타일 기본 켜짐: `pkg_templates_v1`, `pkg_template_picker_visual`, `mcp_v2_tools`가 기본으로 켜져 있고, 익명 통계를 끄거나 원격 스위치를 받지 못해도 켜져 있습니다. PostHog 원격 값(`false` 포함), 로컬 덮어쓰기, `AUTOCLIP_FLAGS=...=off`로 끌 수 있으며, 안전 모드 `autoclip_safe_mode`는 이들을 끕니다. 가져오기 페이지는 기본으로 스타일 카드로 스타일을 고릅니다. `qa_gate_blocking`은 기본 shadow로, 기록만 하고 막지 않습니다. 가져오기 페이지는 기본으로 매거진 스타일을 고릅니다. CLI에 `--template`가 없거나 MCP에 `template`를 넘기지 않으면 기본은 클래식이며, 양쪽 기본값이 다른 것은 의도한 것입니다. docs/CLI_AND_MCP.md를 보세요. (#335)
 
-- 杂志风和街头快剪的标题、字幕在任何画面上都看得清：文字改成浅色，加细描边和短投影（不发光）；有标题或字幕时，背后垫一层深色渐变。未念到的字幕词保持 0.82 的不透明度，不再发暗。模板金样和对比度测试同步更新。杂志风标题按行换行，不再把两行标题拼成一句。（#335）
+- 매거진 스타일과 스트리트 퀵컷의 제목과 자막이 어떤 화면에서도 잘 보입니다. 글자를 밝은색으로 바꾸고 얇은 외곽선과 짧은 그림자를 더했습니다(빛 번짐 없음). 제목이나 자막이 있으면 뒤에 어두운 그라데이션을 한 겹 깝니다. 아직 읽지 않은 자막 단어는 불투명도 0.82를 유지하며, 더 이상 어둡게 하지 않습니다. 템플릿 골든 샘플과 대비 테스트도 함께 고쳤습니다. 매거진 스타일 제목은 줄 단위로 줄바꿈하며, 두 줄 제목을 한 문장으로 붙이지 않습니다. (#335)
 
 ## [1.5.6] - 2026-10-09
 
-- 默认自动预检失败时改走字幕路线继续出片，不再整单失败；只有明确要求视觉分析时才停住。
+- 기본 자동 사전 점검이 실패하면 작업 전체를 실패시키지 않고 자막 경로로 바꿔 계속 영상을 만듭니다. 시각 분석을 명시적으로 요청한 경우에만 멈춥니다.
 
-- 导入前检查分析模型、转写、视觉和 FFmpeg。缺什么直接给出连接、安装或打开设置的入口；没有字幕且转写未就绪时不能开始。
+- 가져오기 전에 분석 모델, 전사, 시각, FFmpeg를 점검합니다. 빠진 것이 있으면 연결·설치·설정 열기 버튼을 바로 보여 줍니다. 자막이 없고 전사가 준비되지 않았으면 시작할 수 없습니다.
 
-- 自动出片失败事件补齐失败阶段、HTTP 状态和字幕/视觉路线，不再把所有失败都记成笼统的模型错误。
+- 자동 영상 생성 실패 이벤트에 실패 단계, HTTP 상태, 자막/시각 경로를 채워 넣어, 모든 실패를 뭉뚱그려 모델 오류로 기록하지 않습니다.
 
-- 安装冒烟改为走 Studio 一键出片，并用 ffprobe 检查成片。
+- 설치 스모크 테스트를 Studio 원클릭 영상 생성으로 진행하고, ffprobe로 완성 영상을 검사합니다.
 
-- 桌面版不再启动 Celery。项目列表以 studio.json 的出片终态为准，避免首页一直停在「制作中」。
+- 데스크톱판은 더 이상 Celery를 시작하지 않습니다. 프로젝트 목록은 studio.json의 영상 생성 최종 상태를 기준으로 삼아, 첫 화면이 계속 「제작 중(制作中)」에 머무는 일을 막습니다.
 
-- 删除已不再使用的旧导入页和未引用的 Celery 试验文件。
+- 더 이상 쓰지 않는 옛 가져오기 페이지와 참조되지 않는 Celery 실험 파일을 삭제했습니다.
 
-- 失败记录保留模型服务返回的 HTTP 状态；健康检查接口报告实际版本号；视频网站拒绝下载（HTTP 403/412/429）时显示中文原因和换网络或使用浏览器登录信息重试的建议，不再显示下载工具的英文原文。（#297）
+- 실패 기록에 모델 서비스가 돌려준 HTTP 상태를 남깁니다. 헬스 체크 API가 실제 버전 번호를 알려 줍니다. 동영상 사이트가 다운로드를 거부하면(HTTP 403/412/429) 다운로드 도구의 영어 원문 대신 중국어로 된 원인과 함께 네트워크를 바꾸거나 브라우저 로그인 정보로 다시 시도하라는 안내를 보여 줍니다. (#297)
 
-- 转写模型改为后台下载并显示真实状态，不再提前提示“下载完成”；导入前检查所选模型是否已在本地，缺少时可直接下载。模型下载默认先连官方源，失败后改用镜像。两个成片草稿不再选中同一段内容；成片渲染完成前首页不再显示“已完成”。（#298）
+- 전사 모델을 백그라운드에서 내려받고 실제 상태를 보여 주며, 미리 "다운로드 완료"라고 알리지 않습니다. 가져오기 전에 선택한 모델이 로컬에 있는지 확인하고, 없으면 바로 내려받을 수 있습니다. 모델 다운로드는 기본적으로 공식 소스에 먼저 연결하고, 실패하면 미러로 바꿉니다. 완성 영상 초안 두 개가 같은 구간을 고르지 않습니다. 완성 영상 렌더링이 끝나기 전에는 첫 화면에 "완료"를 표시하지 않습니다. (#298)
 
-- Windows 覆盖安装先确认应用已退出，再结束残留的后台进程，避免留下无法使用的应用；覆盖安装时清除旧版遗留的后端文件，不影响用户数据。（#299）
+- Windows 덮어쓰기 설치는 앱이 종료되었는지 먼저 확인한 뒤 남은 백그라운드 프로세스를 끝내, 쓸 수 없는 앱이 남지 않게 합니다. 덮어쓰기 설치 때 옛 버전이 남긴 백엔드 파일을 지우며, 사용자 데이터에는 영향이 없습니다. (#299)
 
-- 视频太短，或没有音轨且不能改用画面分析时，在调用模型前直接给出原因，不再先消耗模型请求再失败；制作中删除项目会停止后台渲染并清理项目文件。（#300）
+- 영상이 너무 짧거나, 오디오 트랙이 없고 화면 분석으로 바꿀 수도 없으면 모델을 호출하기 전에 바로 원인을 알려 주어, 모델 요청을 먼저 쓰고 실패하는 일이 없습니다. 제작 중에 프로젝트를 삭제하면 백그라운드 렌더링을 멈추고 프로젝트 파일을 정리합니다. (#300)
 
-- 制作中应用被关闭或重启后，未完成的项目显示「服务已重启，请重新生成」并提供重新生成入口，不再显示已完成或一直制作中；启动时清理已删除项目遗留的文件夹。本地 Whisper 转写时显示进度百分比；模型服务连接失败、超时或限流时只显示一句简明说明。Windows 卸载默认保留 %APPDATA%\AutoClip，只有勾选删除数据时才一并删除，升级时不删除。（#301）
+- 제작 중에 앱이 닫히거나 재시작되면, 끝나지 않은 프로젝트에 「서비스가 재시작되었습니다. 다시 생성해 주세요(服务已重启，请重新生成)」를 표시하고 다시 생성 버튼을 제공합니다. 완료나 계속 제작 중으로 표시하지 않습니다. 시작할 때 삭제된 프로젝트가 남긴 폴더를 정리합니다. 로컬 Whisper 전사 중에 진행률(%)을 보여 줍니다. 모델 서비스 연결 실패, 시간 초과, 요청 제한 때는 짧은 설명 한 줄만 보여 줍니다. Windows 제거 시 기본적으로 %APPDATA%\AutoClip을 남기고, 데이터 삭제를 체크한 경우에만 함께 지우며, 업그레이드 때는 지우지 않습니다. (#301)
 
-- 使用 Ollama、LM Studio 等本地模型分析长视频时，按更小的片段分批发送字幕，减少上下文不足导致的截断；设置页提示把本地模型的上下文调到 16384 以上。云端模型不受影响。（#302）
+- Ollama, LM Studio 같은 로컬 모델로 긴 영상을 분석할 때 자막을 더 작은 조각으로 나눠 보내, 컨텍스트 부족으로 잘리는 일을 줄입니다. 설정 페이지에서 로컬 모델의 컨텍스트를 16384 이상으로 올리라고 안내합니다. 클라우드 모델에는 영향이 없습니다. (#302)
 
-- 内容切片因模型服务出错而失败时，失败记录同样保留 HTTP 状态；没有声音的视频按画面也找不到可用片段时，直接说明视频没有声音，并建议附上 SRT 字幕后重新导入。（#305）
+- 콘텐츠 구간 자르기가 모델 서비스 오류로 실패해도 실패 기록에 HTTP 상태를 남깁니다. 소리가 없는 영상에서 화면으로도 쓸 만한 구간을 찾지 못하면, 영상에 소리가 없다고 바로 알려 주고 SRT 자막을 붙여 다시 가져오라고 안내합니다. (#305)
 
-- 使用阿里云百炼的 Qwen3.5–3.8 混合思考模型（如 qwen3.8-flash）时，切片、包装和画面判断请求关闭默认的深度思考，减少等待时间和输出 token 消耗；只支持思考模式的模型和其他服务商不受影响。（#306）
+- 알리바바 클라우드 바이롄(阿里云百炼)의 Qwen3.5–3.8 하이브리드 사고 모델(예: qwen3.8-flash)을 쓸 때, 구간 자르기·포장·화면 판단 요청에서 기본 심층 사고를 꺼 대기 시간과 출력 토큰 사용을 줄입니다. 사고 모드만 지원하는 모델과 다른 서비스 제공자에는 영향이 없습니다. (#306)
 
-- 自动生成字幕时，进度条按已转写的音频时长前进，不再长时间停在 14%–16%；强行结束应用后，后台服务和转码进程随之退出；Windows 卸载后安装目录删除干净，静默卸载带 `/DELETEAPPDATA` 时与勾选「删除数据」删除相同的目录。（#307）
+- 자막을 자동 생성할 때 진행 막대가 전사된 오디오 길이에 맞춰 나아가며, 14%–16%에서 오래 멈추지 않습니다. 앱을 강제 종료하면 백그라운드 서비스와 트랜스코딩 프로세스도 함께 종료됩니다. Windows 제거 후 설치 폴더가 깨끗이 지워지며, 무인 제거에 `/DELETEAPPDATA`를 붙이면 「데이터 삭제(删除数据)」를 체크한 것과 같은 폴더를 지웁니다. (#307)
 
-- 出片中途强行结束应用、已有部分成片保存时，项目标明原因「服务已重启」；已保存的成片保留，未完成的可在卡片上重试。（#311）
+- 영상 생성 도중 앱을 강제 종료했고 일부 완성 영상이 이미 저장되었으면, 프로젝트에 원인 「서비스 재시작됨(服务已重启)」을 표시합니다. 저장된 완성 영상은 남고, 끝나지 않은 것은 카드에서 다시 시도할 수 있습니다. (#311)
 
-- 打开匿名使用统计后，应用会获取功能开关；关闭时不会获取。（#308）
+- 익명 사용 통계를 켜면 앱이 기능 플래그를 가져오고, 끄면 가져오지 않습니다. (#308)
 
 ## [1.5.5] - 2026-10-06
 
-- 包含未公开发布的 1.5.4 全部修复（1.5.4 标签的发布构建被验收门禁误拦，未生成安装包），并修复发布构建读取验收标签的问题。
+- 공개 배포하지 않은 1.5.4의 모든 수정을 포함합니다(1.5.4 태그의 배포 빌드가 검수 게이트에 잘못 막혀 설치 파일이 만들어지지 않았음). 배포 빌드가 검수 태그를 읽는 문제도 고쳤습니다.
 
-- 云端转写失败时保留云端原因和配置提示，不再误报本地 Whisper 未安装；保留原有请求上限。
+- 클라우드 전사가 실패하면 클라우드 쪽 원인과 설정 안내를 남기고, 로컬 Whisper가 설치되지 않았다고 잘못 알리지 않습니다. 기존 요청 상한은 그대로입니다.
 
-- 成片保存后继续同步本次封面收尾，修复最后一张卡片封面生成后未自动显示的问题；可选封面失败或服务重启仍保留已生成视频。
+- 완성 영상을 저장한 뒤 이번 표지 마무리를 계속 동기화해, 마지막 카드의 표지가 생성된 뒤 자동으로 표시되지 않던 문제를 고쳤습니다. 선택 사항인 표지가 실패하거나 서비스가 재시작되어도 이미 만든 영상은 남습니다.
 
-- 发布简介中的 CEO、CTO、CFO、COO 或“公司负责人”等任职说法缺少原字幕依据时，保留标题与话题并省略简介，避免补入没有依据的身份或曾任经历；不增加模型请求。
+- 게시 소개글의 CEO, CTO, CFO, COO나 "회사 책임자" 같은 직함 표현이 원본 자막에 근거가 없으면, 제목과 해시태그는 남기고 소개글은 생략해 근거 없는 신분이나 경력을 덧붙이지 않습니다. 모델 요청은 늘지 않습니다.
 
-- 静音切点检测兼容 Windows 本地编码和缺失的 FFmpeg 错误输出；可选停顿检测失败时仍可按字幕完成选段。
+- 무음 컷 지점 검출이 Windows 로컬 인코딩과 FFmpeg 오류 출력 누락을 처리합니다. 선택 사항인 멈춤 검출이 실패해도 자막만으로 구간 선택을 마칠 수 있습니다.
 
-- 修复制作偏好和调整方案弹窗中下拉菜单被遮挡、无法用鼠标选择的问题。
+- 제작 선호 설정과 조정안 팝업에서 드롭다운 메뉴가 가려져 마우스로 고를 수 없던 문제를 고쳤습니다.
 
-- 修复隐私设置读取较慢时覆盖刚修改的崩溃报告开关，以及离开设置页后旧请求覆盖新选择的问题。
+- 개인정보 설정을 늦게 읽어 올 때 방금 바꾼 충돌 보고 스위치를 덮어쓰던 문제와, 설정 페이지를 떠난 뒤 옛 요청이 새 선택을 덮어쓰던 문제를 고쳤습니다.
 
-- 将访谈式成片的重点词标签和人物名牌放到字幕区域下方，避免与生成字幕或原视频字幕重叠。
+- 인터뷰형 완성 영상의 핵심어 태그와 인물 이름표를 자막 영역 아래로 옮겨, 생성 자막이나 원본 영상 자막과 겹치지 않게 했습니다.
 
-- 模型目录的本地缓存无法写入时，继续返回已取得的账号模型列表；避免可选缓存故障阻断设置页刷新。
-- Windows 安装包补齐微软 C++ 运行库，修复旧系统运行库导致本地 Whisper 转写崩溃；限制转写并行度，并修复已有模型缓存重试仍保留旧错误。
-- 修复低帧率素材尾部取帧失败；自动视觉制作遇到读取或模型错误时明确失败并提供重试，不再静默切换成字幕制作。
-- 修复在设置中开启崩溃报告后，后台错误丢失运行环境标签的问题，保证验收告警与线上告警能够区分。
+- 모델 목록의 로컬 캐시에 쓸 수 없을 때도 이미 받아 온 계정 모델 목록을 계속 돌려줍니다. 선택 사항인 캐시 고장 때문에 설정 페이지 새로 고침이 막히지 않습니다.
+- Windows 설치 파일에 Microsoft C++ 런타임을 넣어, 옛 시스템 런타임 때문에 로컬 Whisper 전사가 충돌하던 문제를 고쳤습니다. 전사 병렬 수를 제한하고, 기존 모델 캐시로 다시 시도해도 옛 오류가 남던 문제를 고쳤습니다.
+- 낮은 프레임 레이트 소스의 끝부분 프레임 추출 실패를 고쳤습니다. 자동 시각 제작이 읽기나 모델 오류를 만나면 분명히 실패로 표시하고 다시 시도를 제공하며, 몰래 자막 제작으로 바꾸지 않습니다.
+- 설정에서 충돌 보고를 켠 뒤 백그라운드 오류에 실행 환경 태그가 빠지던 문제를 고쳐, 검수 알림과 실서비스 알림을 구분할 수 있게 했습니다.
 
-- 修正本地视频处理超时的错误分类，避免被统一记录成未知错误；渲染失败保留已有成片并可重新生成。
+- 로컬 영상 처리 시간 초과의 오류 분류를 바로잡아 모두 알 수 없는 오류로 기록되지 않게 했습니다. 렌더링이 실패해도 기존 완성 영상은 남고 다시 생성할 수 있습니다.
 
-- 自动视觉成片完成或失败后同步项目列表状态，修复游戏视频已可下载但首页一直显示“制作中”的问题；旧项目按已保存的终态恢复，保留成片与原设置。
+- 자동 시각 영상 생성이 끝나거나 실패하면 프로젝트 목록 상태를 동기화해, 게임 영상을 이미 내려받을 수 있는데도 첫 화면이 계속 "제작 중"으로 표시되던 문제를 고쳤습니다. 옛 프로젝트는 저장된 최종 상태로 복원하며 완성 영상과 원래 설정을 유지합니다.
 
-- 关闭使用统计后不再初始化统计 SDK 或请求远程配置、功能开关；重新开启后正常恢复统计。
-- 修复 Windows 原生便携 Python 路径带扩展前缀时未使用内置 SenseVoice wheel 的问题，保留 macOS 便携运行时识别与安装限制。
+- 사용 통계를 끄면 통계 SDK를 초기화하거나 원격 설정·기능 플래그를 요청하지 않습니다. 다시 켜면 통계가 정상으로 돌아옵니다.
+- Windows 네이티브 포터블 Python 경로에 확장 접두사가 붙으면 내장 SenseVoice wheel을 쓰지 않던 문제를 고쳤습니다. macOS 포터블 런타임 인식과 설치 제한은 그대로입니다.
 
-- 无口播的视觉高光不再误报字幕不可用；仍保留访谈字幕缺失和已恢复字幕的真实提示。
-- Windows 桌面程序包含所需 Visual C++ 运行库；新增实际程序依赖检查，防止开发机预装组件掩盖干净机器无法启动的问题。
-- 翻译包装遗漏字幕行时保留可用译文或原文，旧的空字幕草稿重新导出时恢复原字幕；界面根据实际字幕显示双语与降级情况。
-- 访谈切点识别字幕中的说话人切换，避免带入下一个问题的开头；忽略上一句只重叠几毫秒的字幕，标题按自然短语换行。
+- 말소리가 없는 시각 하이라이트에서 자막을 쓸 수 없다고 잘못 알리지 않습니다. 인터뷰 자막 누락과 자막 복구에 대한 실제 안내는 그대로 남깁니다.
+- Windows 데스크톱 프로그램에 필요한 Visual C++ 런타임을 포함했습니다. 실제 프로그램 의존성 검사를 새로 넣어, 개발 PC에 미리 깔린 구성 요소 때문에 깨끗한 PC에서 실행되지 않는 문제가 가려지지 않게 했습니다.
+- 번역 포장에서 자막 줄이 빠지면 쓸 수 있는 번역문이나 원문을 남깁니다. 옛 빈 자막 초안을 다시 내보내면 원래 자막을 복원합니다. 화면은 실제 자막에 따라 이중 언어 여부와 품질 저하 상황을 보여 줍니다.
+- 인터뷰 컷 지점이 자막에서 화자 전환을 알아보아 다음 질문의 첫머리가 딸려 들어가지 않게 합니다. 앞 문장과 몇 밀리초만 겹치는 자막은 무시하고, 제목은 자연스러운 구 단위로 줄을 바꿉니다.
 
-- 浏览器登录信息被占用或拒绝读取时，公开视频尝试一次无浏览器登录信息下载；仍需登录时提示关闭浏览器后重试，不修改浏览器数据。
+- 브라우저 로그인 정보가 사용 중이거나 읽기를 거부당하면, 공개 영상은 브라우저 로그인 정보 없이 한 번 내려받기를 시도합니다. 그래도 로그인이 필요하면 브라우저를 닫고 다시 시도하라고 안내하며, 브라우저 데이터는 건드리지 않습니다.
 
-- 封面接口地址错误、连接失败或超时时继续本地排版或截帧；封面校对连接中断时保留已生成图片，提示不带请求中的敏感信息。
-- 文案重写与字幕翻译的文字服务错误区分权限、限流、超时及连接失败，避免全部归为未知错误。
-- 汇总此前未转正补丁中的必要修复：升级后模型设置加载、限流和断网后的有限重试与恢复、数据库占用恢复、SenseVoice 准备与安装依赖、成片卡片竖版预览和紧凑排版。
-- 保留引用卡与幻灯片两侧内容，补齐百炼视觉模型能力，兼容视觉事件列表；关闭画面识别后不再通过自动封面或字幕判断发送素材画面。
+- 표지 API 주소가 틀렸거나 연결 실패·시간 초과가 나면 로컬 레이아웃이나 프레임 캡처로 계속 진행합니다. 표지 교정 연결이 끊겨도 이미 만든 이미지는 남기며, 안내에는 요청 속 민감한 정보를 넣지 않습니다.
+- 문구 다시 쓰기와 자막 번역의 텍스트 서비스 오류를 권한, 요청 제한, 시간 초과, 연결 실패로 구분해 모두 알 수 없는 오류로 묶지 않습니다.
+- 그동안 정식 반영되지 않은 패치의 필수 수정을 모았습니다: 업그레이드 후 모델 설정 로딩, 요청 제한·네트워크 끊김 뒤 제한된 재시도와 복구, 데이터베이스 점유 복구, SenseVoice 준비와 설치 의존성, 완성 영상 카드의 세로 미리보기와 촘촘한 배치.
+- 인용 카드와 슬라이드 양쪽 내용을 남기고, 바이롄 시각 모델 기능 정보를 채우며, 시각 이벤트 목록 형식을 지원합니다. 화면 인식을 끄면 자동 표지나 자막 판단을 통해 소스 화면을 보내지 않습니다.
 
-- 发布前增加双平台内部安装包验收；场景未通过或验收提交不匹配时，阻断公开候选构建，避免用连续补丁号代替内部回归。
+- 배포 전에 두 플랫폼 내부 설치 파일 검수를 추가했습니다. 시나리오가 통과하지 못하거나 검수 커밋이 맞지 않으면 공개 후보 빌드를 막아, 연속 패치 번호로 내부 회귀 테스트를 대신하지 않게 합니다.
 
-- 修复项目状态持续无法保存时，制作任务卡在等待或进行中、无法重试的问题；保留已有成片。
-- 修复项目状态文件无法读取后，分析、制作与封面任务仍显示进行中且无法重试的问题；读取恢复后保存真实终态，项目列表同步恢复，保留已完成成片。
-- 修复导出任务快速完成或失败时，成片卡片漏接结果而一直显示排队的问题。
+- 프로젝트 상태를 계속 저장할 수 없을 때 제작 작업이 대기나 진행 중에 멈춰 다시 시도할 수 없던 문제를 고쳤습니다. 기존 완성 영상은 남습니다.
+- 프로젝트 상태 파일을 읽을 수 없게 된 뒤 분석·제작·표지 작업이 계속 진행 중으로 보이고 다시 시도할 수 없던 문제를 고쳤습니다. 읽기가 복구되면 실제 최종 상태를 저장하고 프로젝트 목록도 함께 복구하며, 완료된 완성 영상은 남깁니다.
+- 내보내기 작업이 빨리 끝나거나 실패하면 완성 영상 카드가 결과를 놓쳐 계속 대기열로 표시되던 문제를 고쳤습니다.
 
 ## [1.5.3] - 2026-10-03
 
-> **验收未通过，请暂缓安装此预发布版本。** 项目状态文件持续无法写入时，部分制作任务可能一直显示等待或进行中。对应修复仍在验收，本版安装包未包含。
+> **검수를 통과하지 못했습니다. 이 사전 배포판은 설치를 미뤄 주세요.** 프로젝트 상태 파일을 계속 쓸 수 없을 때 일부 제작 작업이 대기나 진행 중으로 계속 표시될 수 있습니다. 해당 수정은 아직 검수 중이며 이번 설치 파일에는 들어 있지 않습니다.
 
-- 修复访谈式竖屏成片裁掉引用卡、幻灯片两侧文字的问题。
-- 百炼视觉模型缺少能力信息时可正确使用画面分析；未知模型能力可在设置中确认。
-- 关闭画面识别后，自动封面选帧和硬字幕语言判断不再向视觉服务发送素材画面。
-- 视觉高光分析兼容模型直接返回事件列表，保留选段边界和错误格式校验。
+- 인터뷰형 세로 완성 영상이 인용 카드와 슬라이드 양쪽 글자를 잘라 내던 문제를 고쳤습니다.
+- 바이롄 시각 모델에 기능 정보가 없어도 화면 분석을 제대로 쓸 수 있습니다. 알 수 없는 모델의 기능은 설정에서 확인할 수 있습니다.
+- 화면 인식을 끄면 자동 표지 프레임 선택과 하드 자막 언어 판단이 더 이상 시각 서비스로 소스 화면을 보내지 않습니다.
+- 시각 하이라이트 분석이 모델이 이벤트 목록을 바로 돌려주는 경우를 지원하며, 구간 경계와 잘못된 형식 검사는 그대로 유지합니다.
 
 ## [1.5.2] - 2026-10-03
 
-- 修复 Windows 成片状态文件被短暂读取占用时导致导出失败；持续无法写入时保留原状态。
+- Windows에서 완성 영상 상태 파일이 잠깐 읽기 점유될 때 내보내기가 실패하던 문제를 고쳤습니다. 계속 쓸 수 없으면 원래 상태를 유지합니다.
 
-- 快速视觉判断抽帧失败或超时时，继续使用字幕方案，保留原素材与重试入口。
-- 内容分析失败时保留具体阶段；模型限流、断网、超时和无法解析的回答提供对应提示，避免统一显示为未知错误。
+- 빠른 시각 판단에서 프레임 추출이 실패하거나 시간 초과가 나면 자막 방식으로 계속하며, 원본 소스와 다시 시도 버튼은 남습니다.
+- 콘텐츠 분석이 실패하면 구체적인 단계를 남깁니다. 모델 요청 제한, 네트워크 끊김, 시간 초과, 해석할 수 없는 응답에 각각 맞는 안내를 보여 주어, 모두 알 수 없는 오류로 표시되지 않게 합니다.
 
 ## [1.5.1] - 2026-10-02
 
-- 修复部分升级用户的 AI 模型设置一直加载：无效旧封面配置会单独提示修正，原配置保留。
-- 修复服务持续失败时请求反复重试的问题，失败后能及时结束并提示。
-- 修复旧数据库被占用时，启动阶段可选检查导致连接失败的问题。
-- 自动出片失败保留具体错误分类，便于及时发现和定位问题。
-- 损坏的 AI 配置可在设置页修正，保留有效连接，保存时备份损坏的文件。
-- 损坏配置不再被误报为已保存，首页会重新显示连接服务入口。
-- 一键出片启动时保持在制作进度页，不再误跳到旧导入确认页。
-- 本地素材缺少节目出处时，发布文案不再保留猜测的节目名或空出处占位。
-- 本地素材的自动话题只使用字幕中出现的原词，避免模型补入没有依据的人物和公司名称。
-- 旧 Gemini、Grok、GLM 封面服务迁移保留原生生图协议和服务地址。
-- 修复并发出片时人物识别结果混入其他视频，导致取景不准确的问题。
-- SenseVoice 状态更新不再复用残留临时文件，损坏的状态文件可恢复并重新准备。
-- SenseVoice 模型准备可绕过残留只读 ready 临时文件，状态与模型就绪记录读写同步。
-- SenseVoice 所需的原生依赖随桌面安装包提供，避免首次准备时要求用户本机编译；双平台构建验证包内真实安装与转写。
-- 修复筛选失败后自动出片仍停在进行中，以及按需生成任务未启动后无法重试的问题。
-- 自动出片汇总保留渲染失败分类；部分成功也记录失败原因，成功重试清理旧分类。
-- 自动筛选不再提示手动确认；自动制作失败后正确显示未完成状态。
-- 自动制作在生成成片前失败时提供重试与调整方案入口；修正模型或字幕条件后可继续，恢复结果保持同一流程关联并按尝试去重。
-- 并发重试成片时重新核验状态，避免覆盖另一次请求已经排队、运行或完成的任务。
-- 成片预览完整显示竖版画幅，避免横版容器裁掉标题和字幕；标题与简介集中到封面文案区，移除独立制作标签，卡片底部操作对齐，窄窗口及八种界面语言可正常换行。
+- 일부 업그레이드 사용자의 AI 모델 설정이 계속 로딩되던 문제를 고쳤습니다. 잘못된 옛 표지 설정은 따로 수정하라고 알려 주고, 원래 설정은 남깁니다.
+- 서비스가 계속 실패할 때 요청을 반복해서 다시 시도하던 문제를 고쳐, 실패 후 제때 끝내고 알려 줍니다.
+- 옛 데이터베이스가 점유되어 있을 때 시작 단계의 선택 점검 때문에 연결이 실패하던 문제를 고쳤습니다.
+- 자동 영상 생성이 실패하면 구체적인 오류 분류를 남겨, 문제를 빨리 발견하고 찾을 수 있게 했습니다.
+- 손상된 AI 설정을 설정 페이지에서 고칠 수 있습니다. 유효한 연결은 남기고, 저장할 때 손상된 파일을 백업합니다.
+- 손상된 설정을 저장된 것으로 잘못 알리지 않으며, 첫 화면에 서비스 연결 버튼을 다시 보여 줍니다.
+- 원클릭 영상 생성을 시작하면 제작 진행 페이지에 머물며, 옛 가져오기 확인 페이지로 잘못 넘어가지 않습니다.
+- 로컬 소스에 프로그램 출처가 없으면 게시 문구에 추측한 프로그램 이름이나 빈 출처 자리표시를 남기지 않습니다.
+- 로컬 소스의 자동 해시태그는 자막에 나온 원래 단어만 써서, 모델이 근거 없는 인물·회사 이름을 덧붙이지 않게 합니다.
+- 옛 Gemini, Grok, GLM 표지 서비스 마이그레이션에서 네이티브 이미지 생성 프로토콜과 서비스 주소를 유지합니다.
+- 여러 영상을 동시에 만들 때 인물 인식 결과가 다른 영상에 섞여 화면 구도가 부정확해지던 문제를 고쳤습니다.
+- SenseVoice 상태 갱신이 남은 임시 파일을 재사용하지 않으며, 손상된 상태 파일을 복구하고 다시 준비할 수 있습니다.
+- SenseVoice 모델 준비가 남아 있는 읽기 전용 ready 임시 파일을 피해 갈 수 있고, 상태와 모델 준비 기록 읽기·쓰기가 동기화됩니다.
+- SenseVoice에 필요한 네이티브 의존성을 데스크톱 설치 파일에 넣어, 처음 준비할 때 사용자 PC에서 컴파일을 요구하지 않습니다. 두 플랫폼 빌드에서 패키지 안 실제 설치와 전사를 검증합니다.
+- 선별이 실패한 뒤에도 자동 영상 생성이 진행 중에 멈춰 있던 문제와, 필요할 때 생성하는 작업이 시작되지 않은 뒤 다시 시도할 수 없던 문제를 고쳤습니다.
+- 자동 영상 생성 요약에 렌더링 실패 분류를 남깁니다. 일부만 성공해도 실패 원인을 기록하고, 다시 시도에 성공하면 옛 분류를 지웁니다.
+- 자동 선별에서 수동 확인을 더 이상 요구하지 않습니다. 자동 제작이 실패하면 미완료 상태를 제대로 보여 줍니다.
+- 자동 제작이 완성 영상을 만들기 전에 실패하면 다시 시도와 조정안 버튼을 제공합니다. 모델이나 자막 조건을 고친 뒤 이어서 할 수 있고, 복구 결과는 같은 흐름에 연결된 채 시도별로 중복을 없앱니다.
+- 완성 영상을 동시에 다시 시도할 때 상태를 다시 확인해, 다른 요청이 이미 대기열에 넣었거나 실행 중이거나 끝낸 작업을 덮어쓰지 않습니다.
+- 완성 영상 미리보기가 세로 화면 전체를 보여 주어, 가로 컨테이너가 제목과 자막을 잘라 내지 않습니다. 제목과 소개글을 표지 문구 영역에 모으고 별도 제작 태그를 없앴으며, 카드 아래 동작 버튼을 정렬했습니다. 좁은 창과 여덟 가지 화면 언어에서도 줄바꿈이 정상입니다.
 
 ## [1.5.0] - 2026-10-01
 
-- CLI / MCP wheel 补齐人物检测 ONNX 和 MIT 许可证，修复竖版取景回退；CI 从安装包重新检测真实素材，并校验中文 ASS 字体。macOS 修正随包字体名称匹配，避免中文字幕显示方框。
+- CLI / MCP wheel에 인물 검출 ONNX와 MIT 라이선스를 채워 넣어 세로 구도 대체 동작을 고쳤습니다. CI가 설치 파일에서 실제 소스를 다시 검출하고 중국어 ASS 글꼴을 검사합니다. macOS에서 함께 배포한 글꼴 이름 매칭을 바로잡아 중국어 자막이 네모로 보이지 않게 했습니다.
 
-### 新增
-- **一键出片**：贴一个视频链接、选好要发的平台（抖音、小红书、TikTok、Reels、YouTube Shorts、B 站、YouTube），自动挑出值得发的片段，按每个平台的画幅、时长和包装直接生成可发布成片；可随时追加平台版本，失败的单条可重试。
-- **两套包装模板**：抖音 / 小红书用「访谈式」（上方两行标题、4:3 说话人窗口、中英双语字幕、左下名牌、编辑点评标签）；TikTok / Reels / Shorts 用「播客式」（全屏跟随说话人、逐词高亮字幕、开头一句 hook、名牌）。外语素材自动翻成目标平台的语言；原片自带字幕时保留完整画面，字幕放在画面下方。
-- **按内容情绪变换风格**：模型判断每段内容的情绪（冷静、严肃、强观点、真诚、轻松），据此在 7 套配色和多种字幕动效里挑选，不同片段风格各异，同一片段在各平台保持一致。
-- **每个平台先生成最好的 10 条**：长视频会挑出 20–40 个片段，先按目标平台的时长要求筛选，再自动生成评分最高的 10 条，其余列为「备选片段」，点「生成这条」再制作，省时间也省模型费用。
-- **每条成片自带发布包**：按目标平台写好标题、简介和话题（抖音钩子式、小红书笔记式、B 站信息完整、TikTok / Reels / Shorts 英文文案），按平台字数与话题数限制；封面在成片完成后自动设计——说话人画面、成片同款标题与配色、嘉宾名牌，按平台比例（竖屏 9:16、小红书 3:4、B 站 16:10、YouTube 16:9）。成片卡片上可直接改文案、复制、导出「发布包」（视频 + 封面 + 文案），也可以一键用 AI 重新设计封面；去发布时自动带上这套文案与封面。
-- **新片尾动画**：1.8 秒的 AutoClip 标志动画与提示音，竖屏、横屏各一版，其他比例自动居中适配。
-- 竖屏成片按说话人自动取景，主持人与嘉宾切换时画面跟着说话的人走。
-- 新增赞助合作伙伴 88API：八语 README、首页与设置页推荐入口、独立 API Key、模型发现、兼容封面与 Whisper 转写；CLI / MCP 使用 `api88`。
-- 模型设置新增赞助合作伙伴「Infistar 无限星河」：接口地址已预设，填好 Key 后自动列出账号可用的模型；设置页提供专属注册链接（可领 $5 体验额度）和接入说明。CLI / MCP 支持 `--provider infistar` 与 `INFISTAR_API_KEY`。
-- 设置 → AI 模型重新整理为「AI 服务 / 字幕转写 / 封面 / 高级」四段：选一家服务、填好 Key，分析模型自动选好；画面识别首次配置默认开启，注明适合游戏画面、口播较少的内容；封面默认免费自动设计，自己选好生图服务和模型后才用 AI 生成。从 1.4 升级的用户：1.4 首次配置时自动打开的 AI 封面会改回自动设计（已选的模型保留，在设置里选「AI 生成」即可恢复），不会在后台自动按张计费。供应商分组中的赞助伙伴改为「推荐」。
-- 首次打开应用会弹出「连接 AI 服务」引导，未连接时导入会提示先去连接；不再需要自己摸索设置页。
-- 首页空状态提供「用示例项目看看效果」：一键生成一个带来源链接的已完成示例项目（Sam Altman 访谈三段），可以直接进编辑器、渲染、生成封面、导出，体验完整流程。
-- Studio 编辑器：字幕改为整条成片统一的四种样式（带预览）；片头文字降为可选并用视觉缩略图选择；播放器始终跟随滚动可见；预览播放条改为成片自身的时间轴。
-- 竖屏「满屏」构图新增按镜头自动取景：先识别镜头切换，再对准正在说话的人；引用卡、PPT 等没有人物的镜头自动改为完整画面 + 模糊背景，不再被裁掉两侧。首次使用需下载约 45 MB 的人物识别组件；每个镜头都可以单独改为「对准人物 / 完整画面」并微调位置。
+### 추가
+- **원클릭 영상 생성**: 영상 링크 하나를 붙여 넣고 올릴 플랫폼(더우인(抖音), 샤오훙수(小红书), TikTok, Reels, YouTube Shorts, 빌리빌리(B 站), YouTube)을 고르면, 올릴 만한 구간을 자동으로 골라 플랫폼마다 화면비·길이·포장에 맞춰 바로 게시 가능한 완성 영상을 만듭니다. 언제든 플랫폼 버전을 추가할 수 있고, 실패한 개별 영상은 다시 시도할 수 있습니다.
+- **두 가지 포장 템플릿**: 더우인 / 샤오훙수는 「인터뷰형(访谈式)」(위쪽 두 줄 제목, 4:3 화자 창, 중영 이중 자막, 왼쪽 아래 이름표, 편집자 코멘트 태그)을, TikTok / Reels / Shorts는 「팟캐스트형(播客式)」(전체 화면 화자 추적, 단어별 강조 자막, 첫머리 hook 한 문장, 이름표)을 씁니다. 외국어 소스는 대상 플랫폼 언어로 자동 번역합니다. 원본에 자막이 있으면 화면 전체를 남기고 자막은 화면 아래에 둡니다.
+- **내용 감정에 따라 스타일 변경**: 모델이 구간마다 감정(차분함, 진지함, 강한 주장, 진솔함, 가벼움)을 판단하고, 그에 따라 배색 7가지와 여러 자막 효과 중에서 고릅니다. 구간마다 스타일이 다르고, 같은 구간은 플랫폼마다 일관됩니다.
+- **플랫폼마다 가장 좋은 10개를 먼저 생성**: 긴 영상에서 20–40개 구간을 고른 뒤 대상 플랫폼의 길이 조건으로 먼저 거르고, 점수가 가장 높은 10개를 자동으로 만듭니다. 나머지는 「후보 구간(备选片段)」으로 두었다가 「이것 생성(生成这条)」을 누르면 만들어, 시간과 모델 비용을 아낍니다.
+- **완성 영상마다 게시 패키지 포함**: 대상 플랫폼에 맞춰 제목, 소개글, 해시태그를 써 둡니다(더우인은 후킹형, 샤오훙수는 노트형, 빌리빌리는 정보 충실형, TikTok / Reels / Shorts는 영어 문구). 플랫폼별 글자 수와 해시태그 수 제한을 따릅니다. 표지는 완성 영상이 끝난 뒤 자동으로 디자인합니다 — 화자 화면, 완성 영상과 같은 제목과 배색, 게스트 이름표를 넣고 플랫폼 비율(세로 9:16, 샤오훙수 3:4, 빌리빌리 16:10, YouTube 16:9)을 따릅니다. 완성 영상 카드에서 문구를 바로 고치고 복사하거나 「게시 패키지(发布包)」(영상 + 표지 + 문구)를 내보낼 수 있고, AI로 표지를 한 번에 다시 디자인할 수도 있습니다. 게시하러 갈 때 이 문구와 표지를 자동으로 가져갑니다.
+- **새 엔딩 애니메이션**: 1.8초짜리 AutoClip 로고 애니메이션과 알림음을 세로·가로 한 벌씩 넣었고, 다른 비율은 자동으로 가운데 맞춤합니다.
+- 세로 완성 영상이 화자에 맞춰 자동으로 구도를 잡아, 진행자와 게스트가 바뀌면 화면이 말하는 사람을 따라갑니다.
+- 후원 파트너 88API를 추가했습니다: 8개 언어 README, 첫 화면과 설정 페이지 추천 버튼, 전용 API Key, 모델 탐색, 호환 표지와 Whisper 전사를 지원합니다. CLI / MCP에서는 `api88`을 씁니다.
+- 모델 설정에 후원 파트너 「Infistar 무한성하(无限星河)」를 추가했습니다: API 주소가 미리 설정되어 있어 Key만 넣으면 계정에서 쓸 수 있는 모델을 자동으로 나열합니다. 설정 페이지에 전용 가입 링크($5 체험 크레딧 제공)와 연결 안내가 있습니다. CLI / MCP는 `--provider infistar`와 `INFISTAR_API_KEY`를 지원합니다.
+- 설정 → AI 모델을 「AI 서비스 / 자막 전사 / 표지 / 고급」 네 부분으로 다시 정리했습니다: 서비스 하나를 고르고 Key를 넣으면 분석 모델이 자동으로 정해집니다. 화면 인식은 첫 설정 때 기본으로 켜지며, 게임 화면이나 말이 적은 콘텐츠에 알맞다고 표시합니다. 표지는 기본적으로 무료 자동 디자인이고, 이미지 생성 서비스와 모델을 직접 골라야 AI로 생성합니다. 1.4에서 업그레이드한 사용자: 1.4 첫 설정 때 자동으로 켜졌던 AI 표지는 자동 디자인으로 되돌립니다(이미 고른 모델은 남으며, 설정에서 「AI 생성」을 고르면 복원). 백그라운드에서 장당 자동 과금되지 않습니다. 제공자 그룹 안의 후원 파트너는 「추천」으로 바꿨습니다.
+- 앱을 처음 열면 「AI 서비스 연결(连接 AI 服务)」 안내가 뜨고, 연결하지 않은 채 가져오면 먼저 연결하라고 알려 줍니다. 설정 페이지를 혼자 헤맬 필요가 없습니다.
+- 첫 화면이 비어 있으면 「예제 프로젝트로 결과 보기(用示例项目看看效果)」를 제공합니다: 출처 링크가 달린 완료된 예제 프로젝트(Sam Altman 인터뷰 세 구간)를 한 번에 만들어, 바로 편집기에 들어가 렌더링·표지 생성·내보내기까지 전체 흐름을 체험할 수 있습니다.
+- Studio 편집기: 자막을 완성 영상 전체에 통일되는 네 가지 스타일(미리보기 포함)로 바꿨습니다. 오프닝 문구는 선택 사항으로 낮추고 시각 썸네일로 고르게 했습니다. 플레이어가 스크롤을 따라 항상 보입니다. 미리보기 재생 막대를 완성 영상 자체의 타임라인으로 바꿨습니다.
+- 세로 「꽉 찬 화면(满屏)」 구도에 장면별 자동 구도를 추가했습니다: 장면 전환을 먼저 알아본 뒤 말하는 사람에게 맞춥니다. 인용 카드, PPT처럼 인물이 없는 장면은 자동으로 전체 화면 + 흐린 배경으로 바꿔 양쪽이 잘리지 않습니다. 처음 쓸 때 약 45 MB의 인물 인식 구성 요소를 내려받아야 합니다. 장면마다 「인물에 맞춤 / 전체 화면」으로 따로 바꾸고 위치를 미세 조정할 수 있습니다.
 
-### 改进
-- 客户端补齐发布包保存、AI 封面结果、单条重试、竖版版式与实际片尾的匿名统计，便于发现生成失败与降级；关闭统计后停止观察。
-- CLI / MCP 同步接入一键出片：按平台生成视频、封面、发布文案与 ZIP 发布包，支持查询进度，版本统一为 1.5.0。
-- 竖版成片可选「按平台默认 / 访谈式（人物窗口）/ 播客式（满屏）」，字幕和文案语言仍按平台；追加平台和备选片段继承选择。
-- 设置页增加「自动添加品牌片尾」开关，默认开启；修改自动成片后重新导出也会保留片尾。
-- **出片速度大幅提升**：一条 2 小时访谈从链接到成片，由约 65 分钟缩短到 7–8 分钟（视频有作者字幕时）或约 30 分钟（需要本地语音识别时）。片段挑选改为一次通读全文，原来几十次模型调用、半小时以上，现在一分钟以内；各步骤的模型调用并行执行；视频有作者上传的字幕时直接使用，不再本地语音识别。
-- **云端语音识别更快**：选用云端转写时，音频分段并行上传识别，一条近 3 小时的中文访谈约 4 分钟转写完（本地 Whisper 约 23 分钟）；阿里云百炼连接支持填写专属接口地址。
-- **封面更清晰、不认错人**：从成片里挑嘉宾最清晰的画面（有视觉模型时由它确认是哪位嘉宾），名牌只标在确认过的嘉宾身上，不再把主持人标成嘉宾；英文长标题自动换行放大。AI 封面不让模型自己写人名，名牌由我们叠加；生成后核对标题文字，写错会重试，仍不对就保留自动设计的封面；按平台比例生成，不再裁掉标题或留出上下黑边。成片卡片上直接显示完整封面。
-- **模型费用更低**：一条 2–3 小时访谈的模型费用由约 ¥0.6 降到 ¥0.1–0.2（qwen-plus 估算），模型调用由近 200 次降到 30 次左右；同语言包装不再让模型复述整段字幕。
-- **更安静**：成片用电脑自带的硬件编码器（macOS VideoToolbox、Windows NVENC / QSV / AMF），CPU 占用约降到原来的四分之一，风扇不再狂转；硬件编码不可用时自动改用软件编码。
-- **切点更自然**：片段从问题或观点的第一句开始，到回答讲完、说话人有明显停顿时才结束；按原片音频的真实停顿下刀，不再带进半句下一段话或主持人的下一个问题。
-- 导入确认页去掉重复的分析方式提问，控件和文案与设置页统一；发布页和编辑器的「烧录」「标题卡」等术语换成直白说法，编辑器和导出对话框补上封面入口，发布页默认自动生成封面。
+### 개선
+- 클라이언트에서 게시 패키지 저장, AI 표지 결과, 개별 다시 시도, 세로 레이아웃, 실제 엔딩에 대한 익명 통계를 채워 넣어 생성 실패와 품질 저하를 발견하기 쉽게 했습니다. 통계를 끄면 관찰을 멈춥니다.
+- CLI / MCP에도 원클릭 영상 생성을 연결했습니다: 플랫폼별로 영상, 표지, 게시 문구, ZIP 게시 패키지를 만들고 진행 상황 조회를 지원하며, 버전을 1.5.0으로 통일했습니다.
+- 세로 완성 영상에서 「플랫폼 기본값 / 인터뷰형(인물 창) / 팟캐스트형(꽉 찬 화면)」을 고를 수 있으며, 자막과 문구 언어는 계속 플랫폼을 따릅니다. 추가 플랫폼과 후보 구간도 이 선택을 이어받습니다.
+- 설정 페이지에 「브랜드 엔딩 자동 추가」 스위치를 추가했으며 기본으로 켜져 있습니다. 자동 완성 영상을 고친 뒤 다시 내보내도 엔딩이 남습니다.
+- **영상 생성 속도 대폭 향상**: 2시간짜리 인터뷰 하나를 링크에서 완성 영상까지 만드는 시간이 약 65분에서 7–8분(영상에 작성자 자막이 있을 때) 또는 약 30분(로컬 음성 인식이 필요할 때)으로 줄었습니다. 구간 고르기를 전체 글을 한 번에 읽는 방식으로 바꿔, 예전에는 모델 호출 수십 번에 30분 넘게 걸리던 것이 이제 1분 안에 끝납니다. 각 단계의 모델 호출을 병렬로 실행합니다. 영상에 작성자가 올린 자막이 있으면 그대로 쓰고 로컬 음성 인식을 하지 않습니다.
+- **클라우드 음성 인식 속도 향상**: 클라우드 전사를 고르면 오디오를 나눠 병렬로 올려 인식합니다. 3시간 가까운 중국어 인터뷰 하나를 약 4분에 전사합니다(로컬 Whisper는 약 23분). 알리바바 클라우드 바이롄 연결에서 전용 API 주소를 입력할 수 있습니다.
+- **표지가 더 선명하고 사람을 잘못 알아보지 않음**: 완성 영상에서 게스트가 가장 선명한 화면을 고르고(시각 모델이 있으면 어느 게스트인지 확인), 확인된 게스트에게만 이름표를 붙여 진행자를 게스트로 표시하지 않습니다. 긴 영어 제목은 자동으로 줄을 바꾸고 키웁니다. AI 표지는 모델이 사람 이름을 직접 쓰지 않게 하고 이름표는 우리가 덧씌웁니다. 생성 뒤 제목 글자를 대조해 틀리면 다시 시도하고, 그래도 틀리면 자동 디자인 표지를 남깁니다. 플랫폼 비율로 생성해 제목이 잘리거나 위아래 검은 띠가 생기지 않습니다. 완성 영상 카드에 표지 전체를 바로 보여 줍니다.
+- **모델 비용 절감**: 2–3시간짜리 인터뷰 하나의 모델 비용이 약 ¥0.6에서 ¥0.1–0.2(qwen-plus 기준 추정)로 줄고, 모델 호출이 200번 가까이에서 30번 안팎으로 줄었습니다. 같은 언어 포장에서는 모델이 자막 전체를 되풀이하지 않습니다.
+- **더 조용해짐**: 완성 영상에 PC 내장 하드웨어 인코더(macOS VideoToolbox, Windows NVENC / QSV / AMF)를 써서 CPU 사용량이 약 4분의 1로 줄고 팬이 더 이상 세게 돌지 않습니다. 하드웨어 인코딩을 쓸 수 없으면 자동으로 소프트웨어 인코딩으로 바꿉니다.
+- **더 자연스러운 컷 지점**: 구간은 질문이나 주장의 첫 문장에서 시작해, 답변이 끝나고 화자가 뚜렷이 멈출 때 끝납니다. 원본 오디오의 실제 멈춤에서 잘라, 다음 말의 반 문장이나 진행자의 다음 질문이 딸려 들어가지 않습니다.
+- 가져오기 확인 페이지에서 중복된 분석 방식 질문을 없애고, 컨트롤과 문구를 설정 페이지와 통일했습니다. 게시 페이지와 편집기의 「번인(烧录)」「제목 카드(标题卡)」 같은 용어를 쉬운 말로 바꿨고, 편집기와 내보내기 대화상자에 표지 버튼을 추가했으며, 게시 페이지는 기본으로 표지를 자동 생성합니다.
 
-### 修复
-- YouTube 长视频先筛选至少 180 秒的完整片段，再选前十，避免被高分短片段挤成备选后一直等待；没有可执行任务时明确结束，CLI / MCP 不再停在 rendering。
-- 横版长字幕不再整段铺满画面；各画幅按字号分屏，单屏最多两行，截取长字幕中段不会重新播放前面的整段文字。
-- 成片卡片只保留「复制发布文案」，复制内容不附产品署名；AI 重新设计封面使用当前平台的设计流程，重复点击不会重复生成。
-- 发布包和桌面下载改为逐段写入文件，长视频不再在内存里整份复制；下载失败会移除残缺文件。
-- 外语素材原片烧有英文字幕时，抖音版也会配中文字幕。
-- 原片已有硬字幕时，按目标平台判断是否加字幕：中文硬字幕投抖音不再重复加中文字幕，投 TikTok 加英文；外语访谈配了英文硬字幕的，投 TikTok 不再重复。细小、无描边的硬字幕（常见于 B 站访谈）也能识别。
-- YouTube 偶尔只给 360p 画质时会自动换方式重新下载到 720p 以上，不再出模糊成片。
-- TikTok / Reels / Shorts / YouTube 版本只用英文：标题、字幕、发布文案和封面都不再混入中文；原片没有字幕时一定补上英文字幕；原片烧有中文字幕时，英文版会模糊掉那一条字幕带，再配上英文字幕，并照常跟随说话人取景。台标、PPT 文字不再被误认成原片字幕。
-- 一键出片的项目里不再多出一排打不开的原始切片卡片（这些切片没有单独的视频文件，预览、下载都会失败）；原始切片仍在「来源片段」里，可以拿来做新成片。
-- 同语言字幕与声音同步；电影感字幕改为一次 2–5 个词，不再一个词一个词跳。
-- 标题不再出现 Markdown 符号或 `&amp;` 之类的转义字符；中文平台不会出现日文标题；包装偶发不合规时会自动重试一次，不再整段退回原字幕。
-- 时间线重试只使用本次有效结果，避免失败后误用上次候选；原始响应缓存现在会正常解析，无效缓存不会自动触发模型请求。
-- 智能导入后台任务提交失败后可明确重试，已有方案、草稿和成片保留；修改方案失败时同步恢复偏好。
-- 时间线兼容常见时间戳格式；相邻短片段在丢弃前尝试合并，保留既有时长限制。
-- 保留的旧导入组件支持更多 YouTube 分享链接格式；当前 Studio 入口增加独立链接回归覆盖。
-- Windows 覆盖安装前会结束旧版本残留的后端进程，不再报「无法打开要写入的文件 _asyncio.pyd」；应用内更新先停后端再安装。
-- 链接导入把内置 ffmpeg 交给下载器，Windows 上合并音视频不再失败；下载阶段显示真实百分比，不再长时间停在同一个进度。
-- 测试使用临时数据库，不再清空开发者本机的 `data/autoclip.db`。
+### 수정
+- YouTube 긴 영상은 먼저 180초 이상인 완전한 구간을 거른 뒤 상위 10개를 골라, 점수 높은 짧은 구간에 밀려 후보로 빠진 채 계속 기다리는 일을 막았습니다. 실행할 작업이 없으면 분명히 종료하며, CLI / MCP가 rendering에 멈춰 있지 않습니다.
+- 가로 화면의 긴 자막이 더 이상 화면 전체를 덮지 않습니다. 화면비마다 글자 크기에 따라 화면을 나눠 한 화면에 최대 두 줄을 넣고, 긴 자막의 가운데를 잘라 써도 앞부분 전체를 다시 재생하지 않습니다.
+- 완성 영상 카드에는 「게시 문구 복사(复制发布文案)」만 남기고, 복사 내용에 제품 서명을 붙이지 않습니다. AI 표지 다시 디자인은 현재 플랫폼의 디자인 흐름을 쓰며, 여러 번 눌러도 중복 생성되지 않습니다.
+- 게시 패키지와 데스크톱 다운로드를 조각별로 파일에 쓰도록 바꿔, 긴 영상을 메모리에 통째로 복사하지 않습니다. 다운로드가 실패하면 불완전한 파일을 지웁니다.
+- 외국어 소스 원본에 영어 자막이 박혀 있어도 더우인 버전에는 중국어 자막을 붙입니다.
+- 원본에 하드 자막이 이미 있으면 대상 플랫폼에 따라 자막 추가 여부를 판단합니다: 중국어 하드 자막 영상을 더우인에 올릴 때는 중국어 자막을 중복으로 넣지 않고, TikTok에 올릴 때는 영어를 넣습니다. 영어 하드 자막이 달린 외국어 인터뷰는 TikTok에 올릴 때 중복하지 않습니다. 가늘고 테두리 없는 하드 자막(빌리빌리 인터뷰에 흔함)도 알아봅니다.
+- YouTube가 가끔 360p 화질만 줄 때 자동으로 방식을 바꿔 720p 이상으로 다시 내려받아, 흐릿한 완성 영상이 나오지 않습니다.
+- TikTok / Reels / Shorts / YouTube 버전은 영어만 씁니다: 제목, 자막, 게시 문구, 표지에 중국어가 섞이지 않습니다. 원본에 자막이 없으면 반드시 영어 자막을 넣습니다. 원본에 중국어 자막이 박혀 있으면 영어 버전은 그 자막 띠를 흐리게 가리고 영어 자막을 넣으며, 평소처럼 화자를 따라 구도를 잡습니다. 방송사 로고와 PPT 글자를 원본 자막으로 잘못 알아보지 않습니다.
+- 원클릭 영상 생성 프로젝트에 열리지 않는 원본 구간 카드 한 줄이 더 생기지 않습니다(이 구간들은 별도 영상 파일이 없어 미리보기와 다운로드가 모두 실패함). 원본 구간은 계속 「소스 구간(来源片段)」에 있어 새 완성 영상을 만드는 데 쓸 수 있습니다.
+- 같은 언어 자막이 소리와 맞춰집니다. 영화풍 자막을 한 번에 2–5단어씩 보여 주도록 바꿔, 한 단어씩 튀지 않습니다.
+- 제목에 Markdown 기호나 `&amp;` 같은 이스케이프 문자가 나오지 않습니다. 중국어 플랫폼에 일본어 제목이 나오지 않습니다. 포장이 가끔 규칙에 맞지 않으면 자동으로 한 번 다시 시도하며, 원래 자막으로 통째로 되돌리지 않습니다.
+- 타임라인 다시 시도는 이번에 유효한 결과만 써서, 실패 뒤 지난번 후보를 잘못 쓰지 않습니다. 원시 응답 캐시를 이제 제대로 해석하며, 잘못된 캐시가 자동으로 모델 요청을 일으키지 않습니다.
+- 스마트 가져오기 백그라운드 작업 제출이 실패하면 분명히 다시 시도할 수 있고, 기존 계획·초안·완성 영상은 남습니다. 계획 수정이 실패하면 선호 설정도 함께 복구합니다.
+- 타임라인이 흔한 타임스탬프 형식을 지원합니다. 인접한 짧은 구간은 버리기 전에 합치기를 시도하며, 기존 길이 제한은 그대로입니다.
+- 남겨 둔 옛 가져오기 컴포넌트가 더 많은 YouTube 공유 링크 형식을 지원합니다. 현재 Studio 입구에 링크 단독 회귀 테스트를 추가했습니다.
+- Windows 덮어쓰기 설치 전에 옛 버전이 남긴 백엔드 프로세스를 끝내, 「쓰기 위해 파일을 열 수 없음 _asyncio.pyd(无法打开要写入的文件 _asyncio.pyd)」 오류가 더 나지 않습니다. 앱 내 업데이트는 백엔드를 먼저 멈추고 설치합니다.
+- 링크 가져오기가 내장 ffmpeg를 다운로더에 넘겨, Windows에서 오디오·비디오 병합이 실패하지 않습니다. 다운로드 단계에서 실제 퍼센트를 보여 주어, 같은 진행률에 오래 멈춰 있지 않습니다.
+- 테스트가 임시 데이터베이스를 써서 개발자 PC의 `data/autoclip.db`를 비우지 않습니다.
 
-### 安全
-- 本地后端只接受 AutoClip 自己界面的跨域请求，其他网页不能再读取设置里的 API Key 或发起导入、发布；桌面端拒绝非本机 Host，防 DNS 重绑定。
-- 调试路由默认不再挂载（`AUTOCLIP_ENABLE_DEBUG_ROUTES=1` 开启）；`python -m backend.main` 默认只监听 127.0.0.1。
-- Docker 从局域网 IP 或自定义域名打开前端时，需要在 `AUTOCLIP_ALLOWED_ORIGINS` 里加上前端地址（逗号分隔）。
+### 보안
+- 로컬 백엔드는 AutoClip 자체 화면의 교차 출처 요청만 받아, 다른 웹 페이지가 설정의 API Key를 읽거나 가져오기·게시를 시작할 수 없습니다. 데스크톱판은 로컬이 아닌 Host를 거부해 DNS 리바인딩을 막습니다.
+- 디버그 라우트는 기본으로 붙이지 않습니다(`AUTOCLIP_ENABLE_DEBUG_ROUTES=1`로 켬). `python -m backend.main`은 기본으로 127.0.0.1에서만 대기합니다.
+- Docker에서 LAN IP나 사용자 지정 도메인으로 프런트엔드를 열 때는 `AUTOCLIP_ALLOWED_ORIGINS`에 프런트엔드 주소를 추가해야 합니다(쉼표로 구분).
 
 ## [1.4.0] - 2026-09-27
 
-### 新增
-- 游戏视觉分析：自行配置多模态模型，在确认后识别录屏中的独立事件，生成可编辑高光与推广草稿。
-- 双分析路线：保留低成本字幕分析；旧配置默认字幕模式。模型配置与调用授权分离，付费视觉初筛需显式启用。
-- 统一导入、确认、编辑与导出：快速推荐制作类型，支持手动校正；未确认导入可恢复，确认后才正式理解和剪辑。
-- 字幕高光与推广草稿接入共用编辑器；六款文字模板、语言配置、候选边界调整及导出历史。
+### 추가
+- 게임 시각 분석: 직접 설정한 멀티모달 모델로, 확인한 뒤 녹화 화면 속 독립 이벤트를 알아보고 편집 가능한 하이라이트와 홍보 초안을 만듭니다.
+- 두 가지 분석 경로: 저비용 자막 분석을 유지합니다. 옛 설정은 기본 자막 모드입니다. 모델 설정과 호출 권한을 분리했으며, 유료 시각 사전 선별은 명시적으로 켜야 합니다.
+- 가져오기·확인·편집·내보내기 통합: 제작 유형을 빠르게 추천하고 수동 교정을 지원합니다. 확인하지 않은 가져오기는 복원할 수 있고, 확인한 뒤에야 정식으로 이해하고 편집합니다.
+- 자막 하이라이트와 홍보 초안이 공용 편집기를 씁니다. 문자 템플릿 6종, 언어 설정, 후보 경계 조정, 내보내기 기록을 제공합니다.
 
-### 改进与修复
-- 有界视觉扫描与有效候选保留，按独立事件组织高光，最多六段，不按时间相邻强行合成全片。
-- 推广草稿的自动画幅匹配为竖屏，用户手动选择优先；保持原音轨并支持本机渲染与原生保存。
-- 旧项目重分析显式确认，文字任务不隐式回退到视觉接口；导出调度失败可恢复。
-- 保留便携 Python 运行时资源签名，统一八语界面与匿名业务统计。
+### 개선과 수정
+- 범위를 제한한 시각 스캔과 유효 후보 유지로, 하이라이트를 독립 이벤트별로 구성하며 최대 6구간입니다. 시간이 붙어 있다고 억지로 전체 영상으로 합치지 않습니다.
+- 홍보 초안의 자동 화면비는 세로로 맞추고, 사용자가 직접 고른 것을 우선합니다. 원래 오디오 트랙을 유지하며 로컬 렌더링과 네이티브 저장을 지원합니다.
+- 옛 프로젝트를 다시 분석할 때는 명시적으로 확인합니다. 텍스트 작업이 몰래 시각 API로 되돌아가지 않습니다. 내보내기 예약이 실패해도 복구할 수 있습니다.
+- 포터블 Python 런타임 리소스 서명을 유지하고, 8개 언어 화면과 익명 비즈니스 통계를 통일했습니다.
 
-### 验收范围与已知限制
-- macOS Apple Silicon 已有候选包安装、非空数据升级/回退、原生编辑/导出/保存和真实跑酷样本验证。单一样本不代表所有游戏质量；输出仍需人工检查边界、裁切和文案，不承诺广告投放效果。
-- Windows 提供构建产物，实际安装、导入与保存尚待实机验收。
-- 本次不含 CTA 动效、生成式品牌尾卡、卡拉 OK / 逐词字幕；后续独立迭代。
-- 使用云端视觉模型会发送抽样画面及必要文字；字幕路线发送相关字幕/文案，费用取决于所选服务商。剪辑与渲染在本机完成。
-- macOS 为 ad-hoc 签名、未公证；Windows 安装包未做系统代码签名。更新包签名与系统代码签名是不同机制。
+### 검수 범위와 알려진 제한
+- macOS Apple Silicon에서 후보 패키지 설치, 데이터가 있는 상태의 업그레이드/롤백, 네이티브 편집/내보내기/저장, 실제 파쿠르 샘플을 검증했습니다. 샘플 하나가 모든 게임의 품질을 대표하지는 않습니다. 결과물은 여전히 경계, 잘라내기, 문구를 사람이 확인해야 하며, 광고 성과는 보장하지 않습니다.
+- Windows는 빌드 결과물을 제공하지만, 실제 설치·가져오기·저장은 아직 실기기 검수를 기다립니다.
+- 이번 버전에는 CTA 애니메이션, 생성형 브랜드 엔딩 카드, 노래방식 / 단어별 자막이 없으며, 이후 별도로 개발합니다.
+- 클라우드 시각 모델을 쓰면 샘플 화면과 필요한 텍스트를 보냅니다. 자막 경로는 관련 자막/문구를 보내며, 비용은 고른 서비스 제공자에 따라 다릅니다. 편집과 렌더링은 이 PC에서 합니다.
+- macOS는 ad-hoc 서명이고 공증을 받지 않았습니다. Windows 설치 파일은 시스템 코드 서명을 하지 않았습니다. 업데이트 패키지 서명과 시스템 코드 서명은 서로 다른 방식입니다.
 
 ## [1.3.5] - 2026-09-26
 
-### 改进
-- 导入失败的监控分类：缺字幕、缺少 API Key，以及未预期的导入故障，会以不同异常类型分开上报。Sentry 里对应 fingerprint 为 `import-processing` / `missing-subtitle`、`import-processing` / `missing-key`；未预期故障仍是 `ImportProcessingError`，沿用默认栈归组。日志里带 `kind=missing-subtitle`、`kind=missing-key` 或 `kind=unexpected`。这只改善监控分类，不改变导入是否成功，也不改变字幕质量。
+### 개선
+- 가져오기 실패의 모니터링 분류: 자막 없음, API Key 없음, 예상하지 못한 가져오기 장애를 서로 다른 예외 유형으로 나눠 보고합니다. Sentry의 fingerprint는 각각 `import-processing` / `missing-subtitle`, `import-processing` / `missing-key`이며, 예상하지 못한 장애는 여전히 `ImportProcessingError`로 기본 스택 묶음을 따릅니다. 로그에는 `kind=missing-subtitle`, `kind=missing-key` 또는 `kind=unexpected`가 붙습니다. 모니터링 분류만 개선하며, 가져오기 성공 여부나 자막 품질은 바뀌지 않습니다.
 
-### 修复
-- YouTube / 链接导入时，项目卡不再停在约 5%：下载进度会写入数据库，进度条会跟上列表里的真实百分比。这不表示所有 YouTube 下载或 Whisper 转写都会成功（Related #163 / #183）
-- 切片预览改为原生 video。播放地址没有 .mp4 后缀时，ReactPlayer 不会挂上播放器，弹层只剩一块黑底。新切片转成 H.264 / AAC 并前移索引，应用内能解出画面。已经生成的旧切片不会重编码；解不开时预览会说明去下载，用系统播放器打开（Related #175）
-- 走 DeepSeek 官方接口做切片分析时关闭思考模式，并限制单次输出长度。思考模式默认开着，推理内容按输出 token 计费，长字幕会比可见回答贵很多。长视频仍按约 30 分钟一块、分几步调用；刷新页面不会重新计费，重新开始处理才会（Related #175）
-- 时间线为空时不再误导去改模型设置（Related #182）
-- 本地导入调用 Whisper 时，不再因为多传了时间戳、标点或超时参数，在转写开始前就失败。未安装时仍指到「设置 → 转写」
-- Whisper 只返回空白片段，或上次留下的字幕文件没有正文时，不再把空文件当成转写成功
-- 本地导入没有可用字幕时，失败说明会指到「设置 → 转写」，也可以在重新导入时附上 .srt。已经失败、只记下「字幕文件不存在」的项目，打开后同样能看到这条去向（#186）
-- 桌面端连续查看项目、下载或生成合集时，不再因为数据库连接占满而打不开列表和详情（#175）
-- 切片标题含中文等非英文字符时，预览和下载不再因为响应头无法编码而失败
+### 수정
+- YouTube / 링크 가져오기 때 프로젝트 카드가 약 5%에서 멈추지 않습니다. 다운로드 진행률을 데이터베이스에 기록해 진행 막대가 목록의 실제 퍼센트를 따라갑니다. 모든 YouTube 다운로드나 Whisper 전사가 성공한다는 뜻은 아닙니다(Related #163 / #183)
+- 클립 미리보기를 기본 video로 바꿨습니다. 재생 주소에 .mp4 확장자가 없으면 ReactPlayer가 플레이어를 붙이지 못해 팝업에 검은 바탕만 남았습니다. 새 클립은 H.264 / AAC로 변환하고 인덱스를 앞으로 옮겨 앱 안에서 화면이 디코딩됩니다. 이미 만들어진 예전 클립은 다시 인코딩하지 않으며, 디코딩할 수 없으면 미리보기에서 다운로드해 시스템 플레이어로 열라고 안내합니다(Related #175)
+- DeepSeek 공식 API로 클립 분석을 할 때 사고 모드를 끄고 한 번의 출력 길이를 제한합니다. 사고 모드는 기본으로 켜져 있고 추론 내용이 출력 토큰으로 과금되어, 긴 자막은 보이는 답변보다 훨씬 비싸질 수 있습니다. 긴 영상은 여전히 약 30분 단위로 나눠 여러 번 호출합니다. 페이지를 새로고침해도 다시 과금되지 않고, 처리를 다시 시작할 때만 과금됩니다(Related #175)
+- 타임라인이 비었을 때 모델 설정을 바꾸라고 잘못 안내하지 않습니다(Related #182)
+- 로컬 가져오기에서 Whisper를 호출할 때 타임스탬프·문장부호·시간 제한 인자를 더 넘겨서 전사 시작 전에 실패하던 문제를 고쳤습니다. 설치되지 않았으면 여전히 「설정 → 전사」로 안내합니다
+- Whisper가 빈 구간만 돌려주거나 지난번에 남은 자막 파일에 본문이 없을 때, 빈 파일을 전사 성공으로 처리하지 않습니다
+- 로컬 가져오기에 쓸 수 있는 자막이 없으면 실패 설명이 「설정 → 전사」를 가리키며, 다시 가져올 때 .srt를 첨부할 수도 있습니다. 이미 실패해 「자막 파일이 없습니다」만 기록된 프로젝트도 열면 같은 안내가 보입니다(#186)
+- 데스크톱에서 프로젝트 보기, 다운로드, 모음집 생성을 연달아 할 때 데이터베이스 연결이 가득 차서 목록과 상세가 열리지 않던 문제를 고쳤습니다(#175)
+- 클립 제목에 중국어 등 영어가 아닌 문자가 있어도 응답 헤더를 인코딩하지 못해 미리보기와 다운로드가 실패하지 않습니다
 
 ## [1.3.4] - 2026-09-24
 
-### 修复
-- macOS 桌面端切片生成后可以预览，下载会保存到「下载」文件夹（#166 / #168）
-- 片源处理进度显示更准：不再因读错字段停在约 5%；真下载失败仍需看日志（Related #163 / #169）
-- 导入任务失败时，Celery 结果可正确记为 FAILURE（#20 / #170）
-- 无字幕或未安装 Whisper 时，失败提示指到「设置 → 转写」（#165 族 / #171）
-- 没有可用模型或连接测试失败时，提示需自备 API Key，并指到「设置 → 模型」（Related #161/#162 / #174）
+### 수정
+- macOS 데스크톱에서 클립 생성 후 미리보기가 되고, 다운로드는 「다운로드」 폴더에 저장됩니다(#166 / #168)
+- 원본 영상 처리 진행률 표시가 더 정확해졌습니다. 잘못된 필드를 읽어 약 5%에서 멈추지 않습니다. 실제 다운로드 실패는 여전히 로그를 봐야 합니다(Related #163 / #169)
+- 가져오기 작업이 실패하면 Celery 결과가 FAILURE로 올바르게 기록됩니다(#20 / #170)
+- 자막이 없거나 Whisper가 설치되지 않았을 때 실패 안내가 「설정 → 전사」를 가리킵니다(#165 계열 / #171)
+- 쓸 수 있는 모델이 없거나 연결 테스트가 실패하면 API Key를 직접 준비해야 한다고 안내하고 「설정 → 모델」을 가리킵니다(Related #161/#162 / #174)
 
 ## [1.3.3] - 2026-09-23
 
-### 修复
-- 非 Mac 安装 Whisper 时，不再误报「仅支持 Apple Silicon」并拦住安装（#145）
-- 处理完成后进度弹窗不再空转；项目目录找不到时，状态查询不再整页失败（#152）
-- 分类列表还没加载完时，导入入口不再崩溃（#153）
-- 本地 Whisper 转写失败时给出可读提示，应用继续运行（#154）
-- 升级后若项目里还有旧的状态或类型值，启动时自动改写，项目列表能打开（#155）
-- 桌面端下载 Whisper 模型时，不再因进度条写控制台而失败（#157）
+### 수정
+- Mac이 아닌 환경에서 Whisper를 설치할 때 「Apple Silicon만 지원」이라고 잘못 알리며 설치를 막지 않습니다(#145)
+- 처리 완료 후 진행 팝업이 헛돌지 않고, 프로젝트 폴더를 찾지 못해도 상태 조회가 페이지 전체를 실패시키지 않습니다(#152)
+- 분류 목록이 다 불러와지기 전에 가져오기 화면이 멈추지 않습니다(#153)
+- 로컬 Whisper 전사가 실패하면 읽을 수 있는 안내를 보여 주고 앱은 계속 실행됩니다(#154)
+- 업그레이드 후 프로젝트에 예전 상태나 유형 값이 남아 있으면 시작할 때 자동으로 고쳐 써서 프로젝트 목록이 열립니다(#155)
+- 데스크톱에서 Whisper 모델을 내려받을 때 진행 막대가 콘솔에 써서 실패하던 문제를 고쳤습니다(#157)
 
 ## [1.3.2] - 2026-09-22
 
-### 新增
-- **发布到海外平台（Upload-Post）**：切片可经 [Upload-Post](https://www.upload-post.com) 一次发到 TikTok / Instagram / YouTube Shorts / Facebook / LinkedIn / X / Threads / Pinterest / Bluesky 等，
-  与 B 站投稿并列；先按预设渲成片（竖屏平台默认 `shorts`），再异步提交并轮询各平台结果。视频处理仍全部在本地。
-  入口：`autoclip publish`、MCP `publish_clip` / `get_publish_status` / `list_publish_profiles`、API `/api/v1/publish/upload-post/*`；
-  配置用 `UPLOAD_POST_API_KEY` / `UPLOAD_POST_USER`、`autoclip publish --api-key … --user … --save`，或设置页「发布」。
-  切片的「发布导出」里可以「发到海外平台」：勾选已连接的平台，默认先私密试发（`docs/PUBLISH_UPLOAD_POST.md`）。
-  发布客户端按当前 Upload-Post 文档和 OpenAPI 重写：过期账号不拿来发，Reddit 暂不发送，超长 YouTube 标题单独截短，提交后每 10 秒查一次结果。无效 key 打线上接口会得到 401。进程中断后未提交的任务会标成失败，而不是一直停在排队。
-  应用里的发布收成一条：切片上打开发布，现在发或定时，成片画幅跟着账号走。项目里看记录并取消还没发出的排期。记录可以换成月历；「排这一周」把还没发的切片按分数填进周一、三、五的 09:00，确认后才提交。
-  B 站和海外账号在同一处配置、同一页勾选。设置里粘贴 Cookie 并校验，发布页出现 B 站；只发 B 站时渲成横屏，和竖屏账号一起发时各自渲。定时要晚于现在两小时，还没到点的可以取消。抖音、小红书、快手仍然没有投稿接口。
-- **自动封面**：设置页「封面」可配 OpenAI 兼容、Seedream（火山方舟）或通义万相。发布页可预览、改文案、重新生成。B 站投稿优先用设计封面；生图失败或未生成时截帧兜底，封面失败不挡投稿。Seedream 参考帧走 generations 的 image 字段，校对用豆包视觉。
+### 추가
+- **해외 플랫폼에 게시(Upload-Post)**: 클립을 [Upload-Post](https://www.upload-post.com)로 TikTok / Instagram / YouTube Shorts / Facebook / LinkedIn / X / Threads / Pinterest / Bluesky 등에 한 번에 올릴 수 있으며,
+  빌리빌리(B站) 투고와 나란히 둡니다. 먼저 프리셋대로 완성 영상을 렌더링하고(세로 플랫폼 기본 `shorts`) 비동기로 제출한 뒤 플랫폼별 결과를 확인합니다. 영상 처리는 여전히 모두 로컬에서 합니다.
+  입구: `autoclip publish`, MCP `publish_clip` / `get_publish_status` / `list_publish_profiles`, API `/api/v1/publish/upload-post/*`.
+  설정은 `UPLOAD_POST_API_KEY` / `UPLOAD_POST_USER`, `autoclip publish --api-key … --user … --save`, 또는 설정 페이지 「게시」에서 합니다.
+  클립의 「게시 내보내기」에서 「해외 플랫폼에 올리기」를 할 수 있습니다. 연결된 플랫폼을 고르며, 기본은 먼저 비공개로 시험 게시합니다(`docs/PUBLISH_UPLOAD_POST.md`).
+  게시 클라이언트를 현재 Upload-Post 문서와 OpenAPI에 맞춰 다시 썼습니다. 만료된 계정으로는 올리지 않고, Reddit은 당분간 보내지 않으며, 너무 긴 YouTube 제목은 따로 줄이고, 제출 후 10초마다 결과를 확인합니다. 잘못된 key로 실제 API를 호출하면 401이 돌아옵니다. 프로세스가 중단되어 제출되지 않은 작업은 계속 대기 중으로 남지 않고 실패로 표시됩니다.
+  앱의 게시를 한 흐름으로 정리했습니다. 클립에서 게시를 열어 지금 올리거나 예약하고, 완성 영상의 화면비는 계정을 따릅니다. 프로젝트에서 기록을 보고 아직 나가지 않은 예약을 취소합니다. 기록은 월간 달력으로 바꿔 볼 수 있습니다. 「이번 주 배치」는 아직 올리지 않은 클립을 점수순으로 월·수·금 09:00에 채우며, 확인한 뒤에야 제출합니다.
+  빌리빌리와 해외 계정은 같은 곳에서 설정하고 같은 페이지에서 고릅니다. 설정에 Cookie를 붙여 넣고 검증하면 게시 페이지에 빌리빌리가 나타납니다. 빌리빌리만 올리면 가로로 렌더링하고, 세로 계정과 함께 올리면 각각 렌더링합니다. 예약은 지금보다 두 시간 이후여야 하며, 아직 시간이 되지 않은 것은 취소할 수 있습니다. 더우인(抖音), 샤오훙수(小红书), 콰이서우(快手)는 여전히 투고 API가 없습니다.
+- **자동 표지**: 설정 페이지 「표지」에서 OpenAI 호환, Seedream(훠산팡저우, 火山方舟) 또는 퉁이완샹(通义万相)을 설정할 수 있습니다. 게시 페이지에서 미리 보고 문구를 고치고 다시 생성할 수 있습니다. 빌리빌리 투고는 디자인 표지를 우선 쓰고, 이미지 생성이 실패했거나 생성하지 않았으면 프레임 캡처로 대신하며, 표지 실패가 투고를 막지 않습니다. Seedream 참조 프레임은 generations의 image 필드로 보내고, 검수는 더우바오(豆包) 비전으로 합니다.
 
-### 改进
-- **设置「发布」把 B 站和海外拆开**：B 站 Cookie 输入和保存放在最上面，不再跟在海外密钥后面，避免一进来找不到贴 Cookie 的地方。
-- **设置页模型名单跟得上服务商**：下拉换成当前常用型号，去掉已下架的 gpt-4o、gemini-1.5、qwen-turbo 等。通义领先 `qwen3.8-max` / `qwen3.8-flash`，Gemini 默认 `gemini-3.8-flash`（2.5 仅作旧账号兜底）。填写密钥后向服务商拉取最新 `/models`，与内置名单合并；拉不到时仍显示内置列表，可点刷新。
-- **DeepSeek / Seed / Kimi / GLM / Grok 走官方接口**：设置页可直接选，不再借硅基流动。DeepSeek 默认 `deepseek-flash`（V4.1）；Seed 走火山方舟，默认 `doubao-seed-2-1-lite-260915`。硅基流动不再作为独立提供商出现（旧配置仍能读，打开设置页会切到 DeepSeek 官方）。
-- **发布操作教程入口**：设置「发布」、切片发布页和周排期空态增加「操作教程」，打开官网 `guides/publish/`。具体步骤（Upload-Post 密钥、B 站 Application → Cookies 三个字段、仅自己试发）写在官网，改步骤不用发客户端。
-- **应用内更新提示**：桌面端发现新版本后在后台下载。顶栏箭头放在语言、主题、设置这一组常驻入口的外面，提示从图标下面展开。点「暂不」只关掉这次提示，图标还在。没有新版本时箭头不出现。已经是最新版时一天查一次；发现过新版本或检查失败时，下次打开会再查。提示里的说明来自该版本的更新日志。
-- **不再用飞书表格收集反馈。** 应用内反馈跟随八种界面语言。点发送不看匿名统计开关：故障进入 GitHub Issue，想法和其他进入 Discussions。邮箱不写进公开帖。
-- **应用内反馈自动收件。** 每小时把新的 `feedback_submitted` 写进 GitHub，同一条反馈编号只写一次。
-- **真实私密试发脚本**：`scripts/verify_live_publish.py` 用本机密钥做一次 Upload-Post 私密投稿和 B 站仅自己可见投稿，打小版本前跑。没有密钥时直接说明缺什么，不假装成功。
+### 개선
+- **설정 「게시」에서 빌리빌리와 해외를 분리**: 빌리빌리 Cookie 입력과 저장을 맨 위에 두고 해외 키 뒤에 붙이지 않아, 들어오자마자 Cookie 붙여 넣을 곳을 못 찾는 일이 없습니다.
+- **설정 페이지 모델 목록을 서비스 업체에 맞춤**: 드롭다운을 현재 자주 쓰는 모델로 바꾸고 내려간 gpt-4o, gemini-1.5, qwen-turbo 등을 뺐습니다. 퉁이(通义)는 `qwen3.8-max` / `qwen3.8-flash`가 앞에 오고, Gemini 기본값은 `gemini-3.8-flash`입니다(2.5는 예전 계정 대비용). 키를 입력하면 업체에서 최신 `/models`를 받아 내장 목록과 합치며, 받지 못하면 내장 목록을 보여 주고 새로고침할 수 있습니다.
+- **DeepSeek / Seed / Kimi / GLM / Grok을 공식 API로 연결**: 설정 페이지에서 바로 고를 수 있고 더는 SiliconFlow(硅基流动)를 거치지 않습니다. DeepSeek 기본값은 `deepseek-flash`(V4.1), Seed는 훠산팡저우(火山方舟)를 쓰며 기본값은 `doubao-seed-2-1-lite-260915`입니다. SiliconFlow는 더는 별도 제공자로 나오지 않습니다(예전 설정은 읽을 수 있고, 설정 페이지를 열면 DeepSeek 공식으로 바뀝니다).
+- **게시 사용 안내 입구**: 설정 「게시」, 클립 게시 페이지, 주간 예약 빈 화면에 「사용 안내」를 넣어 공식 사이트 `guides/publish/`를 엽니다. 구체적인 단계(Upload-Post 키, 빌리빌리 Application → Cookies 세 필드, 나만 보기 시험 게시)는 공식 사이트에 적어 두어, 단계를 바꿔도 클라이언트를 새로 낼 필요가 없습니다.
+- **앱 안 업데이트 알림**: 데스크톱은 새 버전을 찾으면 백그라운드에서 내려받습니다. 상단 막대의 화살표는 언어·테마·설정이라는 상시 입구 묶음 바깥에 두고, 알림은 아이콘 아래로 펼쳐집니다. 「나중에」를 누르면 이번 알림만 닫히고 아이콘은 남습니다. 새 버전이 없으면 화살표가 나타나지 않습니다. 이미 최신이면 하루에 한 번 확인하고, 새 버전을 찾은 적이 있거나 확인이 실패했으면 다음에 열 때 다시 확인합니다. 알림의 설명은 그 버전의 변경 기록에서 가져옵니다.
+- **페이슈(飞书) 표로 피드백을 모으지 않습니다.** 앱 안 피드백은 여덟 가지 화면 언어를 따릅니다. 보내기를 누를 때 익명 통계 스위치와 상관없이 장애는 GitHub Issue로, 아이디어와 기타는 Discussions로 갑니다. 이메일은 공개 글에 쓰지 않습니다.
+- **앱 안 피드백 자동 수집.** 매시간 새 `feedback_submitted`를 GitHub에 기록하며, 같은 피드백 번호는 한 번만 기록합니다.
+- **실제 비공개 시험 게시 스크립트**: `scripts/verify_live_publish.py`는 이 컴퓨터의 키로 Upload-Post 비공개 투고와 빌리빌리 나만 보기 투고를 한 번씩 하며, 작은 버전을 내기 전에 돌립니다. 키가 없으면 무엇이 빠졌는지 바로 알려 주고 성공한 척하지 않습니다.
 
-### 修复
-- 数据库清理脚本失败时返回退出码 1。之前异常被接住后进程仍以 0 退出，调用方会以为清理已经成功。
-- 发布导出 ffmpeg 失败时把错误文本切成了单个字符（`[-800]`），空输出直接 `IndexError`；改为切片 `[-800:]`
+### 수정
+- 데이터베이스 정리 스크립트가 실패하면 종료 코드 1을 돌려줍니다. 예전에는 예외를 잡은 뒤에도 프로세스가 0으로 끝나 호출한 쪽이 정리가 성공한 줄 알았습니다.
+- 게시 내보내기에서 ffmpeg가 실패하면 오류 문구를 한 글자로 잘랐고(`[-800]`), 출력이 비면 바로 `IndexError`가 났습니다. 슬라이스 `[-800:]`로 바꿨습니다
 
 ## [1.3.1] - 2026-09-21
 
-### 改进
-- **八语产品界面与官网**：中、英、日、韩、西、葡、俄、法覆盖主要界面、语言选择、表单日期组件和原生托盘；跟随系统或手动选择并保存，切换不重置正在编辑的内容。官网同步八语与可分享语言链接。
-- **八语仓库主页**：中文、英文、日文、韩文、西班牙文、葡萄牙文、俄文、法文 README，统一下载入口、真实界面截图、使用说明和可核验的成就徽章；增加文档一致性检查。
-- **联系方式精简**：README 移除 QQ、飞书和二维码，仅保留邮箱；同步整理安装、FAQ、Docker 和贡献指南。
-- **匿名使用统计 v2**：区分导入、处理、导出、下载的请求与实际结果，增加版本和运行环境标记，避免重复统计；关闭统计后清理待观察任务，不采集 DOM 文本和原始错误内容。
-- **崩溃诊断**：接入前端与 Python 错误上报、版本标记及前端 source maps；在发送前过滤请求、日志、变量和错误正文，设置中可关闭。
-- **桌面更新**：新增手动检查更新和启动时的每日检查，确认后下载安装；为后续版本提供签名更新包。v1.3.0 用户需先手动安装本版。
+### 개선
+- **8개 언어 제품 화면과 공식 사이트**: 중국어·영어·일본어·한국어·스페인어·포르투갈어·러시아어·프랑스어로 주요 화면, 언어 선택, 양식 날짜 컴포넌트, 기본 트레이를 다룹니다. 시스템을 따르거나 직접 골라 저장할 수 있고, 바꿔도 편집 중인 내용이 초기화되지 않습니다. 공식 사이트도 8개 언어와 공유 가능한 언어 링크를 맞췄습니다.
+- **8개 언어 저장소 첫 페이지**: 중국어·영어·일본어·한국어·스페인어·포르투갈어·러시아어·프랑스어 README로 다운로드 입구, 실제 화면 캡처, 사용 설명, 확인 가능한 성과 배지를 통일했고, 문서 일관성 검사를 추가했습니다.
+- **연락처 간소화**: README에서 QQ, 페이슈(飞书), QR 코드를 빼고 이메일만 남겼습니다. 설치, FAQ, Docker, 기여 안내도 함께 정리했습니다.
+- **익명 사용 통계 v2**: 가져오기·처리·내보내기·다운로드의 요청과 실제 결과를 구분하고, 버전과 실행 환경 표시를 더해 중복 집계를 막습니다. 통계를 끄면 관찰 대기 작업을 지우며, DOM 텍스트와 원본 오류 내용은 수집하지 않습니다.
+- **충돌 진단**: 프런트엔드와 Python 오류 보고, 버전 표시, 프런트엔드 source maps를 붙였습니다. 보내기 전에 요청·로그·변수·오류 본문을 걸러 내며, 설정에서 끌 수 있습니다.
+- **데스크톱 업데이트**: 수동 업데이트 확인과 시작 시 하루 한 번 확인을 추가했고, 확인하면 내려받아 설치합니다. 다음 버전부터 서명된 업데이트 패키지를 제공합니다. v1.3.0 사용자는 이번 버전을 먼저 직접 설치해야 합니다.
 
-### 修复
-- 网页开发预览从统一版本配置读取版本号，避免继续显示旧版默认值。
-- 手动检查更新遇到网络错误时显示失败，避免误报“已是最新版本”。
-- 崩溃报告开关在发送前重新检查，后端关闭后无需重启即可拦截后续错误事件。
+### 수정
+- 웹 개발 미리보기가 통합 버전 설정에서 버전 번호를 읽어, 예전 기본값을 계속 보여 주지 않습니다.
+- 수동 업데이트 확인 중 네트워크 오류가 나면 실패로 표시해 "이미 최신 버전입니다"라고 잘못 알리지 않습니다.
+- 충돌 보고 스위치를 보내기 전에 다시 확인해, 백엔드에서 끄면 재시작 없이 이후 오류 이벤트를 막습니다.
 
 ## [1.3.0] - 2026-09-20
 
-### 新增
-- **`autoclip` 命令行**：`autoclip run video.mp4 --provider ollama` 一条命令出片，`list / show / providers / doctor` 子命令，`--json` 给脚本与 agent；与桌面应用共用数据目录与 SQLite（`pip install -e .`；`docs/CLI_AND_MCP.md`）
-- **MCP server**（`autoclip mcp`，stdio）：`clip_video`、`start_clip_job` / `get_job_status`、`get_project`、`list_projects`、`list_providers`、`check_environment`，Cursor / Claude 可直接调用；Agent skill `skills/autoclip/SKILL.md`
-- **本地模型预设 Ollama / LM Studio**：设置页提供商下拉直接可选，自动列出服务端模型，无需 API Key；Docker / CLI 可用 `LLM_PROVIDER=ollama`
-- `GET /settings/local-presets`、`GET /settings/compatible-models?base_url=`；`POST /settings/test-api` 接受 `ollama` / `lmstudio`
-- **出片质量工程化**：按时长分档（短/中/长）覆盖提示词里写死的 90 秒规则；时间线对齐字幕边界并去重；评分数量不匹配不再整块丢、低于阈值保底 top-K。回归入口 `python -m backend.eval`
-- **发布导出**：切片可渲成抖音/小红书/Shorts 9:16 或 B 站横屏（烧字幕 + 标题卡）。入口：详情页「导出」、`autoclip export`、MCP `export_clip`
-- **Docker / 本地脚本模式可用设置页**：`GET/PUT /settings`、`/test-api`、`/current-provider`、`/compatible-models` 等配置端点不再要求桌面模式；Web 端设置页可直接保存 LLM 提供商与密钥到数据目录的 `settings.json`，api 与 worker 自动热重载。首屏如实显示 `.env` 里的 `LLM_PROVIDER` / `API_MODEL_NAME`（#100）
-- **失败要像失败**：LLM 未配置 / 字幕缺失或为空 / 大纲提取全部失败或不可解析 / 时间线为空 / 没有片段过评分 / ffmpeg 没产出切片——
-  流水线一律进 `failed`，带阶段（SUBTITLE / ANALYZE / EXPORT）和一句可执行的提示（去哪个设置项、装什么）。不再出现 `Completed · 0 切片`
-  或永远 `processing`。`ProjectResponse` 新增 `error_message`（取最近失败任务，CLI 路径回退 `project_metadata.last_error`），详情页 / 项目卡 / 应用内反馈直接展示（#100 #11 #24）
-- LLM 单个文本块失败仍继续（长视频偶发超时不毁整条），只有全部失败才报错
-- **通义千问国际站**（#45）：设置页通义千问卡片新增「中国站 / 国际站」开关，alibabacloud.com 开通的 Key 可直接用；Docker 用 `DASHSCOPE_BASE_URL`。国际站走 OpenAI 兼容模式，按实例隔离，不改全局 SDK 地址
-- **设置页「最低评分阈值」真正生效**：以前只改了 API 进程内存，流水线（worker / 本地线程）一直用常量 0.7；现在 step3 按 settings.json 热重载读取，CLI `--min-score` 仍优先。`chunk_size` / `max_clips` 同样进入 settings，供后续步骤接入
-- 发版工具：`scripts/bump_version.py`（四处版本号统一 + CHANGELOG 滚动，`--check` 校验一致）、`scripts/release_notes.py`（Release 正文从 CHANGELOG 生成）；`RELEASE_CHECKLIST.md` 改写为周更流程
+### 추가
+- **`autoclip` 명령줄**: `autoclip run video.mp4 --provider ollama` 명령 한 줄로 영상을 만들고, `list / show / providers / doctor` 하위 명령과 스크립트·agent용 `--json`을 제공합니다. 데스크톱 앱과 데이터 폴더·SQLite를 같이 씁니다(`pip install -e .`; `docs/CLI_AND_MCP.md`)
+- **MCP server**(`autoclip mcp`, stdio): `clip_video`, `start_clip_job` / `get_job_status`, `get_project`, `list_projects`, `list_providers`, `check_environment`를 Cursor / Claude에서 바로 호출할 수 있습니다. Agent skill `skills/autoclip/SKILL.md`
+- **로컬 모델 프리셋 Ollama / LM Studio**: 설정 페이지 제공자 드롭다운에서 바로 고를 수 있고, 서버의 모델을 자동으로 나열하며 API Key가 필요 없습니다. Docker / CLI에서는 `LLM_PROVIDER=ollama`를 씁니다
+- `GET /settings/local-presets`, `GET /settings/compatible-models?base_url=`; `POST /settings/test-api`가 `ollama` / `lmstudio`를 받습니다
+- **완성 영상 품질 체계화**: 길이별 구간(짧음/중간/김)으로 프롬프트에 박혀 있던 90초 규칙을 덮어씁니다. 타임라인을 자막 경계에 맞추고 중복을 없앱니다. 점수 개수가 맞지 않아도 덩어리째 버리지 않고, 기준보다 낮으면 top-K를 최소로 남깁니다. 회귀 검사 입구는 `python -m backend.eval`
+- **게시 내보내기**: 클립을 더우인/샤오훙수/Shorts 9:16 또는 빌리빌리 가로로 렌더링할 수 있습니다(자막 입히기 + 제목 카드). 입구: 상세 페이지 「내보내기」, `autoclip export`, MCP `export_clip`
+- **Docker / 로컬 스크립트 모드에서 설정 페이지 사용 가능**: `GET/PUT /settings`, `/test-api`, `/current-provider`, `/compatible-models` 등 설정 엔드포인트가 더는 데스크톱 모드를 요구하지 않습니다. 웹 설정 페이지에서 LLM 제공자와 키를 데이터 폴더의 `settings.json`에 바로 저장하고, api와 worker가 자동으로 다시 불러옵니다. 첫 화면에 `.env`의 `LLM_PROVIDER` / `API_MODEL_NAME`을 그대로 보여 줍니다(#100)
+- **실패는 실패답게**: LLM 미설정 / 자막 없음 또는 비어 있음 / 개요 추출이 모두 실패했거나 해석 불가 / 타임라인 비어 있음 / 점수를 통과한 구간 없음 / ffmpeg가 클립을 만들지 못함 —
+  파이프라인은 모두 `failed`로 가며, 단계(SUBTITLE / ANALYZE / EXPORT)와 실행할 수 있는 안내 한 줄(어느 설정으로 갈지, 무엇을 설치할지)을 붙입니다. 더는 `Completed · 0 클립`
+  이나 끝없는 `processing`이 나오지 않습니다. `ProjectResponse`에 `error_message`를 추가했으며(가장 최근 실패 작업에서 가져오고, CLI 경로는 `project_metadata.last_error`로 대신), 상세 페이지 / 프로젝트 카드 / 앱 안 피드백에 바로 보여 줍니다(#100 #11 #24)
+- LLM 텍스트 덩어리 하나가 실패해도 계속 진행하고(긴 영상의 가끔 있는 시간 초과가 전체를 망치지 않음), 모두 실패했을 때만 오류를 냅니다
+- **퉁이첸원(通义千问) 국제 사이트**(#45): 설정 페이지 퉁이첸원 카드에 「중국 사이트 / 국제 사이트」 스위치를 추가해 alibabacloud.com에서 발급한 Key를 바로 쓸 수 있습니다. Docker는 `DASHSCOPE_BASE_URL`을 씁니다. 국제 사이트는 OpenAI 호환 모드로 인스턴스별로 분리하며, 전역 SDK 주소는 바꾸지 않습니다
+- **설정 페이지 「최저 점수 기준」이 실제로 적용됨**: 예전에는 API 프로세스 메모리만 바꾸고 파이프라인(worker / 로컬 스레드)은 계속 상수 0.7을 썼습니다. 이제 step3가 settings.json을 다시 불러와 읽으며, CLI `--min-score`가 여전히 우선합니다. `chunk_size` / `max_clips`도 settings에 들어가 이후 단계에서 쓸 수 있습니다
+- 배포 도구: `scripts/bump_version.py`(네 곳의 버전 번호 통일 + CHANGELOG 넘기기, `--check`로 일치 검사), `scripts/release_notes.py`(CHANGELOG에서 Release 본문 생성). `RELEASE_CHECKLIST.md`를 주간 배포 흐름으로 다시 썼습니다
 
-### 修复
-- DashScope 提供商不再把完整 API Key 打进 INFO 日志
-- **本地上传的项目从不自动开始处理**：`/projects/upload` 启动导入任务的代码引用了未定义的 `db`，`NameError` 被吞掉，项目一直停在 pending 等用户手点「开始处理」（自 2026-05 `593cc62b` 起）
-- **桌面模式多线程写 SQLite 互相回滚**：文件型 SQLite 之前用 `StaticPool`（全进程一条连接），导入线程结束时的 ROLLBACK 会抹掉流水线线程刚写入的 Task 行（`ObjectDeletedError`、任务凭空消失、进度卡住）。改为默认连接池 + WAL，`StaticPool` 仅保留给 `:memory:`
-- 桌面模式下 Celery 任务内的 `self.update_state()` 不再去连 Redis 结果后端（直接 ConnectionRefused 拖死导入任务）
-- **开着浏览器「翻译此页」时切换提供商 / 输入模型名整页崩溃**（#100）：Chrome / Edge 翻译会把文本节点换成 `<font>`，React 更新时抛 `removeChild NotFoundError`。现在在挂载前对 `removeChild` / `insertBefore` 做守卫，节点已被外部脚本移动时跳过而不是崩；错误边界页识别到该情况会用中英双语提示关闭翻译
-- 错误边界降级页按 `DESIGN.md` 重做（去掉紫色渐变与 AntD `Result`，单色卡片 + `Btn` 原语），「返回首页」在 HashRouter 下真正回到首页
-- macOS 开着系统代理（Clash 等）时本地 Ollama / LM Studio 请求被送进代理导致 502：对 localhost / 内网地址不再读取代理环境变量
-- 设置页首屏偶发不请求当前模型（`apiConfig.notifyListeners` 遍历中被 listener 自删）
-- 从本地预设切回云端提供商时模型名不再残留 `qwen2.5:7b` 之类本地模型名
+### 수정
+- DashScope 제공자가 전체 API Key를 INFO 로그에 남기지 않습니다
+- **로컬로 올린 프로젝트가 처리를 자동으로 시작하지 않던 문제**: `/projects/upload`에서 가져오기 작업을 시작하는 코드가 정의되지 않은 `db`를 참조해 `NameError`가 삼켜졌고, 프로젝트가 계속 pending에 머물러 사용자가 「처리 시작」을 직접 눌러야 했습니다(2026-05 `593cc62b`부터)
+- **데스크톱 모드에서 여러 스레드가 SQLite에 쓰며 서로 롤백하던 문제**: 파일형 SQLite가 예전에는 `StaticPool`(프로세스 전체에 연결 하나)을 써서, 가져오기 스레드가 끝날 때의 ROLLBACK이 파이프라인 스레드가 막 쓴 Task 행을 지웠습니다(`ObjectDeletedError`, 작업이 갑자기 사라지고 진행이 멈춤). 기본 연결 풀 + WAL로 바꾸고, `StaticPool`은 `:memory:`에만 남겼습니다
+- 데스크톱 모드에서 Celery 작업 안의 `self.update_state()`가 더는 Redis 결과 백엔드에 연결하지 않습니다(바로 ConnectionRefused가 나서 가져오기 작업이 죽었음)
+- **브라우저 「이 페이지 번역」을 켠 채 제공자를 바꾸거나 모델 이름을 입력하면 페이지 전체가 멈추던 문제**(#100): Chrome / Edge 번역이 텍스트 노드를 `<font>`로 바꿔 React 업데이트 때 `removeChild NotFoundError`가 났습니다. 이제 마운트 전에 `removeChild` / `insertBefore`를 보호해, 노드가 외부 스크립트로 옮겨졌으면 멈추지 않고 건너뜁니다. 오류 경계 페이지가 이 상황을 알아채면 중국어·영어로 번역을 끄라고 안내합니다
+- 오류 경계 대체 페이지를 `DESIGN.md`에 맞춰 다시 만들었습니다(보라색 그라데이션과 AntD `Result`를 빼고 단색 카드 + `Btn` 기본 요소). 「홈으로 돌아가기」가 HashRouter에서 실제로 홈으로 돌아갑니다
+- macOS에서 시스템 프록시(Clash 등)를 켜 두면 로컬 Ollama / LM Studio 요청이 프록시로 가서 502가 나던 문제: localhost / 내부망 주소에는 프록시 환경 변수를 읽지 않습니다
+- 설정 페이지 첫 화면에서 가끔 현재 모델을 요청하지 않던 문제(`apiConfig.notifyListeners` 순회 중 listener가 스스로를 지움)
+- 로컬 프리셋에서 클라우드 제공자로 돌아갈 때 `qwen2.5:7b` 같은 로컬 모델 이름이 남지 않습니다
 
 ## [1.2.1] - 2026-09-06
 
-> 止血版：让 README 推荐的 `docker compose` 路径和本地脚本路径真正能跑通一次完整处理（issue #88 及其一长串重复 issue）。
+> 긴급 수정판: README가 권하는 `docker compose` 경로와 로컬 스크립트 경로가 실제로 전체 처리를 한 번 끝까지 돌도록 했습니다(issue #88과 그 뒤로 이어진 중복 issue들).
 
-### 新增
-- **OpenAI 兼容接口自定义 `base_url`**：设置页 OpenAI 提供商新增「接口地址」，可接智谱 / DeepSeek / OpenRouter / 本地 Ollama、vLLM、LM Studio 等；自建服务可不填 key（#72 #57，替代 #78）
-- **Windows x64 安装包**（首个版本，NSIS，按用户安装）：`scripts/build_windows_x64.sh` + `desktop-build.yml` Windows job；与 macOS 共用 `scripts/lib/desktop_build_common.sh`（#73）
-- Docker / 脚本模式可用环境变量配置 LLM：`LLM_PROVIDER`、`API_MODEL_NAME`、`OPENAI_BASE_URL`、`API_{DASHSCOPE,OPENAI,GEMINI,SILICONFLOW}_API_KEY`；compose 透传给 api 与 worker，CI docker-smoke 断言其生效
-- `requirements.txt` 直接依赖全部锁定版本（与 CI / Docker 实装一致；3.11 与便携 3.13 均可解析）
+### 추가
+- **OpenAI 호환 API의 사용자 지정 `base_url`**: 설정 페이지 OpenAI 제공자에 「API 주소」를 추가해 즈푸(智谱) / DeepSeek / OpenRouter / 로컬 Ollama, vLLM, LM Studio 등에 연결할 수 있습니다. 직접 띄운 서비스는 key를 비워도 됩니다(#72 #57, #78 대체)
+- **Windows x64 설치 파일**(첫 버전, NSIS, 사용자별 설치): `scripts/build_windows_x64.sh` + `desktop-build.yml` Windows job. macOS와 `scripts/lib/desktop_build_common.sh`를 같이 씁니다(#73)
+- Docker / 스크립트 모드에서 환경 변수로 LLM 설정 가능: `LLM_PROVIDER`, `API_MODEL_NAME`, `OPENAI_BASE_URL`, `API_{DASHSCOPE,OPENAI,GEMINI,SILICONFLOW}_API_KEY`. compose가 api와 worker에 넘기며, CI docker-smoke가 적용 여부를 검사합니다
+- `requirements.txt`의 직접 의존성을 모두 버전 고정했습니다(CI / Docker 실제 설치와 일치, 3.11과 포터블 3.13 모두 해석 가능)
 
-### 修复
-- **设置页选择的 LLM 提供商从未被持久化**：`api_provider` / `api_base_url` 现在真正写入 `settings.json` 并被流水线读取；`/settings/current-provider` 不再固定返回通义千问；设置保存后 API 进程与 Celery worker 按文件 mtime 自动重载，不必重启
-- 模型选择框（`mode="tags"`）手动输入后会把数组发给后端导致保存失败，已归一为字符串
-- Docker 镜像无法构建：`.dockerignore` 误排除 `docker-entrypoint.sh` / `docker-dev-entrypoint.sh`（#1 #4 #9 #47 #50 #88）
-- Windows 克隆后容器无法启动：新增 `.gitattributes`，shell 脚本强制 LF 行尾（#73 #88）
-- Docker 下任何任务都不执行：compose / dev compose 的 Celery worker 未指定 `-Q`，只监听默认队列；现在消费 `celery,processing,video,notification,upload`。本地脚本 `start_autoclip.sh` 同步补齐 `celery` 与 `video` 队列（#88）
-- Docker 下项目提交后立刻被标记失败：`task_submission_utils` 里一段仅用于诊断的 `redis.Redis(host='localhost')` 位于 `try` 内并向上抛异常；改为走 `REDIS_URL` 且失败仅记 warning（#88）
-- YouTube 解析在作者机器以外 500：`youtube.py` 中硬编码的 `/Users/zhoukk/...` yt-dlp 路径与 `cwd` 改为 `sys.executable -m yt_dlp` + 数据目录；同步清理 `fix_project_thumbnails.py` 与设置页里的硬编码路径（#88）
-- LLM 评分步骤对 list 输入未做 JSON 序列化（`_build_full_input`）（#53）
-- 一次请求 5 种字幕语言触发 YouTube 429：默认改为 `zh-Hans,zh,en`，可用 `AUTOCLIP_YT_SUBTITLE_LANGS` 覆盖（#88）
+### 수정
+- **설정 페이지에서 고른 LLM 제공자가 저장된 적이 없던 문제**: `api_provider` / `api_base_url`을 이제 실제로 `settings.json`에 쓰고 파이프라인이 읽습니다. `/settings/current-provider`가 더는 퉁이첸원(通义千问)만 돌려주지 않습니다. 설정을 저장하면 API 프로세스와 Celery worker가 파일 mtime을 보고 자동으로 다시 불러오므로 재시작할 필요가 없습니다
+- 모델 선택 상자(`mode="tags"`)에 직접 입력하면 배열을 백엔드로 보내 저장이 실패하던 문제를 문자열로 통일해 고쳤습니다
+- Docker 이미지를 빌드할 수 없던 문제: `.dockerignore`가 `docker-entrypoint.sh` / `docker-dev-entrypoint.sh`를 잘못 제외했습니다(#1 #4 #9 #47 #50 #88)
+- Windows에서 클론한 뒤 컨테이너가 시작되지 않던 문제: `.gitattributes`를 추가해 셸 스크립트 줄 끝을 LF로 강제합니다(#73 #88)
+- Docker에서 어떤 작업도 실행되지 않던 문제: compose / dev compose의 Celery worker가 `-Q`를 지정하지 않아 기본 큐만 듣고 있었습니다. 이제 `celery,processing,video,notification,upload`를 처리합니다. 로컬 스크립트 `start_autoclip.sh`에도 `celery`와 `video` 큐를 함께 보탰습니다(#88)
+- Docker에서 프로젝트를 제출하자마자 실패로 표시되던 문제: `task_submission_utils`에서 진단용일 뿐인 `redis.Redis(host='localhost')`가 `try` 안에 있다가 예외를 위로 던졌습니다. `REDIS_URL`을 쓰고 실패하면 warning만 남기도록 바꿨습니다(#88)
+- 작성자 컴퓨터 밖에서 YouTube 해석이 500이 나던 문제: `youtube.py`에 하드코딩된 `/Users/zhoukk/...` yt-dlp 경로와 `cwd`를 `sys.executable -m yt_dlp` + 데이터 폴더로 바꿨습니다. `fix_project_thumbnails.py`와 설정 페이지의 하드코딩 경로도 함께 정리했습니다(#88)
+- LLM 점수 단계가 list 입력을 JSON으로 직렬화하지 않던 문제(`_build_full_input`)(#53)
+- 한 번에 자막 언어 5개를 요청해 YouTube 429가 나던 문제: 기본값을 `zh-Hans,zh,en`으로 바꿨고 `AUTOCLIP_YT_SUBTITLE_LANGS`로 덮어쓸 수 있습니다(#88)
 
-### 改进
-- Docker 基础镜像 `python:3.9-slim` → `python:3.11-slim`（当前 yt-dlp 已不支持 3.9，且 3.9 下只能拿到 360p）
-- `docker-compose.yml` 四个服务共用 `autoclip:local` 镜像，只需构建一次
-- CI 新增 `docker-smoke` job：构建镜像、拉起 redis + api + worker、校验健康检查、yt-dlp 可用、REDIS_URL 连通、worker 监听了全部路由队列
-- 桌面壳启动后端时注入 `AUTOCLIP_APP_VERSION`，后端 `/settings` 不再固定返回 `1.0.0`
-- 桌面壳按平台设置数据目录 `AUTOCLIP_APP_DIR`（macOS 路径不变；Windows 为 `%APPDATA%\AutoClip`），Windows 下强制 `PYTHONUTF8=1` 且不弹控制台窗口
-- `src-tauri/Cargo.toml` 版本与 `tauri.conf.json` 对齐
-- `desktop-build.yml` 改为 macOS + Windows 并行构建，`release` job 汇总产物，单一平台失败不阻塞另一平台上传
+### 개선
+- Docker 기본 이미지 `python:3.9-slim` → `python:3.11-slim`(현재 yt-dlp는 3.9를 지원하지 않으며, 3.9에서는 360p만 받을 수 있음)
+- `docker-compose.yml`의 서비스 네 개가 `autoclip:local` 이미지를 같이 써서 한 번만 빌드하면 됩니다
+- CI에 `docker-smoke` job 추가: 이미지 빌드, redis + api + worker 실행, 상태 검사, yt-dlp 사용 가능 여부, REDIS_URL 연결, worker가 모든 라우팅 큐를 듣는지 확인합니다
+- 데스크톱 셸이 백엔드를 시작할 때 `AUTOCLIP_APP_VERSION`을 넣어, 백엔드 `/settings`가 더는 `1.0.0`만 돌려주지 않습니다
+- 데스크톱 셸이 플랫폼별로 데이터 폴더 `AUTOCLIP_APP_DIR`를 정합니다(macOS 경로는 그대로, Windows는 `%APPDATA%\AutoClip`). Windows에서는 `PYTHONUTF8=1`을 강제하고 콘솔 창을 띄우지 않습니다
+- `src-tauri/Cargo.toml` 버전을 `tauri.conf.json`과 맞췄습니다
+- `desktop-build.yml`을 macOS + Windows 병렬 빌드로 바꾸고 `release` job이 결과물을 모읍니다. 한 플랫폼이 실패해도 다른 플랫폼 업로드를 막지 않습니다
 
-### 移除
-- 删除无任何引用的 `backend/api/v1/youtube_improved.py`
+### 제거
+- 아무 데서도 참조하지 않는 `backend/api/v1/youtube_improved.py`를 지웠습니다
 
 ## [1.2.0] - 2026-06-03
 
-> 接入产品分析,为后续账号 / 商业化打数据地基。
+> 제품 분석을 붙여 이후 계정 / 상용화를 위한 데이터 기반을 다집니다.
 
-### 新增
-- 接入 PostHog 匿名产品分析：覆盖安装/启动/更新、素材导入、出片导出、流程失败、设置 API key 等关键事件，每条事件自动携带应用版本/系统/架构等全局属性
-- 设置页新增「隐私与数据」开关，可随时关闭匿名使用统计（关闭立即停止上报，重启仍生效）
-- 新增埋点体系文档 `docs/ANALYTICS.md` 与中英文隐私政策 `docs/PRIVACY.md` / `docs/PRIVACY.en.md`
+### 추가
+- PostHog 익명 제품 분석 연결: 설치/시작/업데이트, 소재 가져오기, 완성 영상 내보내기, 흐름 실패, API key 설정 등 주요 이벤트를 다루며, 모든 이벤트에 앱 버전/시스템/아키텍처 등 전역 속성이 자동으로 붙습니다
+- 설정 페이지에 「개인정보와 데이터」 스위치를 추가해 언제든 익명 사용 통계를 끌 수 있습니다(끄면 바로 보고를 멈추고, 재시작해도 유지됨)
+- 이벤트 수집 체계 문서 `docs/ANALYTICS.md`와 중국어·영어 개인정보 처리방침 `docs/PRIVACY.md` / `docs/PRIVACY.en.md` 추가
 
-### 历史累积（1.0.0 之后陆续加入、此前未单独记录）
-- 视频标题编辑、B站多账号管理与账号健康状态监控、拖拽排序、视频分类、Docker 管理脚本
+### 지난 누적분(1.0.0 이후 차례로 들어갔지만 따로 기록하지 않았던 것)
+- 영상 제목 편집, 빌리빌리 여러 계정 관리와 계정 상태 모니터링, 끌어서 순서 바꾸기, 영상 분류, Docker 관리 스크립트
 
 ## [1.1.0] - 2026-05-31
 
-> 让 macOS 桌面客户端真正可装、可用、能出片。
+> macOS 데스크톱 클라이언트를 실제로 설치하고 쓰고 영상을 만들 수 있게 했습니다.
 
-### 新增
-- 🖥️ 桌面客户端零依赖安装：内置便携 Python 运行时 + 静态 ffmpeg/ffprobe，用户无需预装 Python/ffmpeg
-- 🗣️ 本地字幕转写（按需安装）：无字幕视频可在「设置 → 语音转写」一键安装 faster-whisper 并自选模型
+### 추가
+- 🖥️ 데스크톱 클라이언트 의존성 없는 설치: 포터블 Python 런타임 + 정적 ffmpeg/ffprobe를 내장해 사용자가 Python/ffmpeg를 미리 설치할 필요가 없습니다
+- 🗣️ 로컬 자막 전사(필요할 때 설치): 자막 없는 영상은 「설정 → 음성 전사」에서 faster-whisper를 한 번에 설치하고 모델을 고를 수 있습니다
 
-### 修复
-- 修复桌面应用启动黑屏（前端 vendor chunk 加载顺序导致 React 未挂载）
-- 修复项目列表一直「加载中」（运行时缺少 pytz 等依赖导致接口 500）
-- 修复导入/重试时「重试失败 / 已开始重试」提示疯狂弹窗的循环
-- 修复处理一直卡在 0%「初始化中」（桌面模式流水线改为本地执行，不再依赖 Redis）
-- 修复换机后无法处理视频（内置 ffmpeg 改为静态自包含版本并正确接入后端）
+### 수정
+- 데스크톱 앱 시작 시 검은 화면 수정(프런트엔드 vendor chunk 로딩 순서 때문에 React가 마운트되지 않았음)
+- 프로젝트 목록이 계속 「불러오는 중」이던 문제 수정(런타임에 pytz 등 의존성이 없어 API가 500)
+- 가져오기/재시도 때 「재시도 실패 / 재시도를 시작했습니다」 알림이 끝없이 뜨던 반복 수정
+- 처리가 0% 「초기화 중」에서 계속 멈추던 문제 수정(데스크톱 모드 파이프라인을 로컬 실행으로 바꿔 더는 Redis에 의존하지 않음)
+- 컴퓨터를 바꾼 뒤 영상을 처리할 수 없던 문제 수정(내장 ffmpeg를 정적 자체 포함 버전으로 바꾸고 백엔드에 올바르게 연결)
 
-### 改进
-- AI 提供商 Gemini 迁移到官方新版 `google-genai` SDK
-- CI 桌面构建统一为一条经过验证的流程（python-build-standalone）
-- 仓库清理：移除大量历史脚本与一次性文档，整理项目结构
+### 개선
+- AI 제공자 Gemini를 공식 새 `google-genai` SDK로 옮겼습니다
+- CI 데스크톱 빌드를 검증된 흐름 하나로 통일했습니다(python-build-standalone)
+- 저장소 정리: 오래된 스크립트와 일회성 문서를 대거 지우고 프로젝트 구조를 정리했습니다
 
 ## [1.0.0] - 2024-01-15
 
-### 新增
-- 🎬 支持YouTube视频下载
-- 🎬 支持B站视频下载
-- 🎬 支持本地文件上传
-- 🤖 AI智能视频分析
-- ✂️ 自动视频切片
-- 📚 智能合集生成
-- 🎨 现代化Web界面
-- 🚀 异步任务处理
-- 📊 实时进度监控
-- 🔐 B站账号管理
-- 📱 响应式设计
-- 🛠️ 一键启动脚本
+### 추가
+- 🎬 YouTube 영상 다운로드 지원
+- 🎬 빌리빌리 영상 다운로드 지원
+- 🎬 로컬 파일 업로드 지원
+- 🤖 AI 스마트 영상 분석
+- ✂️ 자동 영상 클립
+- 📚 스마트 모음집 생성
+- 🎨 현대적인 Web 화면
+- 🚀 비동기 작업 처리
+- 📊 실시간 진행 모니터링
+- 🔐 빌리빌리 계정 관리
+- 📱 반응형 디자인
+- 🛠️ 원클릭 시작 스크립트
 
-### 技术特性
-- FastAPI后端框架
-- React + TypeScript前端
-- Celery异步任务队列
-- Redis消息代理
-- SQLite数据库
-- WebSocket实时通信
-- 通义千问AI集成
+### 기술 특성
+- FastAPI 백엔드 프레임워크
+- React + TypeScript 프런트엔드
+- Celery 비동기 작업 큐
+- Redis 메시지 브로커
+- SQLite 데이터베이스
+- WebSocket 실시간 통신
+- 퉁이첸원(通义千问) AI 연동
 
 ## [0.9.0] - 2024-01-01
 
-### 新增
-- 基础项目架构
-- 核心API接口
-- 基础前端界面
-- 视频处理流水线
-- AI分析服务
+### 추가
+- 기본 프로젝트 구조
+- 핵심 API
+- 기본 프런트엔드 화면
+- 영상 처리 파이프라인
+- AI 분석 서비스
 
-### 技术栈
+### 기술 스택
 - Python 3.8+
 - React 18
 - FastAPI
@@ -1311,25 +1311,25 @@ _（本周尚无改动）_
 
 ---
 
-## 版本说明
+## 버전 안내
 
-### 版本号格式
+### 버전 번호 형식
 
-我们使用语义化版本控制 (SemVer)：
+시맨틱 버전 관리(SemVer)를 씁니다:
 
-- **主版本号**: 不兼容的API修改
-- **次版本号**: 向下兼容的功能性新增
-- **修订号**: 向下兼容的问题修正
+- **주 버전**: 호환되지 않는 API 변경
+- **부 버전**: 하위 호환되는 기능 추가
+- **수정 버전**: 하위 호환되는 문제 수정
 
-### 变更类型
+### 변경 유형
 
-- **新增**: 新功能
-- **改进**: 现有功能的改进
-- **修复**: Bug修复
-- **移除**: 移除的功能
-- **安全**: 安全相关的修复
+- **추가**: 새 기능
+- **개선**: 기존 기능 개선
+- **수정**: 버그 수정
+- **제거**: 없앤 기능
+- **보안**: 보안 관련 수정
 
-### 链接
+### 링크
 
 - [Unreleased]: https://github.com/zhouxiaoka/autoclip/compare/v1.7.8...HEAD
 - [1.7.8]: https://github.com/zhouxiaoka/autoclip/compare/v1.7.7...v1.7.8

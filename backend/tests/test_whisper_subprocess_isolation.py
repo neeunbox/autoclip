@@ -115,7 +115,7 @@ def test_whisper_subprocess_native_crash_raises_clean_speech_error(tmp_path, mon
         lambda cmd, **kwargs: _FakePopen(returncode=-11),
     )
 
-    with pytest.raises(SpeechRecognitionError, match='意外退出'):
+    with pytest.raises(SpeechRecognitionError, match="예기치 않게 종료"):
         _recognizer()._generate_subtitle_whisper_local(video, out, SpeechRecognitionConfig())
 
 
@@ -125,12 +125,12 @@ def test_whisper_subprocess_preserves_structured_error_message(tmp_path, monkeyp
 
     def fake_spawn(cmd, **kwargs):
         err_path = Path(cmd[cmd.index('--error-file') + 1])
-        err_path.write_text(json.dumps({'message': 'Whisper 未识别出任何语音内容'}), encoding='utf-8')
+        err_path.write_text(json.dumps({'message': "Whisper가 음성을 인식하지 못했습니다"}), encoding='utf-8')
         return _FakePopen(returncode=2)
 
     monkeypatch.setattr(speech_recognizer, '_spawn_whisper_worker', fake_spawn)
 
-    with pytest.raises(SpeechRecognitionError, match='未识别出任何语音'):
+    with pytest.raises(SpeechRecognitionError, match="음성을 인식하지 못했"):
         _recognizer()._generate_subtitle_whisper_local(video, out, SpeechRecognitionConfig())
 
 
@@ -148,7 +148,7 @@ def test_whisper_subprocess_kills_worker_on_timeout_and_cancellation(tmp_path, m
     monkeypatch.setattr(speech_recognizer, '_spawn_whisper_worker', lambda cmd, **kwargs: proc_timeout)
     monkeypatch.setattr(speech_recognizer, 'WHISPER_POLL_SEC', 0.02)
 
-    with pytest.raises(SpeechRecognitionError, match='已超过时间上限'):
+    with pytest.raises(SpeechRecognitionError, match="시간 제한을 넘어"):
         _recognizer()._generate_subtitle_whisper_local(video, out, SpeechRecognitionConfig(timeout=1))
     assert proc_timeout._killed is True
 
@@ -325,7 +325,7 @@ def test_whisper_subprocess_caps_openmp_threads_accepts_heartbeat_and_logs_stder
 
     monkeypatch.setattr(speech_recognizer, "_spawn_whisper_worker", fake_spawn)
     with caplog.at_level(logging.WARNING, logger="backend.utils.speech_recognizer"):
-        with pytest.raises(SpeechRecognitionError, match="意外退出"):
+        with pytest.raises(SpeechRecognitionError, match="예기치 않게 종료"):
             _recognizer()._generate_subtitle_whisper_local(video, out, SpeechRecognitionConfig())
 
     for var in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "CT2_NUM_THREADS"):

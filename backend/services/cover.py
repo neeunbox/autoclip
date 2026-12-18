@@ -15,9 +15,9 @@ from typing import Any
 
 from backend.core.failure_codes import user_visible_error
 
-COVER_IMAGE_FALLBACK = "生图失败，已改成本地排版或截帧"
-COVER_TITLE_FALLBACK = "生图标题校对未通过，已改成本地排版"
-COVER_FRAME_FALLBACK = "已用视频截帧作为封面"
+COVER_IMAGE_FALLBACK = "이미지 생성에 실패해 로컬 레이아웃이나 영상 프레임으로 바꿨습니다."
+COVER_TITLE_FALLBACK = "생성 이미지의 제목 확인에 통과하지 못해 로컬 레이아웃으로 바꿨습니다."
+COVER_FRAME_FALLBACK = "영상의 프레임을 커버로 사용했습니다."
 
 
 from backend.core.image_providers import (
@@ -64,9 +64,9 @@ class CoverConfig:
     design_mode: str = "crop_grade_text_only"
     allow_send_frame: bool = True
     source: str = "none"
-    # own / env / text_model：密钥是封面自己填的、环境变量，还是复用了「AI 模型」里同一家的 key
+    # own / env / text_model: 키를 표지에서 직접 입력했는지, 환경 변수인지, 「AI 모델」의 같은 제공업체 key를 재사용했는지
     key_source: str = "none"
-    # text_model：生图跟着「AI 分析 → 模型」的服务商走；custom：旧版单独配置的生图服务
+    # text_model: 이미지 생성이 「AI 분석 → 모델」의 서비스 제공업체를 따름; custom: 구버전에서 따로 설정한 이미지 생성 서비스
     mode: str = "custom"
 
     @property
@@ -100,15 +100,15 @@ def config_path() -> Path:
 
 
 def _text_model_key(provider: str, base_url: str) -> str:
-    """生图提供商和文本模型是同一家时复用那边的 key，用户不用再填一遍。
+    """이미지 생성 제공업체와 텍스트 모델이 같은 업체이면 그쪽 key를 재사용하므로 사용자가 다시 입력할 필요가 없습니다.
 
-    通义万相 ↔ 通义千问（dashscope），Seedream ↔ Seed（火山方舟），
-    OpenAI 兼容 ↔ OpenAI 官方 / Infistar（按接口地址判断）。
+    通义万相 ↔ 通义千问(dashscope), Seedream ↔ Seed(火山方舟),
+    OpenAI 호환 ↔ OpenAI 공식 / Infistar(API 주소로 판단).
     """
     try:
         from backend.core.llm_manager import get_llm_manager
         settings = get_llm_manager().settings
-    except Exception:  # noqa: BLE001 - 读不到文本设置就当没有可复用的 key
+    except Exception:  # noqa: BLE001 - 텍스트 설정을 읽지 못하면 재사용할 key가 없는 것으로 간주
         return ""
     kind = (provider or "openai").strip().lower()
     host = (base_url or "").lower()
@@ -128,10 +128,10 @@ def _text_model_key(provider: str, base_url: str) -> str:
 
 
 def text_model_image_service() -> dict[str, str] | None:
-    """「AI 分析 → 模型」当前服务商对应的生图接口：provider / base_url / api_key / 服务商名。
+    """「AI 분석 → 모델」의 현재 서비스 제공업체에 해당하는 이미지 생성 API: provider / base_url / api_key / 서비스 제공업체 이름.
 
-    通义千问 → 通义万相，Seed（火山方舟）→ Seedream，OpenAI / Infistar → OpenAI 兼容 images。
-    DeepSeek、Kimi、GLM、Grok、本地模型没有生图，返回 None（封面用视频截帧）。
+    通义千问 → 通义万相, Seed(火山方舟) → Seedream, OpenAI / Infistar → OpenAI 호환 images.
+    DeepSeek, Kimi, GLM, Grok, 로컬 모델은 이미지 생성이 없으므로 None을 반환합니다(표지는 영상 프레임 캡처 사용).
     """
     try:
         from backend.core.llm_manager import get_llm_manager
@@ -158,10 +158,10 @@ def text_model_image_service() -> dict[str, str] | None:
 
 
 def verify_endpoint(cfg: "CoverConfig") -> dict[str, str]:
-    """校对标题用哪个多模态模型读图。
+    """제목 교정에 어떤 멀티모달 모델로 이미지를 읽을지 정합니다.
 
-    手动填过校对模型的沿用旧行为；否则用「视觉理解」那一套（默认就是文本模型），
-    不再要求用户单独配一个校对模型。都没有时退回生图提供商的默认读图模型。
+    교정 모델을 직접 입력한 경우 기존 동작을 따르고, 아니면 「비전 이해」 설정을 사용합니다(기본값은 텍스트 모델).
+    사용자에게 교정 모델을 따로 설정하도록 요구하지 않습니다. 둘 다 없으면 이미지 생성 제공업체의 기본 이미지 읽기 모델로 되돌립니다.
     """
     if cfg.ocr_model:
         return {"provider": cfg.provider, "api_key": cfg.api_key, "base_url": cfg.base_url, "model": cfg.ocr_model}
@@ -206,7 +206,7 @@ def load_config() -> CoverConfig:
             if isinstance(loaded, dict):
                 data = loaded
         except (OSError, ValueError) as exc:
-            logger.warning("读取 %s 失败: %s", path, exc)
+            logger.warning("%s 읽기 실패: %s", path, exc)
     file_key = str(data.get("api_key") or "").strip()
     source = "file" if (file_key or data) else "none"
     api_key = env_key or file_key
@@ -279,16 +279,16 @@ def save_config(
         "enabled": current.enabled if enabled is None else bool(enabled),
         "provider": (provider if provider is not None else current.provider or "openai").strip().lower() or "openai",
         "model": (model if model is not None else current.model).strip(),
-        # 复用来的文本模型 key 不写进封面配置：文本那边换了 key，这里跟着变
+        # 재사용한 텍스트 모델 key는 표지 설정에 저장하지 않음: 텍스트 쪽에서 key를 바꾸면 여기서도 따라 바뀜
         "api_key": (current.api_key if current.key_source == "own" else "") if api_key is None else api_key.strip(),
         "base_url": (base_url if base_url is not None else current.base_url).strip().rstrip("/"),
         "ocr_model": (ocr_model if ocr_model is not None else current.ocr_model).strip(),
         "allow_send_frame": current.allow_send_frame if allow_send_frame is None else bool(allow_send_frame),
-        # 没指明 mode 但传了服务商 / key / 地址（旧客户端、脚本）：就是单独配置
+        # mode는 지정하지 않았지만 서비스 제공업체 / key / 주소가 전달됨(구버전 클라이언트, 스크립트): 별도 설정으로 간주
         "mode": mode or ("custom" if (provider or api_key or base_url) else current.mode) or "custom",
     }
     if payload["mode"] == "text_model":
-        # 跟随模型：服务商、地址、key 都从「AI 分析 → 模型」推出来，不在这里保存
+        # 모델 따라가기: 서비스 제공업체, 주소, key는 모두 「AI 분석 → 모델」에서 도출하며 여기에 저장하지 않음
         payload.update(provider="", api_key="", base_url="", ocr_model="")
         if enabled is None and not existing:
             payload["enabled"] = False
@@ -369,12 +369,12 @@ def build_prompt(
 
 
 def extract_frame_jpeg(video_path: Path, at_sec: float = 0.5, *, max_width: int = 1280) -> bytes:
-    """从视频截一帧 JPEG。发布兜底和参考帧都用它。"""
+    """영상에서 JPEG 한 프레임을 캡처합니다. 발행 대체용과 참조 프레임 모두 이것을 사용합니다."""
     from backend.utils.ffmpeg_utils import get_ffmpeg_path
 
     path = Path(video_path)
     if not path.exists() or path.stat().st_size <= 0:
-        raise CoverError("视频是空的")
+        raise CoverError("영상이 비어 있습니다")
     ffmpeg_bin = get_ffmpeg_path() or "ffmpeg"
     import tempfile
 
@@ -478,14 +478,14 @@ def ensure_publish_cover_jpeg(
     platform: str = "bilibili",
     video_path: Path | None = None,
 ) -> bytes | None:
-    """投稿用封面字节。优先已生成的设计封面；没有就截帧。失败返回 None，不抛。"""
+    """업로드용 표지 바이트. 이미 생성된 디자인 표지를 우선하고, 없으면 프레임을 캡처합니다. 실패하면 예외 없이 None을 반환합니다."""
     platform = normalize_platform(platform)
     existing = cover_path(project_id, clip_id, platform)
     if existing.exists() and existing.stat().st_size > 0:
         try:
             return existing.read_bytes()
         except OSError as exc:
-            logger.warning("读取设计封面失败: %s", exc)
+            logger.warning("디자인 표지 읽기 실패: %s", exc)
     path = Path(video_path) if video_path else None
     try:
         if path is None or not path.exists():
@@ -494,7 +494,7 @@ def ensure_publish_cover_jpeg(
             at = 0.5
         return extract_frame_jpeg(path, at_sec=at)
     except Exception as exc:  # noqa: BLE001
-        logger.warning("投稿封面截帧失败，将空封面继续: %s", exc)
+        logger.warning("업로드 표지 프레임 캡처 실패, 빈 표지로 계속 진행: %s", exc)
         return None
 
 
@@ -515,7 +515,7 @@ def generate_cover(
     design_options: str | None = None,
     request_token: str | None = None,
 ) -> dict[str, Any]:
-    """生成并落盘封面。任何一步失败都尽量截帧兜底，仍失败才抛 CoverError。"""
+    """표지를 생성하고 디스크에 저장합니다. 어느 단계가 실패해도 가능한 한 프레임 캡처로 대체하고, 그래도 실패하면 CoverError를 발생시킵니다."""
     platform = normalize_platform(platform)
     spec = PLATFORMS[platform]
     path = meta_path(project_id, clip_id, platform)
@@ -538,7 +538,7 @@ def generate_cover(
     if previous.get("brief", {}).get("source", {}).get("allow_alternate_frame") is False and (
         options.change_frame or options.frame_time is not None
     ):
-        raise ModelCoverRejected("本次封面已锁定参考帧")
+        raise ModelCoverRejected("이번 표지는 참고 프레임이 고정됨")
     from backend.services import cover_planner
     old_brief = previous.get("brief") or {}
     ctx = cover_planner.context(proposed, platform, (spec["width"], spec["height"]), options, locked=locked,
@@ -588,7 +588,7 @@ def generate_cover(
             kind="export_frame" if clip.get("source_type") == "studio" else "video_frame",
             asset_id=clip_id,
             source_timestamp_sec=at,
-            selection_reason="从当前切片对应的视频截取",
+            selection_reason="현재 클립에 해당하는 영상에서 캡처",
             clip_range=[start, end],
             evidence=_scene_rows(project_id, dict(start=start, end=end)),
         )
@@ -619,7 +619,7 @@ def generate_cover(
 
     def generate(req):
         if cancel is not None and cancel.is_set():
-            raise CoverError("已取消")
+            raise CoverError("취소됨")
         return generate_image(
             provider=cfg.provider,
             api_key=cfg.api_key,
@@ -648,7 +648,7 @@ def generate_cover(
             previous=cover_path(project_id, clip_id, platform).is_file(),
         )
         if cancel is not None and cancel.is_set():
-            raise CoverError("已取消")
+            raise CoverError("취소됨")
         method = {"model": "model", "local_design": "local_overlay", "source_frame": "frame"}[audit["result"]]
         meta = dict(
             **audit,
@@ -716,7 +716,7 @@ def cancel_job(job_id: str) -> dict[str, Any]:
         event.set()
     job = _read_job(job_id) or {"job_id": job_id}
     if job.get("status") in ("queued", "running"):
-        job.update(status="cancelled", error="已取消")
+        job.update(status="cancelled", error="취소됨")
         _remember_job(job)
     return job
 
@@ -786,13 +786,13 @@ def _run_job(job_id: str, params: dict[str, Any]) -> None:
         job.update(status="failed", error=user_visible_error(exc))
         _remember_job(job)
     except CoverError as exc:
-        if str(exc) == "已取消":
+        if str(exc) == "취소됨":
             job.update(status="cancelled", error=str(exc))
         else:
             job.update(status="failed", error=user_visible_error(exc))
         _remember_job(job)
     except Exception as exc:  # noqa: BLE001
-        logger.exception("封面任务失败")
+        logger.exception("표지 작업 실패")
         job.update(status="failed", error=user_visible_error(exc))
         _remember_job(job)
     finally:

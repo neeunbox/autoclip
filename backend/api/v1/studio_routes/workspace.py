@@ -141,7 +141,7 @@ def title_preview(
         (info.get("width"), info.get("height")),
     )
     if not w or not h:
-        raise HTTPException(422, "无法读取原视频尺寸")
+        raise HTTPException(422, "원본 영상 크기를 읽을 수 없습니다")
     # Use the same output resolution/font metrics as export; no LLM call or draft mutation.
     w, h = int(w) // 2 * 2, int(h) // 2 * 2
     if layer == "backdrop":
@@ -189,7 +189,7 @@ def candidates(project_id: str, db: Session = Depends(get_db)):
     return {
         "duration": duration,
         "candidates": rows,
-        "warnings": [f"{skipped} 个片段时间无效，已从候选中排除"] if skipped else [],
+        "warnings": [f"{skipped}개 구간의 시간이 올바르지 않아 후보에서 제외되었습니다"] if skipped else [],
     }
 
 
@@ -211,7 +211,7 @@ def analyze_again(project_id: str, db: Session = Depends(get_db)):
     except FileNotFoundError:
         url = (project.project_metadata or {}).get("source_url")
         if not url:
-            raise HTTPException(404, "原素材不存在，请重新导入") from None
+            raise HTTPException(404, "원본 소재가 존재하지 않습니다. 다시 가져와 주세요") from None
     if not url:
         from backend.services.studio import preflight
 
@@ -229,7 +229,7 @@ class RetryCommand(BaseModel):
     variant_id: str | None = Field(default=None, min_length=1, max_length=100)
     parent_attempt_id: str | None = Field(default=None, pattern=r"^t-[a-z0-9-]{10,100}$")
     idempotency_key: str = Field(min_length=8, max_length=100, pattern=r"^[A-Za-z0-9_.:-]+$")
-    fresh: bool = False  # 「从头重做」clears pipeline cache before resume
+    fresh: bool = False  # 「처음부터 다시 만들기」clears pipeline cache before resume
 
 
 @router.post("/{project_id}/retry")
@@ -247,7 +247,7 @@ def retry_command(project_id: str, body: RetryCommand, db: Session = Depends(get
     }
     if body.scope == "variant":
         if not body.variant_id:
-            raise HTTPException(422, "缺少成片版本")
+            raise HTTPException(422, "결과물 버전이 없습니다")
         variant = s.call(s.jobs.retry_variant, project_id, body.variant_id, retry)
         receipt = attempts.by_key(s.call(s.store.read, project_id), body.idempotency_key) or attempts.current(
             s.call(s.store.read, project_id)
@@ -277,7 +277,7 @@ def retry_command(project_id: str, body: RetryCommand, db: Session = Depends(get
     except FileNotFoundError:
         url = (project.project_metadata or {}).get("source_url")
         if not url:
-            raise HTTPException(404, "原素材不存在，请重新导入") from None
+            raise HTTPException(404, "원본 소재가 존재하지 않습니다. 다시 가져와 주세요") from None
     if url is None and not body.fresh:
         recovered = s.call(s.store.recover, project_id)
         if s.jobs.resumable_failed_variants(recovered):
@@ -311,14 +311,14 @@ def correct_plan(project_id: str, body: ImportOptions, db: Session = Depends(get
     # Keep the check, requested preferences and job reservation atomic with other submissions.
     with s.store.lock:
         if (s.store.recover(project_id).get("analysis") or {}).get("status") == "running":
-            raise HTTPException(409, "当前分析尚未结束，完成后可修改方案；已有草稿会保留")
+            raise HTTPException(409, "현재 분석이 아직 끝나지 않았습니다. 완료된 뒤 방안을 수정할 수 있으며, 기존 초안은 유지됩니다")
         url = None
         try:
             s.jobs.source(project_id)
         except FileNotFoundError:
             url = (project.project_metadata or {}).get("source_url")
             if not url:
-                raise HTTPException(404, "原素材不存在，请重新导入") from None
+                raise HTTPException(404, "원본 소재가 존재하지 않습니다. 다시 가져와 주세요") from None
         if not url:
             from backend.services.studio import preflight
 
@@ -407,10 +407,10 @@ def _variant_job(project_id: str, variant_id: str):
     state = s.call(s.store.read, project_id)
     variant = next((item for item in state.get("output_variants", []) if item["id"] == variant_id), None)
     if not variant:
-        raise HTTPException(404, "成片版本不存在")
+        raise HTTPException(404, "결과물 버전이 존재하지 않습니다")
     job = next((j for j in state["jobs"] if j["job_id"] == variant.get("render_job_id")), None)
     if not job or job["status"] != "completed":
-        raise HTTPException(409, "成片尚未生成")
+        raise HTTPException(409, "결과물이 아직 생성되지 않았습니다")
     return variant, job
 
 
@@ -424,7 +424,7 @@ def output_variant_cover(project_id: str, variant_id: str, db: Session = Depends
     variant, job = _variant_job(project_id, variant_id)
     path, _ = publish_kit.cover_file(project_id, job["job_id"], variant["strategy_id"], variant_id)
     if path is None:
-        raise HTTPException(404, "封面尚未生成")
+        raise HTTPException(404, "표지가 아직 생성되지 않았습니다")
     return FileResponse(
         path,
         media_type="image/jpeg",
@@ -443,10 +443,10 @@ def redesign_output_variant_cover(project_id: str, variant_id: str, db: Session 
     _variant_job(project_id, variant_id)
     cfg = cover.load_config()
     if not (cfg.enabled and cfg.configured):
-        raise HTTPException(409, "请先在设置里开启 AI 封面并选择图像模型")
+        raise HTTPException(409, "먼저 설정에서 AI 표지를 켜고 이미지 모델을 선택해 주세요")
     job = s.call(s.jobs.request_ai_cover, project_id, variant_id)
     if job is None:
-        raise HTTPException(409, "请先检查 AI 封面设置")
+        raise HTTPException(409, "먼저 AI 표지 설정을 확인해 주세요")
     return job
 
 
@@ -497,7 +497,7 @@ def regenerate_output_variant_cover(
         allow_reference_once=bool(body.allow_reference_once) if body else False,
     )
     if task is None:
-        raise HTTPException(409, "成片版本已更新，请刷新重试")
+        raise HTTPException(409, "결과물 버전이 업데이트되었습니다. 새로고침한 뒤 다시 시도하세요")
     return task
 
 
@@ -580,7 +580,7 @@ def _kit_response(project_id, job, cover, post, label, *, english):
     s = _studio()
     video = s.store.directory(project_id) / "output" / "studio" / f"{job['job_id']}.mp4"
     if not video.is_file():
-        raise HTTPException(404, "成片文件已移除")
+        raise HTTPException(404, "결과물 파일이 삭제되었습니다")
     path, name = publish_kit.kit_file(video, cover, post, label, english=english)
     return FileResponse(
         path,

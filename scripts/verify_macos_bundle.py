@@ -120,7 +120,7 @@ try:
  if 'Sentry 已启用' not in logs:
   relevant = [line for line in logs.splitlines() if 'Sentry' in line or 'sentry' in line]
   raise AssertionError('Bundled backend did not enable Sentry\n' + '\n'.join(relevant[-30:]))
- assert 'Sentry 初始化失败' not in logs, 'Bundled backend Sentry initialization failed'
+ assert 'Sentry 초기화 실패' not in logs, 'Bundled backend Sentry initialization failed'
  report={'source':'synthetic offline fixture','backend_sha256':hashlib.sha256((resources/'backend/services/studio/render.py').read_bytes()).hexdigest(),'python':sys.version.split()[0],'six_templates':'passed','original_audio':'passed','portrait_render':info,'desktop_health':'passed','sentry_initialization':'passed (discard transport)','output':str(out)}
  (root/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False))
 finally:

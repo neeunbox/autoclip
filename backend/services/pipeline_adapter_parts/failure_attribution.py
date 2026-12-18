@@ -20,8 +20,8 @@ from backend.pipeline.failures import (
 
 
 def preflight_llm() -> None:
-    """跑任何 LLM 步骤之前先确认提供商可用；否则 step1 会把每个块都报错然后交一个空大纲出去。
-    AUTOCLIP_LLM_CACHE_DIR 回放模式下不需要真实提供商（backend/eval）。"""
+    """LLM 단계를 실행하기 전에 먼저 제공업체를 사용할 수 있는지 확인합니다. 그렇지 않으면 step1이 모든 블록에서 오류를 내고 빈 개요를 내보냅니다.
+    AUTOCLIP_LLM_CACHE_DIR 재생 모드에서는 실제 제공업체가 필요 없습니다(backend/eval)."""
     if os.getenv("AUTOCLIP_LLM_CACHE_DIR"):
         return
     from backend.core.llm_manager import get_llm_manager
@@ -30,7 +30,7 @@ def preflight_llm() -> None:
     except ValueError as exc:
         raise llm_key_failure(
             "ANALYZE",
-            str(exc) or "分析模型配置需要修复，请到「设置 → 服务商与模型」修复并保存后再生成。",
+            str(exc) or "분석 모델 설정을 복구해야 합니다. 「설정 → 서비스 제공자 및 모델」에서 서비스 연결과 모델을 선택하고 저장한 뒤 생성해 주세요.",
         ) from None
     if info.get("available"):
         return
@@ -38,7 +38,7 @@ def preflight_llm() -> None:
     model = info.get("model") or "-"
     raise llm_key_failure(
         "ANALYZE",
-        f"没有可用的 LLM 提供商（当前选择：{name} · {model}），缺少 API Key 或本地服务地址。",
+        f"사용할 수 있는 LLM 제공업체가 없습니다(현재 선택: {name} · {model}). API Key 또는 로컬 서비스 주소가 없습니다.",
     )
 
 

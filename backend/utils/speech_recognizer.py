@@ -1,4 +1,4 @@
-"""语音识别工具公开门面 — 按引擎组合 `speech_parts/` 子模块。"""
+"""음성 인식 도구의 공개 파사드 — 엔진별로 `speech_parts/` 하위 모듈을 조합합니다."""
 import logging
 import os  # noqa: F401 - monkeypatched by tests
 import subprocess  # noqa: F401 - monkeypatched by tests
@@ -71,7 +71,7 @@ logger = logging.getLogger(__name__)
 
 
 class SpeechRecognizer:
-    """语音识别器，支持多种语音识别服务（门面委托至 `speech_parts/`）。"""
+    """여러 음성 인식 서비스를 지원하는 음성 인식기(파사드가 `speech_parts/`에 위임)."""
 
     def __init__(self, config: Optional[SpeechRecognitionConfig] = None):
         self.config = config or SpeechRecognitionConfig()
@@ -93,7 +93,7 @@ class SpeechRecognizer:
 
             return whisper_runtime.is_installed()
         except Exception:
-            logger.warning("本地Whisper未安装或不可用")
+            logger.warning("로컬 Whisper가 설치되지 않았거나 사용할 수 없습니다")
             return False
 
     def _check_openai_availability(self) -> bool:
@@ -137,7 +137,7 @@ class SpeechRecognizer:
         config: Optional[SpeechRecognitionConfig] = None,
     ) -> Path:
         if not video_path.exists():
-            raise SpeechRecognitionError(f"视频文件不存在: {video_path}")
+            raise SpeechRecognitionError(f"동영상 파일이 존재하지 않습니다: {video_path}")
         config = config or self.config
         if output_path is None:
             output_path = video_path.parent / f"{video_path.stem}.{config.output_format}"
@@ -154,15 +154,15 @@ class SpeechRecognizer:
                 return self._generate_subtitle_aliyun_speech(video_path, output_path, config)
             if config.method == SpeechRecognitionMethod.CUSTOM_API:
                 return self._generate_subtitle_custom_api(video_path, output_path, config)
-            raise SpeechRecognitionError(f"不支持的语音识别方法: {config.method}")
+            raise SpeechRecognitionError(f"지원하지 않는 음성 인식 방법: {config.method}")
         except SpeechRecognitionError as e:
             if (
                 config.enable_fallback
                 and config.method != config.fallback_method
                 and self.available_methods.get(config.fallback_method, False)
             ):
-                logger.warning(f"主方法 {config.method} 失败: {e}")
-                logger.info(f"尝试回退到 {config.fallback_method}")
+                logger.warning(f"주 방법 {config.method} 실패: {e}")
+                logger.info(f"{config.fallback_method}(으)로 폴백을 시도합니다")
                 fallback_config = SpeechRecognitionConfig(
                     method=config.fallback_method,
                     language=config.language,

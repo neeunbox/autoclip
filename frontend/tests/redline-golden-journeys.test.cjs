@@ -146,14 +146,14 @@ test('Golden Journey 4: StudioResults renders actionable recovery buttons across
     analysis: { status: 'failed', error_code: 'insufficient_quota', provider: 'dashscope', billable_calls_before_failure: 0 },
   })
   assert.ok(quota.buttons.some(label => /充值|余额/.test(label)), `expected recharge/balance CTA, got ${quota.buttons}`)
-  assert.ok(quota.buttons.some(label => /看看哪里不对/.test(label)))
+  assert.ok(quota.buttons.some(label => /어디가 잘못됐는지 보기/.test(label)))
 
   // Case 2: model_not_found with alternate provider offers switch_model; bad_endpoint routes to settings
   const missingModel = renderStudioWith({
     ...base,
     analysis: { status: 'failed', error_code: 'model_not_found', provider: 'dashscope' },
   }, {}, 2)
-  assert.ok(missingModel.buttons.some(label => /换模型|切换|模型/.test(label)), `expected switch_model action, got ${missingModel.buttons}`)
+  assert.ok(missingModel.buttons.some(label => /换模型|切换|模型|모델/.test(label)), `expected switch_model action, got ${missingModel.buttons}`)
   const badEndpoint = renderStudioWith({
     ...base,
     analysis: { status: 'failed', error_code: 'bad_endpoint', provider: 'compatible' },
@@ -168,24 +168,24 @@ test('Golden Journey 4: StudioResults renders actionable recovery buttons across
     generation: { status: 'failed', error_code: 'render_failed', completed_variant_count: 1 },
   })
   assert.ok(genFail.html.includes('ac-failure-summary'), 'generation failure summary must render even with preserved outputs')
-  assert.ok(genFail.buttons.some(label => /查看|重试|继续/.test(label)), `expected view/retry recovery button, got ${genFail.buttons}`)
+  assert.ok(genFail.buttons.some(label => /查看|重试|继续|보기|재시도|계속/.test(label)), `expected view/retry recovery button, got ${genFail.buttons}`)
 })
 
 test('Stage 2 UI contracts: ProviderDetail subtraction, DefaultModels dedupe, masked key, and StudioDownloadLink reveal', () => {
   const detailSrc = fs.readFileSync(path.join(SRC_ROOT, 'features/settings/ProviderDetail.tsx'), 'utf8')
-  assert.match(detailSrc, /测试并启用/)
-  assert.match(detailSrc, /更多操作/)
-  assert.match(detailSrc, /清除已保存密钥/)
-  assert.match(detailSrc, /删除此服务商/)
+  assert.match(detailSrc, /테스트 및 활성화/)
+  assert.match(detailSrc, /더 보기/)
+  assert.match(detailSrc, /저장된 키 지우기/)
+  assert.match(detailSrc, /공급자 삭제/)
 
   const fieldsSrc = fs.readFileSync(path.join(SRC_ROOT, 'features/settings/ProviderFields.tsx'), 'utf8')
   assert.match(fieldsSrc, /api_key_masked/)
 
   const modelsSrc = fs.readFileSync(path.join(SRC_ROOT, 'features/settings/DefaultModels.tsx'), 'utf8')
   assert.match(modelsSrc, /showSmartChoices/)
-  assert.match(modelsSrc, /高级：显示智能回退选项/)
+  assert.match(modelsSrc, /고급: 스마트 폴백 옵션 표시/)
 
   const dlSrc = fs.readFileSync(path.join(SRC_ROOT, 'features/studio/StudioDownloadLink.tsx'), 'utf8')
   assert.match(dlSrc, /revealInFolder/)
-  assert.match(dlSrc, /打开所在文件夹/)
+  assert.match(dlSrc, /폴더에서 보기/)
 })

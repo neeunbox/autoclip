@@ -43,7 +43,7 @@ export default defineConfig(({ mode, command }) => {
     define: {
       'import.meta.env.VITE_APP_VERSION': JSON.stringify(appVersion),
     },
-    base: isProduction ? './' : '/', // 生产环境使用相对路径
+    base: isProduction ? './' : '/', // 프로덕션 환경에서는 상대 경로 사용
     optimizeDeps: {
       include: ['@tauri-apps/api', '@tauri-apps/api/dialog']
     },
@@ -61,7 +61,7 @@ export default defineConfig(({ mode, command }) => {
         // undefined (reading 'createContext')" → blank/black screen. Letting
         // Rollup decide chunking keeps React's evaluation ordered correctly.
       },
-      // 生产环境禁用 Service Worker
+      // 프로덕션 환경에서는 Service Worker 비활성화
       serviceWorker: false
     },
     resolve: {
@@ -75,12 +75,12 @@ export default defineConfig(({ mode, command }) => {
     },
     server: {
       port: 3000,
-      strictPort: true, // 如果端口被占用则报错，而不是自动切换
+      strictPort: true, // 포트가 사용 중이면 자동 전환하지 않고 오류를 냄
       fs: {
-        allow: ['..'] // 允许 dev 模式读取 ../backend/assets/example 封面等共享静态资源
+        allow: ['..'] // dev 모드에서 ../backend/assets/example 커버 등 공유 정적 리소스 읽기 허용
       },
       hmr: {
-        overlay: false // 禁用错误覆盖层
+        overlay: false // 오류 오버레이 비활성화
       },
       proxy: {
         '/api': {

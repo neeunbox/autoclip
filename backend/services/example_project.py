@@ -42,7 +42,7 @@ def _copy_file(src: Path, dst: Path) -> None:
             time.sleep(delays[attempt])
         except OSError as error:
             if getattr(error, 'errno', None) == errno.ENOSPC or getattr(error, 'winerror', None) == 112:
-                raise UserFacingError('磁盘空间不足，无法创建示例项目，请清理磁盘空间后重试') from None
+                raise UserFacingError('디스크 공간이 부족하여 예제 프로젝트를 만들 수 없습니다. 디스크 공간을 정리한 뒤 다시 시도해 주세요') from None
             raise
 
 
@@ -116,7 +116,7 @@ def cut_clip(source: Path, start: float, end: float, target: Path) -> None:
             except OSError:
                 pass
             if idx + 1 >= len(attempts):
-                raise UserFacingError('示例项目视频裁剪超时，请稍后重试', code='timeout') from None
+                raise UserFacingError('예제 프로젝트 영상 자르기 시간이 초과되었습니다. 잠시 뒤 다시 시도해 주세요', code='timeout') from None
 
 
 def create(db: Session) -> Project:
@@ -125,7 +125,7 @@ def create(db: Session) -> Project:
     if existing:
         return existing
     if not available():
-        raise FileNotFoundError('示例项目资源缺失')
+        raise FileNotFoundError('예제 프로젝트 리소스가 없습니다')
     manifest = load_manifest()
     meta = manifest['project']
     now = datetime.now(timezone.utc)  # completed_at is stored in UTC like every other timestamp

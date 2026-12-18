@@ -46,7 +46,7 @@ def _note(state: dict[str, Any], *, chars: int, thinking: bool) -> None:
         if project_id:
             note_activity(project_id, message)
     except Exception:  # noqa: BLE001 - a progress write must not fail the completion
-        logger.debug("流式进度未写入", exc_info=True)
+        logger.debug("스트리밍 진행 상황을 기록하지 못했습니다", exc_info=True)
 
 
 def _lines(response: Any):

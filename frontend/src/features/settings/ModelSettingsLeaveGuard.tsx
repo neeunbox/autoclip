@@ -38,9 +38,9 @@ export default function ModelSettingsLeaveGuard({ dirty, saving, onSave }: {
       busyRef.current = false
     }
   }
-  return <Dialog open onClose={stay} title={t('有未保存的更改')} footer={<>
-    <Btn disabled={saving} onClick={stay}>{t('继续编辑')}</Btn>
-    <Btn disabled={saving} onClick={safeProceed}>{t('放弃更改')}</Btn>
-    <Btn variant="cta" loading={saving} onClick={() => void saveAndLeave()}>{t('保存并离开')}</Btn>
+  return <Dialog open onClose={stay} title={t('저장하지 않은 변경 사항이 있습니다')} footer={<>
+    <Btn disabled={saving} onClick={stay}>{t('계속 편집')}</Btn>
+    <Btn disabled={saving} onClick={safeProceed}>{t('변경 사항 버리기')}</Btn>
+    <Btn variant="cta" loading={saving} onClick={() => void saveAndLeave()}>{t('저장 후 나가기')}</Btn>
   </>} />
 }

@@ -63,7 +63,7 @@ test('recommendProviderSetup with replaceExisting switches primary provider even
   const { recommendProviderSetup } = loadTs('providerModelSetup.ts')
   const settings = {
     connections: [
-      { id: 'dash', name: '阿里云百炼', provider: 'dashscope', base_url: 'https://dashscope.aliyuncs.com/compatible-mode/v1', has_key: true },
+      { id: 'dash', name: '알리바바 클라우드 바이롄', provider: 'dashscope', base_url: 'https://dashscope.aliyuncs.com/compatible-mode/v1', has_key: true },
       { id: 'ds', name: 'DeepSeek', provider: 'deepseek', base_url: 'https://api.deepseek.com/v1', has_key: true },
     ],
     analysis: { connection_id: 'dash', model: 'qwen-plus', capability: 'auto', model_source: 'user' },

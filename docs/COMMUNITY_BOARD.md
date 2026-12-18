@@ -1,42 +1,42 @@
-# AutoClip 社区看板
+# AutoClip 커뮤니티 보드
 
-公开想法进 GitHub Discussions，已经决定要跟的事进 GitHub Issues，公开路线图用 GitHub Projects。
-这三样都在公开仓库的免费额度里。第二阶段再考虑自建 Quackback，现在不建。
+공개 아이디어는 GitHub Discussions로, 이미 하기로 정한 일은 GitHub Issues로, 공개 로드맵은 GitHub Projects로 관리합니다.
+세 가지 모두 공개 저장소의 무료 한도 안에 있습니다. 직접 운영하는 Quackback은 2단계에서 검토하며, 지금은 만들지 않습니다.
 
-当前产品状态见 [HANDOFF.md](../HANDOFF.md)，商业化阶段见 [ROADMAP.md](../ROADMAP.md)。
-`docs/PROJECT_MANAGEMENT.md` 是 2024 年的重构计划，不作为排期依据。
+현재 제품 상태는 [HANDOFF.md](../HANDOFF.md), 상용화 단계는 [ROADMAP.md](../ROADMAP.md)를 봅니다.
+`docs/PROJECT_MANAGEMENT.md`는 2024년의 리팩터링 계획이며, 일정의 근거로 쓰지 않습니다.
 
-## 为什么现在就定这套
+## 왜 지금 이 방식을 정하는가
 
-AutoClip 的用户已经在 GitHub 上。v1.2.1 的下载以 Windows 安装包为主，仓库里同时有桌面、Docker 和 CLI 用户。
-再引入一套账号、投票和看板，等于让同一个人维护两个产品。
+AutoClip 사용자는 이미 GitHub에 있습니다. v1.2.1 다운로드는 Windows 설치 패키지가 대부분이고, 저장소에는 데스크톱, Docker, CLI 사용자가 함께 있습니다.
+계정, 투표, 보드를 따로 하나 더 들이면 한 사람이 제품 두 개를 관리하는 셈이 됩니다.
 
-现在的反馈是散的：应用内一句、GitHub Issue 一堆，Discussions 开着但还是默认分类，没有公开路线图。飞书表格不再收反馈：界面有八种语言，一张中文表跟着走不了。
-Issue 区曾经被「用不了」和「我觉得应该」混在一起。入口分开之后，Agent 才有稳定的地方可读。
+지금 피드백은 흩어져 있습니다. 앱 안에서 한마디, GitHub Issue에 한 무더기, Discussions는 열려 있지만 기본 분류 그대로이고, 공개 로드맵이 없습니다. 페이수(飞书) 표로는 더 이상 피드백을 받지 않습니다. 화면은 여덟 개 언어인데 중국어 표 하나로는 따라갈 수 없습니다.
+Issue 영역에는 한때 「안 돼요」와 「이렇게 해야 할 것 같아요」가 뒤섞여 있었습니다. 진입점을 나눈 뒤에야 Agent가 안정적으로 읽을 곳이 생겼습니다.
 
-| 方案 | 现在 | 原因 |
+| 방안 | 현재 | 이유 |
 | --- | --- | --- |
-| GitHub Discussions + Projects | 用这套 | 公开仓库免费，Agent 用 `gh` 就能读能写 |
-| Quackback 自建 | 先记下，不立项 | 等非开发者反馈多到 Discussions 撑不住 |
-| Featurebase / Productlane | 不用 | 免费档没有 Agent 能用的 API，付费从月费开始 |
-| Linear | 不用 | 不适合作为公众提需求的地方 |
+| GitHub Discussions + Projects | 이 방식을 씀 | 공개 저장소는 무료이고, Agent가 `gh`로 읽고 쓸 수 있음 |
+| Quackback 직접 운영 | 기록만 하고 착수하지 않음 | 비개발자 피드백이 Discussions로 감당 못 할 만큼 늘 때까지 기다림 |
+| Featurebase / Productlane | 쓰지 않음 | 무료 등급에 Agent가 쓸 API가 없고, 유료는 월 요금부터 시작 |
+| Linear | 쓰지 않음 | 일반 대중이 요구 사항을 내는 곳으로 맞지 않음 |
 
-不打开 GitHub 的人用应用内反馈。它跟着界面语言走。点发送不看匿名统计开关：句子先进入 PostHog，每小时由 `.github/workflows/ingest-feedback.yml` 写进 GitHub。故障开 Issue，想法开 Ideas，其他开 Q&A。这些帖子带 `from-app` 或反馈编号，只是收件箱，不直接变成路线图卡片。邮箱不写进公开帖。没有配置或网络失败时，应用会打开预填好的 GitHub 页面。
+GitHub를 열지 않는 사람은 앱 내 피드백을 씁니다. 화면 언어를 따라갑니다. 보내기를 누르면 익명 통계 스위치와 상관없이 문장이 먼저 PostHog에 들어가고, 매시간 `.github/workflows/ingest-feedback.yml`이 GitHub에 씁니다. 고장은 Issue로, 아이디어는 Ideas로, 그 밖은 Q&A로 엽니다. 이 글들에는 `from-app` 또는 피드백 번호가 붙으며, 받은 편지함일 뿐 바로 로드맵 카드가 되지 않습니다. 이메일 주소는 공개 글에 쓰지 않습니다. 설정이 없거나 네트워크가 실패하면 앱이 미리 채운 GitHub 페이지를 엽니다.
 
-## 三条通道
+## 세 가지 통로
 
 ```text
-用户
+사용자
   │
-  ├─ 想法、用法、模型、提问 → Discussions
-  ├─ 能复现的故障 → Issue（bug 模板）
-  └─ 不想用 GitHub → 应用内反馈（自动写入 Issue 或 Discussions）
+  ├─ 아이디어, 사용법, 모델, 질문 → Discussions
+  ├─ 재현 가능한 고장 → Issue(bug 템플릿)
+  └─ GitHub를 쓰기 싫음 → 앱 내 피드백(Issue 또는 Discussions에 자동 기록)
           │
           ▼
-     Product Agent 聚类、去重、排序
+     Product Agent가 묶기, 중복 제거, 정렬
           │
-          ├─ 先不处理
-          └─ 人确认值得研究
+          ├─ 일단 처리 안 함
+          └─ 사람이 연구할 가치가 있다고 확인
                  │
                  ▼
             GitHub Issue
@@ -49,147 +49,147 @@ Issue 区曾经被「用不了」和「我觉得应该」混在一起。入口�
            Pull Request → Release
 ```
 
-Discussions 里的帖子不是承诺。Issue 才是进入 backlog 的需求。Project 上的一张卡对应一个 Issue。
+Discussions의 글은 약속이 아닙니다. Issue가 되어야 backlog에 들어간 요구입니다. Project의 카드 하나는 Issue 하나에 대응합니다.
 
-## Discussions 分类
+## Discussions 분류
 
-对外只引导这五类。仓库里原有的 General、Polls、Show and tell 留着，说明改成把人指回下面的分类。
+외부에는 이 다섯 가지만 안내합니다. 저장소에 원래 있던 General, Polls, Show and tell은 남겨 두고, 설명을 아래 분류로 안내하도록 바꿉니다.
 
-| 分类 | 谁来写 | 写什么 |
+| 분류 | 누가 쓰나 | 무엇을 쓰나 |
 | --- | --- | --- |
-| Ideas | 任何人 | 希望 AutoClip 支持什么。先写场景 |
-| Use Cases | 任何人 | 拿它做游戏切片、播客、课程、短剧 |
-| AI Models | 任何人 | 希望支持哪个模型，现在缺在名单里还是效果不行 |
-| Q&A | 任何人 | 怎么用。能复现的故障仍开 Issue |
-| Announcements | 维护者 | 版本、已知问题、方向变化 |
+| Ideas | 누구나 | AutoClip이 무엇을 지원하길 바라는지. 상황부터 씀 |
+| Use Cases | 누구나 | 게임 클립, 팟캐스트, 강의, 숏드라마에 어떻게 쓰는지 |
+| AI Models | 누구나 | 어떤 모델을 지원하길 바라는지, 지금 목록에 없는지 아니면 결과가 나쁜지 |
+| Q&A | 누구나 | 사용법. 재현 가능한 고장은 여전히 Issue로 엶 |
+| Announcements | 관리자 | 버전, 알려진 문제, 방향 변화 |
 
-表单在 `.github/DISCUSSION_TEMPLATE/`。GitHub 不会按文件名自动绑到分类，装好分类后要在仓库设置里各选一次。
+양식은 `.github/DISCUSSION_TEMPLATE/`에 있습니다. GitHub는 파일 이름으로 분류에 자동 연결하지 않으므로, 분류를 만든 뒤 저장소 설정에서 각각 한 번씩 골라야 합니다.
 
-Polls 留给维护者发起投票，不作为日常入口。
+Polls는 관리자가 투표를 열 때만 쓰며, 일상적인 진입점으로 쓰지 않습니다.
 
-## 路线图六列
+## 로드맵 여섯 열
 
-Project 名称是 **AutoClip Roadmap**，设为公开。Status 只有这六列：
+Project 이름은 **AutoClip Roadmap**이고, 공개로 설정합니다. Status는 이 여섯 열뿐입니다:
 
-| 列 | 含义 | 谁能放进去 |
+| 열 | 뜻 | 누가 넣을 수 있나 |
 | --- | --- | --- |
-| Exploring | 社区出现过，还没决定做不做 | Agent 可以建议，人点头后放入 |
-| Researching | 值得弄清楚做法和范围 | 必须人确认 |
-| Planned | 已经承诺，还没写 | 必须人确认 |
-| Building | 正在做，或代码已在 main、还没发版 | 必须人确认 |
-| Testing | 有包或可运行版本，等人看 | 必须人确认 |
-| Shipped | 已经在某次 Release 里 | 发版说明写了才算 |
+| Exploring | 커뮤니티에 나왔지만, 할지 말지 아직 정하지 않음 | Agent가 제안할 수 있고, 사람이 동의하면 넣음 |
+| Researching | 방법과 범위를 알아볼 가치가 있음 | 반드시 사람이 확인 |
+| Planned | 이미 약속했지만, 아직 쓰지 않음 | 반드시 사람이 확인 |
+| Building | 작업 중이거나, 코드가 main에 있지만 아직 릴리스 전 | 반드시 사람이 확인 |
+| Testing | 패키지나 실행 가능한 버전이 있고, 사람이 봐 주길 기다림 | 반드시 사람이 확인 |
+| Shipped | 이미 어떤 Release에 들어감 | 릴리스 노트에 적혀야 인정 |
 
-标签 `status:exploring` 到 `status:shipped` 是这六列的镜像，方便只读 Issue 的脚本。公开页面以 Project 的 Status 为准。
+라벨 `status:exploring`부터 `status:shipped`까지는 이 여섯 열의 거울로, Issue만 읽는 스크립트를 위한 것입니다. 공개 페이지는 Project의 Status를 기준으로 합니다.
 
-Agent 不可以自己把卡推进到 Planned、Building、Testing 或 Shipped。
-合并 Pull Request 不等于 Shipped，发版才算。
+Agent는 카드를 스스로 Planned, Building, Testing, Shipped로 옮길 수 없습니다.
+Pull Request 병합은 Shipped가 아니며, 릴리스해야 인정됩니다.
 
-## 人怎么说，Agent 怎么做
+## 사람이 어떻게 말하면 Agent가 어떻게 하는가
 
-每天或每次你问「这周社区在说什么」：
+매일 또는 「이번 주 커뮤니티에서 무슨 얘기가 나오나」라고 물을 때마다:
 
 ```bash
 python3 scripts/feature_signals.py --days 30
 ```
 
-脚本按赞成、评论和反应排序，并用用词重叠提示可能重复。它不做语义结论。
-Agent 读完后写出本周信号：哪几条是同一件事、哪几条已经有 Issue、哪几条还只是呼声。
+스크립트는 찬성, 댓글, 반응 순으로 정렬하고, 단어 겹침으로 중복 가능성을 알려 줍니다. 의미상 결론은 내리지 않습니다.
+Agent는 다 읽은 뒤 이번 주 신호를 씁니다. 어떤 것들이 같은 일인지, 어떤 것에 이미 Issue가 있는지, 어떤 것이 아직 요청 수준인지.
 
-你说「把游戏高光识别放进 Researching」时，Agent 做完这五步再停：
+「게임 하이라이트 인식을 Researching에 넣어」라고 하면, Agent는 이 다섯 단계를 마치고 멈춥니다:
 
-1. 按 [issue-body.md](community/issue-body.md) 建 Issue，标题 `[Feature] …`
-2. 打上 `feature` 和对应的 `status:*`
-3. 正文链到相关 Discussions
-4. 把 Issue 加进 AutoClip Roadmap，Status 设成你说的那一列
-5. 回讨论帖，链到 Issue
+1. [issue-body.md](community/issue-body.md)에 따라 Issue를 만들고, 제목은 `[Feature] …`
+2. `feature`와 해당 `status:*` 라벨을 붙임
+3. 본문에 관련 Discussions를 링크
+4. Issue를 AutoClip Roadmap에 넣고, Status를 말한 열로 설정
+5. 토론 글에 답글로 Issue 링크를 남김
 
-你说「最近 30 天呼声最高、还没进路线图的需求」时，Agent 只分析，不开 Issue。
+「최근 30일 동안 요청이 가장 많고 아직 로드맵에 없는 요구」라고 하면, Agent는 분석만 하고 Issue는 열지 않습니다.
 
-## 初始看板
+## 초기 보드
 
-下面是按 2026-09-21 的仓库状态排的第一版，不是社区投票结果。
-Testing 是空的：还没有一个「有包、正在给人验」的条目。已发版的历史写在 Project 简介里，不再补开 Issue。
+아래는 2026-09-21 저장소 상태를 기준으로 짠 첫 버전이며, 커뮤니티 투표 결과가 아닙니다.
+Testing은 비어 있습니다. 「패키지가 있고 사람에게 검증받는 중」인 항목이 아직 하나도 없습니다. 이미 릴리스된 이력은 Project 소개에 적고, Issue를 따로 열지 않습니다.
 
-完整字段在 [roadmap-seed.json](community/roadmap-seed.json)。
+전체 필드는 [roadmap-seed.json](community/roadmap-seed.json)에 있습니다.
 
-v1.3.0、v1.3.1、v1.3.2 和 v1.3.3 已经发布。八语界面、崩溃上报、应用内更新、发布页、自动封面、失败文案、通义国际站、Docker 设置页、竖屏导出和 CLI / MCP 算 Shipped，写在 Project 简介里，不再开卡。
-Building 和 Testing 现在是空的：更新日志里没有「已写完、还没发版」或「有包正在给人验」的条目。
+v1.3.0, v1.3.1, v1.3.2, v1.3.3은 이미 배포되었습니다. 8개 언어 화면, 크래시 보고, 앱 내 업데이트, 게시 페이지, 자동 표지, 실패 문구, 통의(通义) 국제판, Docker 설정 페이지, 세로 화면 내보내기, CLI / MCP는 Shipped로 보고 Project 소개에 적으며, 카드를 더 열지 않습니다.
+Building과 Testing은 지금 비어 있습니다. 업데이트 로그에 「다 썼지만 아직 릴리스 전」이나 「패키지가 있어 사람에게 검증받는 중」인 항목이 없습니다.
 
 **Researching**
 
-- 本地 ASR 模型增补（#67：SenseVoiceSmall 按需接入，Whisper 保持默认；通用插件协议继续评估）
-- 切片质量对照（5 分钟和 60 分钟真视频）
-- Step 3 评分后端可插拔
+- 로컬 ASR 모델 추가(#67: SenseVoiceSmall은 필요할 때 연결, Whisper는 기본 유지, 범용 플러그인 프로토콜은 계속 검토)
+- 클립 품질 비교(5분과 60분 실제 영상)
+- Step 3 점수 매기기 백엔드 교체 가능화
 
 **Planned**
 
-- Windows 安装包真机验证
-- Apple 公证与 Windows 代码签名（应用内更新已在 v1.3.1，签名还没有）
-- 首页与项目卡按设计系统重做
-- CLI / MCP 真视频端到端
-- Intel mac 安装包
-- 分块大小和合集条数接到流水线
-- 竖屏三条预设人工看片
+- Windows 설치 패키지 실기기 검증
+- Apple 공증과 Windows 코드 서명(앱 내 업데이트는 v1.3.1에 있음, 서명은 아직 없음)
+- 홈 화면과 프로젝트 카드를 디자인 시스템에 맞춰 새로 만들기
+- CLI / MCP 실제 영상 엔드투엔드
+- Intel mac 설치 패키지
+- 청크 크기와 모음 개수를 파이프라인에 연결
+- 세로 화면 프리셋 세 개를 사람이 직접 보기
 
-**Exploring**（提过，但没有承诺）
+**Exploring**(제안은 있었지만 약속하지 않음)
 
-- 1080p60 导出
-- 说话人居中裁切与封面图
+- 1080p60 내보내기
+- 화자 중심 크롭과 표지 이미지
 
-## 排期
+## 일정
 
-合进 main 和发版是两件事。当前版本停在 **v1.3.3**。之后先把改动合进 main，卡片放到 Building，攒一批再打一个 tag。不为单个反馈单独热修。
+main에 합치는 것과 릴리스는 별개입니다. 현재 버전은 **v1.3.3**에 머물러 있습니다. 이후에는 먼저 변경을 main에 합치고 카드를 Building에 두었다가, 모아서 tag를 하나 찍습니다. 피드백 하나 때문에 따로 핫픽스하지 않습니다.
 
-下一次发行看 Building 里已经攒了什么，不按单个 PR 决定。社区新想法默认停在 Exploring，不插进已经排好的顺序，除非它就是其中一件的复现。
+다음 배포는 Building에 무엇이 모였는지를 보고 정하며, PR 하나로 정하지 않습니다. 커뮤니티의 새 아이디어는 기본적으로 Exploring에 머물고, 이미 정한 순서에 끼어들지 않습니다. 그중 하나의 재현일 때만 예외입니다.
 
-1. **看板是排期本身。** 六列装在公开 Project「AutoClip Roadmap」上。种子 Issue 按 `docs/community/roadmap-seed.json` 放进对应列。
-2. **v1.3.1 之后按这个顺序做产品，社区新想法默认停在 Exploring：**
-   - Windows 真机验证。安装包已经是下载主力，交接记录里仍没有干净机器跑通的结论。
-   - Apple 公证和 Windows 代码签名。应用内更新和崩溃上报已经在 v1.3.1，未签名仍会拦住安装。
-   - 首页和项目卡按设计系统重做。八语界面已经上线，这两处还是 Ant Design 默认件。
-   - CLI 真视频，以及竖屏三条预设的人工看片。
-3. **通用识别和评分插件接口继续评估。** #67 已按维护者 2026-09-30 的接入要求实现可选本地 SenseVoiceSmall，见 [PR #244](https://github.com/zhouxiaoka/autoclip/pull/244) 和 [模型配置](AI_MODEL_CONFIGURATION.md#本地-sensevoice67)；现有转写入口负责统一路由，词级时间戳必须完整、单调且不超出音频。此交付不代表全部 FunASR 模型或通用插件框架已完成。账号仍等公证和代码签名完成，不因为界面语言已经上线就提前开。
-4. **新的社区需求不插到上面这几件前面**，除非它就是其中一件的复现，例如切片结果为空。
+1. **보드가 곧 일정입니다.** 여섯 열은 공개 Project 「AutoClip Roadmap」에 있습니다. 시드 Issue는 `docs/community/roadmap-seed.json`에 따라 해당 열에 넣습니다.
+2. **v1.3.1 이후에는 이 순서로 제품을 만들고, 커뮤니티 새 아이디어는 기본적으로 Exploring에 머뭅니다:**
+   - Windows 실기기 검증. 설치 패키지가 이미 다운로드의 주력인데, 인수인계 기록에는 깨끗한 기기에서 끝까지 돌린 결론이 아직 없습니다.
+   - Apple 공증과 Windows 코드 서명. 앱 내 업데이트와 크래시 보고는 v1.3.1에 이미 있지만, 서명이 없으면 여전히 설치가 막힙니다.
+   - 홈 화면과 프로젝트 카드를 디자인 시스템에 맞춰 새로 만들기. 8개 언어 화면은 이미 나왔지만, 이 두 곳은 아직 Ant Design 기본 부품입니다.
+   - CLI 실제 영상, 그리고 세로 화면 프리셋 세 개를 사람이 직접 보기.
+3. **범용 인식·점수 플러그인 인터페이스는 계속 검토합니다.** #67은 관리자의 2026-09-30 연결 요구에 따라 선택형 로컬 SenseVoiceSmall로 구현했습니다. [PR #244](https://github.com/zhouxiaoka/autoclip/pull/244)와 [모델 설정](AI_MODEL_CONFIGURATION.md#로컬-sensevoice67)을 봅니다. 기존 전사 진입점이 라우팅을 통일하며, 단어 단위 타임스탬프는 완전하고 단조 증가하며 오디오 길이를 넘지 않아야 합니다. 이 결과물이 모든 FunASR 모델이나 범용 플러그인 프레임워크가 완성되었다는 뜻은 아닙니다. 계정 기능은 여전히 공증과 코드 서명이 끝나기를 기다리며, 화면 언어가 나왔다고 앞당겨 열지 않습니다.
+4. **커뮤니티의 새 요구는 위의 몇 가지 앞에 끼워 넣지 않습니다.** 그중 하나의 재현일 때만 예외이며, 예를 들어 클립 결과가 비는 경우입니다.
 
-Quackback 同时满足下面三条再立项，缺一条就继续用 GitHub：
+Quackback은 아래 세 조건을 모두 만족해야 착수합니다. 하나라도 빠지면 계속 GitHub를 씁니다:
 
-- 连续四周，Ideas 和 Use Cases 里来自非贡献者的新帖多到每周 triage 看不过来
-- 应用内反馈里，不用 GitHub 的人成了多数，而 PostHog 已经不好把公开路线图做出来
-- 需要一个给非开发者看的独立页面：`/feedback`、`/roadmap`、`/changelog`
+- 4주 연속, Ideas와 Use Cases에 비기여자의 새 글이 매주 triage로 다 볼 수 없을 만큼 많음
+- 앱 내 피드백에서 GitHub를 쓰지 않는 사람이 다수가 되었고, PostHog로는 공개 로드맵을 만들기 어려워짐
+- 비개발자용 독립 페이지가 필요함: `/feedback`, `/roadmap`, `/changelog`
 
-到那时的路径是：Quackback 收集和投票，Agent 读它的 API，确认后的需求仍写回 GitHub Issue 和这个 Project，代码继续在仓库里走。
+그때의 경로는 이렇습니다. Quackback이 수집과 투표를 맡고, Agent가 그 API를 읽으며, 확인된 요구는 여전히 GitHub Issue와 이 Project에 다시 쓰고, 코드는 계속 저장소에서 진행합니다.
 
-## 安装
+## 설치
 
-预览：
+미리보기:
 
 ```bash
 python3 scripts/setup_community_board.py
 ```
 
-GitHub 的接口不能创建 Discussion 分类。脚本会打印还缺哪几类、说明该怎么改；分类本身在仓库的 Discussions 设置里点一次。
-标签和公开 Project 由脚本写入：
+GitHub의 API로는 Discussion 분류를 만들 수 없습니다. 스크립트가 어떤 분류가 빠졌는지, 어떻게 바꿔야 하는지 출력하며, 분류 자체는 저장소의 Discussions 설정에서 한 번 클릭해 만듭니다.
+라벨과 공개 Project는 스크립트가 씁니다:
 
 ```bash
 python3 scripts/setup_community_board.py --apply
 ```
 
-Project 权限不够时：
+Project 권한이 부족할 때:
 
 ```bash
 gh auth refresh -s project,read:project
 ```
 
-同意种子清单后再开 Issue：
+시드 목록에 동의한 뒤 Issue를 엽니다:
 
 ```bash
 python3 scripts/setup_community_board.py --apply --seed-issues
 ```
 
-然后在 GitHub 仓库设置的 Discussions 里，把表单对应到分类：
+그다음 GitHub 저장소 설정의 Discussions에서 양식을 분류에 대응시킵니다:
 
-| 分类 | 表单 |
+| 분류 | 양식 |
 | --- | --- |
 | Ideas | `.github/DISCUSSION_TEMPLATE/ideas.yml` |
 | Use Cases | `.github/DISCUSSION_TEMPLATE/use-cases.yml` |
@@ -197,10 +197,10 @@ python3 scripts/setup_community_board.py --apply --seed-issues
 | Q&A | `.github/DISCUSSION_TEMPLATE/q-a.yml` |
 | Announcements | `.github/DISCUSSION_TEMPLATE/announcements.yml` |
 
-## 明确不做
+## 하지 않는 것
 
-- 不让普通用户用 Issue 提「我希望」。故障仍用 bug 模板。
-- 不在应用里做投票墙，也不把 Discussions 同步进数据库。
-- 不用飞书表格收反馈。不用 GitHub 的人走应用内反馈。
-- 不重开已经关闭的「用不了」Issue。
-- 不上 Featurebase、Linear、Productlane。
+- 일반 사용자가 Issue로 「이랬으면 좋겠다」를 내게 하지 않습니다. 고장은 여전히 bug 템플릿을 씁니다.
+- 앱 안에 투표 벽을 만들지 않고, Discussions를 데이터베이스에 동기화하지도 않습니다.
+- 페이수(飞书) 표로 피드백을 받지 않습니다. GitHub를 쓰지 않는 사람은 앱 내 피드백을 씁니다.
+- 이미 닫힌 「안 돼요」 Issue를 다시 열지 않습니다.
+- Featurebase, Linear, Productlane을 쓰지 않습니다.

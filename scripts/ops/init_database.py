@@ -23,7 +23,7 @@ def main():
     (root / 'data').mkdir(exist_ok=True)
     if not init_database():
         return 1
-    print('数据库初始化完成；使用 ./scripts/ops/start_autoclip.sh 启动服务。')
+    print('데이터베이스 초기화가 끝났습니다. ./scripts/ops/start_autoclip.sh로 서비스를 시작하세요.')
     return 0
 
 

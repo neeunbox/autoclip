@@ -114,7 +114,7 @@ class Scene(BaseModel):
     @model_validator(mode='after')
     def interval(self):
         if self.end - self.start < .1:
-            raise UserFacingError('片段至少需要 0.1 秒')
+            raise UserFacingError('구간은 최소 0.1초가 필요합니다')
         return self
 
 class PackagingCue(BaseModel):
@@ -241,24 +241,24 @@ class Packaging(BaseModel):
     def short_title_lines(self):
         self.title_lines = [line.strip() for line in self.title_lines if line.strip()]
         if any(len(line) > 40 for line in self.title_lines):
-            raise UserFacingError('标题每行最多 40 个字符')
+            raise UserFacingError('제목은 한 줄에 최대 40자입니다')
         classic = self.template in _CLASSIC_TEMPLATES
         html = template_registry.is_html_template(self.template)
         if not classic and not html:
-            raise UserFacingError('未知包装模板')
+            raise UserFacingError('알 수 없는 패키징 템플릿입니다')
         if html and self.version != 2:
-            raise UserFacingError('HTML 模板需要 packaging version 2')
+            raise UserFacingError('HTML 템플릿에는 packaging version 2가 필요합니다')
         if html:
             template_registry.get(self.template)
         extended = bool(self.kicker or self.emphasis or self.numbers or self.gloss)
         if self.version == 1 and extended:
-            raise UserFacingError('version 1 不包含扩展包装字段')
+            raise UserFacingError('version 1에는 확장 패키징 필드가 없습니다')
         if classic:
             allowed = _CLASSIC_STYLES[self.template]
             if self.style is not None and self.style not in allowed:
-                raise UserFacingError('这个模板不支持所选样式')
+                raise UserFacingError('이 템플릿은 선택한 스타일을 지원하지 않습니다')
         elif self.style is not None:
-            raise UserFacingError('这个模板不支持所选样式')
+            raise UserFacingError('이 템플릿은 선택한 스타일을 지원하지 않습니다')
         return self
 
 
@@ -334,19 +334,19 @@ class Draft(BaseModel):
     @classmethod
     def valid_draft_template(cls, value: str | None) -> str | None:
         if value is not None and not template_registry.is_valid_style(value):
-            raise ValueError(f'不支持的剪辑风格: {value}')
+            raise ValueError(f'지원하지 않는 편집 스타일: {value}')
         return value
 
     @model_validator(mode='after')
     def title_version(self):
         if self.title_template_version == 6 and self.title_style in ('plain', 'impact', 'card'):
-            raise UserFacingError('文字模板版本 6 仅支持六款设计预设')
+            raise UserFacingError('텍스트 템플릿 버전 6은 디자인 프리셋 6종만 지원합니다')
         if self.title_template_version in (4, 5) and self.title_style != 'comic':
-            raise UserFacingError('文字模板版本 4/5 仅支持漫画冲击')
+            raise UserFacingError('텍스트 템플릿 버전 4/5는 만화 임팩트만 지원합니다')
         if self.title_style == 'editorial' and self.title_template_version < 2:
-            raise UserFacingError('极简大字需要文字模板版本 2 或更新')
+            raise UserFacingError('미니멀 큰 글자는 텍스트 템플릿 버전 2 이상이 필요합니다')
         if self.title_style in ('pixel', 'frosted') and self.title_template_version not in (3, 6):
-            raise UserFacingError('像素与磨砂模板需要文字模板版本 3 或 6')
+            raise UserFacingError('픽셀 및 프로스트 템플릿에는 텍스트 템플릿 버전 3 또는 6이 필요합니다')
         return self
 
 class CreateDraft(BaseModel):
@@ -374,7 +374,7 @@ class DuplicateDraft(BaseModel):
     def valid_title(self):
         self.title = self.title.strip()
         if not self.title:
-            raise UserFacingError('请填写新版本名称')
+            raise UserFacingError('새 버전 이름을 입력해 주세요')
         return self
 
 
@@ -519,7 +519,7 @@ class OutputVariant(BaseModel):
     @classmethod
     def valid_variant_template(cls, value: str | None) -> str | None:
         if value is not None and not template_registry.is_html_template(value):
-            raise ValueError(f'不支持的 HTML 模板: {value}')
+            raise ValueError(f'지원하지 않는 HTML 템플릿: {value}')
         return value
 
 
@@ -578,7 +578,7 @@ class ImportOptions(BaseModel):
     @classmethod
     def valid_import_template(cls, value: str | None) -> str | None:
         if value is not None and not template_registry.is_valid_style(value):
-            raise ValueError(f'不支持的剪辑风格: {value}')
+            raise ValueError(f'지원하지 않는 편집 스타일: {value}')
         return value
 
     @model_validator(mode='after')
@@ -635,7 +635,7 @@ class ConfirmPlan(BaseModel):
     @model_validator(mode='after')
     def unique_goals(self):
         if len(set(self.goals)) != len(self.goals):
-            raise UserFacingError('制作类型不能重复')
+            raise UserFacingError('제작 유형은 중복될 수 없습니다')
         if self.target_languages:
             normalized = normalize_target_languages(self.language, self.target_languages)
             self.target_languages = normalized  # type: ignore[assignment]

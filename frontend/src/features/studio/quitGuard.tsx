@@ -206,20 +206,20 @@ export default function QuitGuard() {
 
   const confirmLabel =
     pendingAction === 'restart_backend'
-      ? t('立即重启')
+      ? t('지금 다시 시작')
       : pendingAction === 'stop_backend'
-        ? t('停止制作')
-        : t('仍然退出')
+        ? t('생성 중지')
+        : t('그래도 종료')
 
   return (
     <Dialog
       open={open}
       onClose={() => setOpen(false)}
-      title={t('正在制作 {{count}} 个项目', { count })}
-      description={t('退出会中断正在进行的制作。可以选择后台继续，完成后会通知你。')}
+      title={t('{{count}}개 프로젝트 제작 중', { count })}
+      description={t('종료하면 진행 중인 제작이 중단됩니다. 백그라운드에서 계속할 수 있으며 완료되면 알려드립니다.')}
       footer={
         <div className="studio-actions">
-          <Btn variant="cta" onClick={() => choose('background')}>{t('后台继续')}</Btn>
+          <Btn variant="cta" onClick={() => choose('background')}>{t('백그라운드에서 계속')}</Btn>
           <Btn onClick={() => choose('quit')}>{confirmLabel}</Btn>
         </div>
       }

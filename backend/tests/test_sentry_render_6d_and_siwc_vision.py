@@ -58,7 +58,7 @@ def test_render_level4_ultimate_software_fallback_rescues_windows_encoder_failur
     res = render.render_draft('proj', video, draft, 'job6d', lambda _p: None)
     assert any('-vf' in cmd and 'libx264' in cmd for cmd in calls)
     assert (out_dir / 'output' / 'studio' / 'job6d.mp4').is_file()
-    assert '复杂渲染失败，已自动降级为兼容模式成片' in (res.get('warnings') or [])
+    assert '복잡한 렌더링에 실패하여 호환 모드 완성 영상으로 자동 전환했습니다' in (res.get('warnings') or [])
 
 
 def test_siwc_vision_transient_transport_error_retries_with_frame_stepdown_and_succeeds(monkeypatch):

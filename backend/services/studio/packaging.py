@@ -175,36 +175,36 @@ MAX_TAGS = 5
 MAX_SEGMENT_LINES = 12  # translated sentences may span short ASR rows; reject only paragraph-sized lumps
 
 PROMPT = (
-    '你是短视频包装编辑。根据 lines（已按时间排序的原字幕，常被切成半句，每行有 id）为这段访谈做包装，返回 JSON：\n'
+    '당신은 숏폼 패키징 편집자입니다. lines(시간순으로 정렬된 원본 자막이며 문장이 중간에 잘린 경우가 많고 각 행에 id가 있음)를 바탕으로 이 인터뷰의 패키징을 만들어 JSON으로 반환하세요:\n'
     '{"title_lines":["...","..."],"accent_line":1,"segments":[{"from":0,"to":2,"text":"..."}],'
     '"speakers":[{"line":0,"name":"...","role":"..."}],"tags":[{"line":0,"text":"..."}],'
     '"highlights":[{"line":0,"word":"..."}]}\n'
-    '规则：title_lines 用 audience_language 写 1–2 行，每行不超过 title_limit 个字符，概括最抓人的观点，不编造；'
-    '两行合起来必须是完整的一句话或两个完整短语，宁短勿长，不要写到一半、不要破折号续半句，不用 markdown 或 HTML 符号；'
-    'accent_line 是需要强调的那一行下标（0 或 1）。'
-    'segments 把 lines 按完整句子重新分段：from/to 是连续的行 id 区间，按顺序首尾相接、覆盖全部行、不重叠；'
-    '每段只含 1–2 句话、最多覆盖 4 行，不要把大段内容合成一段；'
-    'translate 为 true 时 text 是该段翻译成 audience_language 的口语化译文（去掉口头禅，不添加事实）；'
-    'protected_terms 是已在原字幕和中文标题中出现的专名或术语；标题和译文提到它们时保留原文拼写，不能改成地名或猜测音译。'
-    'translate 为 false 时字幕直接用原文，segments 返回空数组 []，不要复述原文。'
-    'speakers 只填写在 lines 或 known_names 中明确出现过的人名，role 写其公开身份（不确定就留空），line 是此人第一次说话的行；'
-    'name 用 audience_language 写给观众看的名字：中文受众写黄仁勋，不要写 Jensen Huang。'
-    '不确定就返回空数组，绝不猜测身份。'
-    'tags 仅当 template 为 interview_zh 时给出 2–4 个编辑点评（中文每个不超过 10 个字，英文不超过 30 个字符），必须具体点出这一句最有冲击力的内容，'
-    '文字使用 audience_language（英文平台不得写中文）；例如“七分钟干完三个月”“以退为进”；禁止“逻辑清晰”“直击核心”“干货满满”这类泛泛评价；line 指向被点评的行。'
-    'highlights 仅当 template 为 podcast_en 时给出，每 3–4 行最多一个，word 必须是该行（翻译后）里出现的单个关键词。'
-    '另外返回 "marks"：每一句一条 {"line":行id,"text":"关键词","speaker":"说话人"}。'
-    '可选 marks[].emoji_topic：结合上下文，仅在画面感明确时为少数关键句选择一个主题，'
-    f'取值为 {", ".join(TOPICS)}。没有合适主题时省略，不输出表情符号本身。'
-    'line 是该句覆盖的某一行 id；text 是该句译文（或原文）里最该标出的一个短词或短语（中文 2–8 个字，英文一个词），'
-    '必须是该句 text 的连续子串，不能是整句，不能编造。'
-    'speaker 是这一句实际在说话的人，必须等于 speakers 里的 name，并且用 audience_language 的写法；'
-    '主持人和嘉宾分开标，不要把唯一的嘉宾标到每一句；主持人的句子省略 speaker，不确定也省略 speaker。'
-    '可以额外返回 "deck"：一行完整的英文斜体导语，不超过 60 个字符，概括主题，例如 "Jensen Huang on the five-layer cake"；'
-    '写不出完整的一句就省略，不要返回被截断的半句。'
-    '可以额外返回 "issue"：杂志页脚的节目和日期，不超过 60 个字符，例如 "DWARKESH PODCAST · 2026.04.15"；不确定就省略。'
-    '另外返回 "mood"：按这段内容本身的情绪选一个——calm（冷静理性的分析）、serious（严肃、风险、警示）、'
-    'bold（强观点、冲突、爆点）、warm（真诚、感动、个人经历）、playful（轻松、幽默、有趣）。'
+    '규칙: title_lines는 audience_language로 1–2행을 쓰고, 각 행은 title_limit자를 넘지 않으며, 가장 시선을 끄는 주장을 요약하되 지어내지 마세요. '
+    '두 행을 합치면 완결된 한 문장이거나 완결된 두 구절이어야 하고, 길기보다 짧게 쓰며, 중간에서 끊거나 대시로 반 문장을 잇지 말고, 마크다운이나 HTML 기호는 쓰지 마세요. '
+    'accent_line은 강조할 행의 인덱스(0 또는 1)입니다. '
+    'segments는 lines를 완결된 문장 단위로 다시 나눕니다. from/to는 연속된 행 id 구간이며, 순서대로 이어지고 모든 행을 덮고 겹치지 않아야 합니다. '
+    '각 구간은 1–2문장만 담고 최대 4행까지 덮으며, 긴 내용을 한 구간으로 합치지 마세요. '
+    'translate가 true이면 text는 해당 구간을 audience_language로 옮긴 구어체 번역입니다(군말은 빼고 사실을 보태지 않음). '
+    'protected_terms는 원본 자막과 중국어 제목에 이미 나온 고유명사나 용어입니다. 제목과 번역에서 이를 언급할 때는 원문 철자를 유지하고, 지명으로 바꾸거나 음역을 추측하지 마세요. '
+    'translate가 false이면 자막은 원문을 그대로 쓰고 segments는 빈 배열 []로 반환하며 원문을 되풀이하지 마세요. '
+    'speakers에는 lines 또는 known_names에 분명히 나온 인물 이름만 쓰고, role에는 공개된 신분을 쓰며(불확실하면 비움), line은 이 사람이 처음 말한 행입니다. '
+    'name은 audience_language로 시청자에게 보여 줄 이름을 씁니다. 중국어 시청자에게는 黄仁勋라고 쓰고 Jensen Huang이라고 쓰지 마세요. '
+    '불확실하면 빈 배열을 반환하고 신분을 절대 추측하지 마세요. '
+    'tags는 template이 interview_zh일 때만 2–4개의 편집 코멘트로 주며(중국어·한국어는 각 10자 이내, 영어는 30자 이내), 이 문장에서 가장 임팩트 있는 내용을 구체적으로 짚어야 합니다. '
+    '글자는 audience_language를 사용합니다(영어 플랫폼에는 중국어를 쓰면 안 됨). 예: "7분 만에 석 달 치 끝내기", "물러서서 앞서기". "논리가 명확함", "핵심을 찌름", "알짜배기" 같은 두루뭉술한 평가는 금지이며, line은 코멘트 대상 행을 가리킵니다. '
+    'highlights는 template이 podcast_en일 때만 주며, 3–4행마다 최대 하나이고, word는 그 행(번역 후)에 나오는 단일 키워드여야 합니다. '
+    '추가로 "marks"를 반환하세요. 문장마다 하나씩 {"line":행id,"text":"키워드","speaker":"화자"}입니다. '
+    '선택 항목 marks[].emoji_topic: 맥락을 보고 장면이 뚜렷하게 떠오를 때만 소수의 핵심 문장에 주제 하나를 고르세요. '
+    f'값은 {", ".join(TOPICS)} 중 하나입니다. 알맞은 주제가 없으면 생략하고 이모지 자체는 출력하지 마세요. '
+    'line은 그 문장이 덮는 행 중 하나의 id이고, text는 그 문장의 번역문(또는 원문)에서 가장 표시해야 할 짧은 단어나 구절(중국어·한국어는 2–8자, 영어는 한 단어)입니다. '
+    '그 문장 text의 연속된 부분 문자열이어야 하며, 문장 전체여서는 안 되고 지어내면 안 됩니다. '
+    'speaker는 이 문장을 실제로 말한 사람이며, speakers의 name과 같아야 하고 audience_language 표기를 써야 합니다. '
+    '진행자와 게스트를 구분해 표시하고, 유일한 게스트를 모든 문장에 표시하지 마세요. 진행자의 문장은 speaker를 생략하고, 불확실해도 speaker를 생략하세요. '
+    '추가로 "deck"을 반환할 수 있습니다. 주제를 요약하는 완결된 영어 이탤릭 리드 한 줄이며 60자 이내입니다. 예: "Jensen Huang on the five-layer cake". '
+    '완결된 한 문장을 쓸 수 없으면 생략하고, 잘린 반 문장을 반환하지 마세요. '
+    '추가로 "issue"를 반환할 수 있습니다. 잡지 하단의 프로그램과 날짜이며 60자 이내입니다. 예: "DWARKESH PODCAST · 2026.04.15". 불확실하면 생략하세요. '
+    '추가로 "mood"를 반환하세요. 이 내용 자체의 정서에 따라 하나를 고릅니다: calm(차분하고 이성적인 분석), serious(진지함, 위험, 경고), '
+    'bold(강한 주장, 갈등, 폭발력), warm(진솔함, 감동, 개인 경험), playful(가볍고 유머러스하며 재미있음).'
 )
 
 # Content looks: the mood decides which palettes and styles fit; a seed from the content picks
@@ -622,7 +622,7 @@ def build_packaging(draft: dict[str, Any], lines: list[dict[str, Any]], strategy
             raise
         except (ValueError, TypeError) as error:
             logger.warning('Packaging response rejected phase=structured attempt=%d type=%s', attempt + 1, type(error).__name__)
-            payload = {**payload, 'previous_error': f'上一次返回不合格：{error}。请严格按规则重新返回。'}
+            payload = {**payload, 'previous_error': f'지난 응답이 기준에 맞지 않았습니다: {error}. 규칙을 엄격히 지켜 다시 반환하세요.'}
         except Exception as error:  # noqa: BLE001 - packaging must never block output
             logger.warning('Packaging fell back: %s', type(error).__name__)
             can_translate = False
@@ -653,9 +653,9 @@ def _translated_rows(lines: list[dict[str, Any]], audience: str, call, *, keep_o
     language = LANGUAGE_NAMES.get(audience, audience)
     started = time.monotonic()
     try:
-        result = call(f'把 lines 逐条翻译成{language}，口语自然，不合并、不遗漏，不添加事实。'
-                      'protected_terms 中的原文专名和术语在译文中必须保留拼写，不猜测音译或改成地名。'
-                      '每个输入 id 必须恰好返回一次。返回 {"lines":[{"id":0,"text":"..."}]}',
+        result = call(f'lines를 한 줄씩 {language}(으)로 번역하세요. 구어체로 자연스럽게, 합치거나 빠뜨리지 말고 사실을 보태지 마세요. '
+                      'protected_terms의 원문 고유명사와 용어는 번역문에서 철자를 유지하고, 음역을 추측하거나 지명으로 바꾸지 마세요. '
+                      '입력 id마다 정확히 한 번씩 반환하세요. {"lines":[{"id":0,"text":"..."}]} 형식으로 반환하세요.',
                       {'protected_terms': protected_terms or [],
                        'lines': [{'id': i, 'text': line['text']} for i, line in enumerate(lines)]})
         checkpoint()

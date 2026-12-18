@@ -729,7 +729,7 @@ def test_vision_provider_mismatch_falls_back_in_auto_mode_and_surfaces_in_explic
     # Catalog code & user-visible error contract for explicit visual surfacing.
     assert sentry_setup.studio_error_code(err) == "validation"
     visible = failure_codes.user_visible_error(err)
-    assert "glm-5.4" in visible and "服务商" in visible
+    assert "glm-5.4" in visible and "서비스 제공업체" in visible
 
     # Auto mode with valid analysis binding + SRT must allow subtitle fallback.
     auto_plan = {
@@ -817,7 +817,7 @@ def test_sensevoice_worker_error_includes_taxonomy_exit_code_and_redacts_paths(
 
     msg = str(caught.value)
     # Preserves existing user-facing Chinese message & SenseVoice marker.
-    assert "SenseVoice 模型运行失败" in msg
+    assert "SenseVoice 모델 실행에 실패했습니다" in msg
     assert f"exit={returncode}" in msg
     assert f"reason={expected_reason}" in msg
     assert "action=transcribe" in msg
@@ -842,6 +842,6 @@ def test_sensevoice_worker_missing_executable_reports_missing_binary(monkeypatch
         sensevoice_runtime.worker("prepare", tmp_path / "out.json")
 
     msg = str(caught.value)
-    assert "SenseVoice 模型运行失败" in msg
+    assert "SenseVoice 모델 실행에 실패했습니다" in msg
     assert "reason=missing_binary" in msg
     assert "bob" not in msg

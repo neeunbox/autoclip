@@ -158,7 +158,7 @@ class ApiTokenAuthMiddleware:
                     receive,
                     send,
                     status_code=401,
-                    detail="需要有效的 API 访问令牌",
+                    detail="유효한 API 액세스 토큰이 필요합니다",
                     error_code="authentication",
                 )
                 return
@@ -178,7 +178,7 @@ class ApiTokenAuthMiddleware:
             receive,
             send,
             status_code=403,
-            detail="非本机访问需配置 AUTOCLIP_API_TOKEN 环境变量",
+            detail="로컬이 아닌 곳에서 접근하려면 AUTOCLIP_API_TOKEN 환경 변수를 설정해야 합니다",
             error_code="permission_denied",
         )
 

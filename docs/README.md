@@ -1,44 +1,44 @@
-# AutoClip 文档中心
+# AutoClip 문서 센터
 
 [English README](../README.md) · [简体中文 README](i18n/README-ZH.md) · [Roadmap](ROADMAP.md)
 
-## 路线图与研究
+## 로드맵과 연구
 
-- [产品路线图（Roadmap）](ROADMAP.md)
-- [研究笔记 #1：选对瞬间，而不是堆特效](research/2026-10-what-drives-views/article-zh.md) · [English](research/2026-10-what-drives-views/article-en.md) · [Sources](research/2026-10-what-drives-views/sources.md)
+- [제품 로드맵(Roadmap)](ROADMAP.md)
+- [연구 노트 #1: 효과를 쌓기보다 순간을 잘 고르기](research/2026-10-what-drives-views/article-zh.md) · [English](research/2026-10-what-drives-views/article-en.md) · [Sources](research/2026-10-what-drives-views/sources.md)
 
-## 安装与使用
+## 설치와 사용
 
-| 内容 | 中文 | English |
+| 내용 | 중국어 | English |
 | --- | --- | --- |
-| 安装与第一次出片 | [安装指南](USER_INSTALLATION_GUIDE.md) | [Installation](USER_INSTALLATION_GUIDE.en.md) |
-| 快速上手 | [快速开始](QUICKSTART.md) | [Quickstart](QUICKSTART.en.md) |
-| 费用、字幕、模型与排错 | [常见问题](FAQ.md) | [FAQ](FAQ.en.md) |
-| Docker 部署与备份 | [Docker](DOCKER.md) | [Docker](DOCKER.en.md) |
-| 隐私说明 | [中文](PRIVACY.md) | [English](PRIVACY.en.md) |
+| 설치와 첫 영상 만들기 | [설치 안내](USER_INSTALLATION_GUIDE.md) | [Installation](USER_INSTALLATION_GUIDE.en.md) |
+| 빠른 시작 | [빠른 시작](QUICKSTART.md) | [Quickstart](QUICKSTART.en.md) |
+| 비용, 자막, 모델, 문제 해결 | [자주 묻는 질문](FAQ.md) | [FAQ](FAQ.en.md) |
+| Docker 배포와 백업 | [Docker](DOCKER.md) | [Docker](DOCKER.en.md) |
+| 개인정보 안내 | [중국어](PRIVACY.md) | [English](PRIVACY.en.md) |
 
-## 开发、发布与进阶
+## 개발, 릴리스, 고급
 
-- [仓库目录与文件用途](REPOSITORY_LAYOUT.md)
-- [源码 Web 服务启动](STARTUP_GUIDE.md)
-- [CLI、MCP 与本地模型](CLI_AND_MCP.md)（中文）
-- [opencode CLI 接入（MCP 一键注册）](OPENCODE.md)（中文 · [English](OPENCODE.en.md)）
-- [AI 模型与本地转写配置](AI_MODEL_CONFIGURATION.md)（中文）
-- [ModelGo 接入指南](MODELGO_SETUP.md)（中文 · [English](MODELGO_SETUP.en.md)）
-- [密钥引导与 autoclip://](KEY_GUIDE.md)（中文）
-- [发版与验收标准](TESTING_ACCEPTANCE.md) · [发布检查清单](RELEASE_CHECKLIST.md)
-- [发版前服务商端到端门槛](PROVIDER_E2E_GATE.md)（Environment、分层 live、用例库、¥300 月顶）
-- [贡献指南](../.github/CONTRIBUTING.md)（中文）
-- [构建指南](BUILD_GUIDE.md)（中文）
-- [README 翻译与徽章维护](i18n.md)（中文）
-- [更新日志](CHANGELOG.md) · [发布版本](https://github.com/zhouxiaoka/autoclip/releases)
-- [已知问题](https://github.com/zhouxiaoka/autoclip/issues/96)
-- [社区看板](COMMUNITY_BOARD.md)（Discussions 收想法，Projects 放已确认的路线图）
+- [저장소 폴더와 파일 용도](REPOSITORY_LAYOUT.md)
+- [소스 Web 서비스 실행](STARTUP_GUIDE.md)
+- [CLI, MCP, 로컬 모델](CLI_AND_MCP.md)(중국어)
+- [opencode CLI 연결(MCP 원클릭 등록)](OPENCODE.md)(중국어 · [English](OPENCODE.en.md))
+- [AI 모델과 로컬 전사 설정](AI_MODEL_CONFIGURATION.md)(중국어)
+- [ModelGo 연결 안내](MODELGO_SETUP.md)(중국어 · [English](MODELGO_SETUP.en.md))
+- [키 안내와 autoclip://](KEY_GUIDE.md)(중국어)
+- [릴리스와 검수 기준](TESTING_ACCEPTANCE.md) · [릴리스 체크리스트](RELEASE_CHECKLIST.md)
+- [릴리스 전 서비스 업체 종단 간 기준](PROVIDER_E2E_GATE.md)(Environment, 계층형 live, 테스트 케이스 저장소, 월 ¥300 상한)
+- [기여 안내](../.github/CONTRIBUTING.md)(중국어)
+- [빌드 안내](BUILD_GUIDE.md)(중국어)
+- [README 번역과 배지 관리](i18n.md)(중국어)
+- [변경 기록](CHANGELOG.md) · [릴리스 버전](https://github.com/zhouxiaoka/autoclip/releases)
+- [알려진 문제](https://github.com/zhouxiaoka/autoclip/issues/96)
+- [커뮤니티 보드](COMMUNITY_BOARD.md)(Discussions는 아이디어를 받고, Projects에는 확인된 로드맵을 둠)
 
-详细技术文档按需翻译；下载平台与功能可用性以对应 Release 为准。
+자세한 기술 문서는 필요할 때 번역합니다. 다운로드 플랫폼과 기능 사용 가능 여부는 해당 Release를 기준으로 합니다.
 
-## 联系
+## 연락
 
-个人业余维护，回复时间不固定。反馈前请先看常见问题与已知问题；邮件请附系统、版本、模型、复现步骤与脱敏日志。
+개인이 여가 시간에 관리하므로 답변 시간은 일정하지 않습니다. 피드백 전에 자주 묻는 질문과 알려진 문제를 먼저 확인해 주세요. 메일에는 시스템, 버전, 모델, 재현 절차, 민감 정보를 지운 로그를 첨부해 주세요.
 
-邮箱：[christine_zhouye@163.com](mailto:christine_zhouye@163.com)
+이메일: [christine_zhouye@163.com](mailto:christine_zhouye@163.com)

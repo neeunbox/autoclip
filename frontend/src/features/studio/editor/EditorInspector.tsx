@@ -273,9 +273,9 @@ export default function EditorInspector({
         setCopiedSubtitles(false)
         copiedTimerRef.current = null
       }, 2000)
-      acToast.success(t('已复制完整字幕'))
+      acToast.success(t('전체 자막을 복사했습니다'))
     } else {
-      acToast.error(t('复制失败，请稍后重试'))
+      acToast.error(t('복사하지 못했습니다. 잠시 후 다시 시도하세요.'))
     }
   }
 
@@ -328,16 +328,16 @@ export default function EditorInspector({
   }
 
   return (
-    <aside id="studio-workbench-inspector" className="studio-wb-inspector" aria-label={t('成片设置')}>
+    <aside id="studio-workbench-inspector" className="studio-wb-inspector" aria-label={t('완성본 설정')}>
       <div className="studio-wb-inspector-tabs studio-wb-inspector-tabs--3">
         <Segmented
           size="sm"
-          ariaLabel={t('成片设置')}
+          ariaLabel={t('완성본 설정')}
           value={tab}
           options={[
-            { value: 'frame', label: t('画面') },
-            { value: 'captions', label: t('字幕') },
-            { value: 'cover', label: t('封面') },
+            { value: 'frame', label: t('화면') },
+            { value: 'captions', label: t('자막') },
+            { value: 'cover', label: t('커버') },
           ]}
           onChange={value => setTab(value as InspectorTab)}
         />
@@ -388,13 +388,13 @@ export default function EditorInspector({
             )}
 
             <div className="studio-wb-section">
-              <Row label={t('画幅')}>
+              <Row label={t('화면 비율')}>
                 <Segmented
                   size="sm"
-                  ariaLabel={t('画幅')}
+                  ariaLabel={t('화면 비율')}
                   value={draft.aspect}
                   options={[
-                    { value: 'original', label: t('原画幅') },
+                    { value: 'original', label: t('원본 화면 비율') },
                     { value: 'portrait', label: '9:16' },
                     { value: 'landscape', label: '16:9' },
                   ]}
@@ -416,9 +416,9 @@ export default function EditorInspector({
                     ariaLabel={t('构图')}
                     value={draft.layout}
                     options={[
-                      { value: 'crop', label: t('满屏') },
-                      { value: 'blur', label: t('模糊') },
-                      { value: 'fit', label: t('留边') },
+                      { value: 'crop', label: t('채우기') },
+                      { value: 'blur', label: t('흐림') },
+                      { value: 'fit', label: t('여백') },
                     ]}
                     onChange={layout => patch({ layout: layout as Draft['layout'] })}
                   />
@@ -427,15 +427,15 @@ export default function EditorInspector({
 
               {cropping && (
                 <>
-                  <Row label={t('人物居中')}>
+                  <Row label={t('인물 중앙 정렬')}>
                     <div className="studio-actions">
                       {runtime === 'installed' && (
                         <Btn size="sm" loading={framing.busy} disabled={framing.busy} onClick={onAutoFrame}>
-                          {t(framing.busy ? '分析中…' : '自动取景')}
+                          {t(framing.busy ? '分析中…' : '자동 구도')}
                         </Btn>
                       )}
                       {runtime === 'not_installed' && (
-                        <Btn size="sm" onClick={onInstallFraming}>{t('安装自动取景')}</Btn>
+                        <Btn size="sm" onClick={onInstallFraming}>{t('자동 프레이밍 설치')}</Btn>
                       )}
                       {runtime === 'installing' && (
                         <div style={{ width: 120 }}><ProgressLine percent={framing.status?.progress ?? 5} /></div>
@@ -443,11 +443,11 @@ export default function EditorInspector({
                       {scene && tracked && (
                         <Segmented
                           size="sm"
-                          ariaLabel={t('人物居中')}
+                          ariaLabel={t('인물 중앙 정렬')}
                           value={shotMode}
                           options={[
-                            { value: 'crop', label: t('裁切') },
-                            { value: 'fit', label: t('完整') },
+                            { value: 'crop', label: t('자르기') },
+                            { value: 'fit', label: t('전체') },
                           ]}
                           onChange={mode => onShot(scene.id, { mode: mode as 'crop' | 'fit' })}
                         />
@@ -457,7 +457,7 @@ export default function EditorInspector({
                   {runtime === 'error' && (
                     <div className="studio-actions">
                       <StatusDot tone="error" label={pipInstallErrorText(t, framing.status)} />
-                      <Btn size="sm" onClick={onInstallFraming}>{t('重试')}</Btn>
+                      <Btn size="sm" onClick={onInstallFraming}>{t('재시도')}</Btn>
                     </div>
                   )}
                   {framing.error && (
@@ -465,7 +465,7 @@ export default function EditorInspector({
                   )}
                   {scene && tracked && (
                     <div className="studio-wb-micro-meta ac-mono">
-                      {t('镜头 {{n}}/{{total}}', { n: shotIndex + 1, total: scene.crop_track!.length })}
+                      {t('샷 {{n}}/{{total}}', { n: shotIndex + 1, total: scene.crop_track!.length })}
                     </div>
                   )}
                 </>
@@ -473,13 +473,13 @@ export default function EditorInspector({
             </div>
 
             <div className="studio-wb-section">
-              <span className="studio-wb-sec-label">{t('画面标题')}</span>
+              <span className="studio-wb-sec-label">{t('화면 제목')}</span>
               <input
                 className="ac-input"
-                aria-label={t('画面标题')}
+                aria-label={t('화면 제목')}
                 maxLength={120}
                 value={headlineValue}
-                placeholder={t('输入画面标题（留空则不显示）')}
+                placeholder={t('화면 제목을 입력하세요(비워 두면 표시하지 않음)')}
                 onChange={e => patch(buildOpeningHeadlinePatch(draft, e.target.value), 'hook')}
               />
             </div>
@@ -643,7 +643,7 @@ export default function EditorInspector({
 
             <div className="studio-wb-section studio-wb-transcript-sec">
               <div className="studio-wb-sec-head">
-                <span className="studio-wb-sec-label">{t('字幕')}</span>
+                <span className="studio-wb-sec-label">{t('자막')}</span>
                 <div className="studio-wb-sec-head-actions">
                   {fullTranscript && (
                     <button
@@ -657,7 +657,7 @@ export default function EditorInspector({
                     </button>
                   )}
                   <Segmented<'segments' | 'full' | 'remix'>
-                    ariaLabel={t('字幕')}
+                    ariaLabel={t('자막')}
                     size="sm"
                     value={remixTranscript ? 'remix' : fullTranscript ? 'full' : 'segments'}
                     options={[
@@ -681,8 +681,8 @@ export default function EditorInspector({
                   <button
                     type="button"
                     className="studio-wb-cue-icon-btn studio-wb-cue-icon-btn--add"
-                    aria-label={t('收进开头')}
-                    title={t('收进开头')}
+                    aria-label={t('앞부분 포함')}
+                    title={t('앞부분 포함')}
                     onClick={() => onExtendStartToCue(prevSourceCue)}
                   >
                     <PlusSvg />
@@ -692,7 +692,7 @@ export default function EditorInspector({
 
               {displayCues.length === 0 ? (
                 <div className="studio-muted" style={{ padding: '12px 0' }}>
-                  {t('暂无字幕台词')}
+                  {t('자막 대사가 없습니다')}
                 </div>
               ) : fullTranscript ? (
                 <>
@@ -737,8 +737,8 @@ export default function EditorInspector({
                             <button
                               type="button"
                               className="studio-wb-cue-icon-btn studio-wb-cue-icon-btn--remove"
-                              aria-label={t('裁掉开头')}
-                              title={t('裁掉开头')}
+                              aria-label={t('앞부분 자르기')}
+                              title={t('앞부분 자르기')}
                               onClick={e => { e.stopPropagation(); onTrimFirstCue() }}
                             >
                               <MinusSvg />
@@ -748,8 +748,8 @@ export default function EditorInspector({
                             <button
                               type="button"
                               className="studio-wb-cue-icon-btn studio-wb-cue-icon-btn--remove"
-                              aria-label={t('裁掉结尾')}
-                              title={t('裁掉结尾')}
+                              aria-label={t('뒷부분 자르기')}
+                              title={t('뒷부분 자르기')}
                               onClick={e => { e.stopPropagation(); onTrimLastCue() }}
                             >
                               <MinusSvg />
@@ -759,7 +759,7 @@ export default function EditorInspector({
                         <textarea
                           className="studio-wb-cue-textarea"
                           rows={Math.max(1, Math.ceil(cueValue.length / 26))}
-                          aria-label={t('修改台词')}
+                          aria-label={t('대사 수정')}
                           value={cueValue}
                           ref={autoGrowTextarea}
                           onClick={e => e.stopPropagation()}
@@ -787,8 +787,8 @@ export default function EditorInspector({
                   <button
                     type="button"
                     className="studio-wb-cue-icon-btn studio-wb-cue-icon-btn--add"
-                    aria-label={t('收进结尾')}
-                    title={t('收进结尾')}
+                    aria-label={t('뒷부분 포함')}
+                    title={t('뒷부분 포함')}
                     onClick={() => onExtendEndToCue(nextSourceCue)}
                   >
                     <PlusSvg />
@@ -803,7 +803,7 @@ export default function EditorInspector({
                     disabled={!transcriptValue.trim()}
                     onClick={() => void handleCopyTranscript()}
                   >
-                    {copiedSubtitles ? t('已复制完整字幕') : t('studio.workbench.transcript_copy')}
+                    {copiedSubtitles ? t('전체 자막을 복사했습니다') : t('studio.workbench.transcript_copy')}
                   </button>
                 </div>
               )}
@@ -815,10 +815,10 @@ export default function EditorInspector({
           <div className="studio-wb-stack">
             {coverControl ?? (
               <div className="studio-cover-empty">
-                <p className="studio-muted">{t('导出成片后会自动生成对应比例的封面')}</p>
+                <p className="studio-muted">{t('영상을 내보내면 비율에 맞는 커버가 자동으로 생성됩니다.')}</p>
                 {onExportForCover && (
                   <Btn size="sm" variant="cta" loading={exportBusy} disabled={exportBusy} onClick={onExportForCover}>
-                    {t('导出并生成封面')}
+                    {t('내보내기 및 커버 생성')}
                   </Btn>
                 )}
               </div>
@@ -831,7 +831,7 @@ export default function EditorInspector({
         open={galleryOpen}
         onClose={() => setGalleryOpen(false)}
         closable
-        closeLabel={t('关闭')}
+        closeLabel={t('닫기')}
         title={t('editing_style.gallery_title')}
         className="studio-style-gallery-modal"
       >

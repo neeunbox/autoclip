@@ -1,5 +1,5 @@
 -- AutoClip Product Value Funnel (PostHog HogQL, v4 hygiene)
--- End-to-end value loop: 导入 -> 首片出片成功 -> 播放成片 -> 下载保存 -> 7日复剪
+-- End-to-end value loop: 가져오기 -> 첫 출력 성공 -> 완성본 재생 -> 다운로드 저장 -> 7일 내 재편집
 --
 -- Required variables (matching success_rate.sql):
 --   {date_from}         inclusive UTC start, e.g. '2026-11-01 00:00:00'
@@ -10,8 +10,8 @@
 --   {release_1_5_9}     1.5.9 public release UTC timestamp ('' excludes pre-release QA)
 
 -- ============================================================================
--- Panel 1: 端到端产品价值漏斗（按设备 / person_id）
--- 导入受理 -> 首片出片成功 -> 播放成片 -> 下载保存 -> 7日复剪
+-- Panel 1: 처음부터 끝까지 제품 가치 퍼널(기기 / person_id 별)
+-- 가져오기 접수 -> 첫 출력 성공 -> 완성본 재생 -> 다운로드 저장 -> 7일 내 재편집
 -- ============================================================================
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text
@@ -90,7 +90,7 @@ FROM per_person p
 LEFT JOIN repeat_7d r ON r.person_id = p.person_id;
 
 -- ============================================================================
--- Panel 2: 首片成功 -> 下载保存 & 7日复剪（按服务商拆解，验证 DeepSeek / 百炼 优先策略）
+-- Panel 2: 첫 출력 성공 -> 다운로드 저장 & 7일 내 재편집(제공자별로 나눠 DeepSeek / 바이롄(百炼) 우선 전략 검증)
 -- ============================================================================
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text
@@ -162,7 +162,7 @@ GROUP BY w.first_provider
 ORDER BY succeeded_people DESC;
 
 -- ============================================================================
--- Panel 3: 结果页交付动作分布（播放 / 下载成片 / 下载发布包 / 复制文案 / 评分）
+-- Panel 3: 결과 화면 전달 동작 분포(재생 / 완성본 다운로드 / 게시 패키지 다운로드 / 문구 복사 / 평가)
 -- ============================================================================
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text

@@ -83,17 +83,17 @@ pub fn run() {
             }
         })
         .setup(|app| {
-            // 设置环境变量
+            // 환경 변수 설정
             std::env::set_var("AUTOCLIP_DESKTOP_MODE", "true");
             std::env::set_var("AUTOCLIP_MODE", "desktop");
 
-            // 设置系统托盘
+            // 시스템 트레이 설정
             if let Err(e) = setup_system_tray(&app.handle()) {
-                eprintln!("设置系统托盘失败: {}", e);
+                eprintln!("시스템 트레이 설정 실패: {}", e);
             }
 
             // macOS: replace muda Predefined Quit (terminate:) with MenuItem id "quit"
-            // so Cmd+Q / app-menu 退出 can emit close-requested. ExitRequested alone
+            // so Cmd+Q / app-menu 종료 can emit close-requested. ExitRequested alone
             // cannot prevent_exit after terminate: on tao/muda locked stack.
             #[cfg(target_os = "macos")]
             {
@@ -124,11 +124,11 @@ pub fn run() {
             let backend_manager = app.state::<BackendManager>();
             match backend_manager.start(app.handle().clone()) {
                 Ok(_) => {
-                    println!("后端服务启动中");
+                    println!("백엔드 서비스 시작 중");
                 }
                 Err(e) => {
-                    eprintln!("后端服务启动失败: {}", e);
-                    eprintln!("应用将继续运行，但某些功能可能不可用");
+                    eprintln!("백엔드 서비스 시작 실패: {}", e);
+                    eprintln!("앱은 계속 실행되지만 일부 기능을 사용하지 못할 수 있습니다");
                     backend_manager.ensure_start_failure_reported(&app.handle(), &e);
                 }
             }

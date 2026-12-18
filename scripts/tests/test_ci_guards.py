@@ -92,7 +92,7 @@ class CiGuardTests(unittest.TestCase):
 
     def test_catalog_sentence_copies_are_flagged(self):
         self.assertEqual(ci_guards.catalog_sentence_copies(), [])
-        sentence = '应用刚重启，这次制作已中断，请重试。'
+        sentence = '앱이 다시 시작되어 이번 제작이 중단되었습니다. 다시 시도하세요.'
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             catalog = root / 'backend' / 'core'
@@ -119,11 +119,11 @@ class CiGuardTests(unittest.TestCase):
                 ci_guards.write_summary(counts)
                 ci_guards.write_summary(None)
             text = summary.read_text(encoding='utf-8')
-        self.assertIn('产品', text)
-        self.assertIn('测试', text)
-        self.assertIn('文档', text)
-        self.assertNotIn('其他', text)
-        self.assertIn('未能和基线比较', text)
+        self.assertIn('제품', text)
+        self.assertIn('테스트', text)
+        self.assertIn('문서', text)
+        self.assertNotIn('기타', text)
+        self.assertIn('기준선과 비교하지 못함', text)
         self.assertEqual(ci_guards._bucket('backend/core/store.py'), 'product')
         self.assertEqual(ci_guards._bucket('backend/tests/test_store_lock.py'), 'tests')
         self.assertEqual(ci_guards._bucket('docs/TESTING_ACCEPTANCE.md'), 'docs')
@@ -241,7 +241,7 @@ def test_vision(monkeypatch):
         self.assertIn('casefold', text)
         self.assertIn('Foo', text)
         self.assertIn('foo', text)
-        self.assertIn('不要 patch 进程全局的 urllib.request.urlopen', text)
+        self.assertIn('프로세스 전역 urllib.request.urlopen은 patch하지 마세요', text)
         self.assertIn('test_mix.py:4', text)
 
     def test_contracts_job_runs_the_guard(self):

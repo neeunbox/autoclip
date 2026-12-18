@@ -110,7 +110,7 @@ const saveWithSystemDownload = async (
     },
   )
   const { acToast } = await import('../ui/toast')
-  acToast.success(t('文件已保存'))
+  acToast.success(t('파일을 저장했습니다'))
   return saved
 }
 
@@ -190,13 +190,13 @@ api.interceptors.response.use(
 
     errorHandler.handleError(error, 'API')
     if (error.response?.status === 429) {
-      error.userMessage = error.response?.data?.detail || t('系统正在处理其他项目，请稍后再试')
+      error.userMessage = error.response?.data?.detail || t('다른 프로젝트를 처리 중입니다. 나중에 다시 시도하세요.')
     } else if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
-      error.userMessage = t('请求超时，项目可能仍在后台处理中，请稍后查看项目状态')
+      error.userMessage = t('요청 시간이 초과되었습니다. 백그라운드에서 처리 중일 수 있으니 나중에 상태를 확인하세요.')
     } else if (error.code === 'NETWORK_ERROR' || !error.response) {
-      error.userMessage = t('网络连接失败，请检查网络连接')
+      error.userMessage = t('연결 실패. 네트워크를 확인하세요.')
     } else if (error.response?.status >= 500) {
-      error.userMessage = t('服务器内部错误，请稍后重试')
+      error.userMessage = t('서버 오류. 나중에 다시 시도하세요.')
     }
     return Promise.reject(error)
   },
@@ -513,7 +513,7 @@ export const projectApi = {
         }
         if (!response.pagination?.has_next || !items.length || clipsById.size === expectedTotal) break
       }
-      if (expectedTotal !== undefined && clipsById.size < expectedTotal) throw new Error(t('切片列表未加载完整。'))
+      if (expectedTotal !== undefined && clipsById.size < expectedTotal) throw new Error(t('클립 목록을 모두 불러오지 못했습니다.'))
     } catch (error) {
       if (!onIncomplete) throw error
       onIncomplete()

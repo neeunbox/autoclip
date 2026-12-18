@@ -7,33 +7,33 @@ function copyFor(kind: SubtitleFailureKind): { title: string; body: string } {
   switch (kind) {
     case 'whisper_not_installed':
       return {
-        title: t("还没有安装本地转写"),
-        body: t("这条视频没有自带字幕。到「设置 → 默认模型 → 语音转字幕」安装 Whisper 并下载一个模型，或重新导入时带上 .srt。"),
+        title: t("로컬 전사가 설치되어 있지 않습니다"),
+        body: t("이 동영상에는 자막이 없습니다. 「설정 → 기본 모델 → 음성을 자막으로」에서 Whisper를 설치하고 모델을 받거나, .srt를 함께 다시 가져오세요."),
       }
     case 'whisper_install_failed':
       return {
-        title: t("Whisper 上次没有装上"),
-        body: t("这条视频没有自带字幕，而且上次安装 Whisper 没有成功。到「设置 → 默认模型 → 语音转字幕」重试安装，或重新导入时带上 .srt。"),
+        title: t("Whisper 설치가 끝나지 않았습니다"),
+        body: t("이 동영상에는 자막이 없고, 지난 Whisper 설치도 성공하지 못했습니다. 「설정 → 기본 모델 → 음성을 자막으로」에서 설치를 다시 시도하거나 .srt를 함께 다시 가져오세요."),
       }
     case 'transcription_empty':
       return {
-        title: t("转写没有得到字幕"),
-        body: t("Whisper 已经装好，但这条视频没有识别出可用语音。确认有清晰人声后重试，或重新导入时带上 .srt。"),
+        title: t("전사에서 자막을 얻지 못했습니다"),
+        body: t("Whisper는 설치되어 있지만, 이 동영상에서 쓸 수 있는 음성을 인식하지 못했습니다. 또렷한 말소리가 있는지 확인한 뒤 다시 시도하거나 .srt를 함께 다시 가져오세요."),
       }
     case 'subtitle_unknown':
       return {
-        title: t("没有字幕可分析"),
-        body: t("这条视频没有自带字幕，本地转写也没有结果。可以到「设置 → 默认模型 → 语音转字幕」安装或重试 Whisper，也可以重新导入时带上 .srt。"),
+        title: t("분석할 자막이 없습니다"),
+        body: t("이 동영상에는 자막이 없고, 로컬 전사도 결과를 만들지 못했습니다. 「설정 → 기본 모델 → 음성을 자막으로」에서 Whisper를 설치하거나 다시 시도하고, .srt를 함께 다시 가져올 수도 있습니다."),
       }
     default:
       return {
-        title: t("这次处理没有成功"),
-        body: t("到「设置 → 默认模型 → 语音转字幕」检查 Whisper 是否安装、模型是否已下载，或重新导入时带上 .srt。"),
+        title: t("처리에 실패했습니다"),
+        body: t("「설정 → 기본 모델 → 음성을 자막으로」에서 Whisper 설치와 모델 다운로드를 확인하거나, .srt를 함께 다시 가져오세요."),
       }
   }
 }
 
-/** 失败空态：一句原因、一句可做的事、打开「设置 → 默认模型 → 语音转字幕」的主按钮。 */
+/** 실패 빈 상태: 원인 한 줄, 할 수 있는 일 한 줄, 「설정 → 기본 모델 → 음성 자막 변환」을 여는 주 버튼. */
 const SubtitleFailureEmpty: React.FC<{
   kind: SubtitleFailureKind
   errorMessage?: string
@@ -50,7 +50,7 @@ const SubtitleFailureEmpty: React.FC<{
         </span>
       )}
       <div style={{ marginTop: 16 }}>
-        <Btn variant="cta" size="sm" onClick={onOpenSettings}>{t(kind === 'whisper_not_installed' || kind === 'whisper_install_failed' ? '安装转写' : '打开转写设置')}</Btn>
+        <Btn variant="cta" size="sm" onClick={onOpenSettings}>{t(kind === 'whisper_not_installed' || kind === 'whisper_install_failed' ? '전사 설치' : '전사 설정 열기')}</Btn>
       </div>
     </div>
   )

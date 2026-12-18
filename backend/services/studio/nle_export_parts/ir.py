@@ -200,7 +200,7 @@ def build_nle_ir(
 ) -> NleTimelineIR:
     """Build deterministic NLE Intermediate Representation from a validated Studio Draft."""
     if not draft.scenes:
-        raise UserFacingError('草稿没有可导出的镜头')
+        raise UserFacingError('초안에 내보낼 수 있는 샷이 없습니다')
 
     info = probe_info or {}
     source_w = int(info.get('width') or 1920)

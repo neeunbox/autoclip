@@ -30,8 +30,8 @@ function loadPicker() {
 
 function findSelect(node) {
   if (!node || typeof node !== 'object') return null
-  if (node.type === 'Select' && node.props['aria-label'] === '模型') return node
-  if (node.type === 'Select' && node.props['aria-label'] === '生图模型') return node
+  if (node.type === 'Select' && node.props['aria-label'] === '모델') return node
+  if (node.type === 'Select' && node.props['aria-label'] === '이미지 모델') return node
   const children = node.props?.children
   for (const child of Array.isArray(children) ? children.flat(5) : [children]) {
     const found = findSelect(child)
@@ -81,7 +81,7 @@ test('analysis custom seedream: option disabled and onChange blocked', () => {
   const custom = select.props.options.find(o => o.value === 'doubao-seedream-5-0-flash-260915')
   assert.ok(custom, 'custom seedream option missing')
   assert.equal(custom.disabled, true)
-  assert.match(custom.label, /生图模型/)
+  assert.match(custom.label, /이미지 모델/)
   select.props.onChange('doubao-seedream-5-0-flash-260915')
   assert.equal(changed, null)
 })

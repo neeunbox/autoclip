@@ -17,7 +17,7 @@ test('#831: CreativeImport submit surfaces visible error on unsupported URLs and
   const src = fs.readFileSync(path.join(__dirname, '../src/features/studio/CreativeImport.tsx'), 'utf8')
   assert.match(
     src,
-    /if\s*\(source === 'link' && normalizedUrl && !importUrlKind\(normalizedUrl\)\)\s*\{[\s\S]*?setError\(t\('请输入有效的B站或YouTube视频链接'\)\)[\s\S]*?return[\s\S]*?\}/,
+    /if\s*\(source === 'link' && normalizedUrl && !importUrlKind\(normalizedUrl\)\)\s*\{[\s\S]*?setError\(t\('유효한 Bilibili 또는 YouTube 동영상 링크 입력'\)\)[\s\S]*?return[\s\S]*?\}/,
   )
   assert.match(
     src,

@@ -51,7 +51,7 @@ def selected_template(generation: dict | None) -> str | None:
 def style_for_request(template: str | None, features: dict | None = None) -> dict[str, str]:
     """The style a request will actually use. Unsupported names raise ValueError."""
     if template is not None and not _is_style(template):
-        raise UserFacingError('不支持的剪辑风格')
+        raise UserFacingError('지원하지 않는 편집 스타일입니다')
     requested = template or 'classic'
     applied = requested if _is_html(requested) and flag_enabled(_resolved(features), 'pkg_templates_v1') else 'classic'
     return {'template': applied, 'requested_template': requested}

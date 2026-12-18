@@ -238,7 +238,7 @@ def test_no_eligible_long_clip_fails_explicitly_without_any_queued_task(monkeypa
     jobs._auto_generate('p1', {})
     assert exports == [] and state['jobs'] == [] and state['output_variants'] == []
     assert state['generation']['status'] == 'failed' and state['generation']['finished_at']
-    assert '没有可生成' in state['generation']['error']
+    assert "완성된 콘텐츠 버전을 만들 수 없습니다" in state['generation']['error']
 
 
 def test_automatic_production_preserves_structured_subtitle_failure(monkeypatch):
@@ -317,7 +317,7 @@ def test_on_demand_dispatch_failure_remains_retryable(monkeypatch, retry):
     def reject(*args, **kwargs):
         raise RuntimeError('private executor details')
     monkeypatch.setattr(jobs.executor, 'submit', reject)
-    with pytest.raises(ValueError, match='未能启动'):
+    with pytest.raises(ValueError, match='시작하지 못했습니다'):
         (jobs.retry_variant if retry else jobs.produce_variant)('p1', 'v1')
     variant = state['output_variants'][0]
     assert variant['status'] == 'failed' and variant['needs_prepare']
@@ -377,7 +377,7 @@ def test_stale_failed_retry_preserves_a_concurrent_claim(tmp_path, monkeypatch, 
     monkeypatch.setattr(store, 'read', read_then_other_request)
     dispatched = []
     monkeypatch.setattr(jobs, '_dispatch_pending_variants', lambda pid: dispatched.append(pid))
-    with pytest.raises(ValueError, match='只有失败'):
+    with pytest.raises(ValueError, match='실패한 완성 영상 버전만'):
         jobs.retry_variant('p1', 'v1')
     saved = read('p1')
     assert saved['output_variants'][0]['status'] == claimed_status

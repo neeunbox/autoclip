@@ -7,7 +7,7 @@
 ### 링크 하나, 클릭 한 번.
 
 오픈 소스. 자르기와 렌더는 내 컴퓨터에서. 링크와 플랫폼을 고르면 <b>영상·표지·게시 문구</b>를 만듭니다.<br>
-抖音·小红书·TikTok·Reels·YouTube Shorts·Bilibili·YouTube에 맞춰 줍니다.<br>
+더우인(抖音)·샤오훙수(小红书)·TikTok·Reels·YouTube Shorts·Bilibili·YouTube에 맞춰 줍니다.<br>
 앱은 무료, 클라우드 모델은 사용량 과금. 필요할 때 편집기로 조정하세요.
 
 <p>
@@ -55,7 +55,7 @@
 <table width="100%">
 <tr>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/gates-ezra/01.mp4?v=2026-10-01g"><img src="../images/demos/gates-ezra-01.jpg" width="180" alt="Bill Gates — AI测试时竟会装傻？"></a><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/gates-ezra/01.mp4?v=2026-10-01g"><img src="../images/demos/gates-ezra-01.jpg" width="180" alt="Bill Gates — AI는 테스트받을 때 바보인 척한다?"></a><br>
 <strong>Bill Gates</strong><br>
 인터뷰형 · Douyin · 중국어<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/gates-ezra/01.mp4?v=2026-10-01g">▶ 재생 1:01</a> · <a href="https://www.youtube.com/watch?v=A_156w0aYtU">원본</a>
@@ -67,7 +67,7 @@
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/ai-labs-debate/01.mp4?v=2026-10-01g">▶ 재생 1:25</a> · <a href="https://www.youtube.com/watch?v=OhOmLqR5nN4">원본</a>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/robbins-36months/01.mp4?v=2026-10-01g"><img src="../images/demos/robbins-36months-01.jpg" width="180" alt="Tony Robbins — 风险极小，回报极大？"></a><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/robbins-36months/01.mp4?v=2026-10-01g"><img src="../images/demos/robbins-36months-01.jpg" width="180" alt="Tony Robbins — 위험은 아주 작게, 보상은 아주 크게?"></a><br>
 <strong>Tony Robbins</strong><br>
 전체 화면 팟캐스트형 · Douyin · 중국어<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/robbins-36months/01.mp4?v=2026-10-01g">▶ 재생 1:45</a> · <a href="https://www.youtube.com/watch?v=DuRcrbP3kag">원본</a>
@@ -86,13 +86,13 @@
 <table width="100%">
 <tr>
 <td align="center" valign="top" width="50%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-tongliya/01.mp4?v=2026-10-01g"><img src="../images/demos/luyu-tongliya-01.jpg" width="360" alt="佟丽娅 × 鲁豫 — 舞蹈是我骨子里的东西"></a><br>
-<strong>佟丽娅 × 鲁豫</strong><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-tongliya/01.mp4?v=2026-10-01g"><img src="../images/demos/luyu-tongliya-01.jpg" width="360" alt="퉁리야 × 루위 — 춤은 내 뼛속에 새겨진 것"></a><br>
+<strong>퉁리야 × 루위</strong><br>
 원본 화면 비율 · Bilibili · 중국어<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-tongliya/01.mp4?v=2026-10-01g">▶ 재생 1:41</a> · <a href="https://www.bilibili.com/video/BV1qheu6kEFV/">원본</a>
 </td>
 <td align="center" valign="top" width="50%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/altman-uses-ai/01.mp4?v=2026-10-01g"><img src="../images/demos/altman-uses-ai-01.jpg" width="360" alt="Sam Altman — AI是文艺复兴，还是工业革命？"></a><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/altman-uses-ai/01.mp4?v=2026-10-01g"><img src="../images/demos/altman-uses-ai-01.jpg" width="360" alt="Sam Altman — AI는 르네상스인가, 산업혁명인가?"></a><br>
 <strong>Sam Altman</strong><br>
 원본 화면 비율 · Bilibili · 중국어<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/altman-uses-ai/01.mp4?v=2026-10-01g">▶ 재생 2:02</a> · <a href="https://www.youtube.com/watch?v=jZh55CQwSh8">원본</a>
@@ -112,14 +112,14 @@
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/neumann-doac/01.mp4?v=2026-10-01g">▶ 재생 0:59</a> · <a href="https://www.youtube.com/watch?v=IQ4JVWdj4Q0">원본</a>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-xiaoqi/02.mp4?v=2026-10-01g"><img src="../images/demos/luyu-xiaoqi-02.jpg" width="180" alt="小奇 × 鲁豫 — 想证明自己，又怕被注视"></a><br>
-<strong>小奇 × 鲁豫</strong><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-xiaoqi/02.mp4?v=2026-10-01g"><img src="../images/demos/luyu-xiaoqi-02.jpg" width="180" alt="샤오치 × 루위 — 나를 증명하고 싶지만 시선은 두렵다"></a><br>
+<strong>샤오치 × 루위</strong><br>
 인터뷰형 · Douyin · 중국어<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-xiaoqi/02.mp4?v=2026-10-01g">▶ 재생 0:50</a> · <a href="https://www.bilibili.com/video/BV1ighy6AEPz/">원본</a>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-guokeyu/01.mp4?v=2026-10-01g"><img src="../images/demos/luyu-guokeyu-01.jpg" width="180" alt="郭柯宇 × 鲁豫 — 演员的快感在创作过程 不在结果"></a><br>
-<strong>郭柯宇 × 鲁豫</strong><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-guokeyu/01.mp4?v=2026-10-01g"><img src="../images/demos/luyu-guokeyu-01.jpg" width="180" alt="궈커위 × 루위 — 배우의 쾌감은 결과가 아니라 창작 과정에 있다"></a><br>
+<strong>궈커위 × 루위</strong><br>
 인터뷰형 · Douyin · 중국어<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/luyu-guokeyu/01.mp4?v=2026-10-01g">▶ 재생 1:11</a> · <a href="https://www.bilibili.com/video/BV1LDYV6HEXR/">원본</a>
 </td>
@@ -132,25 +132,25 @@
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/tim-luoyonghao/01.mp4?v=2026-10-01g"><img src="../images/demos/tim-luoyonghao-01.jpg" width="180" alt="TIM × 罗永浩 — 红得快的网红 糊得更快"></a><br>
-<strong>TIM × 罗永浩</strong><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/tim-luoyonghao/01.mp4?v=2026-10-01g"><img src="../images/demos/tim-luoyonghao-01.jpg" width="180" alt="TIM × 뤄융하오 — 빨리 뜬 인플루언서는 더 빨리 잊힌다"></a><br>
+<strong>TIM × 뤄융하오</strong><br>
 인터뷰형 · Douyin · 중국어<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/tim-luoyonghao/01.mp4?v=2026-10-01g">▶ 재생 1:05</a> · <a href="https://www.bilibili.com/video/BV1B5xkzPEhx/">원본</a>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/jensen-dwarkesh/01.mp4?v=2026-10-01g"><img src="../images/demos/jensen-dwarkesh-01.jpg" width="180" alt="Jensen Huang — AI是五层蛋糕 能源才是底层"></a><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/jensen-dwarkesh/01.mp4?v=2026-10-01g"><img src="../images/demos/jensen-dwarkesh-01.jpg" width="180" alt="Jensen Huang — AI는 5층 케이크, 바닥은 에너지다"></a><br>
 <strong>Jensen Huang</strong><br>
 인터뷰형 · 샤오훙슈 · 중국어<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/jensen-dwarkesh/01.mp4?v=2026-10-01g">▶ 재생 1:17</a> · <a href="https://www.youtube.com/watch?v=Hrbq66XqtCo">원본</a>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/karpathy-dwarkesh/01.mp4?v=2026-10-01g"><img src="../images/demos/karpathy-dwarkesh-01.jpg" width="180" alt="Andrej Karpathy — AI还不能当实习生用 因认知能力严重不足"></a><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/karpathy-dwarkesh/01.mp4?v=2026-10-01g"><img src="../images/demos/karpathy-dwarkesh-01.jpg" width="180" alt="Andrej Karpathy — AI는 아직 인턴으로도 못 쓴다, 인지 능력이 크게 모자라서"></a><br>
 <strong>Andrej Karpathy</strong><br>
 인터뷰형 · Douyin · 중국어<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/karpathy-dwarkesh/01.mp4?v=2026-10-01g">▶ 재생 0:43</a> · <a href="https://www.youtube.com/watch?v=lXUZvyajciY">원본</a>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/apple-a20/01.mp4?v=2026-10-01g"><img src="../images/demos/apple-a20-01.jpg" width="180" alt="A20 Pro — 苹果芯片不是拼乐高"></a><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/apple-a20/01.mp4?v=2026-10-01g"><img src="../images/demos/apple-a20-01.jpg" width="180" alt="A20 Pro — 애플 칩은 레고 조립이 아니다"></a><br>
 <strong>A20 Pro</strong><br>
 인터뷰형 · 샤오훙슈 · 중국어<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/apple-a20/01.mp4?v=2026-10-01g">▶ 재생 2:00</a> · <a href="https://www.bilibili.com/video/BV1e4Y96FEaJ/">원본</a>
@@ -158,7 +158,7 @@
 </tr>
 <tr>
 <td align="center" valign="top" width="25%">
-<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/stallone-nyt/01.mp4?v=2026-10-01g"><img src="../images/demos/stallone-nyt-01.jpg" width="180" alt="Sylvester Stallone — 60岁写《洛奇》 是向衰老宣战"></a><br>
+<a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/stallone-nyt/01.mp4?v=2026-10-01g"><img src="../images/demos/stallone-nyt-01.jpg" width="180" alt="Sylvester Stallone — 60세에 《록키》를 쓴 건 노화에 대한 선전포고"></a><br>
 <strong>Sylvester Stallone</strong><br>
 인터뷰형 · Douyin · 중국어<br>
 <a href="https://pub-3fb92949b9c2480b89feec5ec03f3540.r2.dev/cases/stallone-nyt/01.mp4?v=2026-10-01g">▶ 재생 1:39</a> · <a href="https://www.youtube.com/watch?v=ccs-B_nTfZs">원본</a>
@@ -186,7 +186,7 @@
 
 ### 포장은 자동
 
-抖音 / 小红书 기본은 인터뷰형, TikTok / Reels / Shorts는 전체 화면 팟캐스트형. 세로 레이아웃은 선택할 수 있으며 자막과 문구 언어는 플랫폼을 따릅니다. Bilibili / YouTube는 가로형. 인물을 따라가고 인물이 없는 장면은 전체를 보존합니다. 브랜드 엔딩은 기본 켜짐, 설정에서 끌 수 있습니다. 복사한 게시 문구에 AutoClip 서명은 없습니다.
+더우인(抖音) / 샤오훙수(小红书) 기본은 인터뷰형, TikTok / Reels / Shorts는 전체 화면 팟캐스트형. 세로 레이아웃은 선택할 수 있으며 자막과 문구 언어는 플랫폼을 따릅니다. Bilibili / YouTube는 가로형. 인물을 따라가고 인물이 없는 장면은 전체를 보존합니다. 브랜드 엔딩은 기본 켜짐, 설정에서 끌 수 있습니다. 복사한 게시 문구에 AutoClip 서명은 없습니다.
 
 ### 내 컴퓨터에서
 
@@ -198,8 +198,8 @@
 
 | 버전 | 원본 | 결과 | 텍스트 모델 추정 비용 (CNY) |
 | --- | --- | ---: | ---: |
-| **신판 · 자막 있음** | Jensen · 1h43m (영 → 小红书) | **7.5분 / 10개** | **¥0.09** |
-| 신판 · 자막 없음 | TIM × 뤄융하오 · 2h52m (중 → 抖音) | 29.5분 / 10개 | ¥0.20 |
+| **신판 · 자막 있음** | Jensen · 1h43m (영 → 샤오훙수) | **7.5분 / 10개** | **¥0.09** |
+| 신판 · 자막 없음 | TIM × 뤄융하오 · 2h52m (중 → 더우인) | 29.5분 / 10개 | ¥0.20 |
 | 구판 | MrBeast · 2h06m (영 → TikTok) | 65분 | ¥0.64 |
 
 <details>

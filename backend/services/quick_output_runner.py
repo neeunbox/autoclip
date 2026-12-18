@@ -31,16 +31,16 @@ def start(source: str, platforms: list[str], *, name: str | None = None, srt_pat
 
     style_for_request(template)
     if template is not None and not flag_enabled(resolve_features(), 'mcp_v2_tools'):
-        raise StyleDisabled('剪辑风格尚未开放，请设置 AUTOCLIP_FLAGS=mcp_v2_tools=on')
+        raise StyleDisabled('편집 스타일이 아직 공개되지 않았습니다. AUTOCLIP_FLAGS=mcp_v2_tools=on을 설정해 주세요')
     effective_instruction = (instruction or '').strip()
     if max_clips is not None:
-        cap_hint = f'最多精选并导出 {int(max_clips)} 条高光片段。'
+        cap_hint = f'하이라이트 클립을 최대 {int(max_clips)}개까지 선별해 내보냅니다.'
         effective_instruction = f'{effective_instruction}\n{cap_hint}'.strip() if effective_instruction else cap_hint
     source_window = None
     if end_sec is not None:
         source_window = SourceWindow(start=float(start_sec or 0.0), end=float(end_sec))
     elif start_sec is not None and start_sec > 0:
-        raise ValueError('指定 start_sec 时必须同时提供大于它的 end_sec')
+        raise ValueError('start_sec를 지정하면 그보다 큰 end_sec도 함께 제공해야 합니다')
     options = ImportOptions(
         auto_start=True,
         platforms=platforms,
@@ -59,19 +59,19 @@ def start(source: str, platforms: list[str], *, name: str | None = None, srt_pat
         host = (parsed.hostname or '').lower()
         if parsed.scheme != 'https' or parsed.username or parsed.password or not any(
                 host == domain or host.endswith('.' + domain) for domain in ('youtube.com', 'youtu.be', 'bilibili.com', 'b23.tv')):
-            raise ValueError('仅支持 HTTPS 的 B 站或 YouTube 视频链接')
+            raise ValueError('HTTPS를 사용하는 Bilibili 또는 YouTube 영상 링크만 지원합니다')
         url = source
     else:
         video = Path(source).expanduser().resolve()
         if not video.is_file():
-            raise FileNotFoundError(f'视频不存在: {video}')
+            raise FileNotFoundError(f'영상이 존재하지 않습니다: {video}')
         if video.suffix.lower() not in ('.mp4', '.mov', '.mkv', '.webm', '.avi'):
-            raise ValueError('不支持的视频格式')
+            raise ValueError('지원하지 않는 영상 형식입니다')
     subtitle = Path(srt_path).expanduser().resolve() if srt_path else None
     if subtitle and (not subtitle.is_file() or not 0 < subtitle.stat().st_size <= 2 * 1024 * 1024):
-        raise ValueError('字幕文件不存在、为空或超过 2 MB')
+        raise ValueError('자막 파일이 없거나, 비어 있거나, 2 MB를 초과합니다')
     if browser not in (None, 'chrome', 'edge', 'firefox', 'safari'):
-        raise ValueError('不支持的浏览器')
+        raise ValueError('지원하지 않는 브라우저입니다')
     create_tables()
     if not url:
         from backend.services.studio import preflight
@@ -105,7 +105,7 @@ def status(project_id: str, *, export_kits: bool = False) -> dict:
     state = store.read(project_id)
     generation = state.get('generation')
     if not generation:
-        raise FileNotFoundError('一键出片项目不存在')
+        raise FileNotFoundError('원클릭 영상 제작 프로젝트가 존재하지 않습니다')
     phase = generation['status']
     outcome = phase if phase in ('completed', 'partial', 'failed') else 'running'
     error = generation.get('error')
@@ -127,9 +127,9 @@ def status(project_id: str, *, export_kits: bool = False) -> dict:
         if row.get('cover_job'):
             row['cover_job'] = {key: value for key, value in row['cover_job'].items() if key != 'instance'}
             if producer_stopped and row['cover_job'].get('status') in ('queued', 'running'):
-                row['cover_job'].update(status='failed', error='制作进程已退出，请重新生成封面')
+                row['cover_job'].update(status='failed', error='제작 프로세스가 종료되었습니다. 표지를 다시 생성해 주세요')
         if producer_stopped and row.get('status') in ('queued', 'running', 'preparing'):
-            row.update(status='failed', error='制作进程已退出，请重试')
+            row.update(status='failed', error='제작 프로세스가 종료되었습니다. 다시 시도해 주세요')
         job = jobs.get(variant.get('render_job_id'), {})
         video = root / 'output' / 'studio' / f"{job.get('job_id')}.mp4"
         if variant['status'] == 'completed' and job.get('status') == 'completed' and video.is_file():
@@ -151,7 +151,7 @@ def status(project_id: str, *, export_kits: bool = False) -> dict:
     if producer_stopped:
         outcome = 'partial' if any(row.get('video_path') for row in outputs) else 'failed'
         phase = 'interrupted'
-        error = '制作进程已退出；已完成的视频仍可下载，请保持 CLI / MCP 进程运行至完成后再关闭'
+        error = '제작 프로세스가 종료되었습니다. 완료된 영상은 계속 내려받을 수 있으니, CLI / MCP 프로세스를 완료될 때까지 실행한 뒤 종료해 주세요'
     from backend.services import mcp_jobs
     from backend.services.studio.template_choice import style_from_generation
     analysis = state.get('analysis') or {}

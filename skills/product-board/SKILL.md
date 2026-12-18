@@ -1,35 +1,35 @@
 ---
 name: product-board
 description: >-
-  维护 AutoClip 的公开社区看板。当用户要看社区反馈、整理功能呼声、把一条讨论放进路线图、
-  或问 GitHub Discussions、Projects、Quackback、Featurebase 该怎么接时使用。
-  想法留在 Discussions，只有人确认后才开 Issue。
+  AutoClip의 공개 커뮤니티 보드를 관리합니다. 커뮤니티 피드백 확인, 기능 요청 정리, 토론 하나를 로드맵에 올리기,
+  또는 GitHub Discussions, Projects, Quackback, Featurebase 연동 방법을 물을 때 사용합니다.
+  아이디어는 Discussions에 두고, 사람이 확인한 뒤에만 Issue를 엽니다.
 ---
 
-# AutoClip 产品看板
+# AutoClip 제품 보드
 
-规则的正文在 `docs/COMMUNITY_BOARD.md`。商业化阶段仍以 `ROADMAP.md` 为准，当前工程状态以 `HANDOFF.md` 为准。
+규칙 본문은 `docs/COMMUNITY_BOARD.md`에 있습니다. 상업화 단계는 `ROADMAP.md`, 현재 엔지니어링 상태는 `HANDOFF.md`를 기준으로 합니다.
 
-## 先读再动
+## 먼저 읽고 움직이기
 
-1. 跑 `python3 scripts/feature_signals.py --days 30 --json`。
-2. 用语义把讨论收成几条需求。脚本里的用词重叠只是提示。
-3. 对照已有 `status:*` Issue，标出重复。
-4. 给出排序和「建议停在哪一列」。不要在这一步创建 Issue。
+1. `python3 scripts/feature_signals.py --days 30 --json`을 실행합니다.
+2. 의미 기준으로 토론을 몇 개의 요구로 묶습니다. 스크립트의 단어 겹침은 힌트일 뿐입니다.
+3. 기존 `status:*` Issue와 대조해 중복을 표시합니다.
+4. 우선순위와 「어느 열에 두면 좋을지」를 제안합니다. 이 단계에서는 Issue를 만들지 않습니다.
 
-## 什么时候可以写 GitHub
+## 언제 GitHub에 쓸 수 있나
 
-只有人明确说「放进某一列」或「开成 Issue」才写。
+사람이 「어느 열에 넣어」 또는 「Issue로 열어」라고 분명히 말했을 때만 씁니다.
 
-- 可以建议 Exploring 或 Researching。
-- Planned、Building、Testing、Shipped 必须使用人说出的那一列，不能自己升级。
-- 合并 PR 不算 Shipped。发版说明里写了才把卡移到 Shipped。
+- Exploring 또는 Researching은 제안할 수 있습니다.
+- Planned, Building, Testing, Shipped는 사람이 말한 열을 그대로 써야 하며, 스스로 올리면 안 됩니다.
+- PR 병합은 Shipped가 아닙니다. 릴리스 노트에 적힌 뒤에야 카드를 Shipped로 옮깁니다.
 
-晋升时按 `docs/community/issue-body.md` 写正文，打 `feature` 和对应 `status:*`，加入名为 **AutoClip Roadmap** 的 Project，并回原讨论帖。
+승격할 때는 `docs/community/issue-body.md`에 따라 본문을 쓰고, `feature`와 해당 `status:*` 라벨을 달고, **AutoClip Roadmap**이라는 Project에 넣은 뒤 원래 토론 글에 답글을 남깁니다.
 
-## 不要做的事
+## 하지 말 것
 
-- 不要把 Q&A 和能复现的 bug 混进路线图。bug 用现有 bug 模板。
-- 不要为了看板去部署 Quackback、Featurebase 或 Linear。触发条件写在 `docs/COMMUNITY_BOARD.md`。
-- 不要编造票数。没有反应数时就说没有。
-- 应用内反馈会由 `scripts/ingest_app_feedback.py` 写进 Issue（故障）或 Discussions（想法 / 其他）。这些帖子是收件箱，带反馈编号；不要把 `from-app` 推进到 Planned。不要把用户指回飞书表格。
+- Q&A와 재현 가능한 버그를 로드맵에 섞지 않습니다. 버그는 기존 버그 템플릿을 씁니다.
+- 보드 때문에 Quackback, Featurebase, Linear를 배포하지 않습니다. 도입 조건은 `docs/COMMUNITY_BOARD.md`에 있습니다.
+- 투표 수를 지어내지 않습니다. 반응 수가 없으면 없다고 말합니다.
+- 앱 내 피드백은 `scripts/ingest_app_feedback.py`가 Issue(장애) 또는 Discussions(아이디어 / 기타)에 씁니다. 이 글들은 수신함이며 피드백 번호가 붙어 있습니다. `from-app`을 Planned로 올리지 않습니다. 사용자를 페이슈(飞书) 표로 다시 안내하지 않습니다.

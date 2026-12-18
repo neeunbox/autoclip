@@ -93,7 +93,7 @@ def test_split_title_and_prompt_keep_chinese_verbatim():
     )
     assert "为什么大厂都在裁员" in prompt
     assert "普通人该怎么办" in prompt
-    assert "参考图" in prompt
+    assert "참고 이미지" in prompt
     assert title_matches("为什么大厂都在裁员\n普通人该怎么办？", lines)
     assert not title_matches("为什么大厂都在裁人", lines)
 
@@ -303,7 +303,7 @@ def test_cover_generation_logs_redact_key_shaped_model(
     # Only diagnostics are redacted; the provider still receives the selected model.
     assert len(session.calls) == 1
     assert (session.calls[0][2].get("json") or session.calls[0][2]["data"])["model"] == model
-    assert "封面生图 provider=openai" in caplog.text
+    assert "표지 이미지 생성 provider=openai" in caplog.text
     assert model not in caplog.text
     assert f"model={expected_model}" in caplog.text
 

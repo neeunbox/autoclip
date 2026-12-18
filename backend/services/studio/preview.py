@@ -113,7 +113,7 @@ def start(project_id, *, automatic=False):
         if any(s['status'] in ('queued', 'running') for s in _states.values()):
             if automatic:
                 return {'status': 'idle'}
-            raise UserFacingError('已有兼容预览正在生成，请稍后重试')
+            raise UserFacingError('호환 미리보기가 이미 생성 중입니다. 잠시 후 다시 시도해 주세요')
         while len(_states) >= 64:
             del _states[next(iter(_states))]
         _states[token] = {'status': 'queued', 'project_id': project_id}
@@ -121,14 +121,14 @@ def start(project_id, *, automatic=False):
             _executor.submit(_convert, project_id, source, output, token, automatic)
         except Exception:
             _states.pop(token, None)
-            raise UserFacingError('兼容预览未能启动，请重试') from None
+            raise UserFacingError('호환 미리보기를 시작하지 못했습니다. 다시 시도해 주세요') from None
         return dict(_states[token])
 
 
 def ready_file(project_id):
     _, output, _ = _paths(project_id)
     if not output.is_file() or not output.stat().st_size:
-        raise FileNotFoundError('兼容预览尚未生成')
+        raise FileNotFoundError('호환 미리보기가 아직 생성되지 않았습니다')
     return output
 
 
@@ -196,6 +196,6 @@ def _convert(project_id: str, source: Path, output: Path, token: str, automatic:
     except Exception as error:
         capture_studio_exception(error, 'render')
         with _lock:
-            _states[token] = {'status': 'failed', 'error': '兼容预览生成失败，请检查视频文件后重试'}
+            _states[token] = {'status': 'failed', 'error': '호환 미리보기 생성에 실패했습니다. 영상 파일을 확인한 뒤 다시 시도해 주세요'}
     finally:
         temporary.unlink(missing_ok=True)

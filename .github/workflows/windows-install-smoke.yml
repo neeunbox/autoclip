@@ -1,12 +1,12 @@
-# 只重跑 Windows 安装冒烟，复用某次 desktop-build 已经打好的安装包，不用再等 25 分钟构建。
-# 调冒烟脚本、复现安装问题时用。
+# Windows 설치 스모크만 다시 실행합니다. 이미 만들어진 desktop-build의 설치 패키지를 재사용하므로 25분짜리 빌드를 다시 기다릴 필요가 없습니다.
+# 스모크 스크립트를 조정하거나 설치 문제를 재현할 때 사용합니다.
 name: Windows Install Smoke
 
 on:
   workflow_dispatch:
     inputs:
       build_run_id:
-        description: "desktop-build.yml 的 run id（其中 build-windows-x64 成功）"
+        description: "desktop-build.yml의 run id (build-windows-x64가 성공한 것)"
         required: true
         type: string
       verify_whisper:

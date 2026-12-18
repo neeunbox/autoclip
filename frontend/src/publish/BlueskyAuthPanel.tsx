@@ -53,7 +53,7 @@ export const BlueskyAuthPanel: React.FC<{
       onAuthorized?.('bluesky', next ?? undefined)
       onClose()
     } catch (err) {
-      setError(readApiDetail(err, t('发布失败')))
+      setError(readApiDetail(err, t('게시에 실패했습니다')))
     } finally {
       setSavingBsky(false)
     }
@@ -69,7 +69,7 @@ export const BlueskyAuthPanel: React.FC<{
       notifyConnectorsChanged()
       await refreshOverview()
     } catch (err) {
-      setError(readApiDetail(err, t('发布失败')))
+      setError(readApiDetail(err, t('게시에 실패했습니다')))
     } finally {
       setClearingBsky(false)
     }
@@ -79,7 +79,7 @@ export const BlueskyAuthPanel: React.FC<{
     <div className="ac-auth-panel">
       {channel?.configured && (
         <div className="ac-auth-actions ac-auth-actions--spread">
-          <StatusDot tone="ok" label={t('已连接 {{name}}', { name: `@${channel.handle}` })} />
+          <StatusDot tone="ok" label={t('연결됨 · {{name}}', { name: `@${channel.handle}` })} />
           {channel.source === 'file' && (
             <Btn size="sm" variant="danger" loading={clearingBsky} onClick={() => void clearBluesky()}>
               {t('publish.connectors.disconnect')}
@@ -147,7 +147,7 @@ export const BlueskyAuthPanel: React.FC<{
       {error && <p className="ac-auth-card-error" role="alert">{error}</p>}
       <div className="ac-auth-actions">
         <Btn size="sm" variant="cta" loading={savingBsky} onClick={() => void saveBluesky()}>
-          {t('保存并校验')}
+          {t('저장하고 확인')}
         </Btn>
       </div>
     </div>

@@ -38,7 +38,7 @@ class ExternalSceneSpec(BaseModel):
     @model_validator(mode="after")
     def valid_range(self):
         if self.end - self.start < 0.5:
-            raise ValueError("每个片段时长至少需要 0.5 秒")
+            raise ValueError("각 구간은 최소 0.5초가 필요합니다")
         return self
 
 
@@ -58,7 +58,7 @@ class ExternalClipSpec(BaseModel):
     def normalize_scenes(self):
         if not self.scenes:
             if self.start is None or self.end is None:
-                raise ValueError("每条切片必须提供 start/end 或 scenes 数组")
+                raise ValueError("각 클립에는 start/end 또는 scenes 배열이 있어야 합니다")
             self.scenes = [ExternalSceneSpec(start=self.start, end=self.end, label=self.title[:120])]
         return self
 
@@ -126,20 +126,20 @@ def _validate_source(source: str, srt_path: Optional[str]) -> tuple[Optional[str
             or parsed.password
             or not any(host == d or host.endswith("." + d) for d in ALLOWED_URL_DOMAINS)
         ):
-            raise ValueError("仅支持 HTTPS 的 B 站或 YouTube 视频链接")
+            raise ValueError("HTTPS인 Bilibili 또는 YouTube 영상 링크만 지원합니다")
         url = source
     else:
         video = Path(source).expanduser().resolve()
         if not video.is_file():
-            raise FileNotFoundError(f"视频不存在: {video}")
+            raise FileNotFoundError(f"영상이 없습니다: {video}")
         if video.suffix.lower() not in ALLOWED_VIDEO_SUFFIXES:
-            raise ValueError(f"不支持的视频格式: {video.suffix}")
+            raise ValueError(f"지원하지 않는 영상 형식: {video.suffix}")
 
     subtitle: Optional[Path] = None
     if srt_path:
         subtitle = Path(srt_path).expanduser().resolve()
         if not subtitle.is_file() or not (0 < subtitle.stat().st_size <= 4 * 1024 * 1024):
-            raise ValueError("字幕文件不存在、为空或超过 4 MB")
+            raise ValueError("자막 파일이 없거나 비어 있거나 4 MB를 초과합니다")
     return url, video, subtitle
 
 
@@ -254,7 +254,7 @@ def prepare_media(
 
     url, local_video, subtitle = _validate_source(source, srt_path)
     if browser not in (None, "chrome", "edge", "firefox", "safari"):
-        raise ValueError("不支持的浏览器类型")
+        raise ValueError("지원하지 않는 브라우저 유형입니다")
 
     create_tables()
     with SessionLocal() as db:
@@ -381,7 +381,7 @@ def _resolve_project_video(project_id: str) -> Path:
                 return Path(proj.video_path)
     except Exception:  # noqa: BLE001
         pass
-    raise FileNotFoundError(f"找不到项目 {project_id} 的源视频，请先调用 prepare_media")
+    raise FileNotFoundError(f"프로젝트 {project_id}의 원본 영상을 찾을 수 없습니다. 먼저 prepare_media를 호출해 주세요")
 
 
 def render_from_plan(
@@ -402,7 +402,7 @@ def render_from_plan(
 
     html_template = plan.template
     if html_template and not template_registry.is_valid_style(html_template):
-        raise ValueError(f"不支持或未安装的剪辑模板: {html_template}")
+        raise ValueError(f"지원하지 않거나 설치되지 않은 편집 템플릿: {html_template}")
 
     # Check the whole request before any clip can write an output.
     render_duration = studio_render._source_duration_for_render(video_path, info)
@@ -416,9 +416,9 @@ def render_from_plan(
         if duration > 0:
             for sc in scenes:
                 if sc.start >= duration:
-                    raise ValueError(f"切片 {clip_id} 起点 {sc.start}s 超出视频时长 {duration:.1f}s")
+                    raise ValueError(f"클립 {clip_id}의 시작점 {sc.start}s가 영상 길이 {duration:.1f}s를 벗어났습니다")
                 if sc.end > duration + 0.5:
-                    raise ValueError(f"切片 {clip_id} 终点 {sc.end}s 超出视频时长 {duration:.1f}s")
+                    raise ValueError(f"클립 {clip_id}의 끝점 {sc.end}s가 영상 길이 {duration:.1f}s를 벗어났습니다")
         render_scenes = studio_render.clamp_scenes_to_video_stream(scenes, info)
         studio_render.validate_scenes(render_scenes, render_duration)
         prepared_clips.append((clip_id, clip, scenes))

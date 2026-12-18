@@ -1,5 +1,5 @@
 """
-项目API路由
+프로젝트 API 라우트
 """
 
 import logging
@@ -57,20 +57,20 @@ async def upload_files(
 ):
     """Upload video file and optional subtitle file to create a new project. If no subtitle is provided, Whisper will automatically generate one."""
     try:
-        # 验证视频文件类型
+        # 영상 파일 형식 검증
         if not is_supported_video_name(video_file.filename):
             raise HTTPException(status_code=400, detail="Invalid video file format")
         
-        # 验证字幕文件类型（如果提供）
+        # 자막 파일 형식 검증(제공된 경우)
         if srt_file and not srt_file.filename.lower().endswith('.srt'):
             raise HTTPException(status_code=400, detail="Invalid subtitle file format")
         
-        # 创建项目数据
-        subtitle_info = srt_file.filename if srt_file else "Whisper自动生成"
+        # 프로젝트 데이터 생성
+        subtitle_info = srt_file.filename if srt_file else "Whisper 자동 생성"
         project_data = ProjectCreate(
             name=project_name,
             description=f"Video: {video_file.filename}, Subtitle: {subtitle_info}",
-            project_type=ProjectType.KNOWLEDGE,  # 默认类型
+            project_type=ProjectType.KNOWLEDGE,  # 기본 유형
             status=ProjectStatus.PENDING,
             source_url=None,
             source_file=video_file.filename,
@@ -84,16 +84,16 @@ async def upload_files(
         # 1.5.7: local Whisper selected but missing/installing and no subtitle -> refuse before creating a project.
         staged = await _stage_for_gate(video_file, srt_file=srt_file)
 
-        # 创建项目 + 落盘。从暂存成功到 move 结束都在同一个 try 里：任何一步失败都删暂存文件（ ）。
+        # 프로젝트 생성 + 디스크 저장. 임시 저장 성공부터 move 종료까지 같은 try 안에서 처리하며, 어느 단계에서든 실패하면 임시 파일을 삭제한다( ).
         try:
             project = project_service.create_project(project_data)
 
-            # 保存文件到项目目录
+            # 프로젝트 디렉터리에 파일 저장
             project_id = str(project.id)
             from ...core.path_utils import get_project_raw_directory
             raw_dir = get_project_raw_directory(project_id)
 
-            # 保存视频文件
+            # 영상 파일 저장
             video_path = raw_dir / "input.mp4"
             if staged is not None:
                 import shutil
@@ -107,36 +107,36 @@ async def upload_files(
                 staged.unlink(missing_ok=True)
             raise
         
-        # 更新项目的视频路径
+        # 프로젝트의 영상 경로 업데이트
         project.video_path = str(video_path)
         project_service.db.commit()
         
-        # 立即生成缩略图（同步处理）
+        # 썸네일 즉시 생성(동기 처리)
         try:
             from ...utils.thumbnail_generator import generate_project_thumbnail
-            logger.info(f"开始为项目 {project_id} 生成缩略图...")
+            logger.info(f"프로젝트 {project_id}의 썸네일 생성 시작...")
             thumbnail_data = generate_project_thumbnail(project_id, video_path)
             if thumbnail_data:
                 project.thumbnail = thumbnail_data
                 project_service.db.commit()
-                logger.info(f"项目 {project_id} 缩略图生成并保存成功")
+                logger.info(f"프로젝트 {project_id} 썸네일 생성 및 저장 성공")
             else:
-                logger.warning(f"项目 {project_id} 缩略图生成失败")
+                logger.warning(f"프로젝트 {project_id} 썸네일 생성 실패")
         except Exception as e:
-            logger.error(f"生成项目缩略图时发生错误: {e}")
-            # 缩略图生成失败不影响主流程，会在异步任务中重试
+            logger.error(f"프로젝트 썸네일 생성 중 오류 발생: {e}")
+            # 썸네일 생성에 실패해도 주 흐름에는 영향이 없으며, 비동기 작업에서 재시도한다
         
-        # 处理字幕文件（如果用户提供了）
+        # 자막 파일 처리(사용자가 제공한 경우)
         srt_path = None
         if srt_file:
-            # 用户提供了字幕文件
+            # 사용자가 자막 파일을 제공함
             srt_path = raw_dir / "input.srt"
             with open(srt_path, "wb") as f:
                 content = await srt_file.read()
                 f.write(content)
-            logger.info(f"用户提供的字幕文件已保存: {srt_path}")
+            logger.info(f"사용자가 제공한 자막 파일 저장됨: {srt_path}")
         
-        # 启动单内核异步导入任务
+        # 단일 코어 비동기 가져오기 작업 시작
         try:
             from backend.pipeline.runner import submit_import_task
             from ...models.task import Task, TaskStatus
@@ -148,21 +148,21 @@ async def upload_files(
             ).first()
 
             if existing_task:
-                logger.warning(f"项目 {project_id} 已有处理任务在运行，跳过重复启动")
+                logger.warning(f"프로젝트 {project_id}에 이미 실행 중인 처리 작업이 있어 중복 시작을 건너뜀")
             else:
                 queued_task_id = submit_import_task(
                     project_id=project_id,
                     video_path=str(video_path),
                     srt_file_path=str(srt_path) if srt_path else None,
                 )
-                logger.info(f"项目 {project_id} 异步处理任务已启动，任务ID: {queued_task_id}")
+                logger.info(f"프로젝트 {project_id} 비동기 처리 작업 시작됨, 작업 ID: {queued_task_id}")
             
         except Exception as e:
-            logger.error(f"启动项目 {project_id} 异步处理失败: {str(e)}")
-            # 即使异步任务启动失败，也要返回项目创建成功
-            # 用户可以通过重试按钮重新启动处理
+            logger.error(f"프로젝트 {project_id} 비동기 처리 시작 실패: {str(e)}")
+            # 비동기 작업 시작에 실패하더라도 프로젝트 생성 성공으로 응답한다
+            # 사용자는 재시도 버튼으로 처리를 다시 시작할 수 있다
         
-        # 返回项目响应
+        # 프로젝트 응답 반환
         response_data = {
             "id": str(project.id),
             "name": str(project.name),
@@ -171,12 +171,12 @@ async def upload_files(
             "status": ProjectStatus(project.status.value),
             "source_url": project.project_metadata.get("source_url") if project.project_metadata else None,
             "source_file": str(project.video_path) if project.video_path else None,
-            "video_path": str(video_path),  # 添加video_path字段
+            "video_path": str(video_path),  # video_path 필드 추가
             "settings": {
                 "video_category": video_category or "knowledge",
                 "video_file": video_file.filename,
                 "srt_file": subtitle_info
-            },  # 只包含可序列化的数据
+            },  # 직렬화 가능한 데이터만 포함
             "created_at": project.created_at,
             "updated_at": project.updated_at,
             "completed_at": project.completed_at,
@@ -185,7 +185,7 @@ async def upload_files(
             "total_tasks": 0
         }
         
-        # 缩略图将在异步任务中生成
+        # 썸네일은 비동기 작업에서 생성된다
         response_data["thumbnail"] = None
         
         return ProjectResponse(**response_data)
@@ -193,8 +193,8 @@ async def upload_files(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception("上传文件创建项目失败")
-        raise HTTPException(status_code=500, detail="创建项目失败，请稍后重试")
+        logger.exception("업로드한 파일로 프로젝트 생성 실패")
+        raise HTTPException(status_code=500, detail="프로젝트 생성에 실패했습니다. 잠시 후 다시 시도해 주세요")
 
 
 @router.post("/", response_model=ProjectResponse)
@@ -223,8 +223,8 @@ async def create_project(
             total_tasks=0
         )
     except Exception as e:
-        logger.exception("创建项目失败")
-        raise HTTPException(status_code=500, detail="创建项目失败，请稍后重试")
+        logger.exception("프로젝트 생성 실패")
+        raise HTTPException(status_code=500, detail="프로젝트 생성에 실패했습니다. 잠시 후 다시 시도해 주세요")
 
 
 @router.get("/", response_model=ProjectListResponse)
@@ -242,7 +242,7 @@ def get_projects(
         
         filters = None
         if status or project_type or search:
-            # 转换字符串为枚举值
+            # 문자열을 열거형 값으로 변환
             status_enum = None
             if status:
                 try:
@@ -267,15 +267,15 @@ def get_projects(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception("获取项目列表失败")
-        raise HTTPException(status_code=500, detail="获取项目列表失败，请稍后重试")
+        logger.exception("프로젝트 목록 조회 실패")
+        raise HTTPException(status_code=500, detail="프로젝트 목록을 가져오지 못했습니다. 잠시 후 다시 시도해 주세요")
 
 
 @router.get("/{project_id}", response_model=ProjectResponse)
 def get_project(
     project_id: str,
-    include_clips: bool = Query(False, description="是否包含切片数据"),
-    include_collections: bool = Query(False, description="是否包含合集数据"),
+    include_clips: bool = Query(False, description="클립 데이터 포함 여부"),
+    include_collections: bool = Query(False, description="모음 데이터 포함 여부"),
     project_service: ProjectService = Depends(get_project_service)
 ):
     """Get a project by ID."""
@@ -284,7 +284,7 @@ def get_project(
         if not project:
             raise HTTPException(status_code=404, detail="Project not found")
         
-        # 如果需要包含clips和collections数据，则加载它们
+        # clips와 collections 데이터를 포함해야 하면 로드한다
         clips_data = None
         collections_data = None
         
@@ -292,7 +292,7 @@ def get_project(
             from ...models.clip import Clip
             from ...models.collection import Collection
 
-            # 复用本次请求的会话。单独取生成器会丢掉 finally，连接不归还（#175）。
+            # 이번 요청의 세션을 재사용한다. 제너레이터만 따로 가져오면 finally가 사라져 연결이 반환되지 않는다(#175).
             db = project_service.db
 
             if include_clips:
@@ -303,20 +303,20 @@ def get_project(
                 collections = db.query(Collection).filter(Collection.project_id == project_id).all()
                 collections_data = [collection.to_dict() if hasattr(collection, 'to_dict') else collection.__dict__ for collection in collections]
         
-        # 创建包含clips和collections的响应数据
+        # clips와 collections를 포함한 응답 데이터 생성
         response_data = project.model_dump() if hasattr(project, 'model_dump') else project.__dict__
         if clips_data is not None:
             response_data['clips'] = clips_data
         if collections_data is not None:
             response_data['collections'] = collections_data
         
-        # 返回更新后的响应
+        # 업데이트된 응답 반환
         return ProjectResponse(**response_data)
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception("获取项目详情失败: %s", project_id)
-        raise HTTPException(status_code=500, detail="获取项目详情失败，请稍后重试")
+        logger.exception("프로젝트 상세 조회 실패: %s", project_id)
+        raise HTTPException(status_code=500, detail="프로젝트 상세 정보를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요")
 
 
 @router.put("/{project_id}", response_model=ProjectResponse)
@@ -337,8 +337,8 @@ def update_project(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception("更新项目失败: %s", project_id)
-        raise HTTPException(status_code=500, detail="更新项目失败，请稍后重试")
+        logger.exception("프로젝트 업데이트 실패: %s", project_id)
+        raise HTTPException(status_code=500, detail="프로젝트 업데이트에 실패했습니다. 잠시 후 다시 시도해 주세요")
 
 
 @router.delete("/{project_id}")
@@ -355,8 +355,8 @@ def delete_project(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception("删除项目失败: %s", project_id)
-        raise HTTPException(status_code=500, detail="删除项目失败，请稍后重试")
+        logger.exception("프로젝트 삭제 실패: %s", project_id)
+        raise HTTPException(status_code=500, detail="프로젝트 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요")
 
 
 @router.post("/{project_id}/process")
@@ -366,38 +366,38 @@ async def start_processing(
 ):
     """Start processing a project using Celery task queue."""
     try:
-        # 获取项目信息
+        # 프로젝트 정보 조회
         project = project_service.get(project_id)
         if not project:
             raise HTTPException(status_code=404, detail="Project not found")
         
-        # 检查项目状态
+        # 프로젝트 상태 확인
         if project.status.value not in ["pending", "failed"]:
             raise HTTPException(status_code=400, detail="Project is not in pending or failed status")
         
-        # 获取视频和SRT文件路径
+        # 영상 및 SRT 파일 경로 조회
         video_path = project.video_path
         srt_path = None
         
-        # 从processing_config中获取SRT文件路径
+        # processing_config에서 SRT 파일 경로 조회
         if project.processing_config and "subtitle_path" in project.processing_config:
             srt_path = project.processing_config["subtitle_path"]
         
-        # 验证视频文件存在
+        # 영상 파일 존재 여부 검증
         if not video_path or not Path(video_path).exists():
             raise HTTPException(status_code=400, detail=f"Video file not found: {video_path}")
         
-        # 如果没有SRT文件路径，尝试自动查找
+        # SRT 파일 경로가 없으면 자동으로 찾아본다
         if not srt_path:
             video_dir = Path(video_path).parent
             srt_file = video_dir / "input.srt"
             if srt_file.exists():
                 srt_path = str(srt_file)
             else:
-                # SRT文件是可选的，如果没有找到，设置为None
+                # SRT 파일은 선택 사항이며, 찾지 못하면 None으로 설정한다
                 srt_path = None
         elif not Path(srt_path).exists():
-            # 如果指定的SRT文件不存在，尝试自动查找
+            # 지정한 SRT 파일이 없으면 자동으로 찾아본다
             video_dir = Path(video_path).parent
             srt_file = video_dir / "input.srt"
             if srt_file.exists():
@@ -417,7 +417,7 @@ async def start_processing(
         )
         if not dispatched.get("success"):
             code = 409 if dispatched.get("skipped") else 429 if dispatched.get("busy") else 500
-            raise HTTPException(status_code=code, detail=dispatched.get("error") or "队列提交失败")
+            raise HTTPException(status_code=code, detail=dispatched.get("error") or "큐 제출 실패")
 
         return {
             "message": "Processing started successfully",
@@ -430,8 +430,8 @@ async def start_processing(
     except HTTPException:
         raise
     except Exception:
-        logger.exception("启动项目处理失败: %s", project_id)
-        raise HTTPException(status_code=500, detail="启动处理失败，请稍后重试")
+        logger.exception("프로젝트 처리 시작 실패: %s", project_id)
+        raise HTTPException(status_code=500, detail="처리를 시작하지 못했습니다. 잠시 후 다시 시도해 주세요")
 
 
 @router.post("/{project_id}/retry")
@@ -441,50 +441,50 @@ async def retry_processing(
 ):
     """Retry processing a project from the beginning."""
     try:
-        # 获取项目信息
+        # 프로젝트 정보 조회
         project = project_service.get(project_id)
         if not project:
             raise HTTPException(status_code=404, detail="Project not found")
         
-        # 检查项目状态 - 允许失败、完成、处理中和等待中状态重试
+        # 프로젝트 상태 확인 - 실패, 완료, 처리 중, 대기 중 상태에서 재시도 허용
         if project.status.value not in ["failed", "completed", "processing", "pending"]:
             raise HTTPException(status_code=400, detail="Project is not in failed, completed, processing, or pending status")
         from backend.api.v1 import transcription_gate
         await transcription_gate.for_project(project_id)  # gate before touching project status, off the loop
 
-        # 获取文件路径并重新提交任务
+        # 파일 경로를 가져와 작업 재제출
         from ...core.path_utils import get_project_raw_directory
         raw_dir = get_project_raw_directory(project_id)
-        video_path = raw_dir / "input.mp4"  # 使用标准的input.mp4文件名
-        srt_path = raw_dir / "input.srt"    # 使用标准的input.srt文件名
+        video_path = raw_dir / "input.mp4"  # 표준 input.mp4 파일명 사용
+        srt_path = raw_dir / "input.srt"    # 표준 input.srt 파일명 사용
         
-        # 检查视频文件是否存在，如果不存在则尝试重新下载
+        # 영상 파일이 있는지 확인하고, 없으면 다시 다운로드를 시도한다
         if not video_path.exists():
-            logger.warning(f"视频文件不存在: {video_path}，尝试重新下载")
+            logger.warning(f"영상 파일이 존재하지 않음: {video_path}, 다시 다운로드 시도")
             
-            # 检查项目元数据中是否有源URL
+            # 프로젝트 메타데이터에 원본 URL이 있는지 확인
             if hasattr(project, 'project_metadata') and project.project_metadata:
                 source_url = project.project_metadata.get('source_url')
                 if source_url:
-                    logger.info(f"发现源URL: {source_url}，开始重新下载")
+                    logger.info(f"원본 URL 발견: {source_url}, 다시 다운로드 시작")
                     
-                    # 根据URL类型选择下载方式
+                    # URL 유형에 따라 다운로드 방식 선택
                     if 'bilibili.com' in source_url:
-                        # B站视频重新下载
+                        # Bilibili 영상 다시 다운로드
                         from .bilibili import process_download_task, BilibiliDownloadRequest, BilibiliDownloadTask, download_tasks
                         import uuid
                         
-                        # 创建下载请求
+                        # 다운로드 요청 생성
                         download_request = BilibiliDownloadRequest(
                             url=source_url,
                             project_name=project.name,
                             video_category=project.project_metadata.get('category', 'general')
                         )
                         
-                        # 生成新的任务ID
+                        # 새 작업 ID 생성
                         download_task_id = str(uuid.uuid4())
                         
-                        # 创建任务记录
+                        # 작업 기록 생성
                         task = BilibiliDownloadTask(
                             id=download_task_id,
                             url=source_url,
@@ -497,10 +497,10 @@ async def retry_processing(
                             updated_at=str(uuid.uuid1().time)
                         )
                         
-                        # 存储任务
+                        # 작업 저장
                         download_tasks[download_task_id] = task
                         
-                        # 异步启动下载任务
+                        # 다운로드 작업 비동기 시작
                         from .async_task_manager import task_manager
                         await task_manager.create_safe_task(
                             f"bilibili_redownload_{download_task_id}",
@@ -511,27 +511,27 @@ async def retry_processing(
                         )
                         
                         return {
-                            "message": "视频文件不存在，已开始重新下载B站视频",
+                            "message": "영상 파일이 존재하지 않아 Bilibili 영상 다시 다운로드를 시작했습니다",
                             "project_id": project_id,
                             "download_task_id": download_task_id,
                             "source_url": source_url
                         }
                     elif 'youtube.com' in source_url or 'youtu.be' in source_url:
-                        # YouTube视频重新下载
+                        # YouTube 영상 다시 다운로드
                         from .youtube import process_youtube_download_task, YouTubeDownloadRequest
                         import uuid
                         
-                        # 创建下载请求
+                        # 다운로드 요청 생성
                         download_request = YouTubeDownloadRequest(
                             url=source_url,
                             project_name=project.name,
                             video_category=project.project_metadata.get('category', 'general')
                         )
                         
-                        # 生成新的任务ID
+                        # 새 작업 ID 생성
                         download_task_id = str(uuid.uuid4())
                         
-                        # 异步启动下载任务
+                        # 다운로드 작업 비동기 시작
                         from .async_task_manager import task_manager
                         await task_manager.create_safe_task(
                             f"youtube_redownload_{download_task_id}",
@@ -542,19 +542,19 @@ async def retry_processing(
                         )
                         
                         return {
-                            "message": "视频文件不存在，已开始重新下载YouTube视频",
+                            "message": "영상 파일이 존재하지 않아 YouTube 영상 다시 다운로드를 시작했습니다",
                             "project_id": project_id,
                             "download_task_id": download_task_id,
                             "source_url": source_url
                         }
                     else:
-                        raise HTTPException(status_code=400, detail=f"不支持的视频源: {source_url}")
+                        raise HTTPException(status_code=400, detail=f"지원하지 않는 영상 소스: {source_url}")
                 else:
-                    raise HTTPException(status_code=400, detail=f"视频文件不存在且没有源URL: {video_path}")
+                    raise HTTPException(status_code=400, detail=f"영상 파일이 존재하지 않고 원본 URL도 없음: {video_path}")
             else:
-                raise HTTPException(status_code=400, detail=f"视频文件不存在且没有项目元数据: {video_path}")
+                raise HTTPException(status_code=400, detail=f"영상 파일이 존재하지 않고 프로젝트 메타데이터도 없음: {video_path}")
         
-        # 字幕文件是可选的
+        # 자막 파일은 선택 사항이다
         srt_path_str = str(srt_path) if srt_path.exists() else None
         await _transcription_gate(video_path, srt_path_str)
         
@@ -568,7 +568,7 @@ async def retry_processing(
         )
         if not dispatched.get("success"):
             code = 409 if dispatched.get("skipped") else 429 if dispatched.get("busy") else 500
-            raise HTTPException(status_code=code, detail=dispatched.get("error") or "队列提交失败")
+            raise HTTPException(status_code=code, detail=dispatched.get("error") or "큐 제출 실패")
 
         return {
             "message": "Processing retry started successfully",
@@ -581,7 +581,7 @@ async def retry_processing(
     except HTTPException:
         raise
     except Exception as e:
-        # 发送错误通知 - 已禁用WebSocket通知
+        # 오류 알림 전송 - WebSocket 알림은 비활성화됨
         # try:
         #     await websocket_service.send_processing_error(
         #         project_id=int(project_id),
@@ -590,8 +590,8 @@ async def retry_processing(
         #     )
         # except:
         #     pass
-        logger.exception("重试项目处理失败: %s", project_id)
-        raise HTTPException(status_code=500, detail="重试处理失败，请稍后重试")
+        logger.exception("프로젝트 처리 재시도 실패: %s", project_id)
+        raise HTTPException(status_code=500, detail="처리를 재시도하지 못했습니다. 잠시 후 다시 시도해 주세요")
 
 
 @router.get("/{project_id}/status")
@@ -601,12 +601,12 @@ async def get_processing_status(
 ):
     """Get processing status of a project."""
     try:
-        # 获取项目信息
+        # 프로젝트 정보 조회
         project = project_service.get(project_id)
         if not project:
             raise HTTPException(status_code=404, detail="Project not found")
         
-        # 获取最新的任务
+        # 최신 작업 조회
         tasks = project.tasks if hasattr(project, 'tasks') else []
         latest_task = None
         if tasks:
@@ -617,7 +617,7 @@ async def get_processing_status(
                 "status": "pending",
                 "current_step": 0,
                 "total_steps": 6,
-                "step_name": "等待开始",
+                "step_name": "시작 대기 중",
                 "progress": 0,
                 "error_message": None
             }
@@ -644,12 +644,12 @@ async def get_processing_status(
             "error_message": getattr(latest_task, "error_message", None),
         }
     except HTTPException:
-        # 404 等预期响应原样返回。记成 exception 会被 Sentry 当成故障，
-        # 外层再包一层 500 会让处理页把「项目不存在」当成服务器错误一直重试。
+        # 404 등 예상된 응답은 그대로 반환한다. exception으로 기록하면 Sentry가 장애로 취급하고,
+        # 바깥에서 500으로 한 번 더 감싸면 처리 페이지가 「프로젝트가 존재하지 않음」을 서버 오류로 보고 계속 재시도하게 된다.
         raise
     except Exception:
-        logger.exception("获取处理状态失败: %s", project_id)
-        raise HTTPException(status_code=500, detail="获取处理状态失败，请稍后重试")
+        logger.exception("처리 상태 조회 실패: %s", project_id)
+        raise HTTPException(status_code=500, detail="처리 상태를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요")
 
 
 @router.get("/{project_id}/logs")
@@ -670,8 +670,8 @@ async def get_project_logs(
     except HTTPException:
         raise
     except Exception:
-        logger.exception("获取项目日志失败: %s", project_id)
-        raise HTTPException(status_code=500, detail="获取项目日志失败，请稍后重试")
+        logger.exception("프로젝트 로그 조회 실패: %s", project_id)
+        raise HTTPException(status_code=500, detail="프로젝트 로그를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요")
 
 
 @router.get("/{project_id}/import-status")
@@ -679,9 +679,9 @@ async def get_import_status(
     project_id: str,
     project_service: ProjectService = Depends(get_project_service)
 ):
-    """获取项目导入状态"""
+    """프로젝트 가져오기 상태 조회"""
     try:
-        # 获取项目信息
+        # 프로젝트 정보 조회
         project = project_service.get(project_id)
         if not project:
             raise HTTPException(status_code=404, detail="Project not found")
@@ -689,14 +689,14 @@ async def get_import_status(
         return {
             "project_id": project_id,
             "status": project.status.value,
-            "message": "导入状态正常"
+            "message": "가져오기 상태 정상"
         }
         
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"获取导入状态失败: {e}")
-        raise HTTPException(status_code=500, detail=f"获取导入状态失败: {str(e)}")
+        logger.error(f"가져오기 상태 조회 실패: {e}")
+        raise HTTPException(status_code=500, detail=f"가져오기 상태 조회 실패: {str(e)}")
 
 
 @router.post("/{project_id}/generate-thumbnail")
@@ -704,45 +704,45 @@ async def generate_project_thumbnail(
     project_id: str,
     project_service: ProjectService = Depends(get_project_service)
 ):
-    """为项目生成缩略图"""
+    """프로젝트 썸네일 생성"""
     try:
-        # 获取项目信息
+        # 프로젝트 정보 조회
         project = project_service.get(project_id)
         if not project:
             raise HTTPException(status_code=404, detail="Project not found")
         
-        # 检查是否有视频文件
+        # 영상 파일이 있는지 확인
         if not project.video_path:
             raise HTTPException(status_code=400, detail="Project has no video file")
         
-        # 检查视频文件是否存在
+        # 영상 파일이 존재하는지 확인
         video_path = Path(project.video_path)
         if not video_path.exists():
             raise HTTPException(status_code=400, detail="Video file not found")
         
-        # 生成缩略图（放到线程池避免同步 ffmpeg 阻塞 asyncio 事件循环和 /health 探针）
+        # 썸네일 생성(스레드 풀에서 실행해 동기 ffmpeg가 asyncio 이벤트 루프와 /health 프로브를 막지 않게 함)
         from starlette.concurrency import run_in_threadpool
         from ...utils.thumbnail_generator import generate_project_thumbnail
         thumbnail_data = await run_in_threadpool(generate_project_thumbnail, project_id, video_path)
         
         if thumbnail_data:
-            # 保存缩略图到数据库
+            # 썸네일을 데이터베이스에 저장
             project.thumbnail = thumbnail_data
             project_service.db.commit()
             
             return {
                 "success": True,
                 "thumbnail": thumbnail_data,
-                "message": "缩略图生成并保存成功"
+                "message": "썸네일 생성 및 저장 성공"
             }
         else:
-            raise HTTPException(status_code=500, detail="缩略图生成失败")
+            raise HTTPException(status_code=500, detail="썸네일 생성 실패")
             
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"生成项目缩略图失败: {e}")
-        raise HTTPException(status_code=500, detail=f"生成缩略图失败: {str(e)}")
+        logger.error(f"프로젝트 썸네일 생성 실패: {e}")
+        raise HTTPException(status_code=500, detail=f"썸네일 생성 실패: {str(e)}")
 
 
 def _validate_safe_path_segment(value: str, label: str) -> str:
@@ -789,15 +789,15 @@ async def get_project_file(
         safe_project_id = _validate_safe_path_segment(project_id, "project_id")
         safe_filename = _validate_safe_path_segment(filename, "filename")
 
-        # 构建文件路径 - 使用正确的项目目录路径
+        # 파일 경로 구성 - 올바른 프로젝트 디렉터리 경로 사용
         from ...core.path_utils import get_project_directory
         project_root = get_project_directory(safe_project_id)
 
-        # 尝试多个可能的路径（全部严格限制在 project_root 目录内）
+        # 가능한 여러 경로를 시도한다(모두 project_root 디렉터리 안으로 엄격히 제한)
         possible_paths = [
-            project_root / "raw" / safe_filename,  # 原始文件
-            project_root / "metadata" / safe_filename,  # 元数据文件
-            project_root / safe_filename,  # 直接在项目根目录
+            project_root / "raw" / safe_filename,  # 원본 파일
+            project_root / "metadata" / safe_filename,  # 메타데이터 파일
+            project_root / safe_filename,  # 프로젝트 루트 디렉터리에 바로 위치
         ]
 
         file_path = None
@@ -810,29 +810,29 @@ async def get_project_file(
         if not file_path:
             raise HTTPException(status_code=404, detail="File not found")
 
-        # 根据文件类型返回不同响应
+        # 파일 형식에 따라 다른 응답 반환
         if safe_filename.endswith('.json'):
-            # JSON文件返回数据
+            # JSON 파일은 데이터를 반환
             with open(file_path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
             return data
         else:
-            # 其他文件（如视频）返回文件流
+            # 그 밖의 파일(예: 영상)은 파일 스트림 반환
             media_type = "video/mp4" if safe_filename.endswith('.mp4') else "application/octet-stream"
             return FileResponse(
                 path=str(file_path),
                 filename=safe_filename,
                 media_type=media_type,
                 headers={
-                    "Accept-Ranges": "bytes",  # 支持范围请求，便于视频播放
-                    "Cache-Control": "public, max-age=3600"  # 缓存1小时
+                    "Accept-Ranges": "bytes",  # Range 요청을 지원해 영상 재생에 유리
+                    "Cache-Control": "public, max-age=3600"  # 1시간 캐시
                 }
             )
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception("获取项目文件失败: %s/%s", project_id, filename)
-        raise HTTPException(status_code=500, detail="获取项目文件失败，请稍后重试")
+        logger.exception("프로젝트 파일 조회 실패: %s/%s", project_id, filename)
+        raise HTTPException(status_code=500, detail="프로젝트 파일을 가져오지 못했습니다. 잠시 후 다시 시도해 주세요")
 
 
 @router.get("/{project_id}/clips/{clip_id}")
@@ -846,24 +846,24 @@ async def get_project_clip(
         safe_project_id = _validate_safe_path_segment(project_id, "project_id")
         safe_clip_id = _validate_safe_path_segment(clip_id, "clip_id")
 
-        # 构建视频文件路径 - 使用正确的项目目录路径
+        # 영상 파일 경로 구성 - 올바른 프로젝트 디렉터리 경로 사용
         from ...core.path_utils import get_project_directory
         project_dir = get_project_directory(safe_project_id)
         clips_dir = project_dir / "output" / "clips"
 
-        # 确保路径存在
+        # 경로가 존재하는지 확인
         if not clips_dir.exists():
             raise HTTPException(status_code=404, detail="Clips directory not found")
 
-        # 查找对应的视频文件
-        # 首先尝试通过clip_id查找
+        # 해당하는 영상 파일 찾기
+        # 먼저 clip_id로 찾아본다
         video_files = [
             resolved
             for candidate in clips_dir.glob(f"{safe_clip_id}_*.mp4")
             if (resolved := _resolve_within(project_dir, candidate)) is not None
         ]
 
-        # 如果没找到，尝试通过数据库匹配（严格限定当前 project_id）
+        # 찾지 못하면 데이터베이스 매칭을 시도한다(현재 project_id로 엄격히 한정)
         if not video_files:
             from ...models.clip import Clip
             clip = (
@@ -880,14 +880,14 @@ async def get_project_clip(
         else:
             video_file = video_files[0]
         
-        # 检查文件是否存在
+        # 파일이 존재하는지 확인
         if not video_file.exists():
             raise HTTPException(status_code=404, detail="Clip video file not found")
         
-        # 内联播放。默认 attachment 时，macOS WKWebView 的 <video> 不会播放。
-        # 不把磁盘上的原始文件名交给 FileResponse：响应头按 latin-1 编码，
-        # 中文等非 ASCII 文件名会 UnicodeEncodeError，预览直接 500。
-        # 与下载接口一致，只用 RFC 5987 filename*。
+        # 인라인 재생. 기본값인 attachment이면 macOS WKWebView의 <video>가 재생되지 않는다.
+        # 디스크의 원본 파일명을 FileResponse에 넘기지 않는다. 응답 헤더는 latin-1로 인코딩되므로
+        # 중국어 등 비ASCII 파일명은 UnicodeEncodeError가 나서 미리보기가 바로 500이 된다.
+        # 다운로드 엔드포인트와 동일하게 RFC 5987 filename*만 사용한다.
         from fastapi.responses import FileResponse
         from ...utils.content_disposition import content_disposition_header
         return FileResponse(
@@ -903,43 +903,43 @@ async def get_project_clip(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception("获取项目切片失败: %s/%s", project_id, clip_id)
-        raise HTTPException(status_code=500, detail="获取切片文件失败，请稍后重试")
+        logger.exception("프로젝트 클립 조회 실패: %s/%s", project_id, clip_id)
+        raise HTTPException(status_code=500, detail="클립 파일을 가져오지 못했습니다. 잠시 후 다시 시도해 주세요")
 
 
 @router.get("/{project_id}/download")
 async def download_project_file(
     project_id: str,
-    clip_id: Optional[str] = Query(None, description="下载指定切片"),
-    collection_id: Optional[str] = Query(None, description="下载指定合集"),
+    clip_id: Optional[str] = Query(None, description="지정한 클립 다운로드"),
+    collection_id: Optional[str] = Query(None, description="지정한 모음 다운로드"),
     db: Session = Depends(get_db),
     project_service: ProjectService = Depends(get_project_service)
 ):
-    """下载项目文件（切片或合集）"""
+    """프로젝트 파일 다운로드(클립 또는 모음)"""
     try:
         from fastapi.responses import FileResponse
         from pathlib import Path
         
-        # 验证项目是否存在
+        # 프로젝트가 존재하는지 검증
         project = project_service.get(project_id)
         if not project:
-            raise HTTPException(status_code=404, detail="项目不存在")
+            raise HTTPException(status_code=404, detail="프로젝트가 존재하지 않습니다")
         
         if collection_id:
-            # 下载合集视频
+            # 모음 영상 다운로드
             from ...models.collection import Collection
             collection = db.query(Collection).filter(Collection.id == collection_id).first()
             if not collection:
-                raise HTTPException(status_code=404, detail="合集不存在")
+                raise HTTPException(status_code=404, detail="모음이 존재하지 않습니다")
             
             if not collection.export_path:
-                raise HTTPException(status_code=404, detail="合集视频文件不存在")
+                raise HTTPException(status_code=404, detail="모음 영상 파일이 존재하지 않습니다")
             
             file_path = Path(collection.export_path)
             if not file_path.exists():
-                raise HTTPException(status_code=404, detail="合集视频文件不存在")
+                raise HTTPException(status_code=404, detail="모음 영상 파일이 존재하지 않습니다")
             
-            # 生成下载文件名
+            # 다운로드 파일명 생성
             collection_name = collection.name or f"collection_{collection_id}"
             from ...utils.video_processor import VideoProcessor
             from ...utils.content_disposition import content_disposition_header
@@ -955,20 +955,20 @@ async def download_project_file(
             )
         
         elif clip_id:
-            # 下载切片视频
+            # 클립 영상 다운로드
             from ...models.clip import Clip
             clip = db.query(Clip).filter(Clip.id == clip_id).first()
             if not clip:
-                raise HTTPException(status_code=404, detail="切片不存在")
+                raise HTTPException(status_code=404, detail="클립이 존재하지 않습니다")
             
             if not clip.video_path:
-                raise HTTPException(status_code=404, detail="切片视频文件不存在")
+                raise HTTPException(status_code=404, detail="클립 영상 파일이 존재하지 않습니다")
             
             file_path = Path(clip.video_path)
             if not file_path.exists():
-                raise HTTPException(status_code=404, detail="切片视频文件不存在")
+                raise HTTPException(status_code=404, detail="클립 영상 파일이 존재하지 않습니다")
             
-            # 生成下载文件名
+            # 다운로드 파일명 생성
             clip_title = clip.title or f"clip_{clip_id}"
             from ...utils.video_processor import VideoProcessor
             from ...utils.content_disposition import content_disposition_header
@@ -984,16 +984,16 @@ async def download_project_file(
             )
         
         else:
-            raise HTTPException(status_code=400, detail="必须指定clip_id或collection_id")
+            raise HTTPException(status_code=400, detail="clip_id 또는 collection_id를 지정해야 합니다")
         
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"下载文件失败: {e}")
-        raise HTTPException(status_code=500, detail=f"下载文件失败: {str(e)}")
+        logger.error(f"파일 다운로드 실패: {e}")
+        raise HTTPException(status_code=500, detail=f"파일 다운로드 실패: {str(e)}")
 
 
-# ---------------------------------------------------------------- 发布导出 ---
+# ---------------------------------------------------------------- 게시 내보내기 ---
 from pydantic import BaseModel, Field
 
 
@@ -1001,7 +1001,7 @@ class ClipExportRequest(BaseModel):
     preset: str = Field("douyin", description="douyin / xiaohongshu / shorts / bilibili / original / 1080p60")
     subtitles: bool = True
     title_card: bool = True
-    layout: Optional[str] = Field(None, description="覆盖预设画幅：blur / crop / fit / none")
+    layout: Optional[str] = Field(None, description="프리셋 화면 비율 덮어쓰기: blur / crop / fit / none")
 
 
 @router.get("/{project_id}/export-presets")
@@ -1028,7 +1028,7 @@ async def get_clip_export_job(project_id: str, job_id: str):
     from backend.services.publish_export import get_export_job
     job = get_export_job(job_id)
     if not job or job.get("project_id") != project_id:
-        raise HTTPException(status_code=404, detail="没有这个导出任务")
+        raise HTTPException(status_code=404, detail="해당 내보내기 작업이 없습니다")
     return job
 
 
@@ -1038,10 +1038,10 @@ async def download_clip_export(project_id: str, job_id: str):
     from backend.services.publish_export import get_export_job
     job = get_export_job(job_id)
     if not job or job.get("project_id") != project_id:
-        raise HTTPException(status_code=404, detail="没有这个导出任务")
+        raise HTTPException(status_code=404, detail="해당 내보내기 작업이 없습니다")
     if job.get("status") != "completed" or not (job.get("result") or {}).get("path"):
-        raise HTTPException(status_code=409, detail="导出尚未完成")
+        raise HTTPException(status_code=409, detail="내보내기가 아직 완료되지 않았습니다")
     path = Path(job["result"]["path"])
     if not path.exists():
-        raise HTTPException(status_code=404, detail="导出文件不存在")
+        raise HTTPException(status_code=404, detail="내보내기 파일이 존재하지 않습니다")
     return FileResponse(path=str(path), media_type="video/mp4", filename=path.name)

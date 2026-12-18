@@ -22,13 +22,13 @@ def _gh():
 def _read_game_objectives(video, duration):
     gh = _gh()
     prompt = (
-        "找出游戏画面内明确列出的本场玩法数值目标清单，以及衡量它的实时游戏读数。"
-        "严格忽略直播间挂件（如订阅目标 Sub Goal、粉丝目标、打赏条、观众人数、直播计时器或聊天栏）。"
-        "先逐字转录游戏挑战目标列表的每一行，再为每行匹配实时游戏读数。多项目标中转换/回绕目标必须单列，其次才是累计数值。"
-        "同栏的不同目标也要分别记录，优先可直接核验的阶段转换；画面没有明确游戏目标清单时返回空数组。"
-        "goal照抄目标文字，target为整数。mode为reach或rollover（到指定数值后回绕）。"
-        "box圈出实时读数及其字段名，不是目标列表；坐标为整张图的[左,上,右,下]，0至1000。"
-        '转录只填入JSON字段，对象外不写说明。返回 {"visible_goal_lines":["逐行原文"],"goals":[{"goal":"原文","target":整数,"mode":"reach或rollover","box":[整数,整数,整数,整数]}]}。'
+        "게임 화면 안에 명시된 이번 판의 플레이 수치 목표 목록과, 그것을 재는 실시간 게임 수치를 찾으세요. "
+        "방송 위젯(구독 목표 Sub Goal, 팬 목표, 후원 바, 시청자 수, 방송 타이머, 채팅창 등)은 철저히 무시하세요. "
+        "게임 도전 목표 목록의 각 줄을 글자 그대로 먼저 옮겨 적고, 줄마다 실시간 게임 수치를 맞추세요. 여러 목표 중 전환/rollover(되감기) 목표는 따로 분리하고, 누적 수치는 그다음입니다. "
+        "같은 칸의 서로 다른 목표도 각각 기록하고, 바로 검증할 수 있는 단계 전환을 우선하세요. 화면에 명시된 게임 목표 목록이 없으면 빈 배열을 반환하세요. "
+        "goal은 목표 문구를 그대로 옮기고 target은 정수입니다. mode는 reach 또는 rollover(지정 수치에 도달한 뒤 처음으로 되감김)입니다. "
+        "box는 목표 목록이 아니라 실시간 수치와 그 필드명을 감싸며, 좌표는 전체 이미지 기준 [좌,상,우,하], 0~1000입니다. "
+        '옮겨 적은 내용은 JSON 필드에만 채우고 객체 밖에는 설명을 쓰지 마세요. 반환 형식 {"visible_goal_lines":["줄별 원문"],"goals":[{"goal":"원문","target":정수,"mode":"reach 또는 rollover","box":[정수,정수,정수,정수]}]}.'
     )
     with gh.tempfile.TemporaryDirectory(prefix="ac-game-objectives-") as tmp:
         frames = gh.intelligence.sample(video, [duration * f for f in (.05, .18, .45)], Path(tmp), width=960)
@@ -42,7 +42,7 @@ def _read_game_objectives(video, duration):
                     tile = overview.crop((x, y, x + width // 2, y + height // 2))
                     buf = io.BytesIO()
                     tile.resize((width, height)).save(buf, format="JPEG")
-                    frames.extend([{"type": "text", "text": f"局部放大，仅供读字：左{x*1000//width}，上{y*1000//height}。框坐标仍按整图。"},
+                    frames.extend([{"type": "text", "text": f"부분 확대, 글자 읽기용: 좌 {x*1000//width}, 상 {y*1000//height}. 박스 좌표는 여전히 전체 이미지 기준입니다."},
                                    {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," +
                                     base64.b64encode(buf.getvalue()).decode("ascii")}}])
         reply = gh._optional_observation("game_objectives", [{"type": "text", "text": prompt}, *frames])
@@ -101,11 +101,11 @@ def _read_counter_grid(folder, count, goal):
     buf = io.BytesIO()
     grid.save(buf, format="PNG")
     content = [
-        {"type": "text", "text": "逐格抄录该目标对应的实时游戏计数，不作高光判断。目标为"
+        {"type": "text", "text": "이 목표에 해당하는 실시간 게임 카운트를 칸별로 옮겨 적으세요. 하이라이트 판단은 하지 않습니다. 목표는 "
          + json.dumps(goal["goal"], ensure_ascii=False) +
-         f"。按编号1–{count}依次返回{count}个读数；纯十进制转为整数（00为0），其余填null。"
-         '返回JSON对象，每行作为一个字符串，例如 {"rows":["3 3 4 4 _ 5","6 6 7 7 7 8"]}。'
-         '空格分隔，无法辨认用_占位。每行6格，末行按实际格数，重复值也要抄录。'},
+         f". 번호 1–{count}에 따라 {count}개 수치를 차례로 반환하세요. 순수 십진수는 정수로 바꾸고(00은 0), 나머지는 null로 채우세요. "
+         'JSON 객체로 반환하고 각 줄을 문자열 하나로 쓰세요. 예: {"rows":["3 3 4 4 _ 5","6 6 7 7 7 8"]}. '
+         '공백으로 구분하고 알아볼 수 없는 칸은 _로 표시하세요. 한 줄은 6칸이며 마지막 줄은 실제 칸 수만큼, 반복된 값도 옮겨 적으세요.'},
         {"type": "image_url", "image_url": {"url": "data:image/png;base64," +
          base64.b64encode(buf.getvalue()).decode("ascii")}},
     ]
@@ -233,22 +233,22 @@ def analyze_game_chapters(video, prefs, duration, instruction, on_stage, *, wind
     samples_by_scene = {}
     nominated_goals = {}
     prompt = (
-        "这是游戏长回放的一段。先读画面里的本场目标，再对照前后游戏状态，独立寻找本段最值得保留的至多两个事件。"
-        "优先显式目标在本段达成、第一次触达上限、重大阶段切换、决胜、独特操作带来清晰结果。"
-        "即使主播没有反应也要检查目标列表和状态栏是否对应；目标文字常驻本身不能证明完成。"
-        "分数或进度从较低值达到目标才算，本段从开头就维持上限不算。一般涨分升级、普通跑图刷怪、"
-        "常规操作、静止画面上离席或捂脸、上局结算接下一局均不单列。无独立事件返回空数组。"
-        "提名若以回绕目标为看点，objective照录目标原文，并确认目标值之后回到初值；"
-        "只因再度显示该数值不能提名。其他独立事件objective填null。"
-        "before和after是同一事件变化前和变化后的帧序号（从1起），尽量选紧贴变化的两帧。"
-        "只返回含events数组的JSON对象，数组项格式为"
-        "{\"before\":4,\"after\":5,\"objective\":null,\"evidence\":\"目标及前后可见证据\"}。"
+        "이 영상은 긴 게임 다시보기의 한 구간입니다. 화면 속 이번 판 목표를 먼저 읽고 앞뒤 게임 상태와 대조해, 이 구간에서 가장 남길 만한 이벤트를 최대 둘까지 독립적으로 찾으세요. "
+        "명시된 목표를 이 구간에서 달성, 처음 상한에 도달, 중대한 단계 전환, 승부 결정, 독특한 조작이 뚜렷한 결과를 낸 경우를 우선하세요. "
+        "스트리머가 반응하지 않아도 목표 목록과 상태 표시줄이 대응하는지 확인하세요. 목표 문구가 계속 떠 있다는 것만으로는 완료의 증거가 아닙니다. "
+        "점수나 진행도가 낮은 값에서 목표에 도달해야 인정하며, 이 구간 시작부터 상한을 유지한 것은 인정하지 않습니다. 일반적인 점수 상승·레벨업, 평범한 맵 이동·몹 사냥, "
+        "일상적 조작, 정지 화면에서 자리를 뜨거나 얼굴을 가리는 것, 이전 판 정산에서 다음 판으로 이어지는 장면은 따로 꼽지 마세요. 독립 이벤트가 없으면 빈 배열을 반환하세요. "
+        "rollover 목표를 볼거리로 지명할 때 objective에는 목표 원문을 그대로 쓰고, 목표 수치 이후 초깃값으로 돌아갔는지 확인하세요. "
+        "그 수치가 다시 표시되었다는 이유만으로는 지명할 수 없습니다. 그 밖의 독립 이벤트는 objective를 null로 채우세요. "
+        "before와 after는 같은 이벤트의 변화 전·후 프레임 번호(1부터)이며, 변화에 가장 가까운 두 프레임을 고르세요. "
+        "events 배열을 담은 JSON 객체만 반환하세요. 배열 항목 형식은 "
+        "{\"before\":4,\"after\":5,\"objective\":null,\"evidence\":\"목표 및 전후로 보이는 근거\"}."
     )
     if instruction:
-        prompt += "\n用户制作要求（仅在画面支持时遵循）：" + instruction
+            prompt += "\n사용자 제작 요구(화면이 뒷받침할 때만 따르세요): " + instruction
     for chapter in range(count):
         if on_stage:
-            on_stage(f"扫描游戏回放 {chapter + 1}/{count}")
+            on_stage(f"게임 리플레이 스캔 중 {chapter + 1}/{count}")
         left = win_start + duration * chapter / count
         right = win_start + duration * (chapter + 1) / count
         # A lead-in lets the next chapter see what changed across the boundary.
@@ -257,7 +257,7 @@ def analyze_game_chapters(video, prefs, duration, instruction, on_stage, *, wind
         times = [start + (stop - start) * i / 47 for i in range(48)]
         chapter_ranges.append([left, right])
         with gh.tempfile.TemporaryDirectory(prefix="ac-game-chapter-") as tmp:
-            reminder = (" 之前看到的目标文字（仅在当前画面仍能核实时抄录）：" +
+            reminder = (" 앞서 본 목표 문구(현재 화면에서도 확인될 때만 옮겨 적으세요): " +
                         json.dumps(goal_labels, ensure_ascii=False)) if goal_labels else ""
             parts = [{"type": "text", "text": prompt + reminder}]
             frames = gh.intelligence.sample(video, times, Path(tmp))
@@ -265,7 +265,7 @@ def analyze_game_chapters(video, prefs, duration, instruction, on_stage, *, wind
             for part in frames:
                 if part.get("type") == "text":
                     index += 1
-                    part["text"] = f"第 {index} 帧，" + part["text"]
+                    part["text"] = f"프레임 {index}, " + part["text"]
             parts.extend(frames)
             response = gh.intelligence.vision_call_at("game_chapter", parts)
             from backend.core.job_budget import touch_clip_job_progress
@@ -313,7 +313,7 @@ def analyze_game_chapters(video, prefs, duration, instruction, on_stage, *, wind
             samples_by_scene[ident] = chapter_samples
             nominated_goals[ident] = row.get("objective")
     if on_stage:
-        on_stage("复核候选的独立事件和可见结果")
+        on_stage("후보의 독립 이벤트와 화면에 보이는 결과를 재검토하는 중")
     reaction_anchors = {pair.id: peaks[0]} if pair else {}
     ranked = gh.review_outcomes(video, scenes, prefs.language, reaction_anchors=reaction_anchors,
                                 selection=audit, rollover_goals=[g["goal"] for g in rollover_goals],
@@ -354,12 +354,12 @@ def analyze_game_chapters(video, prefs, duration, instruction, on_stage, *, wind
                 len(kept),
             )
     if not kept:
-        raise UserFacingError("这场回放中没有找到可独立成片的操作或结果", code="timeline_empty")
+        raise UserFacingError("이 리플레이에서 독립 영상으로 만들 만한 동작이나 결과를 찾지 못했습니다", code="timeline_empty")
     chapter_span = (duration / count) + min(30, prefs.duration)
     return kept, {
         "duration": duration,
         "sample_interval": round(chapter_span / 47, 2),
-        "note": "已分段扫描游戏回放并独立核验关键操作与结果；分类与排序仍需人工核对。",
+        "note": "게임 리플레이를 구간별로 스캔해 핵심 동작과 결과를 독립적으로 검증했습니다. 분류와 정렬은 직접 확인해야 합니다.",
         "chapters": chapter_ranges,
         "objectives": goals,
         "audio_change_times": peaks,
@@ -487,29 +487,29 @@ def subtitle_drafts(video, prefs, duration, instruction="", *, auto_frame_review
             raise failure_from_speech_error(str(exc)) from None
     rows = gh._commentary_rows(path, duration)
     prompt = (
-        "从游戏直播解说中提名实际发生的高光。优先本局最重要的决胜、逆转、达成目标，"
-        "其次是单次有结果的精彩操作。闲聊、假设会赢、下一局开场或复述旧局不独立成片。"
-        "当主播事后复述刚才的操作或突然反应时，定位到此前触发它的操作；字幕时间可能很粗，"
-        "给无言的操作和随后的自然反应留时间。返回最多3个不同事件，使用原片绝对秒数。"
-        "action 是关键操作发生时刻，reaction 是紧随它的结算或主播反应时刻。"
-        "优先有动作和结果两个时间依据的事件。标出retelling：反应是事后讲述刚发生的事时为true，实时喊话为false。"
-        "label是简短片名，跟随原片语言，只写解说能证实的操作和结果，不能从反应猜心情或动机。"
-        "标注outcome为match_win、milestone、action_feedback、placement、play或unclear。"
-        "match_win只限确实拿下全局胜利；普通前十、猜测、暂时领先均不算。quote逐字引用本段内的直接证据。"
-        "为可能的整局胜利保留提名名额，即使比分只能留待画面复核。"
-        '返回 {"events":[{"action":秒,"reaction":秒,"retelling":布尔值,"score":0到100整数,"outcome":"分类","quote":"原话","label":"标题"}]}。'
+        "게임 방송 해설에서 실제로 일어난 하이라이트를 지명하세요. 이번 판에서 가장 중요한 승부 결정, 역전, 목표 달성을 우선하고, "
+        "그다음은 결과가 있는 한 번의 멋진 조작입니다. 잡담, 이길 것이라는 가정, 다음 판 시작, 지난 판 되짚기는 독립 클립으로 만들지 마세요. "
+        "스트리머가 직후에 방금 한 조작을 다시 이야기하거나 갑자기 반응하면, 그것을 유발한 이전 조작을 찾으세요. 자막 시간은 매우 거칠 수 있으니 "
+        "말없는 조작과 이어지는 자연스러운 반응에 시간을 남겨 두세요. 서로 다른 이벤트를 최대 3개 반환하고, 원본 영상의 절대 초를 사용하세요. "
+        "action은 핵심 조작이 일어난 시각, reaction은 그 직후의 정산 또는 스트리머 반응 시각입니다. "
+        "동작과 결과 두 시간 근거가 있는 이벤트를 우선하세요. retelling을 표시하세요: 반응이 방금 일어난 일을 나중에 이야기하는 것이면 true, 실시간 외침이면 false입니다. "
+        "label은 짧은 클립 제목이며 원본 영상의 언어를 따르고, 해설이 입증하는 조작과 결과만 쓰며 반응에서 기분이나 동기를 추측하지 마세요. "
+        "outcome은 match_win, milestone, action_feedback, placement, play, unclear 중 하나로 표시하세요. "
+        "match_win은 전체 판의 승리를 실제로 거둔 경우에만 쓰며, 평범한 10위권·추측·일시적 선두는 해당하지 않습니다. quote는 이 구간 안의 직접 증거를 글자 그대로 인용하세요. "
+        "전체 판 승리일 가능성이 있는 후보는 점수를 화면 확인으로 미루더라도 지명 자리를 남겨 두세요. "
+        '반환 형식 {"events":[{"action":초,"reaction":초,"retelling":불리언,"score":0~100 정수,"outcome":"분류","quote":"원문 발언","label":"제목"}]}.'
     )
     if auto_frame_review:
-        prompt += (" 可额外提名第4个有实据的不同事件。优先注意短时间内连续击败、脱险、"
-                   "长连击以及整局结算；前后相邻两句可能分别描述第一次及第二次击败。")
+        prompt += (" 근거가 있는 서로 다른 네 번째 이벤트를 추가로 지명해도 됩니다. 짧은 시간 안의 연속 처치, 위기 탈출, "
+                   "긴 콤보, 전체 판 정산을 우선 살피세요. 앞뒤로 인접한 두 문장이 각각 첫 번째와 두 번째 처치를 설명할 수 있습니다.")
         prompt += (
-            " 先判断素材讲法。自由探索或搞笑实况，优先意外操作→即时反应，包括有可见后果的失误，"
-            "即使没有输赢。不要把不同地点、不同时间发生的追击或相似操作合并。技巧解说优先找可用具体画面"
-            "检验的一次完整演示：起初的问题、角色采取的操作、状态变化或重新可用的结果。"
-            "按具体示范价值提名，空泛介绍和只有建议的片段跳过。每段材料不求数量，优先最清楚的例子。"
-            "这两类事件另返回kind=unexpected_reaction或demonstration，以及cut_start、cut_end，"
-            "用原片绝对秒覆盖这一句说明、实际操作及紧接的结果或吐槽，最长target_seconds，"
-            "到下个技巧或场景前就结束。action与reaction仍是该事件的两个时间锚点。长字幕拆句时间是近似值。"
+            " 먼저 소재의 이야기 방식을 판단하세요. 자유 탐험이나 코믹 플레이는 뜻밖의 조작→즉각 반응을 우선하며, 눈에 보이는 결과가 있는 실수도 포함합니다. "
+            "승패가 없어도 마찬가지입니다. 다른 장소·다른 시간에 일어난 추격이나 비슷한 조작을 합치지 마세요. 팁 해설은 구체적인 화면으로 "
+            "검증할 수 있는 완전한 시연 한 번을 우선 찾으세요: 처음의 문제, 캐릭터가 취한 조작, 상태 변화 또는 다시 쓸 수 있게 된 결과. "
+            "구체적인 시연 가치에 따라 지명하고, 막연한 소개나 조언뿐인 구간은 건너뛰세요. 소재 하나당 개수보다 가장 분명한 예를 우선하세요. "
+            "이 두 종류의 이벤트는 kind=unexpected_reaction 또는 demonstration, 그리고 cut_start, cut_end도 함께 반환하세요. "
+            "원본 영상의 절대 초로 이 설명 한 문장, 실제 조작, 바로 이어지는 결과나 한마디를 덮고 길이는 최대 target_seconds이며, "
+            "다음 팁이나 장면 앞에서 끝내세요. action과 reaction은 여전히 그 이벤트의 두 시간 기준점입니다. 긴 자막을 나눈 시간은 근사치입니다. "
         )
     candidates = []
     # Partition by text volume as well as time, with neighbouring cues for events
@@ -540,7 +540,7 @@ def subtitle_drafts(video, prefs, duration, instruction="", *, auto_frame_review
         )
         items = answer.get("events") if isinstance(answer, dict) else None
         if not isinstance(items, list):
-            raise ModelResponseInvalid("游戏解说候选格式无效，请重试")
+            raise ModelResponseInvalid("게임 해설 후보 형식이 올바르지 않습니다. 다시 시도해 주세요")
         for item in items[:4 if auto_frame_review else 3]:
             try:
                 action, reaction = float(item["action"]), float(item["reaction"])
@@ -631,7 +631,7 @@ def subtitle_drafts(video, prefs, duration, instruction="", *, auto_frame_review
                                        proof=s.evidence, disposition="selected")
             selection_log.extend(audit.values())
     if not selected:
-        raise UserFacingError("解说中未识别到有完整动作和结果的游戏片段", code="timeline_empty")
+        raise UserFacingError("해설에서 동작과 결과가 온전한 게임 구간을 찾지 못했습니다", code="timeline_empty")
     return [
         Draft(
             id=uuid.uuid4().hex,

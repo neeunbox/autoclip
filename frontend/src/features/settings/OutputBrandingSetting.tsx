@@ -27,7 +27,7 @@ export function OutputBrandingSwitch({ label, hint }: { label: string; hint: str
 
 export default function OutputBrandingSetting() {
   return <OutputBrandingSwitch
-    label={t('自动添加品牌片尾')}
-    hint={t('默认开启，为自动成片及修改后的导出添加 1.8 秒 AutoClip 动画。关闭后不影响已生成的视频。')}
+    label={t('브랜드 아웃트로 자동 추가')}
+    hint={t('기본으로 켜져 있습니다. 자동 생성 영상과 편집 후 내보내기에 1.8초 AutoClip 애니메이션을 추가합니다. 꺼도 기존 영상은 변경되지 않습니다.')}
   />
 }

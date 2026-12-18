@@ -11,7 +11,7 @@ from backend.tests.test_studio import client, root
 
 
 FALLBACK_CODE = 'vision_unavailable_subtitle_fallback'
-FALLBACK_MESSAGE = '视觉服务暂不可用，已切换为字幕分析继续制作。'
+FALLBACK_MESSAGE = '영상 분석 서비스를 일시적으로 사용할 수 없습니다. 자막 분석으로 전환하여 클립 제작을 계속합니다.'
 SUBTITLES = b'1\n00:00:00,000 --> 00:00:10,000\nSynthetic subtitle\n'
 
 
@@ -149,6 +149,6 @@ def test_manual_vision_selection_still_blocks_failed_connection(client, monkeypa
         'plan_id': 'plan', 'goals': ['highlight'], 'analysis_mode': 'visual',
     })
     assert response.status_code == 422
-    assert '未通过校验' in response.json()['detail']
+    assert '검증을 통과하지 못' in response.json()['detail']
     assert store.read('p1') == before
     assert ai.path().read_bytes() == original

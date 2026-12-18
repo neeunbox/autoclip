@@ -101,9 +101,9 @@ test('ordinary cloud popular dynamic provider shows Get API Key and docs links o
     })
     const nodes = flatten(tree)
     const text = nodes.filter(n => typeof n === 'string').join(' ')
-    assert.ok(text.includes('获取 API Key'), 'expected Get API Key link for popular dynamic provider')
+    assert.ok(text.includes('API 키 받기'), 'expected Get API Key link for popular dynamic provider')
     assert.ok(text.includes('settings.providers.docs'), 'expected docs link when docs_url differs from register_url')
-    assert.equal(text.includes('自建服务可留空'), false, 'must not show self-hosted fallback copy')
+    assert.equal(text.includes('자체 호스팅 서비스는 비워 둘 수 있음'), false, 'must not show self-hosted fallback copy')
     assert.equal(text.includes('settings.providers.one_click'), false, 'must not show sponsor one-click CTA for non-sponsor popular provider')
 
     const keyLink = nodes.find(n => n?.props?.['data-testid'] === 'dynamic-provider-key-link')
@@ -172,7 +172,7 @@ test('promoted cloud dynamic sponsor shows one-click register CTA on ProviderDet
     })
     const nodes = flatten(tree)
     const text = nodes.filter(n => typeof n === 'string').join(' ')
-    assert.equal(text.includes('自建服务可留空'), false)
+    assert.equal(text.includes('자체 호스팅 서비스는 비워 둘 수 있음'), false)
     assert.equal(nodes.some(n => n?.props?.['data-testid'] === 'dynamic-provider-key-link'), false)
     const sponsorWrap = nodes.find(n => n?.props?.['data-sponsor'] === 'cogfoundry')
     assert.ok(sponsorWrap, 'promoted dynamic sponsor should render inline one-click CTA')
@@ -201,7 +201,7 @@ test('plain custom compatible connection still keeps self-hosted empty-key copy 
       onEdit() {},
     }))
     const text = nodes.filter(n => typeof n === 'string').join(' ')
-    assert.ok(text.includes('自建服务可留空'))
+    assert.ok(text.includes('자체 호스팅 서비스는 비워 둘 수 있음'))
     assert.equal(nodes.some(n => n?.props?.['data-testid'] === 'dynamic-provider-key-link'), false)
   } finally {
     promoState.writePromoSnapshot(null)

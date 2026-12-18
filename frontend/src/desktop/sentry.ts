@@ -1,6 +1,6 @@
 /**
- * 前端崩溃上报。未配置 VITE_PUBLIC_SENTRY_DSN 或用户关闭时全程 no-op。
- * 不含视频内容、字幕、API key；sendDefaultPii: false。
+ * 프런트엔드 크래시 보고. VITE_PUBLIC_SENTRY_DSN이 설정되지 않았거나 사용자가 껐으면 전부 no-op이다.
+ * 영상 내용, 자막, API key는 포함하지 않으며 sendDefaultPii: false 이다.
  */
 import * as Sentry from '@sentry/react'
 
@@ -141,14 +141,14 @@ export function initSentry(): void {
   if (initialized) return
   if (!DSN) {
     if (import.meta.env.DEV) {
-      console.info('[sentry] 未配置 VITE_PUBLIC_SENTRY_DSN，崩溃上报已禁用')
+      console.info('[sentry] VITE_PUBLIC_SENTRY_DSN 이 없어 충돌 보고를 끔')
     }
     return
   }
   if (!isPackagedDesktop()) return
   if (!isCrashReportsEnabled()) {
     if (import.meta.env.DEV) {
-      console.info('[sentry] 用户已关闭崩溃报告')
+      console.info('[sentry] 사용자가 충돌 보고를 끔')
     }
     return
   }
@@ -256,7 +256,7 @@ export function classifyNativeDownloadError(error: unknown): NativeDownloadError
   if (!text) return 'unknown'
   if (text.includes('desktop runtime required')) return 'desktop_required'
   if (text.includes('backend not ready')) return 'backend_not_ready'
-  if (text.includes('后端服务未运行') || text.includes('backend not running')) return 'backend_not_running'
+  if (text.includes('后端服务未运行') || text.includes('백엔드 서비스가 실행 중이 아닙니다') || text.includes('backend not running')) return 'backend_not_running'
   if (text.includes('export_directory_unavailable') || text.includes('export directory')) return 'export_dir_unavailable'
   if (text.includes('download failed: 404')) return 'http_404'
   if (/download failed:\s*5\d\d/.test(text)) return 'http_5xx'

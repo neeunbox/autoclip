@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
 """
-统一改版本号 + 滚动 CHANGELOG，周更用。
+버전 번호를 한꺼번에 바꾸고 CHANGELOG를 롤링한다. 주간 업데이트용.
 
-    python scripts/bump_version.py 1.3.0            # 改文件、滚 CHANGELOG，不提交
-    python scripts/bump_version.py 1.3.0 --commit   # 顺带 git commit（不打 tag，tag 由人打）
-    python scripts/bump_version.py --check          # 只检查各处版本号是否一致（CI 可用）
+    python scripts/bump_version.py 1.3.0            # 파일 수정 + CHANGELOG 롤링, 커밋은 하지 않음
+    python scripts/bump_version.py 1.3.0 --commit   # 이어서 git commit(tag는 찍지 않으며, tag는 사람이 찍음)
+    python scripts/bump_version.py --check          # 각 위치의 버전 번호가 일치하는지만 검사(CI에서 사용 가능)
 
-会改：
+수정 대상:
   src-tauri/tauri.conf.json  "version"
-  src-tauri/Cargo.toml       version = "..."（[package] 段）
-  src-tauri/Cargo.lock       autoclip-desktop 的 version
-  pyproject.toml             version = "..."（[project] 段）
-  server.json                顶层 "version" 与 packages[].version
+  src-tauri/Cargo.toml       version = "..." ([package] 섹션)
+  src-tauri/Cargo.lock       autoclip-desktop의 version
+  pyproject.toml             version = "..." ([project] 섹션)
+  server.json                최상위 "version"과 packages[].version
   mcpb/manifest.json         "version"
-  mcpb/pyproject.toml        [project] version 与 autoclip-mcp==... 依赖版本
-  backend/core/desktop_config.py  AUTOCLIP_APP_VERSION 的回退值
-  backend/__init__.py        CLI / MCP 的 __version__
-  CHANGELOG.md               [未发布] → [X.Y.Z] - YYYY-MM-DD，再插入一个空的 [未发布]；底部 compare 链接
+  mcpb/pyproject.toml        [project] version과 autoclip-mcp==... 의존성 버전
+  backend/core/desktop_config.py  AUTOCLIP_APP_VERSION의 폴백 값
+  backend/__init__.py        CLI / MCP의 __version__
+  CHANGELOG.md               [未发布] → [X.Y.Z] - YYYY-MM-DD，그다음 빈 [未发布]를 삽입; 하단 compare 링크
 
-`--check` 要求桌面壳、Cargo、桌面回退值和 __version__ 同为 X.Y.Z。
-pyproject 的发行版本可以与之相同，也可以是同一个 X.Y.Z 的 PEP 440 post 发行
-（例如产品 1.5.7、PyPI 1.5.7.post1）。下一次 `bump_version.py X.Y.Z` 会把
-pyproject 一并改回新产品版本。
+`--check` 은 데스크톱 셸, Cargo, 데스크톱 폴백 값, __version__이 모두 X.Y.Z여야 한다.
+pyproject의 배포 버전은 이와 같아도 되고, 같은 X.Y.Z의 PEP 440 post 릴리스여도 된다
+(예: 제품 1.5.7, PyPI 1.5.7.post1). 다음번에 `bump_version.py X.Y.Z` 를 실행하면
+pyproject도 새 제품 버전으로 함께 되돌린다.
 
-只用标准库。
+표준 라이브러리만 사용한다.
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ PYPI_VERSION_KEYS = frozenset({"pyproject.toml", "server.json:package", "mcpb/py
 
 
 def pypi_version_matches_product(product: str, pypi: str) -> bool:
-    """PyPI 发行号等于产品版本，或是它的 1.5.7.post1 这种 post 发行。"""
+    """PyPI 배포 번호가 제품 버전과 같거나, 1.5.7.post1 같은 post 릴리스인 경우."""
     if not SEMVER.fullmatch(product or ""):
         return False
     if pypi == product:
@@ -120,17 +120,17 @@ def set_version(new: str) -> None:
     _write(TAURI_CONF, json.dumps(conf, ensure_ascii=False, indent=2) + "\n")
 
     def _sub_section(text: str, section: str) -> str:
-        # 只替换指定 [section] 段里的第一个 version =，别碰依赖表里的 version
+        # 지정한 [section] 섹션의 첫 version =만 바꾸고, 의존성 표의 version은 건드리지 않는다
         pattern = re.compile(rf'(^\[{re.escape(section)}\][^\[]*?^version\s*=\s*")[^"]+(")', re.MULTILINE | re.DOTALL)
         new_text, n = pattern.subn(rf"\g<1>{new}\g<2>", text, count=1)
         if n != 1:
-            raise SystemExit(f"没找到 [{section}] 段的 version 字段")
+            raise SystemExit(f"[{section}] 섹션에서 version 필드를 찾지 못했습니다")
         return new_text
 
     _write(CARGO_TOML, _sub_section(_read(CARGO_TOML), "package"))
     locked, n = LOCK_VERSION.subn(rf'\g<1>{new}\g<2>', _read(CARGO_LOCK), count=1)
     if n != 1:
-        raise SystemExit("Cargo.lock 里没找到 autoclip-desktop 版本")
+        raise SystemExit("Cargo.lock에서 autoclip-desktop 버전을 찾지 못했습니다")
     _write(CARGO_LOCK, locked)
     _write(PYPROJECT, _sub_section(_read(PYPROJECT), "project"))
 
@@ -151,27 +151,27 @@ def set_version(new: str) -> None:
         mcpb_text = _sub_section(_read(MCPB_PYPROJECT), "project")
         mcpb_text, dep_n = MCPB_DEP_VERSION.subn(rf'\g<1>{new}\g<2>', mcpb_text, count=1)
         if dep_n != 1:
-            raise SystemExit("mcpb/pyproject.toml 里没找到 autoclip-mcp== 依赖版本")
+            raise SystemExit("mcpb/pyproject.toml에서 autoclip-mcp== 의존성 버전을 찾지 못했습니다")
         _write(MCPB_PYPROJECT, mcpb_text)
 
     dc = _read(DESKTOP_CONFIG)
     dc_new, n = re.subn(r'(os\.getenv\("AUTOCLIP_APP_VERSION",\s*")[^"]+(")', rf"\g<1>{new}\g<2>", dc, count=1)
     if n != 1:
-        raise SystemExit("desktop_config.py 里没找到 AUTOCLIP_APP_VERSION 回退值")
+        raise SystemExit("desktop_config.py에서 AUTOCLIP_APP_VERSION 폴백 값을 찾지 못했습니다")
     _write(DESKTOP_CONFIG, dc_new)
     package, n = re.subn(r'(^__version__\s*=\s*")[^"]+("$)', rf"\g<1>{new}\g<2>", _read(PACKAGE_INIT), count=1, flags=re.MULTILINE)
     if n != 1:
-        raise SystemExit("backend/__init__.py 里没找到 __version__")
+        raise SystemExit("backend/__init__.py에서 __version__을 찾지 못했습니다")
     _write(PACKAGE_INIT, package)
 
 
 def roll_changelog(new: str, today: str) -> None:
     text = _read(CHANGELOG)
     if f"## [{new}]" in text:
-        print(f"CHANGELOG 已有 [{new}]，跳过滚动")
+        print(f"CHANGELOG에 이미 [{new}]가 있어 롤링을 건너뜁니다")
         return
     if "## [未发布]" not in text:
-        raise SystemExit("CHANGELOG.md 里没有 `## [未发布]` 段")
+        raise SystemExit("CHANGELOG.md에 `## [未发布]` 섹션이 없습니다")
 
     text = text.replace(
         "## [未发布]",
@@ -179,7 +179,7 @@ def roll_changelog(new: str, today: str) -> None:
         1,
     )
 
-    # 底部链接：把 Unreleased 指到新 tag，并补一条新版本的 compare 链接
+    # 하단 링크: Unreleased를 새 tag로 향하게 하고 새 버전의 compare 링크를 추가
     prev = None
     m = re.search(r"^- \[Unreleased\]: .*/compare/v([\d.]+)\.\.\.HEAD$", text, re.MULTILINE)
     if m:
@@ -205,10 +205,10 @@ def roll_changelog(new: str, today: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("version", nargs="?", help="新版本号，如 1.3.0")
-    ap.add_argument("--check", action="store_true", help="只检查各处版本号是否一致")
-    ap.add_argument("--commit", action="store_true", help="改完后 git commit -m 'chore: release vX.Y.Z'")
-    ap.add_argument("--date", default=dt.datetime.now(tz=dt.timezone.utc).astimezone().date().isoformat(), help="CHANGELOG 用的日期，默认今天")
+    ap.add_argument("version", nargs="?", help="새 버전 번호, 예: 1.3.0")
+    ap.add_argument("--check", action="store_true", help="각 위치의 버전 번호가 일치하는지만 검사")
+    ap.add_argument("--commit", action="store_true", help="수정 후 git commit -m 'chore: release vX.Y.Z'")
+    ap.add_argument("--date", default=dt.datetime.now(tz=dt.timezone.utc).astimezone().date().isoformat(), help="CHANGELOG에 쓸 날짜, 기본값은 오늘")
     args = ap.parse_args(argv)
 
     versions = current_versions()
@@ -225,21 +225,21 @@ def main(argv: list[str] | None = None) -> int:
             or not pypi_version_matches_product(product, pypi)
             or any(v != pypi for v in pypi_versions.values())
         ):
-            print("版本号不一致", file=sys.stderr)
+            print("버전 번호가 일치하지 않습니다", file=sys.stderr)
             return 1
         if pypi == product:
-            print(f"一致：{product}")
+            print(f"일치: {product}")
         else:
-            print(f"一致：产品 {product}，PyPI {pypi}")
+            print(f"일치: 제품 {product}, PyPI {pypi}")
         return 0
 
     new = args.version.lstrip("v")
     if not SEMVER.match(new):
-        raise SystemExit(f"版本号要是 X.Y.Z：{args.version}")
+        raise SystemExit(f"버전 번호는 X.Y.Z 형식이어야 합니다: {args.version}")
 
     set_version(new)
     roll_changelog(new, args.date)
-    print(f"已把 {', '.join(versions)} 改为 {new}，CHANGELOG 已滚动到 [{new}] - {args.date}")
+    print(f"{', '.join(versions)}을(를) {new}(으)로 바꿨고 CHANGELOG를 [{new}] - {args.date}(으)로 롤링했습니다")
 
     if args.commit:
         candidates = (
@@ -250,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
         files = [str(p.relative_to(ROOT)) for p in candidates if p.is_file()]
         subprocess.run(["git", "add", *files], cwd=ROOT, check=True)
         subprocess.run(["git", "commit", "-m", f"chore: release v{new}"], cwd=ROOT, check=True)
-        print("已提交未公开候选源码。下一步：推送候选分支，运行未打标签的 Desktop Build；双平台产品验收和 Internal Acceptance 通过后，才在被验收提交创建带验收回执的标签。")
+        print("비공개 후보 소스를 커밋했습니다. 다음 단계: 후보 브랜치를 푸시하고 tag 없는 Desktop Build를 실행하세요. 두 플랫폼 제품 검수와 Internal Acceptance를 통과한 뒤에야 검수된 커밋에 검수 영수증이 포함된 tag를 만듭니다.")
     return 0
 
 

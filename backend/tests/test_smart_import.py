@@ -150,7 +150,7 @@ def test_auto_start_skips_ineligible_long_output_without_faking_duration(client,
     state = client.get('/studio/' + response.json()['project_id']).json()
     assert state['generation']['status'] == 'failed'
     assert state['output_variants'] == []
-    assert state['generation']['skipped'] == [{'strategy_id': 'youtube_long', 'reason': '素材没有足够完整的长内容'}]
+    assert state['generation']['skipped'] == [{'strategy_id': 'youtube_long', 'reason': '원본에 충분히 긴 완결된 구간이 없습니다'}]
 
 
 def test_youtube_long_only_short_probe_skips_without_calling_the_model(client, source, monkeypatch):
@@ -175,8 +175,8 @@ def test_youtube_long_only_short_probe_skips_without_calling_the_model(client, s
     state = client.get('/studio/' + response.json()['project_id']).json()
     assert state['generation']['status'] == 'failed'
     assert state['output_variants'] == []
-    assert state['generation']['error'] == sentence('no_complete_version') == '所选平台没有可生成的完整内容版本'
-    assert state['generation']['skipped'] == [{'strategy_id': 'youtube_long', 'reason': '素材没有足够完整的长内容'}]
+    assert state['generation']['error'] == sentence('no_complete_version') == '선택한 플랫폼으로는 완성된 콘텐츠 버전을 만들 수 없습니다.'
+    assert state['generation']['skipped'] == [{'strategy_id': 'youtube_long', 'reason': '원본에 충분히 긴 완결된 구간이 없습니다'}]
 
 
 def _auto(monkeypatch, clips):
@@ -240,7 +240,7 @@ def test_short_source_skips_youtube_long_and_still_renders_other_platforms(clien
     assert state['generation']['status'] == 'rendering', state['generation'].get('error')
     assert {item['strategy_id'] for item in state['output_variants']} == {'tiktok'}
     assert len(exports) == 1
-    assert state['generation']['skipped'] == [{'strategy_id': 'youtube_long', 'reason': '素材没有足够完整的长内容'}]
+    assert state['generation']['skipped'] == [{'strategy_id': 'youtube_long', 'reason': '원본에 충분히 긴 완결된 구간이 없습니다'}]
 
 
 def test_auto_start_creates_platform_variants_without_confirmation(client, source, monkeypatch):
@@ -345,7 +345,7 @@ def test_missing_vision_is_explicit_fallback_not_fake_ai(source,monkeypatch):
     monkeypatch.setattr(intelligence,'ready',lambda:False)
     plan=planning.recommend(source,ImportOptions())
     assert plan['mode']=='fallback' and plan['confidence']==0
-    assert plan['preferences']['goal']=='content' and '未配置' in plan['reason']
+    assert plan['preferences']['goal']=='content' and '구성되지 않아' in plan['reason']
     assert plan['suggested_goals']==[]
 
 def test_invalid_model_choice_does_not_silently_route(source,monkeypatch):
@@ -445,7 +445,7 @@ def test_content_adapter_uses_existing_pipeline_without_broker(source,monkeypatc
 
 def test_content_adapter_rejects_empty_success(source,monkeypatch):
     monkeypatch.setitem(sys.modules,'backend.pipeline.runner',SimpleNamespace(process_video_pipeline=lambda **kwargs:{'success':True,'result':{'result':{'titled_clips':[]}}}))
-    with pytest.raises(ValueError,match='可用'): jobs.run_content('p1',source)
+    with pytest.raises(ValueError,match='사용 가능한'): jobs.run_content('p1',source)
 
 
 def test_bad_subtitle_rejected_before_project_creation(client,source):
@@ -598,7 +598,7 @@ def test_shared_visual_failure_is_not_retried_for_second_goal(client,source,monk
     calls=[]
     reports=[]
     monkeypatch.setattr(jobs, 'capture_studio_exception', lambda error, phase, **kwargs: reports.append((error, phase)))
-    failure=intelligence.VisionRequestError('rate_limited','请稍后重试',elapsed_seconds=2,http_status=429)
+    failure=intelligence.VisionRequestError('rate_limited',"잠시 후 다시 시도하세요",elapsed_seconds=2,http_status=429)
     failure.phase='scan'
     def analyze(*args, gameplay):
         assert gameplay
@@ -679,7 +679,7 @@ def test_confirmation_dispatch_failure_preserves_staging_and_allows_explicit_ret
     payload = {'plan_id':before['plan']['id'], 'goals':['content']}
     failed = client.post('/studio/'+pid+'/start', json=payload)
     assert failed.status_code == 422
-    assert '重试确认' in failed.json()['detail']
+    assert "다시 확인" in failed.json()['detail']
     assert 'private executor' not in failed.text
     assert store.read(pid) == before  # a read does not apply or clear the receipt
     assert store.recover(pid) == before  # a stale receipt does not rewrite the saved terminal
@@ -758,7 +758,7 @@ def test_initial_import_dispatch_failure_is_retryable(client, source, monkeypatc
     monkeypatch.setattr(jobs, 'executor', RejectSubmission())
     response = client.post('/studio/import', data={'name':'dispatch recovery'}, files={'video':('input.mp4', source.read_bytes(), 'video/mp4')})
     assert response.status_code == 422
-    assert '导入任务未能启动' in response.json()['detail']
+    assert "가져오기를 시작하지 못했습니다" in response.json()['detail']
     assert 'private executor' not in response.text
     with SessionLocal() as db:
         project = db.query(Project).filter(Project.name == 'dispatch recovery').one()

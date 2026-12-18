@@ -1,51 +1,51 @@
-# 成片质检（shadow）
+# 완성 영상 품질 검사(shadow)
 
-1.5.7 只记录，不拦截。成片状态写成 `completed`、封面收尾之后，渲染线程才把检查放进后台队列。子进程优先用打包进来的 Python（Windows 先 `resources/python/python.exe`，没有再找 `resources/venv/Scripts/python.exe`；Unix 先 `resources/python/bin/python3`，没有再找 `resources/venv/bin/python`。开发时当前进程本身就是解释器，仍用它），以低优先级运行（Windows `BELOW_NORMAL`，其他系统 `nice -n 10`）。Windows 上子进程和 `taskkill` 都带 `CREATE_NO_WINDOW`。硬上限约 12 秒，超时会杀掉整个进程组。检查失败、超时或抛错都不改文件、不改任务状态。
+1.5.7은 기록만 하고 막지 않습니다. 완성 영상 상태가 `completed`로 기록되고 표지 마무리가 끝난 뒤에야 렌더링 스레드가 검사를 백그라운드 대기열에 넣습니다. 하위 프로세스는 함께 묶인 Python을 먼저 씁니다(Windows는 먼저 `resources/python/python.exe`, 없으면 `resources/venv/Scripts/python.exe`. Unix는 먼저 `resources/python/bin/python3`, 없으면 `resources/venv/bin/python`. 개발 중에는 현재 프로세스 자체가 인터프리터이므로 그것을 그대로 씁니다). 낮은 우선순위로 실행합니다(Windows `BELOW_NORMAL`, 그 밖의 시스템 `nice -n 10`). Windows에서는 하위 프로세스와 `taskkill` 모두 `CREATE_NO_WINDOW`를 붙입니다. 하드 상한은 약 12초이며, 시간이 넘으면 프로세스 그룹 전체를 종료합니다. 검사가 실패하거나, 시간이 넘거나, 오류가 나도 파일과 작업 상태는 바꾸지 않습니다.
 
-## 开关
+## 플래그
 
-| 开关 | 取值 | 这一版 |
+| 플래그 | 값 | 이번 버전 |
 |---|---|---|
-| `qa_gate_blocking` | `off` / `shadow` / `block` | 构建默认 `shadow`。`block` 与 `shadow` 相同，只记录 |
-| `autoclip_safe_mode` | 布尔 | 打开后强制 `qa_gate_blocking=off`，前端本地覆盖也不能把它留开 |
+| `qa_gate_blocking` | `off` / `shadow` / `block` | 빌드 기본값 `shadow`. `block`도 `shadow`와 같이 기록만 함 |
+| `autoclip_safe_mode` | 불리언 | 켜면 `qa_gate_blocking=off`로 강제하며, 프런트엔드 로컬 재정의로도 켜 둘 수 없음 |
 
-## 事件
+## 이벤트
 
-后端在写完报告后发一条 `studio_qa_checked`。关着窗口、Docker、CLI、MCP 也会发。没有项目 key，或 `privacy.json` 里 `analytics` 为 false 时不发。`distinct_id` 用本机已经记下的匿名 ID（界面里的 PostHog ID 写在数据目录的 `analytics.json`；还没有时才生成一次并留下）。同一条事件带 `$feature/qa_gate_blocking`，值是这一次生成记下的 `off` / `shadow` / `block`。属性是五项结果，不是五条事件：
+백엔드는 보고서를 다 쓴 뒤 `studio_qa_checked`를 하나 보냅니다. 창을 닫았을 때, Docker, CLI, MCP에서도 보냅니다. 프로젝트 key가 없거나 `privacy.json`의 `analytics`가 false면 보내지 않습니다. `distinct_id`는 이 PC에 이미 저장된 익명 ID를 씁니다(화면의 PostHog ID는 데이터 폴더의 `analytics.json`에 있고, 아직 없을 때만 한 번 만들어 저장). 같은 이벤트에 `$feature/qa_gate_blocking`이 붙으며, 값은 이번 생성 때 기록한 `off` / `shadow` / `block`입니다. 속성은 다섯 가지 결과이며, 이벤트 다섯 개가 아닙니다.
 
-| 属性 | 取值 |
+| 속성 | 값 |
 |---|---|
 | `qa_avsync` / `qa_face` / `qa_loudness` / `qa_jitter` / `qa_ending` | `pass` / `fail` / `skip` |
-| `qa_*_bucket` | 下表里的桶，没有原始测量、路径或文案 |
+| `qa_*_bucket` | 아래 표의 구간. 원본 측정값, 경로, 문구는 없음 |
 | `qa_mode` | `shadow` |
-| `duration_ms` | 整份报告花了多少毫秒 |
-| `strategy_id` | 已有平台枚举 |
+| `duration_ms` | 보고서 전체에 걸린 밀리초 |
+| `strategy_id` | 기존 플랫폼 열거값 |
 | `runtime` | `python` |
 | `studio_schema_version` | `2` |
-| `$feature/qa_gate_blocking` | 这次生成实际记下的 `off` / `shadow` / `block` |
+| `$feature/qa_gate_blocking` | 이번 생성에서 실제로 기록한 `off` / `shadow` / `block` |
 
-检查器抛错时，Sentry 用 `phase=qa`。上报前只留检查器名，`before_send` 去掉路径和原文。
+검사기에서 오류가 나면 Sentry는 `phase=qa`를 씁니다. 보고 전에 검사기 이름만 남기고, `before_send`가 경로와 원문을 지웁니다.
 
-## 阈值
+## 기준값
 
-响度单独 3–5 秒（按成片时长，60 秒约为 4.8 秒）。其余检查更短。合计不超过 11.5 秒，父进程在 12 秒杀掉子进程。超时记 `skip` / `timeout` 或 `budget`。
+음량 검사 하나에 3–5초(완성 영상 길이 기준, 60초 영상은 약 4.8초)가 걸립니다. 나머지 검사는 더 짧습니다. 합계는 11.5초를 넘지 않으며, 부모 프로세스는 12초에 하위 프로세스를 종료합니다. 시간이 넘으면 `skip` / `timeout` 또는 `budget`으로 기록합니다.
 
-| 检查 | 通过 | 失败桶 |
+| 검사 | 통과 | 실패 구간 |
 |---|---|---|
-| 音画同步 | 输出音频和源音频对应段的互相关：中位偏移和段间漂移都 ≤ 40 ms | `40_80` / `80_200` / `gt200` |
-| 挡脸 | 字幕或标题和检测到的脸没有重叠 | `lt10` / `10_40` / `gt40`（占脸的比例） |
-| 响度 | 综合响度 −14 ± 1 LUFS，真峰值 ≤ −1 dBTP。只解码音频（`-vn -sn -dn`） | `quiet_1_3` / `quiet_gt3` / `loud_1_3` / `loud_gt3` / `peak` / `peak_and_level` |
-| 抖动 | 取景路径每分钟来回闪跳不超过 1 次。采样位移低于 0.12 采样像素视为噪声。静止镜头（每帧不足 8 输出像素）位移 RMS > 0.30 px 失败 | `flash` / `rms` / `flash_and_rms` |
-| 结尾 | 词还剩超过 80 ms 算切在词中；句末没有标点且 0.6 秒内还有下一个词，算切在句中 | `mid_word` / `mid_sentence` |
+| 음성·화면 동기화 | 출력 오디오와 원본 오디오 해당 구간의 상호 상관: 중앙값 어긋남과 구간 사이 드리프트가 모두 ≤ 40 ms | `40_80` / `80_200` / `gt200` |
+| 얼굴 가림 | 자막이나 제목이 감지된 얼굴과 겹치지 않음 | `lt10` / `10_40` / `gt40`(얼굴을 가린 비율) |
+| 음량 | 통합 음량 −14 ± 1 LUFS, 트루 피크 ≤ −1 dBTP. 오디오만 디코딩(`-vn -sn -dn`) | `quiet_1_3` / `quiet_gt3` / `loud_1_3` / `loud_gt3` / `peak` / `peak_and_level` |
+| 떨림 | 화면 구도 경로가 분당 1회를 넘게 왔다 갔다 튀지 않음. 0.12 샘플 픽셀 미만의 샘플 이동은 노이즈로 봄. 정지 화면(프레임당 출력 8픽셀 미만)은 이동 RMS > 0.30 px면 실패 | `flash` / `rms` / `flash_and_rms` |
+| 끝부분 | 단어가 80 ms 넘게 남으면 단어 중간에서 잘린 것으로 봄. 문장 끝에 문장부호가 없고 0.6초 안에 다음 단어가 있으면 문장 중간에서 잘린 것으로 봄 | `mid_word` / `mid_sentence` |
 
-没有可对齐的源音频时，容器 `start_time` 差在 40 ms 以内记 `skip` / `start_only`，不算通过。差得更大仍按上面的失败桶记。没有音频、没有检测器、没有词时间、文件读不了，分别记 `no_audio` / `no_detector` / `no_words` / `unreadable`，不算失败。
+맞춰 볼 원본 오디오가 없으면 컨테이너 `start_time` 차이가 40 ms 이내일 때 `skip` / `start_only`로 기록하며, 통과로 치지 않습니다. 차이가 더 크면 위 실패 구간대로 기록합니다. 오디오 없음, 검출기 없음, 단어 시간 없음, 파일을 읽을 수 없음은 각각 `no_audio` / `no_detector` / `no_words` / `unreadable`로 기록하며 실패로 치지 않습니다.
 
-## 这一版没做
+## 이번 버전에서 안 한 것
 
-- 不阻断、不重渲、不降级到经典模板，成片卡片上也不显示质检徽章。
-- BGM 低于对白 15–18 LU 还没做。
-- 结尾气口和淡出还没查。
-- 成片内部的剪切点还没查（`ending.py` 只看整段的起点和终点）。
-- 抖动采样是 96×54，一个采样像素大约是成片上 11 像素。低于 0.12 采样像素的相位相关抖动记为 0，不再把压缩噪声判成失败。测不到 0.30 输出像素的晃动；大约 6 输出像素以上的晃动会失败。
-- 挡脸只抽 3 帧，字幕框是按版式估的，还没对着杂志风和街头快剪的实际画面核对。
-- 文件大小和文案忠实度不在这五个检查里。
+- 막지 않고, 다시 렌더링하지 않고, 클래식 템플릿으로 낮추지 않으며, 완성 영상 카드에 품질 검사 배지도 표시하지 않습니다.
+- BGM을 대사보다 15–18 LU 낮추는 검사는 아직 안 했습니다.
+- 끝부분 숨 고르기와 페이드아웃은 아직 검사하지 않습니다.
+- 완성 영상 내부의 컷 지점은 아직 검사하지 않습니다(`ending.py`는 전체 구간의 시작과 끝만 봄).
+- 떨림 샘플링은 96×54이며, 샘플 1픽셀은 완성 영상에서 약 11픽셀입니다. 0.12 샘플 픽셀 미만의 위상 상관 떨림은 0으로 기록해, 압축 노이즈를 더 이상 실패로 판정하지 않습니다. 0.30 출력 픽셀의 흔들림은 측정할 수 없고, 약 6 출력 픽셀 이상의 흔들림은 실패합니다.
+- 얼굴 가림은 3프레임만 뽑으며, 자막 상자는 레이아웃으로 추정한 것이라 매거진·스트리트 퀵컷 스타일의 실제 화면과는 아직 대조하지 않았습니다.
+- 파일 크기와 문구 충실도는 이 다섯 검사에 들어 있지 않습니다.

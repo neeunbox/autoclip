@@ -468,7 +468,7 @@ def _parse_window_candidates(
         and _window_is_cjk(doc, first, last)
         and sum(bool(_CJK_RE.search(c.title)) for c in parsed) < len(parsed) / 2
     ):
-        raise ValueError("title 与 reason 必须用中文写")
+        raise ValueError("title과 reason은 중국어로 써야 합니다")
     return parsed
 
 
@@ -584,7 +584,7 @@ def discover_narrative_candidates(
     call, cache_route = shard_cache.pin_call_route(call)
 
     if not doc.rows:
-        raise ClipFinderError("字幕为空")
+        raise ClipFinderError("자막이 비어 있음")
 
     t0 = time.monotonic()
     total = max(doc.total_sec, doc.rows[-1].end - doc.rows[0].start, 1.0)
@@ -796,7 +796,7 @@ def discover_narrative_candidates(
                 active_prompt = compact_prompt
                 payload = {
                     **payload,
-                    "previous_error": "上一次输出格式不合格。请严格按 JSON 字段、行号区间与中文标题要求重新返回。",
+                    "previous_error": "지난번 출력이 형식 기준에 맞지 않았습니다. JSON 필드, 행 번호 구간, 한국어 제목 요건을 엄격히 지켜 다시 반환하세요.",
                 }
             except (JobDurationExceeded, JobStopped, ProjectDeleted, ServiceRestarted):
                 raise
@@ -869,7 +869,7 @@ def discover_narrative_candidates(
     if all(r is None for r in results):
         if transient_failures:
             raise transient_failures[0]
-        raise ClipFinderError("模型没有返回可用的片段")
+        raise ClipFinderError("모델이 쓸 수 있는 구간을 돌려주지 않음")
 
     raw_candidates = [cand for res in results if res for cand in res]
     min_aligned_dur = max(5.0, doc.envelope.soft_min_sec * 0.5)
@@ -919,7 +919,7 @@ def discover_narrative_candidates(
     elapsed = round(time.monotonic() - t0, 4)
 
     if not deduped:
-        raise ClipFinderError("未发现有效叙事片段")
+        raise ClipFinderError("유효한 서사 클립을 찾지 못했습니다")
 
     report: dict[str, Any] = {
         "genre": doc.genre,

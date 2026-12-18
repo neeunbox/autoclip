@@ -77,9 +77,9 @@ def _write_install_error(message: str) -> None:
     try:
         path = _install_error_path()
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text((message or "更新失败")[:500], encoding="utf-8")
+        path.write_text((message or "업데이트 실패")[:500], encoding="utf-8")
     except Exception as exc:  # noqa: BLE001
-        logger.warning("记录 yt-dlp 更新失败原因失败: %s", exc)
+        logger.warning("yt-dlp 업데이트 실패 원인을 기록하지 못했습니다: %s", exc)
 
 
 def _clear_install_error() -> None:
@@ -231,7 +231,7 @@ def _prune_stale_releases(keep: Optional[Path]) -> None:
                 try:
                     _pointer_path().unlink(missing_ok=True)
                 except OSError as exc:
-                    logger.debug("跳过清理 yt-dlp 指针文件: %s", exc)
+                    logger.debug("yt-dlp 포인터 파일 정리를 건너뜁니다: %s", exc)
 
 
 def ensure_on_path() -> bool:
@@ -302,10 +302,10 @@ def _probe_staged_version(staging_dir: Path) -> Optional[str]:
     try:
         proc = subprocess.run(cmd, **kwargs)
     except subprocess.TimeoutExpired:
-        logger.warning("yt-dlp 热更新校验超时")
+        logger.warning("yt-dlp 핫 업데이트 검증 시간 초과")
         return None
     if proc.returncode != 0:
-        logger.warning("yt-dlp 热更新校验失败 (exit=%s): %s", proc.returncode, (proc.stderr or "")[:300])
+        logger.warning("yt-dlp 핫 업데이트 검증 실패 (exit=%s): %s", proc.returncode, (proc.stderr or "")[:300])
         return None
     lines = (proc.stdout or "").strip().splitlines()
     return lines[-1].strip() if lines else None
@@ -357,7 +357,7 @@ def index_plan(index_url: Optional[str]) -> list[tuple[str, Optional[str]]]:
 def _stream(cmd: list[str], timeout: float, stall_timeout: float, label: str = "") -> tuple[int, list[str]]:
     progress = pip_install.PipProgress(label)
     if label:
-        _set_state(message=f"正在连接{pip_install.SOURCE_NAMES.get(label, label)}…")
+        _set_state(message=f"{pip_install.SOURCE_NAMES.get(label, label)}에 연결하는 중…")
 
     def on_line(line: str, lines: list[str]) -> None:
         step = progress.feed(line)
@@ -369,7 +369,7 @@ def _stream(cmd: list[str], timeout: float, stall_timeout: float, label: str = "
 
 
 def _do_update(index_url: Optional[str]) -> None:
-    _set_state(status="updating", progress=5, message="正在准备更新下载器…", log_tail="", error_code="")
+    _set_state(status="updating", progress=5, message="다운로더 업데이트를 준비하는 중…", log_tail="", error_code="")
     staging_dir: Optional[Path] = None
     try:
         install_dir = get_install_dir()
@@ -390,13 +390,13 @@ def _do_update(index_url: Optional[str]) -> None:
             lambda url: pip_command(str(staging_dir), url),
             _run_attempt,
             on_switch=lambda _old, new, _why: _set_state(
-                message=f"官方源下载失败，改用{pip_install.SOURCE_NAMES.get(new, new)}…"
+                message=f"공식 소스 다운로드에 실패하여 {pip_install.SOURCE_NAMES.get(new, new)}(으)로 전환합니다…"
             ),
-            what="yt-dlp 下载器",
+            what="yt-dlp 다운로더",
         )
         if code == pip_install.CANCEL_EXIT:
-            _set_state(status="idle", progress=0, message="更新已取消")
-            logger.info("yt-dlp 热更新已取消")
+            _set_state(status="idle", progress=0, message="업데이트가 취소되었습니다")
+            logger.info("yt-dlp 핫 업데이트가 취소되었습니다")
             return
         if code != 0:
             message = pip_install.failure_message(code, failures, " yt-dlp ")
@@ -407,13 +407,13 @@ def _do_update(index_url: Optional[str]) -> None:
                 error_code=pip_install.error_code(code, failures),
             )
             _write_install_error(message)
-            logger.error("yt-dlp 热更新失败: %s", "; ".join(failures) or message)
+            logger.error("yt-dlp 핫 업데이트 실패: %s", "; ".join(failures) or message)
             return
 
-        _set_state(progress=92, message="正在校验新版本下载器…")
+        _set_state(progress=92, message="새 버전 다운로더를 검증하는 중…")
         staged_ver = _probe_staged_version(staging_dir)
         if not staged_ver:
-            message = "下载完成，但新版本 yt-dlp 校验失败，已保留原版本。"
+            message = "다운로드는 끝났지만 새 버전 yt-dlp 검증에 실패하여 기존 버전을 유지했습니다."
             _set_state(status="error", progress=0, message=message, error_code="validation")
             _write_install_error(message)
             return
@@ -429,9 +429,9 @@ def _do_update(index_url: Optional[str]) -> None:
             ensure_on_path()
         _clear_install_error()
         msg = (
-            f"yt-dlp 已更新至 {staged_ver}，重启 AutoClip 后生效"
+            f"yt-dlp가 {staged_ver}(으)로 업데이트되었습니다. AutoClip을 재시작하면 적용됩니다"
             if was_loaded
-            else f"yt-dlp 已更新至 {staged_ver}"
+            else f"yt-dlp가 {staged_ver}(으)로 업데이트되었습니다"
         )
         _set_state(
             status="updated",
@@ -440,10 +440,10 @@ def _do_update(index_url: Optional[str]) -> None:
             error_code="",
             restart_required=was_loaded,
         )
-        logger.info("yt-dlp 热更新成功: version=%s restart_required=%s", staged_ver, was_loaded)
+        logger.info("yt-dlp 핫 업데이트 성공: version=%s restart_required=%s", staged_ver, was_loaded)
     except Exception as exc:  # noqa: BLE001
-        logger.error("yt-dlp 热更新异常: %s", exc, exc_info=True)
-        message = f"更新异常: {exc}"
+        logger.error("yt-dlp 핫 업데이트 오류: %s", exc, exc_info=True)
+        message = f"업데이트 오류: {exc}"
         _write_install_error(message)
         _set_state(status="error", progress=0, message=message, error_code="unexpected")
     finally:
@@ -454,10 +454,10 @@ def _do_update(index_url: Optional[str]) -> None:
 def start_update(index_url: Optional[str] = None) -> Dict[str, Any]:
     with _state_lock:
         if _state["status"] == "updating":
-            return {"started": False, "message": "正在更新中"}
-        _state.update(status="updating", progress=0, message="正在准备更新下载器…", log_tail="", error_code="")
+            return {"started": False, "message": "업데이트 중입니다"}
+        _state.update(status="updating", progress=0, message="다운로더 업데이트를 준비하는 중…", log_tail="", error_code="")
     threading.Thread(target=_do_update, args=(index_url,), name="ytdlp-update", daemon=True).start()
-    return {"started": True, "message": "已开始更新下载器"}
+    return {"started": True, "message": "다운로더 업데이트를 시작했습니다"}
 
 
 def cancel_update() -> bool:
@@ -468,7 +468,7 @@ def rollback_to_previous() -> Dict[str, Any]:
     """Atomically roll back to the previous verified release, or reset to bundled if absent."""
     with _state_lock:
         if _state["status"] == "updating":
-            return {"success": False, "rolled_back": False, "message": "正在更新中，无法回滚"}
+            return {"success": False, "rolled_back": False, "message": "업데이트 중이라 롤백할 수 없습니다"}
     data = _read_pointer_data()
     prev_rel = str(data.get("previous_dir") or "").strip()
     root = get_install_dir()
@@ -484,12 +484,12 @@ def rollback_to_previous() -> Dict[str, Any]:
                     ensure_on_path()
                 _clear_install_error()
                 msg = (
-                    f"已回滚至上一版本 yt-dlp ({probed})，重启 AutoClip 后生效"
+                    f"yt-dlp를 이전 버전({probed})으로 롤백했습니다. AutoClip을 재시작하면 적용됩니다"
                     if was_loaded
-                    else f"已回滚至上一版本 yt-dlp ({probed})"
+                    else f"yt-dlp를 이전 버전({probed})으로 롤백했습니다"
                 )
                 _set_state(status="idle", progress=0, message=msg, error_code="", restart_required=was_loaded)
-                logger.info("yt-dlp 已回滚至上一版本: version=%s", probed)
+                logger.info("yt-dlp를 이전 버전으로 롤백했습니다: version=%s", probed)
                 return {
                     "success": True,
                     "rolled_back": True,
@@ -536,8 +536,8 @@ def maybe_auto_update_on_failure(
         try:
             _write_last_auto_check(ts, reason)
         except OSError as exc:
-            logger.debug("写入 yt-dlp 自动检查时间戳失败: %s", exc)
-    logger.info("触发 yt-dlp 失败后自动热更新检查 (reason=%s, blocking=%s)", reason, blocking)
+            logger.debug("yt-dlp 자동 검사 타임스탬프 기록 실패: %s", exc)
+    logger.info("yt-dlp 실패 후 자동 핫 업데이트 검사 시작 (reason=%s, blocking=%s)", reason, blocking)
     if blocking:
         _do_update(index_url)
         st = get_status()
@@ -549,7 +549,7 @@ def maybe_auto_update_on_failure(
 def reset_to_bundled() -> Dict[str, Any]:
     with _state_lock:
         if _state["status"] == "updating":
-            return {"success": False, "message": "正在更新中，无法重置"}
+            return {"success": False, "message": "업데이트 중이라 초기화할 수 없습니다"}
     install_dir = get_install_dir()
     was_loaded = "yt_dlp" in sys.modules
     try:
@@ -568,11 +568,11 @@ def reset_to_bundled() -> Dict[str, Any]:
             if install_dir.exists():
                 shutil.rmtree(install_dir, ignore_errors=True)
             if (install_dir / "yt_dlp" / "__init__.py").is_file() or _pointer_path().exists():
-                return {"success": False, "message": "下载器文件正被占用，请重启 AutoClip 后重试"}
+                return {"success": False, "message": "다운로더 파일이 사용 중입니다. AutoClip을 재시작한 뒤 다시 시도해 주세요"}
         _clear_install_error()
-        msg = "已恢复内置下载器版本，重启 AutoClip 后生效" if was_loaded else "已恢复内置下载器版本"
+        msg = "내장 다운로더 버전으로 복원했습니다. AutoClip을 재시작하면 적용됩니다" if was_loaded else "내장 다운로더 버전으로 복원했습니다"
         _set_state(status="idle", progress=0, message=msg, error_code="", restart_required=was_loaded)
         return {"success": True, "message": msg, "restart_required": was_loaded}
     except Exception as exc:  # noqa: BLE001
-        logger.error("重置 yt-dlp 热更新目录失败: %s", exc)
+        logger.error("yt-dlp 핫 업데이트 폴더 초기화 실패: %s", exc)
         return {"success": False, "message": str(exc)}

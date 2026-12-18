@@ -261,7 +261,7 @@ def test_import_worker_blocks_duplicate_reentry_while_allowing_own_handoff(
         assert in_import.wait(timeout=3.0)
 
         # Duplicate import and external pipeline submissions must be rejected while import is active.
-        with pytest.raises(RuntimeError, match="运行或排队"):
+        with pytest.raises(RuntimeError, match="실행 중이거나 대기 중"):
             runner.submit_import_task("p-imp", str(video))
         ext_pipe = runner.submit_video_pipeline_task("p-imp", str(video))
         assert ext_pipe["success"] is False

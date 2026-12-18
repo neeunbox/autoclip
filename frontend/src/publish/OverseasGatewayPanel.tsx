@@ -26,11 +26,11 @@ const GatewayConfiguredSummary: React.FC<{
     <div className="ac-auth-actions ac-auth-actions--spread">
       <StatusDot
         tone="ok"
-        label={apiKeyMasked ? t('当前密钥 {{key}}', { key: apiKeyMasked }) : t('已配置')}
+        label={apiKeyMasked ? t('현재 키 {{key}}', { key: apiKeyMasked }) : t('설정됨')}
       />
       {source === 'file' && (
         <Btn size="sm" variant="danger" loading={clearing} onClick={onClear}>
-          {t('清除本机保存的密钥')}
+          {t('이 컴퓨터에 저장된 키 삭제')}
         </Btn>
       )}
     </div>
@@ -127,14 +127,14 @@ export const OverseasGatewayPanel: React.FC<{
       acToast.success(
         count > 0
           ? t('publish.connectors.zernio_connected_count', { count })
-          : t('密钥已校验并保存'),
+          : t('키를 확인하고 저장했습니다'),
       )
       notifyConnectorsChanged()
       const next = await refreshOverview()
       onAuthorized?.(platform, next ?? undefined)
       onClose()
     } catch (err) {
-      setError(readApiDetail(err, t('发布失败')))
+      setError(readApiDetail(err, t('게시에 실패했습니다')))
     } finally {
       setSavingZernio(false)
     }
@@ -146,11 +146,11 @@ export const OverseasGatewayPanel: React.FC<{
     try {
       await connectorsApi.clearZernioConfig()
       setZernioKey('')
-      acToast.success(t('已清除本机保存的密钥'))
+      acToast.success(t('이 컴퓨터에 저장된 키를 삭제했습니다'))
       notifyConnectorsChanged()
       await refreshOverview()
     } catch (err) {
-      setError(readApiDetail(err, t('发布失败')))
+      setError(readApiDetail(err, t('게시에 실패했습니다')))
     } finally {
       setClearingZernio(false)
     }
@@ -160,7 +160,7 @@ export const OverseasGatewayPanel: React.FC<{
     const key = upKey.trim()
     const profile = upUser.trim()
     if ((!key && !profile) || (!upChannel?.configured && !key)) {
-      setError(t('填写密钥，或选择一个默认账号'))
+      setError(t('키를 입력하거나 기본 프로필을 선택하세요'))
       return
     }
     setSavingUp(true)
@@ -172,13 +172,13 @@ export const OverseasGatewayPanel: React.FC<{
       })
       setUpKey('')
       const who = key ? saved.account?.email : ''
-      acToast.success(key ? (who ? `${t('密钥已校验并保存')} · ${who}` : t('密钥已校验并保存')) : t('已保存'))
+      acToast.success(key ? (who ? `${t('키를 확인하고 저장했습니다')} · ${who}` : t('키를 확인하고 저장했습니다')) : t('저장됨'))
       notifyConnectorsChanged()
       const next = await refreshOverview()
       onAuthorized?.(platform, next ?? undefined)
       onClose()
     } catch (err) {
-      setError(readApiDetail(err, t('发布失败')))
+      setError(readApiDetail(err, t('게시에 실패했습니다')))
     } finally {
       setSavingUp(false)
     }
@@ -190,11 +190,11 @@ export const OverseasGatewayPanel: React.FC<{
     try {
       await uploadPostApi.clearConfig()
       setUpKey('')
-      acToast.success(t('已清除本机保存的密钥'))
+      acToast.success(t('이 컴퓨터에 저장된 키를 삭제했습니다'))
       notifyConnectorsChanged()
       await refreshOverview()
     } catch (err) {
-      setError(readApiDetail(err, t('发布失败')))
+      setError(readApiDetail(err, t('게시에 실패했습니다')))
     } finally {
       setClearingUp(false)
     }
@@ -258,7 +258,7 @@ export const OverseasGatewayPanel: React.FC<{
                   onClick={(e) => { e.preventDefault(); void openExternalLink(ZERNIO_KEYS_URL) }}
                   style={{ color: 'var(--ac-accent)', fontSize: 12 }}
                 >
-                  {t('获取密钥')}
+                  {t('키 받기')}
                 </a>
               </span>
             </label>
@@ -279,7 +279,7 @@ export const OverseasGatewayPanel: React.FC<{
 
           <div className="ac-auth-actions">
             <Btn size="sm" variant="cta" loading={savingZernio} onClick={() => void saveZernio()}>
-              {t('保存并校验')}
+              {t('저장하고 확인')}
             </Btn>
           </div>
         </>
@@ -307,7 +307,7 @@ export const OverseasGatewayPanel: React.FC<{
 
           <div className="ac-auth-field">
             <label htmlFor="ac-up-key">
-              <span>{t('发布密钥')}</span>
+              <span>{t('게시 키')}</span>
               <span style={{ display: 'inline-flex', gap: 10 }}>
                 <a
                   href={UPLOAD_POST_USERS_URL}
@@ -321,7 +321,7 @@ export const OverseasGatewayPanel: React.FC<{
                   onClick={(e) => { e.preventDefault(); void openExternalLink(UPLOAD_POST_KEY_URL) }}
                   style={{ color: 'var(--ac-accent)', fontSize: 12 }}
                 >
-                  {t('获取密钥')}
+                  {t('키 받기')}
                 </a>
               </span>
             </label>
@@ -332,7 +332,7 @@ export const OverseasGatewayPanel: React.FC<{
               name="upload-post-api-key"
               autoComplete="new-password"
               spellCheck={false}
-              aria-label={t('发布密钥')}
+              aria-label={t('게시 키')}
               placeholder={upChannel?.api_key_masked || ''}
               value={upKey}
               onChange={(e) => setUpKey(e.target.value)}
@@ -342,11 +342,11 @@ export const OverseasGatewayPanel: React.FC<{
 
           {(upChannel?.profiles?.length || 0) > 0 && (
             <div className="ac-auth-field">
-              <label>{t('默认账号')}</label>
+              <label>{t('기본 프로필')}</label>
               <Segmented
                 className="ac-segmented"
                 size="sm"
-                ariaLabel={t('默认账号')}
+                ariaLabel={t('기본 프로필')}
                 value={upUser}
                 onChange={setUpUser}
                 options={(upChannel?.profiles || []).map((p) => ({ value: p.username, label: p.username }))}
@@ -356,7 +356,7 @@ export const OverseasGatewayPanel: React.FC<{
 
           <div className="ac-auth-actions">
             <Btn size="sm" variant="cta" loading={savingUp} onClick={() => void saveUploadPost()}>
-              {t('保存并校验')}
+              {t('저장하고 확인')}
             </Btn>
           </div>
         </>

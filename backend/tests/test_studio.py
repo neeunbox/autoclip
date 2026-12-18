@@ -60,7 +60,7 @@ def test_visual_refinement_uses_valid_source_timestamps(root,monkeypatch):
     monkeypatch.setattr(intelligence,'vision_call',lambda _, **_kwargs: next(responses))
     stages=[]
     events, coverage=intelligence.analyze(Path('unused'),Preferences(goal='highlight'),stages.append)
-    assert stages==['扫描画面，寻找候选高光','复核首选高光的起止边界']
+    assert stages==['하이라이트 후보를 찾기 위해 영상 스캔 중','선택된 하이라이트의 시작과 끝 확인 중']
     assert events[0].id=='e1' and events[0].start==6
     assert min(calls[1])==3 and max(calls[1])==22
     assert coverage['sample_interval']==2
@@ -69,7 +69,7 @@ def test_visual_empty_evidence_is_not_fabricated(root,monkeypatch):
     monkeypatch.setattr(intelligence,'_probe',lambda _: {'duration':30})
     monkeypatch.setattr(intelligence,'sample',lambda *args: [])
     monkeypatch.setattr(intelligence,'vision_call',lambda _, **_kwargs: {'events':[]})
-    with pytest.raises(ValueError,match='没有找到'): intelligence.analyze(Path('unused'),Preferences(goal='promo'))
+    with pytest.raises(ValueError,match='찾지 못했습니다'): intelligence.analyze(Path('unused'),Preferences(goal='promo'))
 
 def test_settings_mask_key_preserve_and_clear(root,monkeypatch):
     monkeypatch.setenv('SEEDANCE_API_KEY','test-env-key')
@@ -155,7 +155,7 @@ def test_translation_is_applied_and_warning_for_missing_srt(root,source,monkeypa
     if not render.resolve_cjk_font(): pytest.skip('No title font')
     d=draft(language='en',hook='新开头');d.subtitles=True
     result=render.render_draft('p1',source,d,'translated',lambda _:None)
-    assert result['warnings']==['原素材没有可用字幕，本次未烧录字幕']
+    assert result['warnings']==['원본에 사용 가능한 자막이 없어 자막을 삽입하지 않았습니다.']
     assert (root/'output'/'studio'/'translated.mp4').stat().st_size>0
 
 @pytest.fixture
@@ -404,7 +404,7 @@ def test_candidates_are_project_scoped_and_invalid_ranges_are_excluded(client):
     data=response.json()
     assert abs(data['duration']-3)<.1
     assert [c['id'] for c in data['candidates']]==['visual-event-1','legacy-c1','legacy-c2']
-    assert data['warnings']==['2 个片段时间无效，已从候选中排除']
+    assert data['warnings']==['2개 구간의 시간이 올바르지 않아 후보에서 제외되었습니다']
     assert 'Other footage' not in response.text
     assert client.get('/studio/missing/candidates').status_code==404
 
@@ -436,7 +436,7 @@ def test_empty_upload_is_actionable_and_does_not_create_project(client,monkeypat
     from backend.models import Project
     monkeypatch.setattr(intelligence,'ready',lambda:True)
     response=client.post('/studio/import',data={'goal':'highlight'},files={'video':('empty.mp4',b'','video/mp4')})
-    assert response.status_code==422 and '为空' in response.json()['detail']
+    assert response.status_code==422 and '비어 있습니다' in response.json()['detail']
     with SessionLocal() as db: assert db.query(Project).count()==1
 
 def test_export_requires_the_revision_shown_in_editor(client,monkeypatch):
@@ -451,7 +451,7 @@ def test_export_requires_the_revision_shown_in_editor(client,monkeypatch):
 
 def test_vision_timeout_is_actionable_and_hides_credentials(monkeypatch):
     monkeypatch.setattr(intelligence.urllib.request,'urlopen',lambda *a,**k: (_ for _ in ()).throw(TimeoutError('read timed out private-key')))
-    with pytest.raises(RuntimeError,match='请稍后重试') as error:
+    with pytest.raises(RuntimeError,match="잠시 후 다시 시도하세요") as error:
         intelligence.vision_call([],config={'base_url':'https://example.test/v1','model':'vision','api_key':'private-key','timeout':10})
     assert 'private-key' not in str(error.value)
 
@@ -471,7 +471,7 @@ def test_title_wrapping_bounds_and_literal_text():
         lines,size=title_layout(text,'impact',1080,1920)
         assert 1<=len(lines)<=3
         assert all(text_width(line)*size <= 1080*.80+.1 for line in lines)
-    with pytest.raises(ValueError,match='太长'): title_layout('非常长的文字'*100,'card',1080,1920)
+    with pytest.raises(ValueError,match='너무 깁니다'): title_layout('非常长的文字'*100,'card',1080,1920)
 
 
 @pytest.mark.parametrize('style,x,expected', [('impact',.5,'blue'),('card',0,'red')])
@@ -533,9 +533,9 @@ def test_artwork_cjk_manual_breaks_and_limits():
         assert title_art.artwork(text,'neon',1080,1920).getbbox()
     font=title_art.font_for('CAN YOU',120)
     assert title_art.lines_for('CAN YOU\nESCAPE?',font,800)==['CAN YOU','ESCAPE?']
-    with pytest.raises(ValueError,match='太长'):
+    with pytest.raises(ValueError,match='너무 깁니다'):
         title_art.artwork('a\nb\nc\nd','comic',1080,1920)
-    with pytest.raises(ValueError,match='像素'):
+    with pytest.raises(ValueError,match='픽셀'):
         title_art.artwork('Hi','comic',20000,20000)
 
 
@@ -608,7 +608,7 @@ def test_video_without_audio_stays_silent_and_reports_it(root):
     subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','color=blue:s=320x180:r=30:d=1','-y',str(video)],check=True)
     d=Draft(id='silent',title='Silent',subtitles=False,scenes=[Scene(id='s',start=0,end=.5)])
     result=render_draft('p1',video,d,'silent',lambda _:None)
-    assert result['warnings']==['原素材没有音轨，本次导出无声']
+    assert result['warnings']==['원본에 오디오 트랙이 없어 이번 내보내기는 무음입니다.']
     streams=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(root/'output/studio/silent.mp4')]))['streams']
     assert [s['codec_type'] for s in streams]==['video']
 
@@ -622,7 +622,7 @@ def test_v2_title_languages_and_safety_bounds(style):
             x0,y0,x1,y1=art.getbbox()
             assert x0>=w*.04 and x1<=w*.98
             assert y0>=h*.035 and y1<h*.4
-    with pytest.raises(ValueError,match='太长'):
+    with pytest.raises(ValueError,match='너무 깁니다'):
         title_art.artwork('a\nb\nc\nd',style,1080,1920,version=2)
 
 
@@ -739,7 +739,7 @@ def test_comic_v4_bounds_and_version_isolation(version):
                 assert box[1]>=h*.035 and box[3]<=h*.91
     for style in ['neon','arena','editorial','pixel','frosted','plain']:
         with pytest.raises(ValidationError):draft(title_style=style,title_template_version=version)
-    with pytest.raises(ValueError,match='太长'):
+    with pytest.raises(ValueError,match='너무 깁니다'):
         artwork('a\nb\nc\nd','comic',1080,1920,version=version)
 
 
@@ -757,7 +757,7 @@ def test_v6_multilingual_layout_and_saved_preview(client,style):
     assert saved.status_code==200 and saved.json()['title_template_version']==6
     assert client.post('/studio/p1/title-preview',json=saved.json()).status_code==200
     assert client.get('/studio/title-presets/'+style+'/thumbnail?v=6').status_code==200
-    with pytest.raises(ValueError,match='太长'):
+    with pytest.raises(ValueError,match='너무 깁니다'):
         artwork('a\nb\nc\nd',style,1080,1920,version=6)
 
 
@@ -833,7 +833,7 @@ def test_thumbnail_failure_does_not_cache_empty_frame(monkeypatch):
     from backend.services.studio import thumbnails
     thumbnails._frame.cache_clear()
     monkeypatch.setattr(thumbnails.subprocess, 'run', lambda *a, **k: subprocess.CompletedProcess([], 0, b'', b''))
-    with pytest.raises(ValueError, match='缩略图'):
+    with pytest.raises(ValueError, match='썸네일을 생성할 수 없습니다'):
         thumbnails._frame('/unused', 1, 1, 0)
     assert thumbnails._frame.cache_info().currsize == 0
 
@@ -877,7 +877,7 @@ def test_export_dispatch_failure_is_retryable_and_preserves_success(root, monkey
             if len(calls) == 1:
                 raise RuntimeError('executor unavailable: private runtime details')
     monkeypatch.setattr(jobs, 'executor', Executor())
-    with pytest.raises(ValueError, match='导出任务未能启动'):
+    with pytest.raises(ValueError, match="내보내기를 시작하지 못했습니다"):
         jobs.export('p1', Draft.model_validate(saved))
     state = store.read('p1')
     failed = state['jobs'][0]

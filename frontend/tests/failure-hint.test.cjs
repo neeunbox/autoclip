@@ -45,9 +45,9 @@ test('the short hint does not mention media, and an explicit off choice does not
   assert.equal(hint.hintKind('file', { diagnostics: false, media: true }), 'off')
   assert.equal(hint.hintKind('link', { diagnostics: false, media: false }), 'off')
   assert.equal(hint.hintKind('file', { diagnostics: true, media: true, unreadable: true }), 'off')
-  assert.equal(hint.HINT_COPY.on, '我们会收集本次错误信息，帮助改善体验，可在设置中关闭。')
+  assert.equal(hint.HINT_COPY.on, '이번 오류 정보를 모아 경험을 개선합니다. 설정에서 끌 수 있습니다.')
   assert.doesNotMatch(hint.HINT_COPY.on, /视频|片段|原片|已发送|成功/)
-  assert.match(hint.HINT_COPY.off, /不会自动发送/)
+  assert.match(hint.HINT_COPY.off, /이번에는 자동으로 보내지 않습니다\. 설정에서 켤 수 있습니다\./)
   assert.doesNotMatch(hint.HINT_COPY.off, /会收集|视频/)
 })
 

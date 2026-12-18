@@ -455,7 +455,7 @@ def resume_point_for_project(project_id: str) -> dict[str, Any] | None:
                 )
                 return {
                     'point': 'render',
-                    'label': '继续渲染剩余版本' if completed_any else '继续渲染未完成版本',
+                    'label': "남은 렌더링 이어서 하기" if completed_any else "미완료 렌더링 이어서 하기",
                 }
         except Exception:  # noqa: BLE001
             pass
@@ -486,8 +486,8 @@ def resume_point_for_project(project_id: str) -> dict[str, Any] | None:
     if point == 'none':
         return None
     if point == 'subtitle':
-        return {'point': 'subtitle', 'label': '已有字幕，从分析开始'}
+        return {'point': 'subtitle', 'label': "자막 있음 · 분석부터 시작"}
     if point.startswith('step') and point[-1:].isdigit():
         n = point[-1]
         return {'point': point, 'label': f'从第 {n} 步继续'}
-    return {'point': point, 'label': '从断点继续'}
+    return {'point': point, 'label': '중단 지점부터 계속'}

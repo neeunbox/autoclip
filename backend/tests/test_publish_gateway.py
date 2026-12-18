@@ -205,7 +205,7 @@ def test_zernio_safety_guards_https_non_dict_twitter_visibility_retention_and_mi
     monkeypatch.delenv("ZERNIO_API_BASE")
 
     # Private visibility rejected for public-only platforms (bluesky, x)
-    with pytest.raises(zernio.ZernioError, match="仅自己可见"):
+    with pytest.raises(zernio.ZernioError, match="나만 보기"):
         zernio.publish_clip(
             zernio.ZernioPublishRequest(project_id="p", clip_id="c", platforms=["bluesky"], visibility="private"),
             config=cfg,
@@ -220,7 +220,7 @@ def test_zernio_safety_guards_https_non_dict_twitter_visibility_retention_and_mi
 
     # Schedule beyond 7-day presigned retention rejected before upload
     too_far = (datetime.now(UTC) + timedelta(days=8)).strftime("%Y-%m-%dT%H:%M:%S")
-    with pytest.raises(zernio.ZernioError, match="7 天"):
+    with pytest.raises(zernio.ZernioError, match="7일"):
         zernio.publish_clip(
             zernio.ZernioPublishRequest(project_id="p", clip_id="c", platforms=["youtube"], scheduled_date=too_far, timezone="UTC"),
             config=cfg,
@@ -257,12 +257,12 @@ def test_bluesky_config_and_atproto_video_publish(isolated_data_dir: Path, tmp_p
     cfg = bsky.save_config("alice.bsky.social", "abcd-efgh-ijkl-mnop", did="did:plc:alice123")
 
     # Direct Bluesky rejects private visibility and scheduled_date clearly
-    with pytest.raises(bsky.BlueskyError, match="公开"):
+    with pytest.raises(bsky.BlueskyError, match="공개"):
         bsky.publish_clip(
             bsky.BlueskyPublishRequest(project_id="proj-2", clip_id="c2", visibility="private"),
             config=cfg,
         )
-    with pytest.raises(bsky.BlueskyError, match="定时发布"):
+    with pytest.raises(bsky.BlueskyError, match="예약 발행"):
         bsky.publish_clip(
             bsky.BlueskyPublishRequest(
                 project_id="proj-2",

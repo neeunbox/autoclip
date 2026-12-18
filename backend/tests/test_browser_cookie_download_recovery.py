@@ -42,7 +42,7 @@ def test_anonymous_auth_failure_is_actionable_and_bounded(monkeypatch):
         module.download_with_recovery('https://youtube.com/watch?v=synthetic', {'cookiesfrombrowser': ('chrome',), 'quiet': True})
     assert len(calls) == 2
     assert caught.value.code == 'source_blocked'
-    assert '完全退出' in str(caught.value) and '换一个已登录的浏览器' in str(caught.value)
+    assert "완전히 종료" in str(caught.value) and "로그인된 다른 브라우저" in str(caught.value)
     assert 'synthetic' not in str(caught.value)
     from backend.core.failure_codes import user_visible_error
     from backend.core.sentry_setup import studio_error_code, UNREPORTED_STUDIO_ERROR_CODES
@@ -58,7 +58,7 @@ def test_custom_sites_and_explicit_cookie_files_are_not_anonymously_retried(monk
         module.download_with_recovery(url, {'cookiesfrombrowser': ('chrome',), 'quiet': True, **extra})
     assert len(calls) == 1
     assert caught.value.code == 'source_blocked'
-    assert '完全退出' in str(caught.value) and '换一个已登录的浏览器' in str(caught.value)
+    assert "완전히 종료" in str(caught.value) and "로그인된 다른 브라우저" in str(caught.value)
 
 
 def test_other_cookie_errors_are_not_hidden_or_retried(monkeypatch):

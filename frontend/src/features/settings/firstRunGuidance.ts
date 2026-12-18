@@ -25,6 +25,6 @@ export function firstRunSponsor(choice: string): string | null {
 }
 
 export function firstRunPrimaryLabel(choice: string, sponsorName = ''): { key: string; values?: { name: string } } {
-  if (choice === 'other') return { key: '连接 {{name}}', values: { name: sponsorName } }
-  return { key: '通过 {{name}} 一键获取', values: { name: sponsorName } }
+  if (choice === 'other') return { key: '{{name}} 연결', values: { name: sponsorName } }
+  return { key: '{{name}}에서 바로 받기', values: { name: sponsorName } }
 }

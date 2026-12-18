@@ -36,7 +36,7 @@ function RouteFallback() {
   )
 }
 
-// HashRouter 下手动上报 pageview（init 时已关闭自动 pageview）。桌面 webview 在 trackPageview 里跳过。
+// HashRouter에서는 pageview를 수동으로 보고한다(init 때 자동 pageview는 꺼 둠). 데스크톱 webview는 trackPageview에서 건너뛴다.
 function usePageviewTracking() {
   const location = useLocation()
   useEffect(() => {
@@ -54,7 +54,7 @@ function SponsorPromoHost() {
 }
 
 function App() {
-  console.log('🎬 App组件已加载');
+  console.log('🎬 App 컴포넌트 로드됨');
   const location = useLocation()
   usePageviewTracking()
   useEffect(() => startWorkflowObserver(), [])

@@ -12,12 +12,12 @@ const STAGES: readonly [string, number][] = [
 ]
 
 const STAGE_LABEL: Record<string, string> = {
-  INGEST: '素材准备',
-  SUBTITLE: '字幕处理',
-  ANALYZE: '内容分析',
-  HIGHLIGHT: '片段定位',
-  EXPORT: '视频导出',
-  DONE: '处理完成',
+  INGEST: '미디어 준비',
+  SUBTITLE: '자막 처리',
+  ANALYZE: '콘텐츠 분석',
+  HIGHLIGHT: '구간 찾기',
+  EXPORT: '동영상 내보내기',
+  DONE: '처리 완료',
 }
 
 const EASE_TAU_SEC = 90
@@ -183,15 +183,15 @@ export function studioRunProgress(input: StudioProgressInput, nowMs: number): St
       approximate: !measured,
       elapsedMinutes,
       modelBudget: false,
-      detail: analysis.progress_message || analysis.message || '正在生成可发布成片',
+      detail: analysis.progress_message || analysis.message || '게시용 영상 렌더링 중',
     }, input, nowMs, 'EXPORT', phase)
   }
 
   if (phase === 'screening') {
     // Postprocess does not advance yt-dlp's download percent. Do not keep painting that cap.
-    if (analysis.message === '正在合并音视频') {
+    if ((analysis.message === '正在合并音视频' || analysis.message === '오디오와 영상 합치는 중')) {
       return withEta({
-        label: '正在合并音视频',
+        label: '오디오와 영상 합치는 중',
         percent: 0,
         approximate: false,
         indeterminate: true,
@@ -204,7 +204,7 @@ export function studioRunProgress(input: StudioProgressInput, nowMs: number): St
     const clock = easeClock(analysis.progress_since, nowMs)
     const percent = clampRunning(measured ? analysis.percent! : easePercent('INGEST', 0, clock))
     return withEta({
-      label: measured ? '下载中' : STAGE_LABEL.INGEST,
+      label: measured ? '다운로드 중' : STAGE_LABEL.INGEST,
       percent,
       approximate: !measured,
       elapsedMinutes,
@@ -213,7 +213,7 @@ export function studioRunProgress(input: StudioProgressInput, nowMs: number): St
     }, input, nowMs, 'INGEST', phase)
   }
 
-  const transcribing = analysis.message === '正在生成字幕'
+  const transcribing = (analysis.message === '正在生成字幕' || analysis.message === '자막 생성 중')
   const stage = analysis.progress_stage || (transcribing ? 'SUBTITLE' : 'ANALYZE')
   const band = stageBand(stage)
   let reported: number | null = typeof analysis.progress_percent === 'number' ? analysis.progress_percent : null

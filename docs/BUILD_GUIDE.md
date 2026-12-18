@@ -1,71 +1,71 @@
-# 🚀 AutoClip Desktop 构建指南
+# 🚀 AutoClip Desktop 빌드 안내
 
-桌面客户端只有**一条**打包路线：python-build-standalone（PBS）。它把便携 Python 运行时、
-后端源码、静态 ffmpeg/ffprobe 全部打进 `.app`，用户机器**无需预装 Python 或 ffmpeg**。
+데스크톱 클라이언트 패키징 경로는 **하나**뿐입니다: python-build-standalone(PBS). 휴대용 Python 런타임,
+백엔드 소스, 정적 ffmpeg/ffprobe를 모두 `.app`에 넣으므로 사용자 컴퓨터에 **Python이나 ffmpeg를 미리 설치할 필요가 없습니다**.
 
-> 历史上的 PyInstaller / prepare_resources 路线（以及对应的 6+ 个 CI 工作流）从未成功产出可用包，已全部移除。
+> 예전 PyInstaller / prepare_resources 경로(와 그에 딸린 6개 이상의 CI 워크플로)는 쓸 수 있는 패키지를 한 번도 만들지 못해 모두 지웠습니다.
 
-## 本地构建（macOS Apple Silicon）
+## 로컬 빌드(macOS Apple Silicon)
 
 ```bash
 ./scripts/build_macos_arm.sh
 ```
 
-产物：
+결과물:
 ```
 src-tauri/target/release/bundle/macos/
-├── AutoClip Desktop.app                    # 应用包（~550M）
-└── AutoClip Desktop_1.0.0_aarch64.dmg      # DMG 安装包（~260M）
+├── AutoClip Desktop.app                    # 앱 패키지(~550M)
+└── AutoClip Desktop_1.0.0_aarch64.dmg      # DMG 설치 파일(~260M)
 ```
 
-脚本各步骤说明见 [`scripts/README.md`](scripts/README.md)。
+스크립트 단계별 설명은 [`scripts/README.md`](scripts/README.md)를 보세요.
 
-### 前置依赖
+### 사전 준비
 
-| 工具 | 版本 | 说明 |
+| 도구 | 버전 | 설명 |
 |------|------|------|
-| Node.js | 18+ | 前端构建 |
-| Rust | stable | 带 `aarch64-apple-darwin` target |
+| Node.js | 18+ | 프런트엔드 빌드 |
+| Rust | stable | `aarch64-apple-darwin` target 포함 |
 | cargo-tauri | 2.x | `cargo install tauri-cli` |
 
-系统 **不需要** 预装 Python / ffmpeg —— 脚本自带便携版（首次构建会下载并缓存到 `build/`）。
+시스템에 Python / ffmpeg를 미리 설치할 **필요가 없습니다** —— 스크립트가 휴대용 버전을 가져옵니다(첫 빌드 때 내려받아 `build/`에 캐시함).
 
-## CI / 发布（GitHub Actions）
+## CI / 배포(GitHub Actions)
 
-`.github/workflows/desktop-build.yml` 跑同一个 `build_macos_arm.sh`：
+`.github/workflows/desktop-build.yml`이 같은 `build_macos_arm.sh`를 실행합니다.
 
 ```bash
-# 手动触发：仓库页面 → Actions → "Desktop Build (macOS arm64)" → Run workflow
+# 수동 실행: 저장소 페이지 → Actions → "Desktop Build (macOS arm64)" → Run workflow
 
-# 或打 tag 触发，并自动把 DMG 挂到 GitHub Release：
+# 또는 tag를 찍어 실행하면 DMG를 GitHub Release에 자동으로 붙임:
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-## 安装与首次运行
+## 설치와 첫 실행
 
-DMG 是 ad-hoc 签名（未做 Apple 公证），所以：
+DMG는 ad-hoc 서명(Apple 공증 안 함)이므로:
 
-1. 双击 DMG，把 `AutoClip Desktop` 拖到 Applications
-2. **首次打开右键点应用 → 选「打开」** 以绕过 Gatekeeper
-3. 后端会自动启动并在 `~/Library/Application Support/AutoClip` 建数据目录
+1. DMG를 더블클릭하고 `AutoClip Desktop`을 Applications로 끌어다 놓습니다
+2. **처음 열 때 앱을 오른쪽 클릭 → 「열기」를 골라** Gatekeeper를 우회합니다
+3. 백엔드가 자동으로 시작되고 `~/Library/Application Support/AutoClip`에 데이터 폴더를 만듭니다
 
-## 故障排除
+## 문제 해결
 
-命令行直接跑 app 看后端输出：
+명령줄에서 앱을 바로 실행해 백엔드 출력을 봅니다.
 ```bash
 '/Applications/AutoClip Desktop.app/Contents/MacOS/autoclip-desktop'
 ```
-应看到 `Backend started on port: XXXXX` 和 `Application startup complete`。
+`Backend started on port: XXXXX`와 `Application startup complete`가 보여야 합니다.
 
-| 现象 | 排查 |
+| 증상 | 확인 |
 |------|------|
-| `ModuleNotFoundError: No module named 'X'` | 把 `X` 加进 `requirements.txt` 重新构建（构建期的依赖检查应该已经拦下，正常不会发生）|
-| 窗口黑屏 | 前端没挂载，看 WebView 控制台；通常是打包/资源问题 |
-| 视频处理失败 | 确认 `Contents/Resources/resources/ffmpeg/{ffmpeg,ffprobe}` 存在且可执行 |
-| 构建失败想重来 | `rm -rf src-tauri/target build/pbs-cache build/ffmpeg-cache` 后重跑（会重新下载）|
+| `ModuleNotFoundError: No module named 'X'` | `X`를 `requirements.txt`에 넣고 다시 빌드(빌드 때 의존성 검사가 이미 막았어야 하므로 보통은 생기지 않음)|
+| 창이 검은 화면 | 프런트엔드가 마운트되지 않음. WebView 콘솔을 봄. 대개 패키징/리소스 문제 |
+| 영상 처리 실패 | `Contents/Resources/resources/ffmpeg/{ffmpeg,ffprobe}`가 있고 실행 가능한지 확인 |
+| 빌드 실패 후 처음부터 다시 | `rm -rf src-tauri/target build/pbs-cache build/ffmpeg-cache` 뒤 다시 실행(다시 내려받음)|
 
-## 已知限制
+## 알려진 제한
 
-- 仅 Apple Silicon (arm64)，暂无 Intel / Windows / Linux 包
-- ad-hoc 签名、未公证，首次需右键打开
+- Apple Silicon(arm64)만 지원. 아직 Intel / Windows / Linux 패키지 없음
+- ad-hoc 서명, 공증 안 함. 처음에는 오른쪽 클릭으로 열어야 함

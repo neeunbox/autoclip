@@ -50,6 +50,14 @@ _SUBTITLE_FAILURE_CODES = _WHISPER_STATE_CODES | {"subtitle_setup"}
 
 _MISSING_KEY_NEEDLES = (
     "没有可用的 llm",
+    "사용 가능한 llm이 없습니다",
+    "api key가 없습니다",
+    "api key가 설정되지 않았습니다",
+    "llm이 설정되지 않았습니다",
+    "api key가 비어 있습니다",
+    "api 연결 테스트에 실패했습니다",
+    "연결 테스트에 실패했습니다",
+    "직접 마련한 api key",
     "缺少 api key",
     "缺少api key",
     "未配置llm",
@@ -132,7 +140,7 @@ def _record_import_failure(
     error_code: Optional[str] = None,
     submit_reason: Optional[str] = None,
 ) -> None:
-    message = (error or "导入失败")[:2000]
+    message = (error or "가져오기 실패")[:2000]
     project_service.update_project_status(project_id, "failed")
     try:
         project = project_service.get(project_id)
@@ -146,7 +154,7 @@ def _record_import_failure(
             meta["last_submit_reason"] = submit_reason
         project_service.update(project_id, project_metadata=meta)
     except Exception:
-        logger.warning("写入导入失败原因失败: %s", project_id, exc_info=True)
+        logger.warning("가져오기 실패 원인 기록에 실패: %s", project_id, exc_info=True)
 
 
 _IMPORT_SUBMIT_REASON_CODES = {
@@ -184,7 +192,7 @@ def _fail_import(
     )
     exc_cls = classify_import_failure(error, error_code)
     logger.error(
-        "导入失败分类: kind=%s exc=%s code=%s reason=%s project=%s",
+        "가져오기 실패 분류: kind=%s exc=%s code=%s reason=%s project=%s",
         exc_cls.kind,
         exc_cls.__name__,
         error_code or "-",
@@ -217,10 +225,10 @@ def import_subtitle_failure(
             return failure_from_speech_error(speech_error)
         return missing_subtitle_failure()
     except Exception:
-        logger.warning("构造字幕失败说明失败", exc_info=True)
+        logger.warning("자막 실패 설명 생성에 실패", exc_info=True)
         return PipelineFailure(
             "SUBTITLE",
-            "没有字幕可分析：视频不带字幕，这次也没有生成可用字幕。",
+            "분석할 자막이 없습니다: 영상에 자막이 없고 이번에도 쓸 수 있는 자막이 생성되지 않았습니다.",
             HINT_SUBTITLE,
             code="subtitle_setup",
         )
@@ -228,10 +236,10 @@ def import_subtitle_failure(
 
 def _generate_import_subtitle(task: Any, project_id: str, video_path: str):
     """Transcribe subtitles without holding a DB session. Returns (srt_path, speech_error)."""
-    logger.info("开始为项目 %s 生成字幕...", project_id)
+    logger.info("프로젝트 %s의 자막 생성을 시작합니다...", project_id)
     if task is not None and hasattr(task, "update_state"):
         task.update_state(
-            state="PROGRESS", meta={"progress": 40, "message": "生成字幕..."}
+            state="PROGRESS", meta={"progress": 40, "message": "자막 생성 중..."}
         )
     speech_error = None
     speech_config = None
@@ -291,7 +299,7 @@ def _generate_import_subtitle(task: Any, project_id: str, video_path: str):
             }
             attr = api_configs.get(speech_config.method)
             if not attr:
-                raise ValueError(f"不支持的语音识别方法: {speech_config.method}")
+                raise ValueError(f"지원하지 않는 음성 인식 방식: {speech_config.method}")
             api_config = getattr(speech_config, attr)
             generated_subtitle = generate_subtitle_for_video(
                 Path(video_path),
@@ -304,10 +312,10 @@ def _generate_import_subtitle(task: Any, project_id: str, video_path: str):
 
         srt_path = str(generated_subtitle)
     except CloudTranscriptionError as error:
-        logger.warning("云端转写失败: %s", error)
+        logger.warning("클라우드 전사 실패: %s", error)
         return None, error
     except Exception as exc:
-        logger.error("语音转写失败: %s", exc)
+        logger.error("음성 전사 실패: %s", exc)
         speech_error = str(exc)
         if (
             speech_config is not None
@@ -336,7 +344,7 @@ def _generate_import_subtitle(task: Any, project_id: str, video_path: str):
                 srt_path = str(generated_subtitle)
                 speech_error = None
             except Exception as fallback_error:
-                logger.error("回退方法也失败: %s", fallback_error)
+                logger.error("폴백 방법도 실패: %s", fallback_error)
                 speech_error = str(fallback_error)
                 srt_path = None
         else:
@@ -388,7 +396,7 @@ def process_import_task(
             if existing_task and existing_task.celery_task_id != task_id:
                 return {
                     "success": False,
-                    "error": "项目正在处理中，避免重复处理",
+                    "error": "프로젝트를 처리하는 중이라 중복 처리를 피합니다",
                     "existing_task_id": existing_task.celery_task_id,
                 }
 
@@ -402,7 +410,7 @@ def process_import_task(
                         project.thumbnail = thumbnail_data
                         db.commit()
                 except Exception as exc:
-                    logger.error("生成项目缩略图时发生错误: %s", exc)
+                    logger.error("프로젝트 썸네일 생성 중 오류 발생: %s", exc)
 
         speech_error = None
         srt_path = srt_file_path
@@ -455,7 +463,7 @@ def process_import_task(
                 if not task_result.get("success"):
                     if task_result.get("skipped"):
                         logger.info(
-                            "导入交接幂等跳过: 项目 %s 已有流水线在运行或排队中",
+                            "가져오기 인계 멱등 건너뜀: 프로젝트 %s에 이미 파이프라인이 실행 중이거나 대기 중입니다",
                             project_id,
                         )
                     else:
@@ -463,7 +471,7 @@ def process_import_task(
                             _fail_import(
                                 ProjectService(db),
                                 project_id,
-                                str(task_result.get("error") or "队列提交失败"),
+                                str(task_result.get("error") or "큐 제출 실패"),
                                 error_code="unexpected",
                                 submit_reason=_import_submit_reason(task_result),
                             )
@@ -480,17 +488,17 @@ def process_import_task(
         return {
             "status": "completed",
             "project_id": project_id,
-            "message": "导入处理完成",
+            "message": "가져오기 처리 완료",
         }
     except ImportProcessingError:
         raise
     except Exception as exc:
-        logger.error("导入任务失败: %s, 错误: %s", project_id, exc)
+        logger.error("가져오기 작업 실패: %s, 오류: %s", project_id, exc)
         try:
             with session_scope() as failure_db:
                 _record_import_failure(ProjectService(failure_db), project_id, str(exc))
         except Exception:
             logger.warning(
-                "导入任务失败后更新项目状态失败: %s", project_id, exc_info=True
+                "가져오기 작업 실패 후 프로젝트 상태 갱신에 실패: %s", project_id, exc_info=True
             )
         raise

@@ -24,18 +24,18 @@ function view(mode,goals,available=true){
 }
 test('visual selection blocks content-only output without silently changing choices',()=>{
  const x=view('visual',['content']);let nodes=x.render()
- assert.equal(nodes.find(n=>n.props?.children==='确认并开始制作').props.disabled,true)
+ assert.equal(nodes.find(n=>n.props?.children==='확인 후 제작 시작').props.disabled,true)
  nodes.find(n=>n.type==='segmented').props.onChange('subtitle')
  assert.deepEqual(x.states[4],['content'])
- assert.equal(x.render().find(n=>n.props?.children==='确认并开始制作').props.disabled,false)
+ assert.equal(x.render().find(n=>n.props?.children==='확인 후 제작 시작').props.disabled,false)
 })
 test('missing capability blocks visual confirmation but subtitle content remains available',()=>{
  for(const [mode,goals,disabled] of [['visual',['highlight'],true],['subtitle',['content'],false]]){
- const x=view(mode,goals,false);assert.equal(x.render().find(n=>n.props?.children==='确认并开始制作').props.disabled,disabled)
+ const x=view(mode,goals,false);assert.equal(x.render().find(n=>n.props?.children==='확인 후 제작 시작').props.disabled,disabled)
  }
 })
 test('confirm sends explicit route with selected outputs',async()=>{
- const x=view('visual',['highlight']);await x.render().find(n=>n.props?.children==='确认并开始制作').props.onClick()
+ const x=view('visual',['highlight']);await x.render().find(n=>n.props?.children==='확인 후 제작 시작').props.onClick()
  assert.equal(x.calls[0][4],'visual');assert.deepEqual(x.calls[0][2],['highlight'])
 })
 
@@ -46,8 +46,8 @@ test('unified redo dialog submits platform auto-start in-place while manual plan
   let pickedPlatforms, submit, cancel, cancelled = 0, submitted = 0
   const Dialog = ({ children, footer }) => React.createElement('div', null, children, footer)
   const Btn = ({ children, onClick }) => {
-    if (children === '开始重做' || children === '生成新方案') submit = onClick
-    if (children === '取消') cancel = onClick
+    if (children === '다시 만들기 시작' || children === '새 계획 생성') submit = onClick
+    if (children === '취소') cancel = onClick
     return null
   }
   const component = load('PlanEditDialog.tsx', {
@@ -56,7 +56,7 @@ test('unified redo dialog submits platform auto-start in-place while manual plan
     '../../ui': { Dialog, Btn },
     './ImportPreferences': { default: () => null },
     './PlatformPicker': { default: ({ value }) => { pickedPlatforms = value; return null } },
-    './types': { defaultImportOptions: { goal: 'auto', language: 'source', aspect: null, duration: null, instruction: '' }, languages: [{ value: 'source', label: '原语言' }, { value: 'en', label: 'English' }] },
+    './types': { defaultImportOptions: { goal: 'auto', language: 'source', aspect: null, duration: null, instruction: '' }, languages: [{ value: 'source', label: '원래 언어' }, { value: 'en', label: 'English' }] },
     './outputLanguages': { useOutputLanguages: () => [{ code: 'zh', native_name: '简体中文' }, { code: 'en', native_name: 'English' }] },
     './api': { studioApi: { correctPlan: async (id, body) => calls.push({ id, body }) }, errorText: String },
   }).default

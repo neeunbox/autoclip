@@ -1,5 +1,5 @@
 """
-健康检查API路由
+헬스 체크 API 라우트
 """
 
 from fastapi import APIRouter
@@ -13,7 +13,7 @@ router = APIRouter()
 
 @router.get("/")
 async def health_check() -> Dict[str, Any]:
-    """健康检查端点."""
+    """헬스 체크 엔드포인트."""
     return {
         "status": "healthy",
         "timestamp": datetime.now().isoformat(),
@@ -23,48 +23,48 @@ async def health_check() -> Dict[str, Any]:
 
 @router.get("/video-categories")
 async def get_video_categories() -> Dict[str, Any]:
-    """获取视频分类配置."""
+    """영상 분류 설정을 가져옵니다."""
     return {
         "categories": [
             {
                 "value": "knowledge",
                 "name": "知识科普",
-                "description": "科学、技术、历史、文化等知识类内容",
+                "description": "과학, 기술, 역사, 문화 등 지식 콘텐츠",
                 "icon": "book",
                 "color": "#1890ff"
             },
             {
                 "value": "entertainment", 
                 "name": "娱乐休闲",
-                "description": "游戏、音乐、电影、综艺等娱乐内容",
+                "description": "게임, 음악, 영화, 예능 등 엔터테인먼트 콘텐츠",
                 "icon": "play-circle",
                 "color": "#52c41a"
             },
             {
                 "value": "experience",
                 "name": "生活经验",
-                "description": "生活技巧、美食、旅行、手工等实用内容",
+                "description": "생활 팁, 음식, 여행, 수공예 등 실용 콘텐츠",
                 "icon": "heart",
                 "color": "#fa8c16"
             },
             {
                 "value": "opinion",
                 "name": "观点评论",
-                "description": "时事评论、观点分享、社会话题等",
+                "description": "시사 논평, 의견 공유, 사회 이슈 등",
                 "icon": "message",
                 "color": "#722ed1"
             },
             {
                 "value": "business",
                 "name": "商业财经",
-                "description": "商业分析、财经资讯、投资理财等",
+                "description": "비즈니스 분석, 경제 정보, 투자·재테크 등",
                 "icon": "dollar",
                 "color": "#13c2c2"
             },
             {
                 "value": "speech",
                 "name": "演讲访谈",
-                "description": "演讲、访谈、对话等口语化内容",
+                "description": "강연, 인터뷰, 대화 등 구어체 콘텐츠",
                 "icon": "sound",
                 "color": "#eb2f96"
             }

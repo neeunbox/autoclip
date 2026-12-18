@@ -1,6 +1,6 @@
 """
-Repository工厂
-提供统一的Repository实例化和管理
+Repository 팩토리
+통합 Repository 인스턴스화 및 관리를 제공한다
 """
 
 from typing import Dict, Type
@@ -12,67 +12,67 @@ from ..repositories.collection_repository import CollectionRepository
 from ..repositories.task_repository import TaskRepository
 
 class RepositoryFactory:
-    """Repository工厂类"""
+    """Repository 팩토리 클래스"""
     
     def __init__(self, db: Session):
         """
-        初始化Repository工厂
+        Repository 팩토리를 초기화한다
         
         Args:
-            db: 数据库会话
+            db: 데이터베이스 세션
         """
         self.db = db
         self._repositories: Dict[str, BaseRepository] = {}
     
     def get_project_repository(self) -> ProjectRepository:
-        """获取项目Repository"""
+        """프로젝트 Repository를 가져온다"""
         if "project" not in self._repositories:
             self._repositories["project"] = ProjectRepository(self.db)
         return self._repositories["project"]
     
     def get_clip_repository(self) -> ClipRepository:
-        """获取切片Repository"""
+        """클립 Repository를 가져온다"""
         if "clip" not in self._repositories:
             self._repositories["clip"] = ClipRepository(self.db)
         return self._repositories["clip"]
     
     def get_collection_repository(self) -> CollectionRepository:
-        """获取合集Repository"""
+        """컬렉션 Repository를 가져온다"""
         if "collection" not in self._repositories:
             self._repositories["collection"] = CollectionRepository(self.db)
         return self._repositories["collection"]
     
     def get_task_repository(self) -> TaskRepository:
-        """获取任务Repository"""
+        """작업 Repository를 가져온다"""
         if "task" not in self._repositories:
             self._repositories["task"] = TaskRepository(self.db)
         return self._repositories["task"]
     
     
     def clear_cache(self):
-        """清除Repository缓存"""
+        """Repository 캐시를 지운다"""
         self._repositories.clear()
     
     def __enter__(self):
-        """上下文管理器入口"""
+        """컨텍스트 관리자 진입"""
         return self
     
     def __exit__(self, exc_type, exc_val, exc_tb):
-        """上下文管理器出口"""
+        """컨텍스트 관리자 종료"""
         self.clear_cache()
 
-# 全局Repository工厂实例
+# 전역 Repository 팩토리 인스턴스
 _repository_factory: RepositoryFactory = None
 
 def get_repository_factory(db: Session) -> RepositoryFactory:
     """
-    获取Repository工厂实例
+    Repository 팩토리 인스턴스를 가져온다
     
     Args:
-        db: 数据库会话
+        db: 데이터베이스 세션
         
     Returns:
-        Repository工厂实例
+        Repository 팩토리 인스턴스
     """
     global _repository_factory
     if _repository_factory is None or _repository_factory.db != db:
@@ -81,48 +81,48 @@ def get_repository_factory(db: Session) -> RepositoryFactory:
 
 def get_project_repository(db: Session) -> ProjectRepository:
     """
-    获取项目Repository
+    프로젝트 Repository를 가져온다
     
     Args:
-        db: 数据库会话
+        db: 데이터베이스 세션
         
     Returns:
-        项目Repository实例
+        프로젝트 Repository 인스턴스
     """
     return get_repository_factory(db).get_project_repository()
 
 def get_clip_repository(db: Session) -> ClipRepository:
     """
-    获取切片Repository
+    클립 Repository를 가져온다
     
     Args:
-        db: 数据库会话
+        db: 데이터베이스 세션
         
     Returns:
-        切片Repository实例
+        클립 Repository 인스턴스
     """
     return get_repository_factory(db).get_clip_repository()
 
 def get_collection_repository(db: Session) -> CollectionRepository:
     """
-    获取合集Repository
+    컬렉션 Repository를 가져온다
     
     Args:
-        db: 数据库会话
+        db: 데이터베이스 세션
         
     Returns:
-        合集Repository实例
+        컬렉션 Repository 인스턴스
     """
     return get_repository_factory(db).get_collection_repository()
 
 def get_task_repository(db: Session) -> TaskRepository:
     """
-    获取任务Repository
+    작업 Repository를 가져온다
     
     Args:
-        db: 数据库会话
+        db: 데이터베이스 세션
         
     Returns:
-        任务Repository实例
+        작업 Repository 인스턴스
     """
     return get_repository_factory(db).get_task_repository() 

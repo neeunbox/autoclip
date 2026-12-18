@@ -38,11 +38,11 @@ class PostRules:
 # (Xiaohongshu 20, Bilibili 80, YouTube 100); re-check when a platform changes its form.
 # Shorter descriptions and tag counts are an editorial choice, not platform limits.
 RULES = {
-    'douyin': PostRules('zh', 30, 300, (3, 5), '抖音：标题像一句钩子，口语、有冲突或悬念；描述一两句补充看点，结尾可抛问题引导评论'),
-    'xiaohongshu': PostRules('zh', 20, 600, (5, 8), '小红书：标题像笔记标题，有获得感；描述分 2–4 小段写要点与个人感受，可少量 emoji'),
-    'wechat_channels': PostRules('zh', 30, 300, (3, 5), '微信视频号：标题像朋友圈能转发的一句判断，稳重有信息量；描述一两句交代人物和看点，自然引导点赞转发'),
-    'kuaishou': PostRules('zh', 30, 300, (3, 5), '快手：标题接地气、直接抛结论或反差；描述简洁明快，结尾可用口语问句引发讨论'),
-    'bilibili': PostRules('zh', 80, 250, (5, 10), 'B站：标题信息完整、可带人物与核心观点；描述交代出处与看点，克制不浮夸'),
+    'douyin': PostRules('zh', 30, 300, (3, 5), '더우인: 제목은 후킹 한 문장처럼, 구어체에 갈등이나 궁금증을 담는다. 설명은 한두 문장으로 볼거리를 보충하고, 끝에 질문을 던져 댓글을 유도해도 좋다'),
+    'xiaohongshu': PostRules('zh', 20, 600, (5, 8), '샤오홍슈: 제목은 노트 제목처럼 얻어 가는 것이 느껴지게 쓴다. 설명은 2–4개 짧은 단락으로 핵심과 개인적 느낌을 쓰고, 이모지는 소량 사용 가능'),
+    'wechat_channels': PostRules('zh', 30, 300, (3, 5), '위챗 채널: 제목은 모멘트에 공유할 만한 한 줄 판단처럼 차분하고 정보량 있게 쓴다. 설명은 한두 문장으로 인물과 볼거리를 알리고, 좋아요·공유를 자연스럽게 유도한다'),
+    'kuaishou': PostRules('zh', 30, 300, (3, 5), '콰이서우: 제목은 소탈하게 결론이나 반전을 바로 던진다. 설명은 간결하고 명쾌하게 쓰고, 끝에 구어체 질문으로 토론을 유도해도 좋다'),
+    'bilibili': PostRules('zh', 80, 250, (5, 10), '비리비리: 제목은 정보가 완결되고 인물과 핵심 주장을 담을 수 있다. 설명은 출처와 볼거리를 밝히며 절제하고 과장하지 않는다'),
     'tiktok': PostRules('en', 100, 300, (3, 5), 'TikTok: punchy hook as the title, one-line caption, casual tone'),
     'instagram_reels': PostRules('en', 100, 400, (5, 10), 'Instagram Reels: hook line plus a short caption with one takeaway'),
     'youtube_shorts': PostRules('en', 100, 300, (3, 5), 'YouTube Shorts: clear searchable title, short description naming the guest and topic'),
@@ -51,20 +51,20 @@ RULES = {
     'linkedin': PostRules('en', 100, 600, (3, 5), 'LinkedIn: clear professional insight as the title; 2-3 short paragraphs distilling the takeaway for peers'),
     'threads': PostRules('en', 100, 350, (3, 5), 'Threads: conversational opening line; short candid caption inviting replies'),
     'bluesky': PostRules('en', 100, 240, (2, 4), 'Bluesky: direct, thoughtful hook; concise caption under 240 chars without clickbait'),
-    'original': PostRules('zh', 60, 300, (3, 5), '通用：标题概括核心观点，描述交代出处'),
+    'original': PostRules('zh', 60, 300, (3, 5), '일반: 제목은 핵심 주장을 요약하고, 설명은 출처를 밝힌다'),
 }
 TAG_CHARS = 20
 POST_COPY_BUDGET_SEC = 120
 
 PROMPT = (
-    '你是短视频运营编辑。根据这段视频的字幕 lines 与参考标题 title_hint，为 platforms 里的每个平台写发布文案。'
-    'rules 给出每个平台的语言、标题字数上限、描述字数上限、话题数量与风格。'
-    '要求：忠于原文，不编造事实和数据，不夸大；标题与描述用该平台要求的语言；tags 是不带 # 的话题词，具体到人物、领域或观点，'
-    '不要「干货」「必看」这类泛词；source 是已知素材出处（节目或频道名）。'
-    'source 为空时不写出处、节目名、频道名，不用空括号占位，也不根据人物或话题猜测；'
-    '人物身份和经历只用 lines 中明确给出的事实，不根据 title_hint 补充身份。'
-    'source 为空时 tags 只使用 lines 中出现的原词，不翻译或猜测人物、公司名称；可以少于建议数量。'
-    '只返回 JSON：{"posts":{"平台id":{"title":"...","description":"...","tags":["..."]}}}'
+    '당신은 숏폼 영상 운영 에디터입니다. 이 영상의 자막 lines와 참고 제목 title_hint를 바탕으로, platforms의 각 플랫폼에 올릴 게시 문구를 작성하세요.'
+    'rules에는 플랫폼별 언어, 제목 글자 수 상한, 설명 글자 수 상한, 해시태그 개수와 스타일이 있습니다.'
+    '요구사항: 원문에 충실하고, 사실과 데이터를 지어내거나 과장하지 마세요. 제목과 설명은 해당 플랫폼이 요구하는 언어로 쓰세요. tags는 # 없는 해시태그 단어이며 인물·분야·주장까지 구체적이어야 합니다. '
+    '「干货」「必看」 같은 범용 단어는 쓰지 마세요. source는 알려진 소재 출처(프로그램 또는 채널 이름)입니다. '
+    'source가 비어 있으면 출처·프로그램명·채널명을 쓰지 말고, 빈 괄호로 자리를 채우지 말고, 인물이나 주제로 추측하지도 마세요. '
+    '인물의 신분과 경력은 lines에 명확히 나온 사실만 쓰고, title_hint로 신분을 보충하지 마세요. '
+    'source가 비어 있으면 tags에는 lines에 나온 원래 단어만 쓰고, 인물·회사 이름을 번역하거나 추측하지 마세요. 권장 개수보다 적어도 됩니다. '
+    'JSON만 반환하세요: {"posts":{"플랫폼id":{"title":"...","description":"...","tags":["..."]}}}'
 )
 
 
@@ -314,8 +314,8 @@ def build_posts(title: str, lines: list[str], platforms: list[str], *, source: s
                     posts[platform] = {'title': post_title, 'description': description, 'tags': tags}
             if mixed and attempt == 0:
                 reject_reason = 'mixed_language_title'
-                details = '；'.join(f'{p} 必须使用 {prompt_language_label(lang)}' for p, lang in mixed)
-                raise UserFacingError(f'语言不匹配：{details}')
+                details = '; '.join(f'{p} 은(는) 다음 언어를 써야 합니다: {prompt_language_label(lang)}' for p, lang in mixed)
+                raise UserFacingError(f'언어가 맞지 않습니다:{details}')
             return posts
         except (JobDurationExceeded, JobStopped, ProjectDeleted, ServiceRestarted):
             raise  # a stopped request is not malformed copy to regenerate
@@ -325,7 +325,7 @@ def build_posts(title: str, lines: list[str], platforms: list[str], *, source: s
                 'Post copy rejected (attempt %d): error_type=%s reason=%s',
                 attempt + 1, type(error).__name__, reason,
             )
-            payload = {**payload, 'previous_error': f'上一次返回不合格：{error}。请严格按格式重新返回。'}
+            payload = {**payload, 'previous_error': f'지난 응답이 기준에 맞지 않았습니다: {error}. 형식을 엄격히 지켜 다시 반환하세요.'}
         except Exception as error:  # noqa: BLE001 - transport/auth errors are not format repairs
             logger.warning('Post copy fell back: %s', type(error).__name__)
             break

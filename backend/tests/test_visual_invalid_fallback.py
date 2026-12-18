@@ -10,7 +10,7 @@ from backend.tests.test_auto_vision_fallback import (  # noqa: F401
 from backend.tests.test_studio import root  # noqa: F401
 
 CODE = 'vision_invalid_subtitle_fallback'
-NOTICE = '画面结果不可用，已改用字幕继续制作。'
+NOTICE = '화면 분석 결과를 사용할 수 없어 자막으로 전환해 계속합니다.'
 
 
 def _mode(monkeypatch, mode, behaviour):

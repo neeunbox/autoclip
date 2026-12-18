@@ -111,7 +111,7 @@ pub struct BackendStatus {
     pub is_running: bool,
     pub port: u16,
     pub pid: Option<u32>,
-    pub start_time: Option<u64>, // 改为u64以支持序列化
+    pub start_time: Option<u64>, // 직렬화를 지원하기 위해 u64로 변경
     #[serde(default)]
     pub crashed: bool,
     #[serde(default)]
@@ -194,7 +194,7 @@ impl BackendManager {
             return Ok(None);
         }
         if status.is_running {
-            return Err("后端服务已在运行".to_string());
+            return Err("백엔드 서비스가 이미 실행 중입니다".to_string());
         }
         if !recovering {
             self.intentional_stop.store(false, Ordering::SeqCst);
@@ -217,7 +217,7 @@ impl BackendManager {
             return Ok(());
         };
 
-        // 启动后端服务
+        // 백엔드 서비스 시작
         let launch = match self.get_backend_launch(&app_handle) {
             Ok(launch) => launch,
             Err(error) => {
@@ -270,11 +270,11 @@ impl BackendManager {
         cmd.env("AUTOCLIP_INSTANCE_ID", &instance_id);
         *self.instance_id.lock().unwrap() = instance_id;
 
-        // 崩溃上报：构建时若注入了 SENTRY_DSN，传给 Python 后端（未配置则为空，sentry_setup no-op）
+        // 크래시 보고: 빌드 시 SENTRY_DSN이 주입되었으면 Python 백엔드에 전달한다(설정하지 않으면 비어 있으며 sentry_setup은 no-op)
         if let Some(dsn) = option_env!("SENTRY_DSN") {
             cmd.env("SENTRY_DSN", dsn);
         }
-        // 和前端同一个项目 key。空值不传，后端遥测保持关闭。只走环境变量，不进 argv，也不写日志。
+        // 프런트엔드와 같은 프로젝트 key. 빈 값은 전달하지 않아 백엔드 텔레메트리는 꺼진 채로 유지된다. 환경 변수로만 전달하며 argv에 넣지도, 로그에 쓰지도 않는다.
         if let Some(key) = option_env!("VITE_PUBLIC_POSTHOG_KEY") {
             if !key.is_empty() {
                 cmd.env("AUTOCLIP_POSTHOG_KEY", key);
@@ -355,7 +355,7 @@ impl BackendManager {
                         Err(error) => {
                             let _ = child.kill();
                             let _ = child.wait();
-                            let message = format!("无法管理后端进程生命周期: {error}");
+                            let message = format!("백엔드 프로세스 수명 주기를 관리할 수 없습니다: {error}");
                             self.record_start_failure(&app_handle, launch_generation, &message);
                             return Err(message);
                         }
@@ -389,7 +389,7 @@ impl BackendManager {
                         }
                         *status = BackendStatus {
                             is_running: true,
-                            port: 0, // 端口将在读取stdout后更新
+                            port: 0, // 포트는 stdout을 읽은 뒤 갱신된다
                             pid: Some(pid),
                             start_time: Some(start_time),
                             crashed: false,
@@ -424,7 +424,7 @@ impl BackendManager {
                     return Ok(());
                 }
 
-                // 启动端口读取和健康检查
+                // 포트 읽기와 헬스 체크 시작
                 let status_clone = self.status.clone();
                 let process_clone = self.process.clone();
                 let teardown_clone = self.teardown.clone();
@@ -458,7 +458,7 @@ impl BackendManager {
                 Ok(())
             }
             Err(e) => {
-                let message = format!("启动后端服务失败: {}", e);
+                let message = format!("백엔드 서비스 시작 실패: {}", e);
                 self.record_start_failure(&app_handle, launch_generation, &message);
                 Err(message)
             }
@@ -650,7 +650,7 @@ impl BackendManager {
                     // Fallback direct kill before returning error and retaining ownership.
                     if child.kill().is_err() {
                         *self.process.lock().unwrap() = Some(child);
-                        return Err(format!("停止后端服务失败: {error}"));
+                        return Err(format!("백엔드 서비스 중지 실패: {error}"));
                     }
                 }
             }
@@ -667,15 +667,15 @@ impl BackendManager {
     }
 
     pub fn restart(&self, app_handle: AppHandle) -> Result<(), String> {
-        // 先停止
+        // 먼저 중지
         if let Err(e) = self.stop() {
-            return Err(format!("停止后端服务失败: {}", e));
+            return Err(format!("백엔드 서비스 중지 실패: {}", e));
         }
 
-        // 等待一秒
+        // 1초 대기
         std::thread::sleep(Duration::from_secs(1));
 
-        // 再启动
+        // 다시 시작
         self.start(app_handle)
     }
 
@@ -735,7 +735,7 @@ impl BackendManager {
             }
         }
 
-        // 开发模式回退到仓库根目录
+        // 개발 모드에서는 저장소 루트 디렉터리로 되돌아간다
         if let Ok(current_dir) = std::env::current_dir() {
             if let Some(project_root) = current_dir.parent() {
                 let backend_dir = project_root.join("backend");
@@ -773,7 +773,7 @@ impl BackendManager {
             }
         }
 
-        Err("找不到可用的 Python 环境或后端代码".to_string())
+        Err("사용할 수 있는 Python 환경이나 백엔드 코드를 찾을 수 없습니다".to_string())
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -900,12 +900,12 @@ impl BackendManager {
                     &instance_id,
                     None,
                     "restarts_exhausted",
-                    "后端进程在启动阶段意外退出",
+                    "백엔드 프로세스가 시작 단계에서 예기치 않게 종료되었습니다",
                 );
             }
             StartupPortWait::TimedOut => {
                 eprintln!(
-                    "后端启动超时（{}s 内未收到 PORT=），正在终止卡死进程",
+                    "백엔드 시작 시간 초과({}s 안에 PORT=를 받지 못함), 멈춘 프로세스를 종료합니다",
                     STARTUP_PORT_TIMEOUT.as_secs()
                 );
                 let exit_status = app_handle
@@ -925,7 +925,7 @@ impl BackendManager {
                     &instance_id,
                     Some(exit_status),
                     "startup_timeout",
-                    "后端服务启动超时，未能在限定时间内就绪",
+                    "백엔드 서비스 시작 시간 초과, 제한 시간 안에 준비되지 못했습니다",
                 );
             }
         }
@@ -1097,8 +1097,8 @@ impl BackendManager {
         crash_recovery.store(true, Ordering::SeqCst);
         match app_handle.state::<BackendManager>().start(app_handle.clone()) {
             Ok(()) => {}
-            Err(error) if error.contains("已在运行") => {}
-            Err(error) => eprintln!("自动重启后端失败: {error}"),
+            Err(error) if error.contains("이미 실행 중") => {}
+            Err(error) => eprintln!("백엔드 자동 재시작 실패: {error}"),
         }
     }
 
@@ -1137,7 +1137,7 @@ impl BackendManager {
                 .filter(|d| detect_wake_jump(*d, HEALTH_CHECK_INTERVAL, HEALTH_WAKE_JUMP_THRESHOLD));
             if let Some(elapsed) = wall_jump.or(mono_jump) {
                 eprintln!(
-                    "检测到系统休眠唤醒（间隔 {}s），重置健康检查计数并进入 {}s 唤醒宽限期",
+                    "시스템 절전 복귀 감지(간격 {}s), 헬스 체크 카운트를 초기화하고 {}s 복귀 유예 기간에 들어갑니다",
                     elapsed.as_secs(),
                     HEALTH_WAKE_GRACE_PERIOD.as_secs()
                 );
@@ -1146,7 +1146,7 @@ impl BackendManager {
             last_wall_tick = SystemTime::now();
             last_mono_tick = std::time::Instant::now();
 
-            // 检查状态
+            // 상태 확인
             let (should_continue, port) = {
                 let status_guard = status.lock().unwrap();
                 (status_guard.is_running, status_guard.port)
@@ -1156,7 +1156,7 @@ impl BackendManager {
                 break;
             }
 
-            // 检查进程是否还在运行
+            // 프로세스가 아직 실행 중인지 확인
             let mut exit_status = None;
             let mut unresponsive_failure = false;
             let mut process_exited = {
@@ -1173,9 +1173,9 @@ impl BackendManager {
                             *process_guard = None;
                             true
                         }
-                        Ok(None) => false, // 进程仍在运行
+                        Ok(None) => false, // 프로세스가 아직 실행 중
                         Err(_) => {
-                            // 检查进程状态失败
+                            // 프로세스 상태 확인 실패
                             *process_guard = None;
                             true
                         }
@@ -1185,8 +1185,8 @@ impl BackendManager {
                 }
             };
 
-            // 进程仍在运行时，探测 HTTP /health；启动迁移宽限期内（首次 /health 成功前且未满
-            // HEALTH_STARTUP_GRACE_PERIOD）不因探测失败杀进程，超过阈值后再主动回收并走有界重启。
+            // 프로세스가 아직 실행 중이면 HTTP /health를 탐지한다. 시작 마이그레이션 유예 기간 안(첫 /health 성공 전이고 아직
+            // HEALTH_STARTUP_GRACE_PERIOD를 채우지 않은 때)에는 탐지 실패로 프로세스를 죽이지 않고, 임계값을 넘으면 능동적으로 회수해 횟수 제한 재시작으로 간다.
             if !process_exited && port > 0 {
                 if probe_backend_health(port, HEALTH_CHECK_TIMEOUT) {
                     health_state.record_success();
@@ -1203,7 +1203,7 @@ impl BackendManager {
                     .filter(|d| detect_wake_jump(*d, HEALTH_CHECK_TIMEOUT, HEALTH_WAKE_JUMP_THRESHOLD));
                 if let Some(elapsed) = probe_wall_jump.or(probe_mono_jump) {
                     eprintln!(
-                        "健康探测期间检测到系统休眠唤醒（间隔 {}s），重置计数并进入 {}s 唤醒宽限期",
+                        "헬스 탐지 중 시스템 절전 복귀 감지(간격 {}s), 카운트를 초기화하고 {}s 복귀 유예 기간에 들어갑니다",
                         elapsed.as_secs(),
                         HEALTH_WAKE_GRACE_PERIOD.as_secs()
                     );
@@ -1225,7 +1225,7 @@ impl BackendManager {
                 {
                     HealthFailureAction::WaitStartupGrace => {
                         eprintln!(
-                            "后端启动宽限期内健康检查暂未就绪（已等待 {}s / {}s，端口 {}）",
+                            "백엔드 시작 유예 기간 중 헬스 체크가 아직 준비되지 않았습니다(대기 {}s / {}s, 포트 {})",
                             port_received_at.elapsed().as_secs(),
                             HEALTH_STARTUP_GRACE_PERIOD.as_secs(),
                             port
@@ -1234,14 +1234,14 @@ impl BackendManager {
                     }
                     HealthFailureAction::WaitWakeGrace => {
                         eprintln!(
-                            "系统唤醒宽限期内健康检查暂未就绪（端口 {}），继续等待恢复",
+                            "시스템 복귀 유예 기간 중 헬스 체크가 아직 준비되지 않았습니다(포트 {}), 복구를 계속 기다립니다",
                             port
                         );
                         continue;
                     }
                     HealthFailureAction::WaitActiveWork => {
                         eprintln!(
-                            "后端正在活跃渲染（心跳新鲜），暂缓看门狗终止 ({}/{}): 端口 {}",
+                            "백엔드가 활발히 렌더링 중(하트비트 최신)이라 워치독 종료를 보류합니다 ({}/{}): 포트 {}",
                             health_state.consecutive_failures(),
                             MAX_ACTIVE_RENDER_HEALTH_FAILURES,
                             port
@@ -1250,7 +1250,7 @@ impl BackendManager {
                     }
                     HealthFailureAction::Retry => {
                         eprintln!(
-                            "后端健康检查失败 ({}/{}): 端口 {} 无响应",
+                            "백엔드 헬스 체크 실패 ({}/{}): 포트 {} 응답 없음",
                             health_state.consecutive_failures(),
                             MAX_CONSECUTIVE_HEALTH_FAILURES,
                             port
@@ -1259,7 +1259,7 @@ impl BackendManager {
                     }
                     HealthFailureAction::TerminateAndRecover => {
                         eprintln!(
-                            "后端健康检查连续失败 {} 次，终止无响应进程并尝试恢复",
+                            "백엔드 헬스 체크가 {}회 연속 실패했습니다. 응답 없는 프로세스를 종료하고 복구를 시도합니다",
                             health_state.consecutive_failures()
                         );
                     }
@@ -1283,14 +1283,14 @@ impl BackendManager {
                 let already = crash_restarts.load(Ordering::SeqCst);
                 if !should_auto_restart(intentional_stop.load(Ordering::SeqCst), already) {
                     if !intentional_stop.load(Ordering::SeqCst) {
-                        eprintln!("后端进程已退出，自动重启次数已用尽");
+                        eprintln!("백엔드 프로세스가 종료되었고 자동 재시작 횟수를 모두 사용했습니다");
                         if let Some(dir) = marker_dir.as_deref() {
                             if unresponsive_failure {
                                 let _ = record_crash_exit(dir, &instance_id, WATCHDOG_TIMEOUT_MARKER);
                             } else if let Some(st) = exit_status.as_ref() {
                                 let marker = crash_marker_text(st);
                                 if let Some(code) = st.code() {
-                                    eprintln!("后端异常退出码: {} (0x{:08X})", code, code as u32);
+                                    eprintln!("백엔드 비정상 종료 코드: {} (0x{:08X})", code, code as u32);
                                 }
                                 let _ = record_crash_exit(dir, &instance_id, &marker);
                             } else {
@@ -1302,9 +1302,9 @@ impl BackendManager {
                             }
                         }
                         let (reason, summary) = if unresponsive_failure {
-                            ("health_check_failed", bounded_error_summary("后端健康检查连续失败，已停止自动重启"))
+                            ("health_check_failed", bounded_error_summary("백엔드 헬스 체크가 연속 실패해 자동 재시작을 중단했습니다"))
                         } else {
-                            ("restarts_exhausted", bounded_error_summary("后端进程多次意外退出，已停止自动重启"))
+                            ("restarts_exhausted", bounded_error_summary("백엔드 프로세스가 여러 번 예기치 않게 종료되어 자동 재시작을 중단했습니다"))
                         };
                         let _ = mark_dead_launch_crashed(&status, &generation, launch_generation, &summary);
                         let _ = app_handle.emit(
@@ -1326,7 +1326,7 @@ impl BackendManager {
                         } else if let Some(st) = exit_status.as_ref() {
                             let marker = crash_marker_text(st);
                             if let Some(code) = st.code() {
-                                eprintln!("后端异常退出码: {} (0x{:08X})", code, code as u32);
+                                eprintln!("백엔드 비정상 종료 코드: {} (0x{:08X})", code, code as u32);
                             }
                             let _ = record_crash_exit(dir, &instance_id, &marker);
                         } else {
@@ -1340,7 +1340,7 @@ impl BackendManager {
                 }
                 let delay = crash_restart_delay(already);
                 eprintln!(
-                    "后端进程意外退出，{} 秒后自动重启（第 {} 次）",
+                    "백엔드 프로세스가 예기치 않게 종료되었습니다. {}초 후 자동 재시작합니다({}번째)",
                     delay.as_secs(),
                     already + 1
                 );
@@ -1355,8 +1355,8 @@ impl BackendManager {
                 crash_recovery.store(true, Ordering::SeqCst);
                 match app_handle.state::<BackendManager>().start(app_handle.clone()) {
                     Ok(()) => {}
-                    Err(error) if error.contains("已在运行") => {}
-                    Err(error) => eprintln!("自动重启后端失败: {error}"),
+                    Err(error) if error.contains("이미 실행 중") => {}
+                    Err(error) => eprintln!("백엔드 자동 재시작 실패: {error}"),
                 }
                 break;
             }

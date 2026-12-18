@@ -150,7 +150,7 @@ def test_prompt_includes_platform_rule_when_requested() -> None:
     )
     without_rule = build_discovery_prompt("interview_qa", env, count_lo=3, count_hi=8)
     assert "YouTube 横屏" in with_rule and "180" in with_rule
-    assert "平台附加要求" not in without_rule
+    assert "플랫폼 추가 요건" not in without_rule
 
 
 # ---------------------------------------------------------------------------

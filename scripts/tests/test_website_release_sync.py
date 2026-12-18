@@ -58,7 +58,7 @@ class WebsiteReleaseSync(unittest.TestCase):
 
         with self.assertRaises(SystemExit) as caught:
             sync.fetch_release("v1.5.9", opener=offline)
-        self.assertIn("页面保持原样", str(caught.exception))
+        self.assertIn("페이지는 그대로 유지합니다", str(caught.exception))
         with self.assertRaises(SystemExit):
             sync.render(root, release(prerelease=True))
         self.assertEqual((root / "index.html").read_text(encoding="utf-8"), "UNTOUCHED")
@@ -98,12 +98,12 @@ class WebsiteReleaseSync(unittest.TestCase):
 
         default, kept = run("0")
         self.assertEqual(default.returncode, 0, default.stderr)
-        self.assertIn("未覆盖 guides/publish", default.stdout)
+        self.assertIn("guides/publish를 덮어쓰지 않았습니다", default.stdout)
         self.assertEqual(kept, "SENTINEL-CURRENT-GUIDE")
 
         forced, still = run("1")
         self.assertNotEqual(forced.returncode, 0)
-        self.assertIn("找不到插入点", forced.stderr + forced.stdout)
+        self.assertIn("삽입 지점을 찾을 수 없습니다", forced.stderr + forced.stdout)
         self.assertEqual(still, "SENTINEL-CURRENT-GUIDE")
         self.assertNotIn(template[:40], still)
 

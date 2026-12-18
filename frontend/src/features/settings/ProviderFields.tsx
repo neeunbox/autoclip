@@ -49,7 +49,7 @@ export default function ProviderFields({ connection, catalogPreset, ariaPrefix =
   const key = connection ? presetKey(connection) : undefined
   const preset = key ? PROVIDERS[key] : undefined
   const label = (text: string) => ariaPrefix ? `${ariaPrefix} · ${text}` : text
-  const picker = !hideProvider && <Row wide label={t('提供商')} hint={preset?.hint || t('国内直连、国际服务和本机免费模型都可以选；不确定就从「推荐」开始。')}>
+  const picker = !hideProvider && <Row wide label={t('提供商')} hint={preset?.hint || t('중국 직결, 해외 서비스, 로컬 무료 모델 모두 선택할 수 있습니다. 잘 모르면 「추천」부터 시작하세요.')}>
     <Select aria-label={label(t('提供商'))} value={key} placeholder={t('选择一家 AI 服务')} showSearch optionFilterProp="search" style={{ width: '100%' }} options={providerPickerOptions()}
       onChange={onChoose}
       optionRender={option => { const p = PROVIDERS[option.value as ProviderKey]; const upsell = p.sponsor && promotionAllowsUpsell(p.sponsor.id); return <span>{p.name}{upsell && <small style={{ marginLeft: 8, color: 'var(--sub)', fontWeight: 400 }}>{t('赞助')} · {p.sponsor!.offer}</small>}</span> }} />
@@ -82,27 +82,27 @@ export default function ProviderFields({ connection, catalogPreset, ariaPrefix =
   return <>
     {picker}
     {!preset?.local && (sharedKey && !editShared
-      ? <Row wide label={t('API 密钥')} hint={t('与上方 AI 服务共用，一般不用改。')}>
-          <span className="ac-hint">{t('已复用密钥')}</span>
-          <Btn variant="text" size="sm" onClick={() => setEditShared(true)}>{t('修改密钥')}</Btn>
+      ? <Row wide label={t('API 키')} hint={t('위의 AI 서비스와 공유하며 보통 변경할 필요가 없습니다.')}>
+          <span className="ac-hint">{t('키 재사용 중')}</span>
+          <Btn variant="text" size="sm" onClick={() => setEditShared(true)}>{t('키 수정')}</Btn>
         </Row>
-      : <Row wide label={t('API 密钥')} hint={
+      : <Row wide label={t('API 키')} hint={
           preset?.sponsor
             ? (promotionAllowsUpsell(preset.sponsor.id) ? undefined : t(NEUTRAL_PROVIDER_COPY))
             : dynamicPromoted
               ? undefined
               : dynamicKeyUrl
-                ? <>{t('在官网创建后粘贴到这里。')} <a className="ac-link" data-testid="dynamic-provider-key-link" href={dynamicKeyUrl} onClick={e => { e.preventDefault(); trackSponsorLinkOpened({ sponsor: dynamicPreset!.id, target: 'referral', placement, has_tracking_param: hasTrackingParam(dynamicKeyUrl) }); openExternalLink(dynamicKeyUrl) }}>{t('获取 API Key')} ↗</a>
+                ? <>{t('공식 사이트에서 생성한 후 여기에 붙여 넣으세요.')} <a className="ac-link" data-testid="dynamic-provider-key-link" href={dynamicKeyUrl} onClick={e => { e.preventDefault(); trackSponsorLinkOpened({ sponsor: dynamicPreset!.id, target: 'referral', placement, has_tracking_param: hasTrackingParam(dynamicKeyUrl) }); openExternalLink(dynamicKeyUrl) }}>{t('API 키 받기')} ↗</a>
                   {dynamicDocsUrl && <> · <a className="ac-link" data-testid="dynamic-provider-docs-link" href={dynamicDocsUrl} onClick={e => { e.preventDefault(); openExternalLink(dynamicDocsUrl) }}>{t('settings.providers.docs')} ↗</a></>}</>
             : preset?.keyUrl
-              ? <>{t('在官网创建后粘贴到这里。')} <a className="ac-link" href={preset.keyUrl} onClick={e => { e.preventDefault(); openExternalLink(preset.keyUrl) }}>{t('获取 API Key')} ↗</a>
+              ? <>{t('공식 사이트에서 생성한 후 여기에 붙여 넣으세요.')} <a className="ac-link" href={preset.keyUrl} onClick={e => { e.preventDefault(); openExternalLink(preset.keyUrl) }}>{t('API 키 받기')} ↗</a>
                 {keyLink && keyLink.href !== preset.keyUrl && <> · <a className="ac-link" href={keyLink.href} onClick={e => { e.preventDefault(); openExternalLink(keyLink.href) }}>{keyLink.label} ↗</a></>}
-                {preset.referralUrl && <> · <a className="ac-link" data-author-referral="1" href={preset.referralUrl} onClick={e => { e.preventDefault(); trackSponsorLinkOpened({ sponsor: key || connection.provider, target: 'referral', placement, has_tracking_param: hasTrackingParam(preset.referralUrl) }); openExternalLink(preset.referralUrl!) }}>{t('作者推荐链接')} ↗</a></>}</>
-              : t('自建服务可留空')
+                {preset.referralUrl && <> · <a className="ac-link" data-author-referral="1" href={preset.referralUrl} onClick={e => { e.preventDefault(); trackSponsorLinkOpened({ sponsor: key || connection.provider, target: 'referral', placement, has_tracking_param: hasTrackingParam(preset.referralUrl) }); openExternalLink(preset.referralUrl!) }}>{t('작성자 추천인 링크')} ↗</a></>}</>
+              : t('자체 호스팅 서비스는 비워 둘 수 있음')
         }>
-          <Input.Password aria-label={label(t('API 密钥'))} autoComplete="new-password" value={connection.api_key ?? ''}
+          <Input.Password aria-label={label(t('API 키'))} autoComplete="new-password" value={connection.api_key ?? ''}
             status={failed && KEY_ERRORS.has(errorType) ? 'error' : undefined}
-            placeholder={connection.has_key ? t('已保存；留空则不改') : dynamicPreset?.placeholder || preset?.placeholder || 'sk-…'}
+            placeholder={connection.has_key ? t('저장됨. 비워 두면 변경하지 않음') : dynamicPreset?.placeholder || preset?.placeholder || 'sk-…'}
             onPaste={event => {
               const text = event.clipboardData?.getData('text') || ''
               if (text && offerPastedKey(text, key || connection.provider, connection.base_url)) event.preventDefault()
@@ -110,7 +110,7 @@ export default function ProviderFields({ connection, catalogPreset, ariaPrefix =
             onChange={e => editKey(e.target.value)}
             onBlur={e => editKey(e.target.value)} />
           {connection.has_key && connection.api_key_masked && !connection.api_key && (
-            <span className="ac-hint" data-testid="masked-api-key">{t('当前已保存密钥：{{masked}}', { masked: connection.api_key_masked })}</span>
+            <span className="ac-hint" data-testid="masked-api-key">{t('저장된 키: {{masked}}', { masked: connection.api_key_masked })}</span>
           )}
           {(() => {
             const promo = isTrustedSponsorId(connection.provider)
@@ -137,17 +137,17 @@ export default function ProviderFields({ connection, catalogPreset, ariaPrefix =
             )
           })()}
         </Row>)}
-    {addressEditable && <Row wide label={t('接口地址')} hint={[
+    {addressEditable && <Row wide label={t('API 엔드포인트')} hint={[
       officialHostsOnly
         ? (placement === 'home_setup'
-          ? t('此服务商使用官方接口。')
-          : t('此服务商使用官方接口。第三方地址请在「添加服务商」中配置。'))
-        : preset?.local ? t('本机服务用默认地址即可。')
-        : connection.base_url ? t('已填默认，可改。')
-        : t('请填写，一般以 /v1 结尾。'),
+          ? t('이 서비스는 공식 API를 사용합니다.')
+          : t('이 서비스는 공식 API를 사용합니다. 다른 주소는 서비스 추가에서 설정하세요.'))
+        : preset?.local ? t('로컬 서비스는 기본 엔드포인트를 사용하면 됩니다.')
+        : connection.base_url ? t('기본값이 입력되어 있으며 변경할 수 있습니다.')
+        : t('입력하세요. 보통 /v1로 끝납니다.'),
       contextHintFor(key, connection.base_url),
     ].filter(Boolean).join(' ') || undefined}>
-      <Input aria-label={label(t('接口地址'))} value={connection.base_url}
+      <Input aria-label={label(t('API 엔드포인트'))} value={connection.base_url}
         status={(urlInfo?.warnings.includes('console_host') || (failed && ENDPOINT_ERRORS.has(errorType))) ? 'error' : undefined}
         placeholder={preset?.local?.baseUrl || (key === 'dashscope' ? 'https://dashscope.aliyuncs.com/api/v1' : 'https://example.com/v1')}
         onChange={e => onEdit({ base_url: collapseSpaces(e.target.value) })}
@@ -160,7 +160,7 @@ export default function ProviderFields({ connection, catalogPreset, ariaPrefix =
     {showHint && <p className="ac-note">
       {keyHintCopy(liveHint)}
       {liveHint !== 'compatible' && liveHint in PROVIDERS && (
-        <> <button type="button" className="ac-link-button" data-testid="switch-hinted-provider" onClick={() => onChoose(liveHint)}>{t('切换到 {{name}}', { name: PROVIDERS[liveHint].short })}</button></>
+        <> <button type="button" className="ac-link-button" data-testid="switch-hinted-provider" onClick={() => onChoose(liveHint)}>{t('{{name}}(으)로 전환', { name: PROVIDERS[liveHint].short })}</button></>
       )}
     </p>}
     {shownError && (
@@ -174,7 +174,7 @@ export default function ProviderFields({ connection, catalogPreset, ariaPrefix =
     {failed && errorType === 'insufficient_quota' && placement === 'home_setup' && (() => {
       const target = rechargeTarget(key, connection.base_url)
       if (!target) return null
-      const label = target.displayName ? t('quota.recharge_provider', { name: target.displayName }) : t('去充值')
+      const label = target.displayName ? t('quota.recharge_provider', { name: target.displayName }) : t('충전하기')
       return (
         <p className="ac-note">
           <a

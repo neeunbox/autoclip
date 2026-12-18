@@ -110,7 +110,7 @@ const ProjectDetailPage: React.FC = () => {
               : null
         if (kind) setRefinedSubtitle({ id: projectId, kind })
       })
-      .catch(() => { /* 问不到状态时保留通用说明 */ })
+      .catch(() => { /* 상태를 물어볼 수 없으면 일반 설명을 유지 */ })
     return () => { cancelled = true }
   }, [subtitleKind, currentProject?.id])
   const refinedKind = refinedSubtitle && refinedSubtitle.id === currentProject?.id ? refinedSubtitle.kind : null
@@ -141,11 +141,11 @@ const ProjectDetailPage: React.FC = () => {
     setStatusLoading(true)
     try {
       await projectApi.startProcessing(id)
-      acToast.success(t("开始处理"))
+      acToast.success(t("처리 시작"))
       await loadProject()
     } catch (err) {
       console.error('Failed to start processing:', err)
-      acToast.error(t("启动处理失败"))
+      acToast.error(t("처리를 시작하지 못했습니다"))
     } finally {
       setStatusLoading(false)
     }
@@ -160,7 +160,7 @@ const ProjectDetailPage: React.FC = () => {
       await loadProject()
     } catch (err) {
       console.error('Failed to retry processing:', err)
-      acToast.error(t("重试失败，请稍后再试"))
+      acToast.error(t("재시도에 실패했습니다. 나중에 다시 시도하세요."))
     } finally {
       setStatusLoading(false)
     }
@@ -168,13 +168,13 @@ const ProjectDetailPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="ac-page" aria-busy="true" aria-label={t("加载中")}>
+      <div className="ac-page" aria-busy="true" aria-label={t("불러오는 중")}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 28 }}>
           <Skeleton variant="text" width={88} height={14} />
           <Skeleton variant="text" width="42%" height={28} />
           <Skeleton variant="text" width="28%" height={14} />
         </div>
-        <SkeletonGrid count={3} variant="project" ariaLabel={t("加载中")} />
+        <SkeletonGrid count={3} variant="project" ariaLabel={t("불러오는 중")} />
       </div>
     )
   }
@@ -183,10 +183,10 @@ const ProjectDetailPage: React.FC = () => {
     return (
       <div className="ac-page">
         <div className="ac-empty">
-          <b>{t("加载失败")}</b>
-          {error || t("项目不存在")}
+          <b>{t("불러오기 실패")}</b>
+          {error || t("프로젝트를 찾을 수 없습니다")}
           <div style={{ marginTop: 16 }}>
-            <Btn size="sm" onClick={() => navigate('/')}>{t("返回首页")}</Btn>
+            <Btn size="sm" onClick={() => navigate('/')}>{t("홈으로")}</Btn>
           </div>
         </div>
       </div>
@@ -220,15 +220,15 @@ const ProjectDetailPage: React.FC = () => {
     <div className="ac-page">
       <header>
         <button className="ac-back" onClick={() => navigate('/')}>
-          <Icon.Back />{t("项目")}</button>
+          <Icon.Back />{t("프로젝트")}</button>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 24 }}>
           <div style={{ minWidth: 0 }}>
             <h1 className="ac-title">{currentProject.name}</h1>
             <div className="ac-meta">
               {isVisual || isCompleted ? (
-                <span>{t('智能制作')}</span>
+                <span>{t('스마트 제작')}</span>
               ) : (
-                <span>{currentProject.status === 'pending' ? t("等待处理") : isFailed ? t("处理失败") : t("处理中")}</span>
+                <span>{currentProject.status === 'pending' ? t("처리 대기") : isFailed ? t("처리 실패") : t("처리 중")}</span>
               )}
               {currentProject.created_at && (
                 <>
@@ -240,14 +240,14 @@ const ProjectDetailPage: React.FC = () => {
                 <>
                   <span className="dot" />
                   <a className="ac-link" href={currentProject.source_url} onClick={e => { e.preventDefault(); openExternalLink(currentProject.source_url!) }}>
-                    {t("来源")} {sourceHost} ↗
+                    {t("출처")} {sourceHost} ↗
                   </a>
                 </>
               )}
               {isExample && (
                 <>
                   <span className="dot" />
-                  <span>{t("示例项目 · 原片只保留了三段")}</span>
+                  <span>{t("예시 프로젝트 · 원본은 세 구간만 포함")}</span>
                 </>
               )}
             </div>
@@ -266,18 +266,18 @@ const ProjectDetailPage: React.FC = () => {
                   onChange={value => { if (value === 'studio') navigate(`/project/${currentProject.id}/studio`) }}
                 />
               )}
-              <Btn onClick={() => navigate(`/project/${currentProject.id}/publish`)}>{t("发布记录")}</Btn>
+              <Btn onClick={() => navigate(`/project/${currentProject.id}/publish`)}>{t("게시 기록")}</Btn>
             </div>
           )}
           {!isVisual && currentProject.status === 'pending' && (
-            <Btn variant="cta" onClick={() => { trackLegacyEntry({ legacy_action: 'start_processing' }, flagAssigned('hide_legacy_entrypoints')); void handleStartProcessing() }} loading={statusLoading}>{t("开始处理")}</Btn>
+            <Btn variant="cta" onClick={() => { trackLegacyEntry({ legacy_action: 'start_processing' }, flagAssigned('hide_legacy_entrypoints')); void handleStartProcessing() }} loading={statusLoading}>{t("처리 시작")}</Btn>
           )}
           {!isVisual && isFailed && (
             <div style={{ display: 'flex', gap: 8, flex: '0 0 auto', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-              <Btn onClick={() => setDiagnosticsOpen(true)}>{t("提交诊断")}</Btn>
+              <Btn onClick={() => setDiagnosticsOpen(true)}>{t("진단 보내기")}</Btn>
               <Btn onClick={() => setFeedbackOpen(true)}>{t("反馈问题")}</Btn>
               {installTranscription && !bodyOwnsInstall && <Btn variant="cta" onClick={() => navigate(installTranscription.destination)}>{t(installTranscription.label)}</Btn>}
-              <Btn variant={llmKeyFailure || shownSubtitleKind || installTranscription ? undefined : 'cta'} onClick={handleRetryProcessing} loading={statusLoading}>{t("重试")}</Btn>
+              <Btn variant={llmKeyFailure || shownSubtitleKind || installTranscription ? undefined : 'cta'} onClick={handleRetryProcessing} loading={statusLoading}>{t("재시도")}</Btn>
             </div>
           )}
         </div>
@@ -303,7 +303,7 @@ const ProjectDetailPage: React.FC = () => {
         />
       ) : isFailed ? (
         <div className="ac-empty" style={{ marginTop: 32 }}>
-          <b>{t("这次处理没有成功")}</b>
+          <b>{t("처리에 실패했습니다")}</b>
           {currentProject.error_message ? (
             <span className="ac-mono" style={{ display: 'block', marginTop: 6, color: 'var(--ac-muted)', wordBreak: 'break-word' }}>
               {t(llmFailureText(
@@ -314,14 +314,14 @@ const ProjectDetailPage: React.FC = () => {
               ))}
             </span>
           ) : (
-            t("可以直接重试；如果反复失败，点「反馈问题」，运行环境与错误会自动附上。")
+            t("다시 시도하세요. 반복되면 문제를 신고하세요. 오류와 실행 환경이 첨부됩니다.")
           )}
         </div>
       ) : isNonSmartLegacyRunning ? (
         <div className="ac-empty studio-processing" style={{ marginTop: 32 }}>
           <div className="studio-progress" role="progressbar" aria-valuenow={legacyProgress?.percent ?? 0} aria-valuemin={0} aria-valuemax={100}>
             <div className="studio-progress-track"><div className="studio-progress-fill" style={{ width: `${legacyProgress?.percent ?? 0}%` }} /></div>
-            <div className="studio-progress-meta"><span>{legacyProgress?.message ? t(legacyProgress.message) : t("处理中")}</span><span className="ac-mono">{legacyProgress?.percent ?? 0}%</span></div>
+            <div className="studio-progress-meta"><span>{legacyProgress?.message ? t(legacyProgress.message) : t("처리 중")}</span><span className="ac-mono">{legacyProgress?.percent ?? 0}%</span></div>
           </div>
           <div className="studio-actions" style={{ marginTop: 12 }}>
             <Btn size="sm" onClick={() => void loadProject()}>{t("刷新")}</Btn>

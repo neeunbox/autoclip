@@ -107,7 +107,7 @@ test('ImportPreferences hides bilingual switch for default source language and r
     },
     '../../i18n': { default: { language: 'zh' }, t: s => s },
     '../../ui': { Row: ({ label, children }) => h('div', null, h('span', null, label), children) },
-    './types': { goalLabels: { auto: 'AI 自动匹配', content: '内容切片' } },
+    './types': { goalLabels: { auto: 'AI 자동 선택', content: '콘텐츠 클립' } },
     './outputLanguages': { useOutputLanguages: () => [{ code: 'zh', native_name: '简体中文' }, { code: 'en', native_name: 'English' }] },
   }).default
 

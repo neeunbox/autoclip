@@ -46,7 +46,7 @@ test('the thumbnail and caption open one cover dialog from the publish kit',()=>
 
 test('studio submissions reuse the platform controls on the preview and use its saved post',()=>{
  assert.match(preview,/<PublishClip projectId=\{projectId\} clipId=\{`studio-\$\{job.job_id\}`\}[^>]+preparedPost=\{post\}/)
- assert.doesNotMatch(preview,/navigate\(publishPath|发布这版成片/)
+ assert.doesNotMatch(preview,/navigate\(publishPath|이 버전 게시/)
  assert.match(publish,/const title = preparedPost\?.title/)
  assert.match(publish,/if \(embedded\) return <section className="studio-publish-destinations">/)
  assert.match(publish,/studioPublishPreviewPath\(projectId, job.draft_id, jobId/)

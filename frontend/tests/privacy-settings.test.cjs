@@ -42,7 +42,7 @@ function loadAppSection(initial = true, saveMode = 'success') {
   const tree = exports.testAppSection({ analyticsOn: false, onAnalyticsChange() {} })
   function find(node) {
     if (!node || typeof node !== 'object') return
-    if (node.type === 'Row' && node.props.label === '崩溃报告') return node.props.children.props.onChange
+    if (node.type === 'Row' && node.props.label === '충돌 보고서') return node.props.children.props.onChange
     const children = node.props?.children
     for (const child of Array.isArray(children) ? children.flat(5) : [children]) { const found = find(child); if (found) return found }
   }

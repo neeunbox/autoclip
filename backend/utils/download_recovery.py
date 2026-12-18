@@ -75,27 +75,27 @@ from backend.utils.download_failure_observe import (
     _rename_locked,
 )
 
-# yt-dlp 默认 file_access_retries=3，且不设 file_access 的 retry sleep，
-# 两次尝试之间只在 warn 里睡约 10ms。Windows 杀毒/索引锁住
-# .part → 成片 的 rename 时是 WinError 32（errno EACCES），30ms 内经常放不掉，
-# 于是报 “Giving up after 3 retries”（#410）。把这一次下载里的 rename 拉长到
-# 最多 8 次、合计约 9 秒；调用方显式传入的次数或 sleep 不覆盖。
+# yt-dlp는 기본값이 file_access_retries=3이고 file_access용 retry sleep도 없어서,
+# 두 번의 시도 사이에 warn 안에서 약 10ms만 쉽니다. Windows 백신/인덱싱이
+# .part → 완성본 rename을 붙잡으면 WinError 32(errno EACCES)가 나는데 30ms 안에는 풀리지 않는 경우가 많고,
+# 그래서 “Giving up after 3 retries”(#410)가 보고됩니다. 이번 다운로드의 rename 재시도를
+# 최대 8회, 합계 약 9초로 늘립니다. 호출자가 명시적으로 넘긴 횟수나 sleep은 덮어쓰지 않습니다.
 FILE_ACCESS_RETRIES = 8
 DEFAULT_RETRIES = 8
 DEFAULT_FRAGMENT_RETRIES = 8
 
 
-COOKIE_ACCESS_HINT = '无法读取浏览器登录信息。请完全退出该浏览器后再重试，或换一个已登录的浏览器。公开视频也可以不选浏览器。原素材已保留。'
-# 也是前端 i18n 的 key（8 个 locale），改动时同步 frontend/src/i18n/locales/*.json 与 browserCookieRecovery.ts。
-SOURCE_BLOCKED_HINT = '视频网站拒绝了这次下载（HTTP 403/412/429），常见于当前网络被网站风控或请求过于频繁。请稍后换个网络（如手机热点）重试，或在导入时选择已登录的浏览器读取 Cookie。'
-# 找不到片源。也是前端 i18n 的 key，改动时同步 locales。不要带 URL、状态码或 yt-dlp 原文。
-SOURCE_NOT_FOUND_HINT = '找不到这个视频，它可能已被删除或链接不正确。请核对链接，或换一个视频后重试。'
+COOKIE_ACCESS_HINT = "브라우저 로그인 정보를 읽을 수 없습니다. 해당 브라우저를 완전히 종료한 뒤 다시 시도하거나, 로그인된 다른 브라우저로 바꾸세요. 공개 동영상은 브라우저를 선택하지 않고 받을 수도 있습니다. 원본 미디어는 보존되었습니다."
+# 프런트엔드 i18n의 key이기도 합니다(8개 locale). 바꿀 때 frontend/src/i18n/locales/*.json 및 browserCookieRecovery.ts와 함께 맞추세요.
+SOURCE_BLOCKED_HINT = "동영상 사이트가 이 다운로드를 거부했습니다(HTTP 403/412/429). 현재 네트워크가 사이트에서 차단되었거나 요청이 너무 많을 때 주로 발생합니다. 잠시 후 다른 네트워크(예: 휴대폰 핫스팟)에서 다시 시도하거나, 가져올 때 로그인된 브라우저를 선택해 쿠키를 사용하세요."
+# 원본 영상을 찾을 수 없음. 프런트엔드 i18n의 key이기도 하므로 바꿀 때 locales와 함께 맞추세요. URL, 상태 코드, yt-dlp 원문은 넣지 마세요.
+SOURCE_NOT_FOUND_HINT = "이 동영상을 찾을 수 없습니다. 삭제되었거나 링크가 잘못되었을 수 있습니다. 링크를 확인하거나 다른 동영상으로 다시 시도하세요."
 SOURCE_UNSUPPORTED_HINT = None  # resolved via failure_messages.sentence
 # Download timeouts keep error_code connection, but the user sentence is
 # INGEST_CONNECTION_MESSAGE. sentence('connection') stays the model-service line.
-# 私密、地区/年龄限制、版权或人机验证。仍用 source_blocked，但不用 403/412/429 那句（这里没有那些状态码）。
-SOURCE_ACCESS_HINT = '这个视频当前无法访问，可能是私密、地区或年龄限制，或网站要求登录确认。请换一个公开视频，或在导入时选择已登录的浏览器读取 Cookie。'
-# 这一次下载里的 rename 已经用完 file_access 预算。用户句只来自 failure_messages.json。
+# 비공개, 지역/연령 제한, 저작권 또는 사람 확인 요구. 여전히 source_blocked를 쓰지만 403/412/429 문구는 쓰지 않습니다(여기에는 그 상태 코드가 없습니다).
+SOURCE_ACCESS_HINT = "이 동영상에 지금은 접근할 수 없습니다. 비공개이거나 지역·연령 제한이 있거나, 사이트에서 로그인 확인을 요구할 수 있습니다. 공개 동영상으로 바꾸거나, 가져올 때 로그인된 브라우저를 선택해 쿠키를 사용하세요."
+# 이번 다운로드의 rename이 file_access 예산을 모두 소진했습니다. 사용자에게 보이는 문장은 failure_messages.json에서만 가져옵니다.
 # Codes and matchers live in download_failure_observe so contract checks need no yt_dlp.
 
 
@@ -324,7 +324,7 @@ def download_with_recovery(url: str, options: dict):
             if result:
                 raise PipelineFailure(
                     'INGEST',
-                    '视频下载未完成，请检查网络后重试；已下载的分片将用于续传。',
+                    '영상 다운로드가 끝나지 않았습니다. 네트워크를 확인한 뒤 다시 시도해 주세요. 이미 받은 조각은 이어받기에 사용됩니다.',
                     code='connection',
                 )
             return result
@@ -338,7 +338,7 @@ def download_with_recovery(url: str, options: dict):
             logger.warning('yt-dlp FileNotFoundError during download: %s', fnf_err)
             raise PipelineFailure(
                 'INGEST',
-                '下载所需的临时文件或运行组件丢失，请重试一次。',
+                '다운로드에 필요한 임시 파일이나 실행 구성요소가 없어졌습니다. 한 번 더 시도해 주세요.',
                 code='missing_resource',
             ) from fnf_err
         except _REQUEST_ENCODING_ERRORS as req_err:
@@ -353,13 +353,13 @@ def download_with_recovery(url: str, options: dict):
                 logger.warning('yt-dlp RequestError/UnicodeEncodeError during download: %s', type(req_err).__name__)
                 raise PipelineFailure(
                     'INGEST',
-                    '请求头或登录 Cookie 包含无法编码的字符，已尝试移除后仍无法下载；请清理无效 Cookie 后重试。',
+                    '요청 헤더나 로그인 Cookie에 인코딩할 수 없는 문자가 있어 제거해 봤지만 여전히 다운로드할 수 없습니다. 잘못된 Cookie를 정리한 뒤 다시 시도해 주세요.',
                     code='invalid_input',
                 ) from req_err
             logger.warning('yt-dlp RequestError during download: %s', type(req_err).__name__)
             raise PipelineFailure(
                 'INGEST',
-                '视频下载网络请求失败，请检查网络或代理后重试。',
+                '영상 다운로드 네트워크 요청이 실패했습니다. 네트워크나 프록시를 확인한 뒤 다시 시도해 주세요.',
                 code='connection',
             ) from req_err
         except (yt_dlp.utils.DownloadError, CookieLoadError) as error:
@@ -381,7 +381,7 @@ def download_with_recovery(url: str, options: dict):
                 logger.warning('yt-dlp missing file/cookie during download: %s', error)
                 raise PipelineFailure(
                     'INGEST',
-                    '下载所需的临时文件或运行组件丢失，请重试一次。',
+                    '다운로드에 필요한 임시 파일이나 실행 구성요소가 없어졌습니다. 한 번 더 시도해 주세요.',
                     code='missing_resource',
                 ) from error
             text = str(error).lower()
@@ -501,7 +501,7 @@ def extract_info_with_recovery(url: str, options: dict):
             if not isinstance(info, dict):
                 raise PipelineFailure(
                     'INGEST',
-                    '无法读取视频信息，请检查链接后重试。',
+                    '동영상 정보를 읽을 수 없습니다. 링크를 확인한 뒤 다시 시도하세요.',
                     code=SOURCE_UNSUPPORTED_CODE,
                 )
             return info

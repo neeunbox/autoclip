@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# 把官网自动同步这套东西装进 autoclip_intro 仓库（一次性）。
+# 공식 사이트 자동 동기화 구성을 autoclip_intro 저장소에 설치한다(일회성).
 #
 #   bash scripts/website/install.sh ../autoclip_intro
 #
-# 复制后在官网仓库的分支上审阅再提交。不要直接推 main。
-# 主仓库的通知在 .github/workflows/promote-release.yml。Pre-release 不通知。
-# 可选 secret：WEBSITE_DISPATCH_TOKEN（fine-grained PAT，只授权 autoclip_intro，Contents: Read and write）。
-# 没配 secret 时，官网每日 cron 读取 GitHub Latest。
+# 복사한 뒤 공식 사이트 저장소의 브랜치에서 검토하고 커밋하세요. main에 직접 푸시하지 마세요.
+# 메인 저장소의 알림은 .github/workflows/promote-release.yml에 있습니다. Pre-release는 알리지 않습니다.
+# 선택 secret: WEBSITE_DISPATCH_TOKEN(fine-grained PAT, autoclip_intro에만 권한 부여, Contents: Read and write).
+# secret이 없으면 공식 사이트의 일일 cron이 GitHub Latest를 읽습니다.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="${1:-}"
 if [[ -z "$TARGET" || ! -f "$TARGET/index.html" ]]; then
-  echo "用法: bash scripts/website/install.sh <autoclip_intro 仓库路径>（该目录下要有 index.html）" >&2
+  echo "사용법: bash scripts/website/install.sh <autoclip_intro 저장소 경로> (해당 디렉터리에 index.html이 있어야 함)" >&2
   exit 1
 fi
 
@@ -22,22 +22,22 @@ cp "$HERE/sync-release.yml" "$TARGET/.github/workflows/sync-release.yml"
 chmod +x "$TARGET/scripts/sync_release.py" "$HERE/install_publish_guide.py"
 grep -q '__pycache__' "$TARGET/.gitignore" 2>/dev/null || echo '__pycache__/' >> "$TARGET/.gitignore"
 
-echo "已复制到 ${TARGET}："
+echo "${TARGET}에 복사했습니다:"
 echo "  scripts/sync_release.py"
 echo "  .github/workflows/sync-release.yml"
 echo
 if [[ "${SKIP_RELEASE_SYNC:-}" == "1" ]]; then
-  echo "已跳过 Release 同步（SKIP_RELEASE_SYNC=1，仅供检查覆盖开关）。"
+  echo "Release 동기화를 건너뛰었습니다(SKIP_RELEASE_SYNC=1, 덮어쓰기 스위치 확인용)."
 else
-  echo "现在同步一次到最新正式 Release："
+  echo "지금 최신 정식 Release로 한 번 동기화합니다:"
   (cd "$TARGET" && python3 scripts/sync_release.py)
 fi
 if [[ "${WITH_PUBLISH_GUIDE:-}" == "1" ]]; then
   echo
-  echo "按显式要求重装发布教程页。这会覆盖官网已有的 guides/publish/index.html。"
+  echo "명시적 요청에 따라 게시 튜토리얼 페이지를 다시 설치합니다. 공식 사이트에 이미 있는 guides/publish/index.html을 덮어씁니다."
   python3 "$HERE/install_publish_guide.py" "$TARGET"
 else
-  echo "未覆盖 guides/publish。该页已在官网单独维护；只有要重装旧模板时才设置 WITH_PUBLISH_GUIDE=1。"
+  echo "guides/publish를 덮어쓰지 않았습니다. 이 페이지는 공식 사이트에서 따로 관리하며, 옛 템플릿을 다시 설치할 때만 WITH_PUBLISH_GUIDE=1을 설정하세요."
 fi
 echo
-echo "下一步：在 $TARGET 审阅 diff，再提交并推到官网仓库的分支。不要直接推 main。"
+echo "다음 단계: ${TARGET}에서 diff를 검토한 뒤 커밋해 공식 사이트 저장소의 브랜치에 푸시하세요. main에 직접 푸시하지 마세요."

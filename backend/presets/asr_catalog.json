@@ -18,8 +18,8 @@
       "supports_word_timestamps": true,
       "tier": "fast",
       "accuracy": "较低",
-      "speed": "最快",
-      "description": "最快，准确度较低，适合快速预览"
+      "speed": "가장 빠름",
+      "description": "가장 빠름, 낮은 정확도, 미리보기용"
     },
     {
       "engine": "faster-whisper",
@@ -37,8 +37,8 @@
       "supports_word_timestamps": true,
       "tier": "balanced",
       "accuracy": "中等",
-      "speed": "快",
-      "description": "平衡之选，推荐日常使用"
+      "speed": "빠름",
+      "description": "균형형, 일상 사용 권장"
     },
     {
       "engine": "faster-whisper",
@@ -55,9 +55,9 @@
       "languages": ["multilingual"],
       "supports_word_timestamps": true,
       "tier": "accurate",
-      "accuracy": "较好",
+      "accuracy": "좋음",
       "speed": "中等",
-      "description": "较好准确度，适合重要内容"
+      "description": "좋은 정확도, 중요한 콘텐츠용"
     },
     {
       "engine": "faster-whisper",
@@ -74,9 +74,9 @@
       "languages": ["multilingual"],
       "supports_word_timestamps": true,
       "tier": "pro",
-      "accuracy": "高",
-      "speed": "较慢",
-      "description": "高准确度，适合专业用途"
+      "accuracy": "높음",
+      "speed": "느림",
+      "description": "높은 정확도, 전문 용도"
     },
     {
       "engine": "faster-whisper",
@@ -93,9 +93,9 @@
       "languages": ["multilingual"],
       "supports_word_timestamps": true,
       "tier": "turbo",
-      "accuracy": "极高",
-      "speed": "快",
-      "description": "接近 large-v3 准确度，速度提升 4–6 倍，推荐高配电脑使用"
+      "accuracy": "매우 높음",
+      "speed": "빠름",
+      "description": "large-v3에 가까운 정확도와 4–6배 빠른 속도, 고사양 PC에 추천"
     },
     {
       "engine": "faster-whisper",
@@ -112,9 +112,9 @@
       "languages": ["multilingual"],
       "supports_word_timestamps": true,
       "tier": "flagship",
-      "accuracy": "最高",
-      "speed": "最慢",
-      "description": "最高准确度"
+      "accuracy": "최고",
+      "speed": "가장 느림",
+      "description": "최고 정확도"
     }
   ],
   "cloud_providers": {

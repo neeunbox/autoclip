@@ -1,27 +1,27 @@
-title: "希望支持："
+title: "지원을 희망하는 기능:"
 body:
   - type: markdown
     attributes:
       value: |
-        这里收集还没决定要做的想法。确定要做之后，会另开 Issue 放进公开路线图。
-        已经能复现的故障请开 [Bug 报告](https://github.com/zhouxiaoka/autoclip/issues/new/choose)，不要写在这里。
+        아직 진행 여부가 정해지지 않은 아이디어를 모으는 곳입니다. 진행이 확정되면 별도 Issue를 열어 공개 로드맵에 넣습니다.
+        이미 재현되는 장애는 [Bug 보고](https://github.com/zhouxiaoka/autoclip/issues/new/choose)로 열어 주시고 여기에는 쓰지 마세요.
         Ideas are not commitments. Reproducible bugs belong in an issue.
   - type: textarea
     id: wish
     attributes:
-      label: 你希望 AutoClip 多做什么
-      description: 先写你在做什么、卡在哪，再写期望。不需要设计方案。
-      placeholder: "我每周要处理 5 条 2 小时的直播回放，现在每条都要……"
+      label: AutoClip이 무엇을 더 해 주길 바라나요
+      description: 먼저 무엇을 하고 있고 어디서 막혔는지 쓰고, 그다음 기대하는 바를 써 주세요. 설계안은 필요 없습니다.
+      placeholder: "매주 2시간짜리 라이브 다시보기를 5개 처리해야 하는데, 지금은 하나하나 …"
     validations:
       required: true
   - type: dropdown
     id: platform
     attributes:
-      label: 你主要在哪里用
+      label: 주로 어디에서 사용하나요
       options:
-        - macOS 桌面版
-        - Windows 桌面版
+        - macOS 데스크톱 버전
+        - Windows 데스크톱 버전
         - Docker / 源码
-        - 还没开始用
+        - 아직 사용 전
     validations:
       required: false

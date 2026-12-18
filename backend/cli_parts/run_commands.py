@@ -38,7 +38,7 @@ def cmd_produce(args: argparse.Namespace) -> int:
                 template=args.template,
             )
             if not args.json:
-                print(f"1.5 一键出片 · {project_id} · 进度写入项目目录", file=sys.stderr)
+                print(f"1.5 원클릭 제작 · {project_id} · 진행 상황을 프로젝트 디렉터리에 기록", file=sys.stderr)
             result = quick.wait(project_id, timeout=args.timeout)
         ok = result["status"] in ("completed", "partial") and not result.get("timed_out")
         if result.get("timed_out"):
@@ -92,7 +92,7 @@ def cmd_render(args: argparse.Namespace) -> int:
     try:
         plan_path = Path(args.plan).expanduser().resolve()
         if not plan_path.is_file():
-            raise FileNotFoundError(f"方案文件不存在: {plan_path}")
+            raise FileNotFoundError(f"방안 파일이 존재하지 않습니다: {plan_path}")
         plan_data = json.loads(plan_path.read_text(encoding="utf-8"))
         if args.platform:
             plan_data["platforms"] = args.platform
@@ -176,7 +176,7 @@ def _cmd_run_body(args, outcome, configure_llm, prepare_project, run_pipeline, s
         name=args.name,
         category=args.category,
         min_score=args.min_score,
-        register_db=not args.no_db,
+        register_db=True,  # --no-db 제거: DB에 없는 프로젝트 폴더는 앱 시작 때 고아 정리(project_orphan_cleanup)로 지워짐
     )
     try:
         video_in_raw = prepare_project(req, link=not args.copy)
@@ -199,9 +199,9 @@ def _cmd_run_body(args, outcome, configure_llm, prepare_project, run_pipeline, s
         if info.get("base_url"):
             model_desc += f" · {info['base_url']}"
         print(c._bold(req.name or req.video.stem) + c._dim(f"  {req.project_id}"), file=sys.stderr)
-        print(c._dim(f"模型 {model_desc}"), file=sys.stderr)
+        print(c._dim(f"모델 {model_desc}"), file=sys.stderr)
         if not req.srt:
-            print(c._dim("没有字幕文件，将用本地 Whisper 转写（首次会下载模型）"), file=sys.stderr)
+            print(c._dim("자막 파일이 없어 로컬 Whisper로 전사합니다(처음에는 모델을 다운로드함)"), file=sys.stderr)
 
     last = {"line": ""}
 
@@ -239,8 +239,8 @@ def _cmd_run_body(args, outcome, configure_llm, prepare_project, run_pipeline, s
                 )
             )
         else:
-            c._err(result.get("error") or "处理失败")
-            print(c._dim(f"日志：{os.getenv('LOG_FILE')}"), file=sys.stderr)
+            c._err(result.get("error") or "처리 실패")
+            print(c._dim(f"로그: {os.getenv('LOG_FILE')}"), file=sys.stderr)
         return 1
 
     outcome.update(ok=True, error_code="none", job_id=req.project_id, terminal=True)
@@ -253,13 +253,13 @@ def _cmd_run_body(args, outcome, configure_llm, prepare_project, run_pipeline, s
 
     print(file=sys.stderr)
     n_clips, n_cols = summary["counts"]["clips"], summary["counts"]["collections"]
-    print(c._bold(f"完成  {n_clips} 切片 · {n_cols} 合集 · {elapsed:.0f}s"), file=sys.stderr)
+    print(c._bold(f"완료  클립 {n_clips}개 · 모음 {n_cols}개 · {elapsed:.0f}s"), file=sys.stderr)
     for cl in summary["clips"]:
         score = str(cl["score_100"]) if cl.get("score_100") is not None else "-"
         print(f"  {score:>4}  {cl['start_time']} → {cl['end_time']}  {cl['title']}", file=sys.stderr)
     if n_clips == 0:
-        print(c._dim("  没有片段达到评分阈值，可以试试 --min-score 0.5"), file=sys.stderr)
-    print(c._dim(f"输出目录 {summary['clips_dir']}"), file=sys.stderr)
+        print(c._dim("  점수 임계값을 넘는 구간이 없습니다. --min-score 0.5를 시도해 보세요"), file=sys.stderr)
+    print(c._dim(f"출력 디렉터리 {summary['clips_dir']}"), file=sys.stderr)
     print(req.project_id)
     return 0
 
@@ -273,10 +273,10 @@ def cmd_list(args: argparse.Namespace) -> int:
         print(json.dumps(items, ensure_ascii=False, indent=2))
         return 0
     if not items:
-        print(c._dim("还没有项目。autoclip run <video> 开始。"))
+        print(c._dim("아직 프로젝트가 없습니다. autoclip run <video>로 시작하세요."))
         return 0
     for it in items:
-        print(f"{it['project_id']}  {it['status']:<9} {it['clips']:>3} 切片  {it['updated_at'][:16]}  {it['name']}")
+        print(f"{it['project_id']}  {it['status']:<9} {it['clips']:>3} 클립  {it['updated_at'][:16]}  {it['name']}")
     return 0
 
 
@@ -293,14 +293,14 @@ def cmd_show(args: argparse.Namespace) -> int:
         print(json.dumps(s, ensure_ascii=False, indent=2))
         return 0
     print(c._bold(s["name"]) + c._dim(f"  {s['project_id']}"))
-    print(c._dim(f"{s['counts']['clips']} 切片 · {s['counts']['collections']} 合集 · {s['project_dir']}"))
+    print(c._dim(f"{s['counts']['clips']} 클립 · {s['counts']['collections']} 모음 · {s['project_dir']}"))
     for cl in s["clips"]:
         score = str(cl["score_100"]) if cl.get("score_100") is not None else "-"
         print(f"  {score:>4}  {cl['start_time']} → {cl['end_time']}  {cl['title']}")
         if cl.get("file"):
             print(c._dim(f"        {cl['file']}"))
     for col in s["collections"]:
-        print(f"  合集  {col['title']}  {c._dim('切片 ' + ', '.join(col['clip_ids']))}")
+        print(f"  모음  {col['title']}  {c._dim('클립 ' + ', '.join(col['clip_ids']))}")
         if col.get("file"):
             print(c._dim(f"        {col['file']}"))
     return 0
@@ -312,23 +312,23 @@ def cmd_providers(args: argparse.Namespace) -> int:
 
     c = _cli()
     rows = [
-        ("dashscope", "阿里通义千问", "需要 key；国内直连，qwen-plus 性价比高"),
-        ("openai", "OpenAI / 兼容接口", "需要 key；--base-url 可指向 DeepSeek / 智谱 / OpenRouter / vLLM"),
-        ("gemini", "Google Gemini", "需要 key"),
-        ("deepseek", "DeepSeek", "需要 key；官方接口，deepseek-flash"),
-        ("seed", "Seed（火山方舟）", "需要 key；国内直连，豆包 Seed 2.1"),
-        ("kimi", "Kimi（月之暗面）", "需要 key；国内直连"),
-        ("glm", "智谱 GLM", "需要 key；国内直连"),
-        ("grok", "Grok（xAI）", "需要 key"),
-        ("api88", "88API Token聚合平台（赞助）", "需要 key，新用户注册赠送体验额度"),
-        ("infistar", "Infistar 无限星河（赞助）", "需要 key，专属链接注册可领体验额度"),
-        ("apimart", "APIMart（赞助）", "需要 key，一个 Key 调用语言、图像和视频模型"),
+        ("dashscope", "알리바바 통의천문(通义千问)", "key 필요, 중국 내 직접 연결, qwen-plus 가성비 우수"),
+        ("openai", "OpenAI / 호환 API", "key 필요, --base-url로 DeepSeek / Zhipu(智谱) / OpenRouter / vLLM 지정 가능"),
+        ("gemini", "Google Gemini", "key 필요"),
+        ("deepseek", "DeepSeek", "key 필요, 공식 인터페이스, deepseek-flash"),
+        ("seed", "Seed(화산방주 火山方舟)", "key 필요, 중국 내 직접 연결, Doubao(豆包) Seed 2.1"),
+        ("kimi", "Kimi(월지암면 月之暗面)", "key 필요, 중국 내 직접 연결"),
+        ("glm", "즈푸(智谱) GLM", "key 필요, 중국 내 직접 연결"),
+        ("grok", "Grok（xAI）", "key 필요"),
+        ("api88", "88API 토큰 통합 플랫폼(후원)", "key 필요, 신규 가입 시 체험 크레딧 제공"),
+        ("infistar", "Infistar(无限星河)(후원)", "key 필요, 전용 링크로 가입하면 체험 크레딧 수령 가능"),
+        ("apimart", "APIMart(후원)", "key 필요, Key 하나로 언어·이미지·영상 모델 호출"),
     ] + [
         (
             p.key,
             p.display_name,
-            f"无需 key；默认 {p.base_url}"
-            + (f"，默认模型 {p.default_model}" if p.default_model else "")
+            f"key 불필요, 기본 주소 {p.base_url}"
+            + (f", 기본 모델 {p.default_model}" if p.default_model else "")
             + (f"。{p.context_hint}" if p.context_hint else ""),
         )
         for p in LOCAL_PRESETS.values()
@@ -347,7 +347,7 @@ def cmd_providers(args: argparse.Namespace) -> int:
         mark = "●" if key == info.get("provider") else " "
         print(f"{mark} {key:<12} {name:<18} {c._dim(note)}")
     cur = f"{info.get('provider')} · {info.get('model')}" + (f" · {info['base_url']}" if info.get("base_url") else "")
-    print(c._dim(f"\n当前：{cur}  ({'可用' if info.get('available') else '未配置 key'})"))
+    print(c._dim(f"\n현재: {cur}  ({'사용 가능' if info.get('available') else 'key 미설정'})"))
     return 0
 
 
@@ -368,7 +368,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         mark = c._c("32", "✓") if ok else c._c("31", "✗")
         print(f"{mark} {label:<8} {detail}")
 
-    print(c._dim(f"数据目录 {rep['data_dir']} · Python {rep['python']}"))
+    print(c._dim(f"데이터 디렉터리 {rep['data_dir']} · Python {rep['python']}"))
     ff_detail = (
         rep["ffmpeg"].get("path")
         if rep["ffmpeg"]["ok"]
@@ -380,14 +380,14 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         w["ok"],
         "whisper",
         (
-            "faster-whisper 已安装"
+            "faster-whisper 설치됨"
             if w["ok"]
-            else "未安装（无字幕的视频需要；桌面应用 设置 → 默认模型 → 语音转字幕 一键安装）"
+            else "설치 안 됨(자막 없는 영상에 필요, 데스크톱 앱 설정 → 기본 모델 → 음성을 자막으로에서 원클릭 설치)"
         ),
     )
     llm = rep["llm"]
     llm_desc = f"{llm.get('provider')} · {llm.get('model')}" + (f" · {llm['base_url']}" if llm.get("base_url") else "")
-    line(llm["ok"], "模型", llm_desc + ("" if llm["ok"] else f"  {c._dim(llm.get('error') or '')}"))
+    line(llm["ok"], "모델", llm_desc + ("" if llm["ok"] else f"  {c._dim(llm.get('error') or '')}"))
     if llm.get("context_hint"):
         print(c._dim(f"    {llm['context_hint']}"))
     return 0 if rep["ffmpeg"]["ok"] and llm["ok"] else 1

@@ -1,9 +1,9 @@
 """
-把成片投稿到 B 站。配置方式和 Upload-Post 一样：密钥只留在本机，发布页直接选。
+완성된 영상을 Bilibili에 업로드합니다. 설정 방식은 Upload-Post와 같습니다. 키는 이 컴퓨터에만 보관하고 발행 페이지에서 바로 선택합니다.
 
-上传步骤对齐公开的创作中心流程（preupload → upos 分片 → web/add/v3）。
-仅自己可见用 is_only_self，定时用 dtime（须晚于现在两小时）。
-抖音 / 小红书 / 快手没有这条投稿接口，不在这里假装能发。
+업로드 단계는 공개된 크리에이터 센터 흐름(preupload → upos 분할 업로드 → web/add/v3)에 맞췄습니다.
+나만 보기는 is_only_self, 예약 발행은 dtime을 사용합니다(현재보다 두 시간 이후여야 함).
+抖音 / 小红书 / 快手에는 이런 업로드 API가 없으므로 여기서 발행되는 척하지 않습니다.
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 CONFIG_FILENAME = "bilibili.json"
 REQUIRED_COOKIE_FIELDS = ("SESSDATA", "bili_jct", "DedeUserID")
 TITLE_LIMIT = 80
-DEFAULT_TID = 21  # 生活 · 日常
+DEFAULT_TID = 21  # 생활 · 일상
 SCHEDULE_LEAD_SEC = 2 * 60 * 60
 UPOS_LINES: tuple[str, ...] = ("bda2", "tx", "qn")
 PARTITIONS: tuple[dict[str, Any], ...] = (
@@ -114,7 +114,7 @@ def config_path() -> Path:
 
 
 def parse_cookie(raw: str) -> dict[str, str]:
-    """从请求头里的 Cookie 串取出投稿必需的三项。不接受换行，避免写进请求头。"""
+    """요청 헤더의 Cookie 문자열에서 업로드에 필요한 세 항목을 꺼냅니다. 줄바꿈은 허용하지 않아 요청 헤더에 섞여 들어가는 것을 막습니다."""
     text = (raw or "").strip()
     if text.lower().startswith("cookie:"):
         text = text.split(":", 1)[1].strip()
@@ -126,11 +126,11 @@ def parse_cookie(raw: str) -> dict[str, str]:
         key, value = piece.split("=", 1)
         key, value = key.strip(), value.strip()
         if not key or any(ch in key or ch in value for ch in "\r\n"):
-            raise BilibiliError("Cookie 格式不正确")
+            raise BilibiliError("Cookie 형식이 올바르지 않습니다")
         parsed[key] = value
     missing = [name for name in REQUIRED_COOKIE_FIELDS if not parsed.get(name)]
     if missing:
-        raise BilibiliError("Cookie 缺少 " + "、".join(missing))
+        raise BilibiliError("Cookie에 다음 항목이 없습니다: " + ", ".join(missing))
     return parsed
 
 
@@ -139,7 +139,7 @@ def cookie_header(parsed: dict[str, str]) -> str:
 
 
 def load_config() -> BilibiliConfig:
-    """环境变量 BILIBILI_COOKIE 优先于数据目录里的 bilibili.json。"""
+    """환경 변수 BILIBILI_COOKIE가 데이터 디렉터리의 bilibili.json보다 우선합니다."""
     env_cookie = (os.getenv("BILIBILI_COOKIE") or "").strip()
     data = read_secret_json(config_path())
     file_cookie = str(data.get("cookie") or "").strip()
@@ -149,7 +149,7 @@ def load_config() -> BilibiliConfig:
         try:
             parsed = parse_cookie(env_cookie)
         except BilibiliError:
-            logger.warning("环境变量 BILIBILI_COOKIE 缺少投稿所需字段")
+            logger.warning("환경 변수 BILIBILI_COOKIE에 업로드에 필요한 필드가 없습니다")
             return BilibiliConfig(source="none")
         env_uid = parsed.get("DedeUserID", "")
         env_nickname = nickname if (uid and env_uid and uid == env_uid) else ""
@@ -160,7 +160,7 @@ def load_config() -> BilibiliConfig:
 
 
 def save_config(cookie: str, nickname: str, uid: str) -> BilibiliConfig:
-    """写入 bilibili.json，权限 0600。cookie 必须已经是校验过的请求头串。"""
+    """bilibili.json에 쓰며 권한은 0600입니다. cookie는 이미 검증된 요청 헤더 문자열이어야 합니다."""
     write_secret_json(config_path(), {"cookie": cookie, "nickname": nickname, "uid": uid})
     return load_config()
 
@@ -183,20 +183,20 @@ def _headers(cookie: str, extra: dict[str, str] | None = None) -> dict[str, str]
 
 
 def normalize_tid(tid: int | str | None) -> int:
-    """校验 B 站分区编号。空值回退到默认生活分区。"""
+    """Bilibili 분류 번호를 검증합니다. 빈 값은 기본 생활 분류로 되돌립니다."""
     if tid is None or tid == "":
         return DEFAULT_TID
     try:
         value = int(tid)
     except (TypeError, ValueError) as exc:
-        raise BilibiliError(f"无效的 B 站分区编号: {tid}", 400) from exc
+        raise BilibiliError(f"유효하지 않은 Bilibili 분류 번호: {tid}", 400) from exc
     if value <= 0 or value > 99999:
-        raise BilibiliError(f"无效的 B 站分区编号: {tid}", 400)
+        raise BilibiliError(f"유효하지 않은 Bilibili 분류 번호: {tid}", 400)
     return value
 
 
 def resolve_upos_lines(lines: Sequence[str] | None = None) -> tuple[str, ...]:
-    """返回本次投稿依次尝试的 UPOS CDN 线路列表。"""
+    """이번 업로드에서 차례로 시도할 UPOS CDN 라인 목록을 반환합니다."""
     candidates: list[str] = []
     if lines:
         raw_items = list(lines)
@@ -211,53 +211,53 @@ def resolve_upos_lines(lines: Sequence[str] | None = None) -> tuple[str, ...]:
 
 
 def _api_error(code: Any, message: Any, what: str) -> BilibiliError:
-    """把 B 站接口错误码映射成可读提示，明确识别登录过期与极验/风控拦截。"""
+    """Bilibili API 오류 코드를 읽기 쉬운 안내로 바꾸고, 로그인 만료와 Geetest/위험 제어 차단을 명확히 구분합니다."""
     msg = str(message or "").strip()
     lower = msg.lower()
     if code in _AUTH_CODES or "未登录" in msg or "csrf" in lower:
-        return BilibiliError("B 站登录状态已过期，请重新扫码登录或更新 Cookie。", 401)
+        return BilibiliError("Bilibili 로그인 상태가 만료되었습니다. QR 코드로 다시 로그인하거나 Cookie를 갱신해 주세요.", 401)
     if code in _RISK_CODES or any(keyword in lower for keyword in _RISK_KEYWORDS):
         detail = f"（{msg}）" if msg else ""
         return BilibiliError(
-            f"B 站触发了安全验证（极验滑块/风控限制）{detail}。"
-            "请先在本机浏览器打开 B 站创作中心（member.bilibili.com）完成验证，或稍后重试、重新扫码登录。",
+            f"Bilibili에서 보안 인증(Geetest 슬라이더/위험 제어 제한)이 발생했습니다{detail}. "
+            "먼저 이 컴퓨터의 브라우저에서 Bilibili 크리에이터 센터(member.bilibili.com)를 열어 인증을 마치거나, 잠시 뒤 다시 시도하거나 QR 코드로 다시 로그인해 주세요.",
             403,
         )
     if code == 21070 or ("重复" in msg and "稿件" in msg):
-        return BilibiliError(f"{what}失败：B 站提示稿件标题或内容重复，请修改标题后重试。", 400)
+        return BilibiliError(f"{what} 실패: Bilibili에서 원고 제목 또는 내용이 중복된다고 알렸습니다. 제목을 바꾼 뒤 다시 시도해 주세요.", 400)
     if code == 21015:
-        return BilibiliError("B 站定时发布时间无效，请确保晚于当前时间至少两小时。", 400)
-    return BilibiliError(msg or f"{what}失败")
+        return BilibiliError("Bilibili 예약 발행 시간이 올바르지 않습니다. 현재 시각보다 최소 두 시간 이후로 설정해 주세요.", 400)
+    return BilibiliError(msg or f"{what} 실패")
 
 
 def _json_body(resp: requests.Response, what: str) -> dict[str, Any]:
     if resp.status_code == 412:
         raise BilibiliError(
-            "B 站触发了请求风控（HTTP 412）。请先在浏览器打开 member.bilibili.com，或更换网络/稍后重试。",
+            "Bilibili에서 요청 위험 제어(HTTP 412)가 발생했습니다. 먼저 브라우저에서 member.bilibili.com을 열거나, 네트워크를 바꾸거나 잠시 뒤 다시 시도해 주세요.",
             403,
         )
     if resp.status_code == 429:
-        raise BilibiliError("B 站请求过于频繁（HTTP 429），请稍后再试。", 429)
+        raise BilibiliError("Bilibili 요청이 너무 잦습니다(HTTP 429). 잠시 뒤 다시 시도해 주세요.", 429)
     try:
         data = resp.json()
     except ValueError as exc:
         if resp.status_code == 401:
-            raise BilibiliError("B 站登录状态已过期，请重新扫码登录或更新 Cookie。", 401) from exc
+            raise BilibiliError("Bilibili 로그인 상태가 만료되었습니다. QR 코드로 다시 로그인하거나 Cookie를 갱신해 주세요.", 401) from exc
         if resp.status_code == 403:
             raise _api_error(-352, f"HTTP {resp.status_code}", what) from exc
-        raise BilibiliError(f"{what}失败（HTTP {resp.status_code}）") from exc
+        raise BilibiliError(f"{what} 실패(HTTP {resp.status_code})") from exc
     if not isinstance(data, dict):
         if resp.status_code == 401:
-            raise BilibiliError("B 站登录状态已过期，请重新扫码登录或更新 Cookie。", 401)
+            raise BilibiliError("Bilibili 로그인 상태가 만료되었습니다. QR 코드로 다시 로그인하거나 Cookie를 갱신해 주세요.", 401)
         if resp.status_code == 403:
             raise _api_error(-352, f"HTTP {resp.status_code}", what)
-        raise BilibiliError(f"{what}失败")
+        raise BilibiliError(f"{what} 실패")
     if resp.status_code >= 400:
         if resp.status_code == 401:
-            raise BilibiliError(str(data.get("message") or "B 站登录状态已过期，请重新扫码登录或更新 Cookie。"), 401)
+            raise BilibiliError(str(data.get("message") or "Bilibili 로그인 상태가 만료되었습니다. QR 코드로 다시 로그인하거나 Cookie를 갱신해 주세요."), 401)
         if resp.status_code == 403:
             raise _api_error(-352, data.get("message") or f"HTTP {resp.status_code}", what)
-        raise BilibiliError(str(data.get("message") or f"{what}失败（HTTP {resp.status_code}）"))
+        raise BilibiliError(str(data.get("message") or f"{what} 실패(HTTP {resp.status_code})"))
     return data
 
 
@@ -272,7 +272,7 @@ def _prune_qr_sessions(now: float) -> None:
 
 
 def make_qr_data_url(qr_url: str) -> str:
-    """把登录链接编码为本地 PNG data URL，不依赖任何第三方二维码服务。"""
+    """로그인 링크를 로컬 PNG data URL로 인코딩하며 외부 QR 코드 서비스에 의존하지 않습니다."""
     import qrcode
 
     qr = qrcode.QRCode(border=2, box_size=8)
@@ -285,7 +285,7 @@ def make_qr_data_url(qr_url: str) -> str:
 
 
 def start_qr_login(session: requests.Session | None = None) -> dict[str, Any]:
-    """向 B 站申请 Web 扫码登录二维码，会话保存在本机内存中。"""
+    """Bilibili에 웹 QR 로그인 코드를 요청하며 세션은 이 컴퓨터의 메모리에만 보관됩니다."""
     http = session or requests.Session()
     try:
         resp = http.get(
@@ -294,15 +294,15 @@ def start_qr_login(session: requests.Session | None = None) -> dict[str, Any]:
             timeout=15,
         )
     except requests.RequestException as exc:
-        raise BilibiliError(f"获取 B 站登录二维码失败（{type(exc).__name__}）") from exc
-    data = _json_body(resp, "获取登录二维码")
+        raise BilibiliError(f"Bilibili 로그인 QR 코드 가져오기 실패({type(exc).__name__})") from exc
+    data = _json_body(resp, "로그인 QR 코드 가져오기")
     if data.get("code") != 0:
-        raise _api_error(data.get("code"), data.get("message"), "获取登录二维码")
+        raise _api_error(data.get("code"), data.get("message"), "로그인 QR 코드 가져오기")
     info = data.get("data") if isinstance(data.get("data"), dict) else {}
     qr_url = str(info.get("url") or "").strip()
     qrcode_key = str(info.get("qrcode_key") or "").strip()
     if not qr_url or not qrcode_key:
-        raise BilibiliError("获取登录二维码失败：B 站未返回有效二维码数据")
+        raise BilibiliError("로그인 QR 코드 가져오기 실패: Bilibili가 유효한 QR 코드 데이터를 반환하지 않았습니다")
     qr_image = make_qr_data_url(qr_url)
     session_id = uuid.uuid4().hex
     now = time.monotonic()
@@ -319,7 +319,7 @@ def start_qr_login(session: requests.Session | None = None) -> dict[str, Any]:
 
 
 def _extract_qr_cookies(resp: requests.Response, info: dict[str, Any], session: requests.Session | None = None) -> dict[str, str]:
-    """从 Set-Cookie 响应头、Session CookieJar 与回调 URL 参数提取投稿所需的三个 Cookie 字段。"""
+    """Set-Cookie 응답 헤더, Session CookieJar, 콜백 URL 파라미터에서 업로드에 필요한 세 Cookie 필드를 추출합니다."""
     merged: dict[str, str] = {}
     url_text = str(info.get("url") or "").strip()
     if url_text:
@@ -342,16 +342,16 @@ def _extract_qr_cookies(resp: requests.Response, info: dict[str, Any], session: 
 
 
 def poll_qr_login(session_id: str, session: requests.Session | None = None) -> dict[str, Any]:
-    """轮询 B 站扫码状态；确认后自动校验并持久化 Cookie（不把 Cookie 返给前端）。"""
+    """Bilibili QR 스캔 상태를 폴링하고, 확인되면 자동으로 검증해 Cookie를 저장합니다(Cookie는 프런트엔드에 돌려주지 않음)."""
     sid = (session_id or "").strip()
     with _qr_lock:
         entry = _qr_sessions.get(sid)
     if not entry:
-        raise BilibiliError("扫码会话不存在或已过期，请重新生成二维码。", 404)
+        raise BilibiliError("QR 스캔 세션이 없거나 만료되었습니다. QR 코드를 다시 생성해 주세요.", 404)
     if time.monotonic() - entry["created_at"] > QR_SESSION_TTL_SEC:
         with _qr_lock:
             _qr_sessions.pop(sid, None)
-        return {"ok": True, "status": "expired", "message": "二维码已过期，请刷新重试。"}
+        return {"ok": True, "status": "expired", "message": "QR 코드가 만료되었습니다. 새로 고친 뒤 다시 시도해 주세요."}
     http = session or requests.Session()
     try:
         resp = http.get(
@@ -361,20 +361,20 @@ def poll_qr_login(session_id: str, session: requests.Session | None = None) -> d
             timeout=15,
         )
     except requests.RequestException as exc:
-        raise BilibiliError(f"查询扫码状态失败（{type(exc).__name__}）") from exc
-    data = _json_body(resp, "查询扫码状态")
+        raise BilibiliError(f"QR 스캔 상태 조회 실패({type(exc).__name__})") from exc
+    data = _json_body(resp, "QR 스캔 상태 조회")
     if data.get("code") != 0:
-        raise _api_error(data.get("code"), data.get("message"), "查询扫码状态")
+        raise _api_error(data.get("code"), data.get("message"), "QR 스캔 상태 조회")
     info = data.get("data") if isinstance(data.get("data"), dict) else {}
     poll_code = info.get("code")
     if poll_code == 86101:
-        return {"ok": True, "status": "pending", "message": "等待 B 站 App 扫码"}
+        return {"ok": True, "status": "pending", "message": "Bilibili 앱에서 QR 스캔 대기 중"}
     if poll_code == 86090:
-        return {"ok": True, "status": "scanned", "message": "已扫码，请在手机 B 站 App 确认登录"}
+        return {"ok": True, "status": "scanned", "message": "스캔되었습니다. 휴대폰 Bilibili 앱에서 로그인을 확인해 주세요"}
     if poll_code == 86038:
         with _qr_lock:
             _qr_sessions.pop(sid, None)
-        return {"ok": True, "status": "expired", "message": "二维码已过期，请刷新重试。"}
+        return {"ok": True, "status": "expired", "message": "QR 코드가 만료되었습니다. 새로 고친 뒤 다시 시도해 주세요."}
     if poll_code == 0:
         with _qr_lock:
             _qr_sessions.pop(sid, None)
@@ -383,14 +383,14 @@ def poll_qr_login(session_id: str, session: requests.Session | None = None) -> d
         cfg = save_config(account["cookie"], account["nickname"], account["uid"])
         payload: dict[str, Any] = {"ok": True, "status": "confirmed", **cfg.public()}
         if cfg.source == "env":
-            payload["note"] = "已保存到文件，但当前进程用的是环境变量 BILIBILI_COOKIE"
+            payload["note"] = "파일에는 저장했지만 현재 프로세스는 환경 변수 BILIBILI_COOKIE 를 쓰는 중"
             payload["saved_fallback"] = {"nickname": account["nickname"], "uid": account["uid"]}
         return payload
-    raise _api_error(poll_code, info.get("message"), "扫码登录")
+    raise _api_error(poll_code, info.get("message"), "QR 로그인")
 
 
 def verify_cookie(raw: str, session: requests.Session | None = None) -> dict[str, str]:
-    """向 B 站 nav 接口确认登录态，返回昵称。不把 cookie 写进日志。"""
+    """Bilibili nav API로 로그인 상태를 확인하고 닉네임을 반환합니다. cookie는 로그에 쓰지 않습니다."""
     parsed = parse_cookie(raw)
     header = cookie_header(parsed)
     try:
@@ -400,20 +400,20 @@ def verify_cookie(raw: str, session: requests.Session | None = None) -> dict[str
             timeout=15,
         )
     except requests.exceptions.SSLError:
-        raise BilibiliError("连接 B 站 TLS/SSL 证书校验失败，请检查系统代理或网络环境后重试", 502) from None
+        raise BilibiliError("Bilibili TLS/SSL 인증서 검증에 실패했습니다. 시스템 프록시나 네트워크 환경을 확인한 뒤 다시 시도해 주세요", 502) from None
     except requests.RequestException:
-        raise BilibiliError("无法连接 B 站接口，请检查网络或代理设置后重试", 502) from None
-    data = _json_body(resp, "校验 Cookie")
+        raise BilibiliError("Bilibili API에 연결할 수 없습니다. 네트워크나 프록시 설정을 확인한 뒤 다시 시도해 주세요", 502) from None
+    data = _json_body(resp, "Cookie 검증")
     info = data.get("data") if isinstance(data.get("data"), dict) else {}
     if data.get("code") != 0 or not info.get("isLogin"):
-        raise BilibiliError("Cookie 无效或已过期", 401)
+        raise BilibiliError("Cookie가 유효하지 않거나 만료되었습니다", 401)
     nickname = str(info.get("uname") or "").strip() or "B站"
     uid = str(info.get("mid") or parsed["DedeUserID"])
     return {"cookie": header, "nickname": nickname, "uid": uid}
 
 
 def schedule_unix(scheduled_date: str | None, timezone_name: str | None, now: float | None = None) -> int | None:
-    """本地时间转 Unix 秒。B 站定时发布要晚于现在两小时。"""
+    """로컬 시간을 Unix 초로 변환합니다. Bilibili 예약 발행은 현재보다 두 시간 이후여야 합니다."""
     if not scheduled_date:
         return None
     text = scheduled_date.strip()
@@ -422,17 +422,17 @@ def schedule_unix(scheduled_date: str | None, timezone_name: str | None, now: fl
     try:
         when = datetime.fromisoformat(text)
     except ValueError as exc:
-        raise BilibiliError("选择发出的时间") from exc
+        raise BilibiliError("보낼 시간을 고르세요") from exc
     if when.tzinfo is None:
         try:
             zone = ZoneInfo(timezone_name or "UTC")
         except Exception as exc:
-            raise BilibiliError(f"不认识的时区: {timezone_name or ''}") from exc
+            raise BilibiliError(f"알 수 없는 시간대: {timezone_name or ''}") from exc
         when = when.replace(tzinfo=zone)
     stamp = int(when.timestamp())
     current = time.time() if now is None else now
     if stamp < current + SCHEDULE_LEAD_SEC:
-        raise BilibiliError("B 站定时要晚于现在两小时。")
+        raise BilibiliError("Bilibili 예약은 지금으로부터 2시간 이후여야 합니다.")
     return stamp
 
 
@@ -484,13 +484,13 @@ def build_submit(
 
 
 def extract_cover_jpeg(video_path: Path, at_sec: float = 0.5) -> bytes:
-    """从成片截一帧 JPEG。投稿要用这张图上传封面，空封面在创作中心会被拦。"""
+    """완성된 영상에서 JPEG 한 프레임을 캡처합니다. 업로드에는 이 이미지로 표지를 올려야 하며, 빈 표지는 크리에이터 센터에서 차단됩니다."""
     from backend.services.cover import extract_frame_jpeg
 
     try:
         return extract_frame_jpeg(Path(video_path), at_sec=at_sec)
     except Exception as exc:  # noqa: BLE001
-        raise BilibiliError(str(exc) or "从成片截封面失败") from exc
+        raise BilibiliError(str(exc) or "완성된 영상에서 표지 캡처 실패") from exc
 
 
 def upload_cover(
@@ -499,9 +499,9 @@ def upload_cover(
     *,
     session: requests.Session | None = None,
 ) -> str:
-    """POST /x/vu/web/cover/up，返回封面 URL。"""
+    """POST /x/vu/web/cover/up, 표지 URL을 반환합니다."""
     if not jpeg:
-        raise BilibiliError("封面是空的")
+        raise BilibiliError("표지가 비어 있습니다")
     parsed = parse_cookie(cookie)
     header = cookie_header(parsed)
     data_uri = "data:image/jpeg;base64," + base64.b64encode(jpeg).decode("ascii")
@@ -512,13 +512,13 @@ def upload_cover(
         data={"csrf": parsed["bili_jct"], "cover": data_uri},
         timeout=60,
     )
-    result = _json_body(resp, "上传封面")
+    result = _json_body(resp, "표지 업로드")
     if result.get("code") != 0:
-        raise _api_error(result.get("code"), result.get("message"), "上传封面")
+        raise _api_error(result.get("code"), result.get("message"), "표지 업로드")
     info = result.get("data") if isinstance(result.get("data"), dict) else {}
     url = str(info.get("url") or "").strip()
     if not url.startswith(("http://", "https://")):
-        raise BilibiliError("上传封面没有返回地址")
+        raise BilibiliError("표지 업로드가 주소를 반환하지 않았습니다")
     return url
 
 
@@ -529,7 +529,7 @@ def _upload_url(preupload: dict[str, Any]) -> str:
     endpoint = endpoint.rstrip("/")
     upos = str(preupload.get("upos_uri") or "").removeprefix("upos://").lstrip("/")
     if not endpoint or not upos:
-        raise BilibiliError("预上传没有返回上传地址")
+        raise BilibiliError("사전 업로드가 업로드 주소를 반환하지 않았습니다")
     return f"{endpoint}/{upos}"
 
 
@@ -540,7 +540,7 @@ def _upload_via_line(
     size: int,
     upcdn: str,
 ) -> tuple[str, int]:
-    """通过单条 UPOS CDN 线路完成 preupload + 分片上传 + 合并，返回 (filename, biz_id)。"""
+    """단일 UPOS CDN 라인으로 preupload + 분할 업로드 + 병합을 완료하고 (filename, biz_id)를 반환합니다."""
     pre = http.get(
         "https://member.bilibili.com/preupload",
         headers=_headers(header),
@@ -557,15 +557,15 @@ def _upload_via_line(
         },
         timeout=30,
     )
-    preupload = _json_body(pre, "预上传")
+    preupload = _json_body(pre, "사전 업로드")
     if preupload.get("code") not in (None, 0):
-        raise _api_error(preupload.get("code"), preupload.get("message"), "预上传")
+        raise _api_error(preupload.get("code"), preupload.get("message"), "사전 업로드")
     if preupload.get("OK") != 1:
-        raise _api_error(preupload.get("code"), preupload.get("message"), "预上传")
+        raise _api_error(preupload.get("code"), preupload.get("message"), "사전 업로드")
     url = _upload_url(preupload)
     auth = str(preupload.get("auth") or "")
     if not auth:
-        raise BilibiliError("预上传没有返回凭证")
+        raise BilibiliError("사전 업로드가 자격 증명을 반환하지 않았습니다")
     chunk_size = int(preupload.get("chunk_size") or 10485760)
     biz_id = int(preupload["biz_id"])
     init = http.post(
@@ -581,9 +581,9 @@ def _upload_via_line(
         },
         timeout=30,
     )
-    started = _json_body(init, "开始上传")
+    started = _json_body(init, "업로드 시작")
     if started.get("OK") != 1 or not started.get("upload_id"):
-        raise BilibiliError(str(started.get("message") or "开始上传失败"))
+        raise BilibiliError(str(started.get("message") or "업로드 시작 실패"))
     upload_id = started["upload_id"]
     chunks = max(1, (size + chunk_size - 1) // chunk_size)
     with path.open("rb") as handle:
@@ -608,13 +608,13 @@ def _upload_via_line(
             )
             text = (put.text or "").strip()
             if put.status_code == 401:
-                raise BilibiliError("B 站登录状态已过期，请重新扫码登录或更新 Cookie。", 401)
+                raise BilibiliError("Bilibili 로그인 상태가 만료되었습니다. QR 코드로 다시 로그인하거나 Cookie를 갱신해 주세요.", 401)
             if put.status_code in (403, 412):
-                raise _api_error(-352, text or f"HTTP {put.status_code}", "分片上传")
+                raise _api_error(-352, text or f"HTTP {put.status_code}", "분할 업로드")
             if put.status_code == 429:
-                raise BilibiliError("B 站请求过于频繁（HTTP 429），请稍后再试。", 429)
+                raise BilibiliError("Bilibili 요청이 너무 잦습니다(HTTP 429). 잠시 뒤 다시 시도해 주세요.", 429)
             if put.status_code >= 400 or (text and text != "MULTIPART_PUT_SUCCESS"):
-                raise BilibiliError(f"分片上传失败: {text or put.status_code}")
+                raise BilibiliError(f"분할 업로드 실패: {text or put.status_code}")
     merged = http.post(
         url,
         headers=_headers(header, {"X-Upos-Auth": auth, "Content-Type": "application/json"}),
@@ -628,13 +628,13 @@ def _upload_via_line(
         json={"parts": [{"partNumber": i, "eTag": "etag"} for i in range(1, chunks + 1)]},
         timeout=60,
     )
-    done = _json_body(merged, "合并分片")
+    done = _json_body(merged, "분할 병합")
     if done.get("OK") != 1:
-        raise BilibiliError(str(done.get("message") or "合并分片失败"))
+        raise BilibiliError(str(done.get("message") or "분할 병합 실패"))
     key = str(done.get("key") or preupload.get("upos_uri") or "")
     filename = os.path.splitext(key.removeprefix("upos://").lstrip("/"))[0]
     if not filename:
-        raise BilibiliError("合并分片没有返回文件名")
+        raise BilibiliError("분할 병합이 파일 이름을 반환하지 않았습니다")
     return filename, biz_id
 
 
@@ -654,11 +654,11 @@ def upload_video(
     tid: int = DEFAULT_TID,
     lines: Sequence[str] | None = None,
 ) -> dict[str, Any]:
-    """把一个 mp4 投稿到 B 站，返回 bvid / aid / line / tid。
+    """mp4 하나를 Bilibili에 업로드하고 bvid / aid / line / tid를 반환합니다.
 
-    UPOS 线路按 bda2 → tx → qn 自动容灾切换（鉴权失效或风控拦截直接报错不盲试）。
-    封面：优先调用方传入的设计封面 / 已落盘封面；没有就成片截帧。
-    封面任一环节失败都不挡投稿。
+    UPOS 라인은 bda2 → tx → qn 순으로 자동 장애 조치합니다(인증 실패나 위험 제어 차단은 무작정 재시도하지 않고 바로 오류를 냅니다).
+    표지: 호출자가 넘긴 디자인 표지 / 이미 저장된 표지를 우선 사용하고, 없으면 영상에서 프레임을 캡처합니다.
+    표지 단계가 어디서 실패해도 업로드를 막지 않습니다.
     """
     parsed = parse_cookie(cookie)
     header = cookie_header(parsed)
@@ -666,7 +666,7 @@ def upload_video(
     path = Path(video_path)
     size = path.stat().st_size
     if size <= 0:
-        raise BilibiliError("成片是空的")
+        raise BilibiliError("완성된 영상이 비어 있습니다")
     http = session or requests.Session()
     filename = ""
     biz_id = 0
@@ -680,13 +680,13 @@ def upload_video(
         except BilibiliError as exc:
             if exc.status_code in (401, 403, 429):
                 raise
-            logger.warning("B 站 UPOS 线路 %s 上传失败，尝试切换线路: %s", upcdn, exc)
+            logger.warning("Bilibili UPOS 라인 %s 업로드 실패, 라인 전환 시도: %s", upcdn, exc)
             line_errors.append(f"{upcdn}: {exc}")
         except requests.RequestException as exc:
-            logger.warning("B 站 UPOS 线路 %s 网络异常，尝试切换线路: %s", upcdn, type(exc).__name__)
+            logger.warning("Bilibili UPOS 라인 %s 네트워크 이상, 라인 전환 시도: %s", upcdn, type(exc).__name__)
             line_errors.append(f"{upcdn}: {type(exc).__name__}")
     if not used_line:
-        raise BilibiliError(f"B 站视频上传失败，已尝试所有线路（{'；'.join(line_errors)}）")
+        raise BilibiliError(f"Bilibili 영상 업로드 실패, 모든 라인을 시도했습니다({'; '.join(line_errors)})")
     cover_url = ""
     try:
         jpeg = cover_jpeg
@@ -697,10 +697,10 @@ def upload_video(
             jpeg = extract_cover_jpeg(path)
         cover_url = upload_cover(cookie, jpeg, session=http)
     except BilibiliError as exc:
-        # 封面失败不挡投稿：创作中心多数账号仍接受空封面，由平台自动截帧。
-        logger.warning("B 站封面未上传，继续投稿: %s", exc)
+        # 표지 실패가 업로드를 막지 않음: 대부분의 계정은 크리에이터 센터에서 빈 표지를 받아주며, 플랫폼이 자동으로 프레임을 캡처합니다.
+        logger.warning("Bilibili 표지 미업로드, 업로드 계속 진행: %s", exc)
     except Exception as exc:  # noqa: BLE001
-        logger.warning("B 站封面未上传，继续投稿: %s", exc)
+        logger.warning("Bilibili 표지 미업로드, 업로드 계속 진행: %s", exc)
     body = build_submit(
         title=title,
         description=description,
@@ -720,14 +720,14 @@ def upload_video(
         json=body,
         timeout=60,
     )
-    result = _json_body(submitted, "投稿")
+    result = _json_body(submitted, "업로드")
     if result.get("code") != 0:
-        raise _api_error(result.get("code"), result.get("message"), "投稿")
+        raise _api_error(result.get("code"), result.get("message"), "업로드")
     data = result.get("data") if isinstance(result.get("data"), dict) else {}
     bvid = str(data.get("bvid") or "")
     aid = data.get("aid")
     if not bvid:
-        raise BilibiliError("投稿没有返回 BV 号")
+        raise BilibiliError("업로드가 BV 번호를 반환하지 않았습니다")
     return {"bvid": bvid, "aid": aid, "url": f"https://www.bilibili.com/video/{bvid}", "line": used_line, "tid": target_tid}
 
 
@@ -738,12 +738,12 @@ def _write_record(project_id: str, record: dict[str, Any]) -> None:
 
 
 def publish_clip(req: BilibiliPublishRequest, session: requests.Session | None = None) -> dict[str, Any]:
-    """渲成 B 站横屏成片（命中缓存则不重渲）再投稿。"""
+    """Bilibili 가로형 완성본을 렌더링한 뒤(캐시에 있으면 다시 렌더링하지 않음) 업로드합니다."""
     from backend.services.publish_export import ExportRequest, export_clip, load_clip_meta
 
     cfg = load_config()
     if not cfg.configured:
-        raise BilibiliError("还没有配置 B 站账号")
+        raise BilibiliError("아직 B站(Bilibili) 계정을 설정하지 않음")
     target_tid = normalize_tid(req.tid)
     dtime = schedule_unix(req.scheduled_date, req.timezone)
     variant_cover = None
@@ -752,7 +752,7 @@ def publish_clip(req: BilibiliPublishRequest, session: requests.Session | None =
         from backend.services.studio.publishing import output_variant_meta
         clip = output_variant_meta(req.project_id, req.output_variant_id)
         if clip.get('strategy_id') != 'bilibili':
-            raise BilibiliError('请选择 B站横版成片版本后再投稿')
+            raise BilibiliError('Bilibili 가로형 완성본 버전을 선택한 뒤 업로드해 주세요')
         variant_cover,_ = publish_kit.cover_file(req.project_id,clip['studio_job_id'],clip['strategy_id'],req.output_variant_id)
         export = {'ok': True, 'path': clip['video_path'], 'preset': clip['strategy_id']}
     else:
@@ -811,26 +811,26 @@ def publish_clip(req: BilibiliPublishRequest, session: requests.Session | None =
 
 
 def cancel_record(project_id: str, request_id: str, session: requests.Session | None = None) -> dict[str, Any]:
-    """取消还没到点的 B 站定时稿。已经公开的不从这里删。"""
+    """아직 시각이 되지 않은 Bilibili 예약 원고를 취소합니다. 이미 공개된 것은 여기서 삭제하지 않습니다."""
     from backend.services.upload_post_publisher import records_dir
 
     path = records_dir(project_id) / f"{request_id}.json"
     if not path.exists():
-        raise BilibiliError("没有这条发布记录", 404)
+        raise BilibiliError("이 발행 기록이 없습니다", 404)
     try:
         record = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise BilibiliError(f"读不到这条发布记录: {exc}") from exc
+        raise BilibiliError(f"이 발행 기록을 읽을 수 없습니다: {exc}") from exc
     if not isinstance(record, dict) or record.get("provider") != "bilibili":
-        raise BilibiliError("没有这条发布记录", 404)
+        raise BilibiliError("이 발행 기록이 없습니다", 404)
     if record.get("status") != "scheduled":
-        raise BilibiliError("只有还没发出的排期可以取消")
+        raise BilibiliError("아직 발행되지 않은 예약만 취소할 수 있습니다")
     aid = str(record.get("aid") or record.get("job_id") or "").strip()
     if not aid:
-        raise BilibiliError("这条排期没有远端编号，不能取消")
+        raise BilibiliError("이 예약에는 원격 번호가 없어 취소할 수 없습니다")
     cfg = load_config()
     if not cfg.configured:
-        raise BilibiliError("还没有配置 B 站账号")
+        raise BilibiliError("아직 B站(Bilibili) 계정을 설정하지 않음")
     parsed = parse_cookie(cfg.cookie)
     resp = (session or requests.Session()).post(
         "https://member.bilibili.com/x/web/archive/delete",
@@ -838,9 +838,9 @@ def cancel_record(project_id: str, request_id: str, session: requests.Session | 
         data={"aid": aid, "csrf": parsed["bili_jct"]},
         timeout=30,
     )
-    data = _json_body(resp, "取消排期")
+    data = _json_body(resp, "예약 취소")
     if data.get("code") not in (0, None):
-        raise _api_error(data.get("code"), data.get("message"), "取消排期")
+        raise _api_error(data.get("code"), data.get("message"), "예약 취소")
     record["status"] = "cancelled"
     record["cancelled_at"] = datetime.now(timezone.utc).isoformat()
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -870,10 +870,10 @@ def _run_job(job_id: str, req: BilibiliPublishRequest) -> None:
     except BilibiliError as exc:
         from backend.core.log_redaction import redact_text
 
-        logger.warning("B 站投稿未完成: status=%s reason=%s", exc.status_code, redact_text(str(exc))[:200])
+        logger.warning("Bilibili 업로드 미완료: status=%s reason=%s", exc.status_code, redact_text(str(exc))[:200])
         job.update(status="failed", error=str(exc)[:500])
     except Exception as exc:
-        logger.exception("B 站投稿失败")
+        logger.exception("Bilibili 업로드 실패")
         job.update(status="failed", error=str(exc)[:500])
     _remember_job(job)
 

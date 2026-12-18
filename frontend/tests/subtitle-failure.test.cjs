@@ -65,9 +65,9 @@ test('safe cloud ASR failures keep the generic failure view and never request Wh
 })
 
 test('source_too_short / source_no_audio never open transcription settings (RC156 #10 #11)', () => {
-  const noAudio = '这个视频没有声音，无法生成字幕。请附上 SRT 字幕后重新导入；想按画面剪辑，请到「设置 → 服务商与模型」换一个能看图的模型。'
+  const noAudio = '이 영상에는 소리가 없어 자막을 만들 수 없습니다. SRT 자막을 첨부해 다시 가져오세요. 화면으로 편집하려면 ‘설정 → 제공자와 모델’에서 이미지를 볼 수 있는 모델로 바꾸세요.'
   assert.equal(classifySubtitleFailure(noAudio, 'source_no_audio'), null)
-  assert.equal(classifySubtitleFailure('视频太短：不到 10 秒，按字幕切不出完整片段。请换一段 10 秒以上的视频。', 'source_too_short'), null)
+  assert.equal(classifySubtitleFailure('영상이 너무 짧습니다. 10초 미만이라 자막으로 완결된 클립을 만들 수 없습니다. 10초 이상인 영상을 사용해 주세요.', 'source_too_short'), null)
   // Even text mentioning transcription settings stays out when the code says it is the source.
   assert.equal(classifySubtitleFailure('字幕 设置 → 默认模型 → 语音转字幕', 'source_no_audio'), null)
 })

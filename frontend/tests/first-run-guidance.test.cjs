@@ -22,7 +22,7 @@ test('first-run defaults to APIMart and does not offer 88API', () => {
   assert.equal(guidance.firstRunSponsor('deepseek'), null)
   assert.equal(guidance.firstRunPrimaryAction('other'), 'connect_recommended')
   assert.equal(guidance.firstRunSponsor('other'), null)
-  assert.equal(guidance.firstRunPrimaryLabel('other', 'DeepSeek').key, '连接 {{name}}')
+  assert.equal(guidance.firstRunPrimaryLabel('other', 'DeepSeek').key, '{{name}} 연결')
   assert.equal(guidance.firstRunPrimaryLabel('other', 'DeepSeek').values.name, 'DeepSeek')
   assert.equal(guidance.pickHigherQuality(['dashscope', 'deepseek']), 'deepseek')
   assert.equal(guidance.firstRunOtherDefault('zh-CN'), 'deepseek')
@@ -31,7 +31,7 @@ test('first-run defaults to APIMart and does not offer 88API', () => {
   assert.equal(guidance.firstRunOtherDefault('ja'), 'deepseek')
   assert.equal(experience.safeExperience({ action: 'connect_recommended', provider: 'deepseek', placement: 'home_setup' }).action, 'connect_recommended')
   const oneClick = guidance.firstRunPrimaryLabel('apimart', 'APIMart')
-  assert.equal(oneClick.key, '通过 {{name}} 一键获取')
+  assert.equal(oneClick.key, '{{name}}에서 바로 받기')
   assert.equal(oneClick.values.name, 'APIMart')
 })
 

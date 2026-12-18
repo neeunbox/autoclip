@@ -14,12 +14,12 @@ export function connectionTestFailure(value: ValidationResult): Record<string, u
 }
 
 export const roleLabel = (role: Role) =>
-  ({ analysis: t('模型'), vision: t('画面理解模型'), cover: t('生图模型'), transcription: t('转写模型') })[role]
+  ({ analysis: t('모델'), vision: t('화면 이해 모델'), cover: t('이미지 모델'), transcription: t('받아쓰기 모델') })[role]
 
 export const issueText = (issue: SaveIssue) =>
   issue.reason === 'provider' ? t('请先选择一家 AI 服务')
-    : issue.reason === 'image_model' ? t('该模型是生图模型，只能用于封面，不能做分析。')
-    : `${roleLabel(issue.role)}：${issue.reason === 'model' ? t('请先选择模型') : t('请填写 API Key')}`
+    : issue.reason === 'image_model' ? t('이 모델은 표지용 이미지 모델이며 분석에는 쓸 수 없습니다.')
+    : `${roleLabel(issue.role)}：${issue.reason === 'model' ? t('请先选择模型') : t('API 키를 입력하세요')}`
 
 export interface SuggestedModelFix {
   connectionId: string

@@ -10,9 +10,9 @@ const NOW = Date.parse('2026-10-26T12:00:00Z')
 
 test('transcription audio percent maps into the subtitle band and never reads as 100', () => {
   const view = progress.studioRunProgress({
-    analysis: { status: 'running', phase: 'production', message: '正在生成字幕', percent: 100, progress_stage: 'SUBTITLE' },
+    analysis: { status: 'running', phase: 'production', message: '자막 생성 중', percent: 100, progress_stage: 'SUBTITLE' },
   }, NOW)
-  assert.equal(view.label, '字幕处理')
+  assert.equal(view.label, '자막 처리')
   assert.equal(view.approximate, false)
   assert.ok(view.percent > 10 && view.percent < 30)
   assert.notEqual(view.percent, 100)
@@ -22,14 +22,14 @@ test('a long approximate stage eases toward the band and stops short of done', (
   const start = Date.parse('2026-10-26T00:00:00Z')
   const early = progress.studioRunProgress({
     analysis: {
-      status: 'running', phase: 'production', message: '正在制作可发布成片',
+      status: 'running', phase: 'production', message: '게시용 영상 제작 중',
       progress_stage: 'ANALYZE', progress_approximate: true, progress_since: start / 1000,
       created_at: new Date(start).toISOString(),
     },
   }, start + 1000)
   const later = progress.studioRunProgress({
     analysis: {
-      status: 'running', phase: 'production', message: '正在制作可发布成片',
+      status: 'running', phase: 'production', message: '게시용 영상 제작 중',
       progress_stage: 'ANALYZE', progress_approximate: true, progress_since: start / 1000,
       created_at: new Date(start).toISOString(),
     },
@@ -45,7 +45,7 @@ test('a long approximate stage eases toward the band and stops short of done', (
 test('a reported percent never moves backward and a finished run hides the bar', () => {
   const view = progress.studioRunProgress({
     analysis: {
-      status: 'running', phase: 'production', message: '正在制作可发布成片',
+      status: 'running', phase: 'production', message: '게시용 영상 제작 중',
       progress_percent: 70, progress_stage: 'HIGHLIGHT', progress_approximate: false,
     },
   }, NOW)
@@ -62,16 +62,16 @@ test('the 20-minute model cap applies only to analysis stages', () => {
   }, NOW)
   assert.equal(download.modelBudget, false)
   const whisper = progress.studioRunProgress({
-    analysis: { status: 'running', phase: 'production', message: '正在生成字幕', percent: 10, progress_stage: 'SUBTITLE' },
+    analysis: { status: 'running', phase: 'production', message: '자막 생성 중', percent: 10, progress_stage: 'SUBTITLE' },
   }, NOW)
   assert.equal(whisper.modelBudget, false)
   const rendering = progress.studioRunProgress({
-    analysis: { status: 'running', phase: 'rendering', message: '正在生成可发布成片' },
+    analysis: { status: 'running', phase: 'rendering', message: '게시용 영상 렌더링 중' },
     jobs: [{ status: 'running', percent: 10 }],
   }, NOW)
   assert.equal(rendering.modelBudget, false)
   const analyze = progress.studioRunProgress({
-    analysis: { status: 'running', phase: 'production', message: '正在制作可发布成片', progress_stage: 'ANALYZE', progress_approximate: true },
+    analysis: { status: 'running', phase: 'production', message: '게시용 영상 제작 중', progress_stage: 'ANALYZE', progress_approximate: true },
   }, NOW)
   assert.equal(analyze.modelBudget, true)
   const highlight = progress.studioRunProgress({
@@ -83,11 +83,11 @@ test('the 20-minute model cap applies only to analysis stages', () => {
 test('merge leaves the capped download percent and keeps elapsed time', () => {
   const merging = progress.studioRunProgress({
     analysis: {
-      status: 'running', phase: 'screening', message: '正在合并音视频', percent: 99,
+      status: 'running', phase: 'screening', message: '오디오와 영상 합치는 중', percent: 99,
       created_at: new Date(NOW - 5 * 60 * 1000).toISOString(),
     },
   }, NOW)
-  assert.equal(merging.label, '正在合并音视频')
+  assert.equal(merging.label, '오디오와 영상 합치는 중')
   assert.equal(merging.indeterminate, true)
   assert.equal(merging.approximate, false)
   assert.equal(merging.modelBudget, false)
@@ -96,9 +96,9 @@ test('merge leaves the capped download percent and keeps elapsed time', () => {
   assert.equal(shown.floor, 95)
   assert.equal(shown.view.indeterminate, true)
   const downloading = progress.studioRunProgress({
-    analysis: { status: 'running', phase: 'screening', message: '准备素材', percent: 99 },
+    analysis: { status: 'running', phase: 'screening', message: '미디어 준비 중', percent: 99 },
   }, NOW)
-  assert.equal(downloading.label, '下载中')
+  assert.equal(downloading.label, '다운로드 중')
   assert.equal(downloading.percent, 95)
   assert.equal(downloading.indeterminate, undefined)
   assert.equal(progress.displayedProgress(downloading, 40).view.percent, 95)
@@ -108,30 +108,30 @@ test('download percent is the screening bar; rendering keeps the export band und
   const download = progress.studioRunProgress({
     analysis: { status: 'running', phase: 'screening', percent: 40, message: '正在下载' },
   }, NOW)
-  assert.equal(download.label, '下载中')
+  assert.equal(download.label, '다운로드 중')
   assert.equal(download.percent, 40)
   assert.equal(download.approximate, false)
   const rendering = progress.studioRunProgress({
-    analysis: { status: 'running', phase: 'rendering', message: '正在生成可发布成片', progress_percent: 70, progress_since: NOW / 1000 },
+    analysis: { status: 'running', phase: 'rendering', message: '게시용 영상 렌더링 중', progress_percent: 70, progress_since: NOW / 1000 },
     jobs: [{ status: 'running', percent: 100 }],
   }, NOW + 60_000)
-  assert.equal(rendering.label, '视频导出')
+  assert.equal(rendering.label, '동영상 내보내기')
   assert.ok(rendering.percent >= 70 && rendering.percent < 100)
   assert.equal(rendering.approximate, false)
 })
 
 test('failure copy names the step and adds billing guidance only after a billable call', () => {
-  assert.equal(failure.failureStep('subtitle', 'production', 'timeout'), '转写')
+  assert.equal(failure.failureStep('subtitle', 'production', 'timeout'), '음성 전사')
   assert.equal(failure.failureStep(undefined, 'screening', 'source_unreadable'), '下载')
   assert.equal(failure.failureStep(undefined, 'screening', 'file_locked'), '下载')
-  assert.equal(failure.failureStep(undefined, 'screening', 'whisper_not_installed'), '转写')
+  assert.equal(failure.failureStep(undefined, 'screening', 'whisper_not_installed'), '음성 전사')
   assert.equal(failure.failureStep(undefined, 'screening', 'llm_not_configured'), null)
-  assert.equal(failure.failureStep('analyze', 'production', 'invalid_response'), '分析')
+  assert.equal(failure.failureStep('analyze', 'production', 'invalid_response'), '분석')
   assert.equal(failure.failureStep(undefined, 'rendering', 'timeout'), null)
   const billed = failure.presentedFailure({ error: '错误', error_code: 'invalid_response', failure_stage: 'analyze', billable_calls_before_failure: 1 })
-  assert.equal(billed.step, '分析')
+  assert.equal(billed.step, '분석')
   assert.notEqual(billed.reason, '错误')
-  assert.equal(billed.reason, '模型返回的内容无法使用，请稍后重试。')
+  assert.equal(billed.reason, '모델이 돌려준 내용을 사용할 수 없습니다. 잠시 후 다시 시도하세요.')
   assert.match(billed.billing, /本次已消耗 1 次请求/)
   assert.equal(billed.billing.includes('元'), false)
   const quiet = failure.presentedFailure({ error: '错误', error_code: 'invalid_response', failure_stage: 'analyze', billable_calls_before_failure: 0 })
@@ -143,7 +143,7 @@ test('R1 ETA fields appear when provider and source duration are known', () => {
   const started = new Date(NOW - 60_000).toISOString()
   const view = progress.studioRunProgress({
     analysis: {
-      status: 'running', phase: 'production', message: '正在制作可发布成片',
+      status: 'running', phase: 'production', message: '게시용 영상 제작 중',
       progress_stage: 'SUBTITLE', progress_approximate: true, provider: 'ollama', run_id: 'run-eta',
       created_at: started,
     },

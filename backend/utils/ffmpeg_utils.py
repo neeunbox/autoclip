@@ -1,13 +1,13 @@
 """
-FFmpeg 可执行路径解析工具
+FFmpeg 실행 파일 경로 해석 도구
 
-优先顺序：
-1) 环境变量 AUTOCLIP_FFMPEG_PATH / AUTOCLIP_FFPROBE_PATH / FFMPEG_PATH / FFPROBE_PATH
-2) 安装包或仓库里的 resources/ffmpeg（桌面应用没把环境变量传出来时）
-3) 系统 PATH 中的 ffmpeg/ffprobe
+우선순위:
+1) 환경 변수 AUTOCLIP_FFMPEG_PATH / AUTOCLIP_FFPROBE_PATH / FFMPEG_PATH / FFPROBE_PATH
+2) 설치 패키지 또는 저장소의 resources/ffmpeg (데스크톱 앱이 환경 변수를 넘겨주지 않았을 때)
+3) 시스템 PATH의 ffmpeg/ffprobe
 
-用途：统一为后端所有调用点提供 ffmpeg/ffprobe 路径，便于在桌面安装包内置二进制并实现零依赖。
-应用外直接跑脚本时，桌面壳不会设置 AUTOCLIP_FFMPEG_PATH，所以要自己找到安装目录里的二进制。
+용도: 백엔드의 모든 호출 지점에 ffmpeg/ffprobe 경로를 일관되게 제공하여, 데스크톱 설치 패키지에 바이너리를 내장하고 의존성 없이 동작하게 합니다.
+앱 밖에서 스크립트를 직접 실행하면 데스크톱 셸이 AUTOCLIP_FFMPEG_PATH를 설정하지 않으므로, 설치 디렉터리의 바이너리를 직접 찾아야 합니다.
 """
 
 import importlib.util
@@ -36,11 +36,11 @@ def tool_filename(base: str, platform_name: str | None = None) -> str:
 
 
 def bundled_candidates(base: str, executable: str | None = None, platform_name: str | None = None) -> list[Path]:
-    """安装包 resources/ffmpeg，以及源码仓库里的同一位置。
+    """설치 패키지의 resources/ffmpeg, 그리고 소스 저장소의 같은 위치.
 
-    便携 Python 在 resources/python/（Windows）或 resources/python/bin/（macOS / Linux），
-    ffmpeg 在旁边的 resources/ffmpeg/。桌面壳启动时会把这个路径写进环境变量；
-    应用外跑测速脚本时没有这个变量。
+    휴대용 Python은 resources/python/(Windows) 또는 resources/python/bin/(macOS / Linux)에 있고,
+    ffmpeg는 그 옆의 resources/ffmpeg/에 있습니다. 데스크톱 셸은 시작할 때 이 경로를 환경 변수에 기록합니다.
+    앱 밖에서 속도 측정 스크립트를 돌릴 때는 이 변수가 없습니다.
     """
     filename = tool_filename(base, platform_name)
     exe = Path(executable or sys.executable)
@@ -91,10 +91,10 @@ def bundled_candidates(base: str, executable: str | None = None, platform_name: 
 def missing_ffmpeg_message(name: str = "ffmpeg") -> str:
     env = f"AUTOCLIP_{name.upper()}_PATH / {name.upper()}_PATH"
     return (
-        f"找不到 {name}。查找顺序是：环境变量 {env}，"
-        "安装目录或仓库里的 resources/ffmpeg，然后是系统 PATH。"
-        f"这些位置都没有可用的 {name}。"
-        "请安装 ffmpeg（含 ffprobe），或设置 AUTOCLIP_FFMPEG_PATH 和 AUTOCLIP_FFPROBE_PATH。"
+        f"{name}을(를) 찾을 수 없습니다. 탐색 순서: 환경 변수 {env}, "
+        "설치 디렉터리 또는 저장소의 resources/ffmpeg, 그다음 시스템 PATH입니다. "
+        f"이 위치 어디에도 사용 가능한 {name}이(가) 없습니다. "
+        "ffmpeg(ffprobe 포함)를 설치하거나 AUTOCLIP_FFMPEG_PATH와 AUTOCLIP_FFPROBE_PATH를 설정해 주세요."
     )
 
 
@@ -121,7 +121,7 @@ def _locate(base: str, env_names: list[str]) -> Optional[str]:
 
 
 def get_ffmpeg_path() -> str:
-    """返回 ffmpeg 可执行文件路径（或命令名）。"""
+    """ffmpeg 실행 파일 경로(또는 명령 이름)를 반환합니다."""
     found = _locate("ffmpeg", ["AUTOCLIP_FFMPEG_PATH", "FFMPEG_PATH"])
     if found:
         return found
@@ -130,7 +130,7 @@ def get_ffmpeg_path() -> str:
 
 
 def get_ffprobe_path() -> str:
-    """返回 ffprobe 可执行文件路径（或命令名）。"""
+    """ffprobe 실행 파일 경로(또는 명령 이름)를 반환합니다."""
     found = _locate("ffprobe", ["AUTOCLIP_FFPROBE_PATH", "FFPROBE_PATH"])
     if found:
         return found
@@ -150,11 +150,11 @@ _JS_RUNTIME_BINARIES = {
 
 
 def ytdlp_js_runtimes() -> dict:
-    """YouTube 现在要先解 JS 校验（yt-dlp-ejs）才能拿到视频流。
+    """YouTube는 이제 영상 스트림을 얻으려면 먼저 JS 검증(yt-dlp-ejs)을 풀어야 합니다.
 
-    yt-dlp 默认只启用 deno，用户机器上多半没有；装了 node / bun / quickjs 也会被当成不可用，
-    报 "The page needs to be reloaded"。桌面安装包自带 playwright/driver/node[.exe]，优先交给
-    yt-dlp（不依赖用户机器装过 Node/Deno，也不受老旧 PATH node 版本影响），再合并 PATH 上可用的运行时。
+    yt-dlp는 기본적으로 deno만 활성화하는데 사용자 PC에는 대개 없고, node / bun / quickjs가 설치돼 있어도 사용 불가로 취급되어
+    "The page needs to be reloaded"가 보고됩니다. 데스크톱 설치 패키지에는 playwright/driver/node[.exe]가 들어 있어 이를 우선
+    yt-dlp에 넘기고(사용자 PC에 Node/Deno가 설치돼 있을 필요도 없고 오래된 PATH의 node 버전에 영향받지도 않음), 그다음 PATH에서 쓸 수 있는 런타임을 합칩니다.
     """
     found: dict[str, dict[str, str]] = {}
     for name in JS_RUNTIMES:
@@ -173,11 +173,11 @@ def ytdlp_js_runtimes() -> dict:
 
 
 def ytdlp_ffmpeg_options() -> dict:
-    """给 yt-dlp 的外部工具选项：ffmpeg 位置，以及可用的 JS 运行时。
+    """yt-dlp용 외부 도구 옵션: ffmpeg 위치와 사용 가능한 JS 런타임.
 
-    yt-dlp 只在 PATH 里找 ffmpeg，不读 AUTOCLIP_FFMPEG_PATH。桌面安装包的 ffmpeg 不在 PATH 上，
-    Windows 上合并 bestvideo+bestaudio、转字幕格式都会失败，导入就卡住或找不到 mp4。
-    只有解析到真实文件时才传，否则交给 yt-dlp 自己找。
+    yt-dlp는 PATH에서만 ffmpeg를 찾고 AUTOCLIP_FFMPEG_PATH는 읽지 않습니다. 데스크톱 설치 패키지의 ffmpeg는 PATH에 없어서
+    Windows에서 bestvideo+bestaudio 병합과 자막 형식 변환이 모두 실패하고, 가져오기가 멈추거나 mp4를 찾지 못합니다.
+    실제 파일로 해석된 경우에만 넘기고, 아니면 yt-dlp가 직접 찾도록 맡깁니다.
     """
     options = ytdlp_js_runtimes()
     path = get_ffmpeg_path()

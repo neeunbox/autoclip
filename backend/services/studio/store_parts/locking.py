@@ -222,7 +222,7 @@ _deferred_crash_recoveries = threading.local()
 
 def _sanitize_project_id(project_id: str) -> str:
     if not isinstance(project_id, str) or not re.fullmatch(r'[a-zA-Z0-9_-]{1,100}', project_id):
-        raise UserFacingError('无效项目 ID')
+        raise UserFacingError('올바르지 않은 프로젝트 ID')
     return project_id
 
 

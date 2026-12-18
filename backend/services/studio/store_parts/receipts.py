@@ -293,9 +293,9 @@ def remember_submission_rejection(project_id, identity, *, error_code='unexpecte
     with s.project_lock(project_id):
         path = s.directory(project_id) / 'metadata' / 'studio.json'
         kind = identity[0]
-        message = {'render': '导出任务未能启动，请重试；已有成片已保留',
-                   'preparation': '这条成片任务未能启动，请重试；已有成片已保留',
-                   'cover': 'AI 封面任务未能启动，请重试'}.get(kind, '分析或制作任务未能启动，请重试；原素材与已有成片已保留')
+        message = {'render': "내보내기를 시작하지 못했습니다. 다시 시도해 주세요. 기존 영상은 보존되었습니다.",
+                   'preparation': '이 완성 영상 작업을 시작하지 못했습니다. 다시 시도해 주세요. 기존 완성 영상은 보존되었습니다',
+                   'cover': 'AI 커버 작업을 시작하지 못했습니다. 다시 시도해 주세요'}.get(kind, '분석 또는 제작 작업을 시작하지 못했습니다. 다시 시도해 주세요. 원본 소스와 기존 완성 영상은 보존되었습니다')
         s._append_receipt(path, {'identity': identity, 'pending': {}, 'rejected': True, 'message': message, 'error_code': error_code})
 
 

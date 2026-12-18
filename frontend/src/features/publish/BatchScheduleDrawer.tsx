@@ -357,7 +357,7 @@ export default function BatchScheduleDrawer({
               className="ac-cal-btn ac-cal-btn--icon"
               disabled={submitting}
               onClick={onClose}
-              aria-label={t('关闭')}
+              aria-label={t('닫기')}
             >
               ✕
             </button>
@@ -391,9 +391,9 @@ export default function BatchScheduleDrawer({
                 <span className="ac-batch-sec-hint">{selectedVariants.length} / {completedVariants.length}</span>
               </div>
               {loadingWorkspace ? (
-                <p className="ac-batch-sec-hint" style={{ margin: '12px 0' }}>{t('还在处理中')}</p>
+                <p className="ac-batch-sec-hint" style={{ margin: '12px 0' }}>{t('처리 중입니다')}</p>
               ) : completedVariants.length === 0 ? (
-                <p className="ac-batch-sec-hint" style={{ margin: '12px 0' }}>{t('暂时没有可用成片')}</p>
+                <p className="ac-batch-sec-hint" style={{ margin: '12px 0' }}>{t('아직 사용 가능한 영상이 없습니다')}</p>
               ) : (
                 <div className="ac-batch-var-list">
                   {completedVariants.map((v) => {
@@ -407,7 +407,7 @@ export default function BatchScheduleDrawer({
                       ? (job.result.width > job.result.height ? '16:9' : job.result.width < job.result.height ? '9:16' : '1:1')
                       : ''
                     const rawLabel = (!v.strategy_id || v.strategy_id === 'original') ? '' : strategyLabel(v.strategy_id)
-                    const variantLabel = (!rawLabel || rawLabel === t('所选平台')) ? aspectTag : rawLabel
+                    const variantLabel = (!rawLabel || rawLabel === t('선택한 플랫폼')) ? aspectTag : rawLabel
                     return (
                       <button
                         key={v.id}
@@ -424,7 +424,7 @@ export default function BatchScheduleDrawer({
                         </span>
                         <span className="ac-batch-var-info">
                           <span className="ac-batch-var-name">
-                            {v.post?.title || draft?.title || variantLabel || t('成片')}
+                            {v.post?.title || draft?.title || variantLabel || t('완성 영상')}
                           </span>
                           <span className="ac-batch-var-meta">
                             {[variantLabel, dur].filter(Boolean).join(' · ')}
@@ -480,13 +480,13 @@ export default function BatchScheduleDrawer({
 
               <div className="ac-batch-field">
                 <div className="ac-batch-seg-row">
-                  <span className="ac-batch-sec-title">{t('可见范围')}</span>
+                  <span className="ac-batch-sec-title">{t('공개 범위')}</span>
                   <Segmented
                     size="sm"
-                    ariaLabel={t('可见范围')}
+                    ariaLabel={t('공개 범위')}
                     value={visibility}
                     onChange={setVisibility}
-                    options={[{ value: 'private', label: t('仅自己') }, { value: 'public', label: t('公开') }]}
+                    options={[{ value: 'private', label: t('나만') }, { value: 'public', label: t('공개') }]}
                   />
                 </div>
               </div>
@@ -608,7 +608,7 @@ export default function BatchScheduleDrawer({
               {t('publish.batch.subtitle', { count: selectedVariants.length })}
             </span>
             <div className="ac-batch-foot-actions">
-              <Btn size="sm" disabled={submitting} onClick={onClose}>{t('关闭')}</Btn>
+              <Btn size="sm" disabled={submitting} onClick={onClose}>{t('닫기')}</Btn>
               {batchState ? (
                 <Btn
                   variant="cta"

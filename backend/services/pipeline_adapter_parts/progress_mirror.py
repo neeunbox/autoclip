@@ -6,8 +6,8 @@ import time
 
 logger = logging.getLogger("backend.services.simple_pipeline_adapter")
 
-STUDIO_TRANSCRIBING_MESSAGE = '正在生成字幕'
-STUDIO_PRODUCTION_MESSAGE = '正在制作可发布成片'
+STUDIO_TRANSCRIBING_MESSAGE = "자막 생성 중"
+STUDIO_PRODUCTION_MESSAGE = "게시용 영상 제작 중"
 
 # Transcription is the slow part of SUBTITLE (minutes for a long talk), so it gets almost the whole
 # stage band: sub-steps 5 → 95 of SUBTITLE, i.e. the project bar moves from 10% to 24% with the audio.
@@ -50,7 +50,7 @@ class TranscriptionProgress:
         if percent <= self.last_percent or (percent < 100 and self.last_at is not None and now - self.last_at < self.interval):
             return
         self.last_percent, self.last_at = percent, now
-        _adapter().emit_progress(self.project_id, "SUBTITLE", "正在使用AI生成字幕...", subpercent=transcription_subpercent(fraction))
+        _adapter().emit_progress(self.project_id, "SUBTITLE", "AI로 자막을 생성하는 중...", subpercent=transcription_subpercent(fraction))
         self._studio(lambda analysis: analysis.update(message=STUDIO_TRANSCRIBING_MESSAGE, percent=percent))
 
     def _studio(self, update) -> None:

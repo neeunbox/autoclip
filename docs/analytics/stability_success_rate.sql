@@ -1,7 +1,7 @@
--- 并行稳定性口径（剔除用户主动退出 user_quit 的按日产品成功率）。
--- 本文件为官方 v4 口径（docs/analytics/success_rate.sql，图 1–图 10）的独立并行观测查询，不修改官方 v4 口径。
--- 仅在产品口径 user_x 的基础上额外剔除 error_code = 'service_restarted' 且 restart_reason = 'user_quit'；
--- crash / update / unknown 引起的 service_restarted 仍严格计入产品失败。
+-- 병행 안정성 기준(사용자가 직접 종료한 user_quit 를 뺀 일별 제품 성공률).
+-- 이 파일은 공식 v4 기준(docs/analytics/success_rate.sql, 그림 1–그림 10)의 별도 병행 관측 쿼리이며 공식 v4 기준은 바꾸지 않음.
+-- 제품 기준 user_x 에 더해 error_code = 'service_restarted' 이고 restart_reason = 'user_quit' 인 것만 추가로 뺌.
+-- crash / update / unknown 으로 생긴 service_restarted 는 그대로 제품 실패로 셈.
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text
   UNION ALL

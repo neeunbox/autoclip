@@ -42,8 +42,8 @@ import './studio.css'
 import './quick-output.css'
 
 function validationHint(check?: ReadinessCheck | null) {
-  if (check?.code === 'model_validation_failed') return t('型号 {{model}} 未通过校验，请更换型号或重新测试。', { model: check.label || '' })
-  if (check?.code === 'validation_failed') return t('模型连接未通过校验。请到「设置 → 服务商与模型」按提示改密钥或地址后再生成。')
+  if (check?.code === 'model_validation_failed') return t('{{model}} 검증에 실패했습니다. 다른 모델을 선택하거나 다시 테스트하세요.', { model: check.label || '' })
+  if (check?.code === 'validation_failed') return t('모델 연결 확인에 실패했습니다. ‘설정 → 서비스 제공자 및 모델’에서 키나 엔드포인트를 고친 뒤 생성하세요.')
   return ''
 }
 
@@ -53,30 +53,30 @@ const parseImportUrl = (raw: string): string | null => {
 }
 
 function issueCopy(item: ReadinessIssue) {
-  if (item.code === 'no_model') return t('服务商已保存，请选择精彩片段分析模型。')
+  if (item.code === 'no_model') return t('서비스 제공자를 저장했습니다. 하이라이트 분석 모델을 선택하세요.')
   const hint = validationHint(item)
   if (hint) return hint
-  if (item.key === 'analysis' && item.code === 'image_model_in_analysis') return t('{{model}} 是生图模型，只能用于封面，不能做分析。请到「设置 → 服务商与模型」改用对话模型后再生成。', { model: item.label || '' })
-  if (item.key === 'analysis') return t('分析模型还没配好。连接一家 AI 服务后再生成。')
-  if (item.code === 'whisper_installing') return t('正在安装本地转写…')
-  if (item.code === 'whisper_not_installed') return t('本地转写还没安装。已有字幕可以直接继续。')
-  if (item.code === 'whisper_model_missing') return t('转写模型还没下载。已有字幕可以直接继续。')
-  if (item.code === 'whisper_model_downloading') return t('正在下载转写模型…')
-  if (item.code === 'whisper_model_failed') return t('转写模型下载失败，请重试。已有字幕可以直接继续。')
-  if (item.code === 'sensevoice_not_ready') return t('SenseVoice 还没准备好。已有字幕可以直接继续。')
-  if (item.code === 'cloud_not_configured') return t('云端转写还没配好。已有字幕可以直接继续。')
-  if (item.key === 'visual' && item.code === 'vision_unsupported') return t('画面理解使用的模型不能看图。请到「设置 → 服务商与模型」换一个能看图的模型后再生成。')
-  if (item.key === 'visual') return t('画面分析需要可用的视觉模型。')
-  if (item.key === 'ffmpeg') return t('找不到 FFmpeg，暂时无法处理视频。')
-  return t('导入条件还没准备好。')
+  if (item.key === 'analysis' && item.code === 'image_model_in_analysis') return t('{{model}}은(는) 표지용 이미지 모델이며 분석에는 쓸 수 없습니다. ‘설정 → 서비스 제공자 및 모델’에서 대화 모델로 바꾼 뒤 다시 생성하세요.', { model: item.label || '' })
+  if (item.key === 'analysis') return t('분석 모델이 아직 준비되지 않았습니다. 생성하기 전에 AI 서비스를 연결하세요.')
+  if (item.code === 'whisper_installing') return t('로컬 받아쓰기를 설치하는 중…')
+  if (item.code === 'whisper_not_installed') return t('로컬 받아쓰기가 설치되어 있지 않습니다. 자막이 있으면 그대로 진행할 수 있습니다.')
+  if (item.code === 'whisper_model_missing') return t('받아쓰기 모델이 아직 다운로드되지 않았습니다. 자막이 있으면 그대로 진행할 수 있습니다.')
+  if (item.code === 'whisper_model_downloading') return t('받아쓰기 모델을 다운로드하는 중…')
+  if (item.code === 'whisper_model_failed') return t('받아쓰기 모델을 다운로드하지 못했습니다. 다시 시도하세요. 자막이 있으면 그대로 진행할 수 있습니다.')
+  if (item.code === 'sensevoice_not_ready') return t('SenseVoice가 아직 준비되지 않았습니다. 자막이 있으면 그대로 진행할 수 있습니다.')
+  if (item.code === 'cloud_not_configured') return t('클라우드 받아쓰기가 아직 설정되지 않았습니다. 자막이 있으면 그대로 진행할 수 있습니다.')
+  if (item.key === 'visual' && item.code === 'vision_unsupported') return t('화면 이해에 쓰는 모델은 이미지를 볼 수 없습니다. ‘설정 → 서비스 제공자 및 모델’에서 이미지를 볼 수 있는 모델로 바꾼 뒤 생성하세요.')
+  if (item.key === 'visual') return t('화면 분석에는 비전 모델이 필요합니다.')
+  if (item.key === 'ffmpeg') return t('FFmpeg를 찾지 못해 아직 영상을 처리할 수 없습니다.')
+  return t('가져오기 조건이 아직 준비되지 않았습니다.')
 }
 
 function repairLabel(item: ReadinessIssue) {
-  if (item.code === 'no_model') return t('选择分析模型')
-  if (item.repair === 'settings_ai') return (validationHint(item) || item.code === 'image_model_in_analysis') ? t('去设置修改') : t('连接 AI 服务')
-  if (item.repair === 'install_whisper') return item.model ? t('下载转写模型') : t('安装 Whisper')
-  if (item.repair === 'settings_transcription') return t('转写设置')
-  if (item.repair === 'settings_vision') return t('视觉设置')
+  if (item.code === 'no_model') return t('분석 모델 선택')
+  if (item.repair === 'settings_ai') return (validationHint(item) || item.code === 'image_model_in_analysis') ? t('설정에서 수정') : t('AI 서비스 연결')
+  if (item.repair === 'install_whisper') return item.model ? t('받아쓰기 모델 다운로드') : t('Whisper 설치')
+  if (item.repair === 'settings_transcription') return t('전사 설정')
+  if (item.repair === 'settings_vision') return t('비전 설정')
   return ''
 }
 
@@ -89,13 +89,13 @@ function BrowserCookieControl({ browser, busy, onChange, assist, selectRef }: {
   selectRef?: Ref<HTMLSelectElement>
 }) {
   return <>
-    <label className="studio-field" htmlFor={assist ? 'studio-browser-cookie' : undefined}>{t("使用浏览器登录状态")}
+    <label className="studio-field" htmlFor={assist ? 'studio-browser-cookie' : undefined}>{t("브라우저 로그인 상태 사용")}
       <select id={assist ? 'studio-browser-cookie' : undefined} ref={selectRef} value={browser} onChange={event => onChange(event.target.value)} disabled={busy}>
         <option value="">{t("不使用")}</option>
         {['chrome', 'edge', 'safari', 'firefox'].map(name => <option key={name} value={name}>{name}</option>)}
       </select>
     </label>
-    <p className="studio-muted">{assist ? t("还没有选择浏览器。选一个已登录的浏览器后再生成。这个浏览器如果正开着，请先完全退出，或换一个浏览器。") : t("仅在下载需要登录时选择，不会自动读取浏览器 Cookie。")}</p>
+    <p className="studio-muted">{assist ? t("아직 브라우저를 선택하지 않았습니다. 로그인된 브라우저를 선택한 뒤 다시 생성하세요. 그 브라우저가 열려 있으면 완전히 종료하거나 다른 브라우저를 사용하세요.") : t("로그인이 필요한 경우에만 선택하세요. 브라우저 쿠키는 자동으로 읽지 않습니다.")}</p>
   </>
 }
 
@@ -114,7 +114,7 @@ function ReplayTabLabel({ active }: { active: boolean }) {
     try { localStorage.setItem(REPLAY_TAB_SEEN_KEY, '1') } catch { /* ignore */ }
   }, [active, seen])
   return <span className="replay-tab-label">
-    {t('直播回放')}
+    {t('라이브 다시보기')}
     {!seen && !active && <span className="replay-new-badge" aria-hidden="true">NEW</span>}
   </span>
 }
@@ -139,15 +139,15 @@ const BUILTIN_STYLE_KEYS: Record<string, string> = {
 }
 
 function styleDisplayName(htmlTemplate: string | undefined): string {
-  if (!htmlTemplate) return t('自动匹配')
+  if (!htmlTemplate) return t('자동 맞춤')
   if (htmlTemplate in BUILTIN_STYLE_KEYS) return t(BUILTIN_STYLE_KEYS[htmlTemplate])
   return htmlTemplate
 }
 
 function portraitStyleDisplayName(portraitStyle: string | undefined): string {
-  if (portraitStyle === 'interview') return t('访谈式（人物窗口）')
-  if (portraitStyle === 'podcast') return t('播客式（满屏）')
-  return t('自动匹配')
+  if (portraitStyle === 'interview') return t('인터뷰 (인물 창)')
+  if (portraitStyle === 'podcast') return t('팟캐스트 (전체 화면)')
+  return t('자동 맞춤')
 }
 
 const YOUTUBE_LONG_MIN_SEC = 180
@@ -156,34 +156,34 @@ function longFormNotice(durationSec: number | null, platforms: string[]) {
   const others = platforms.some(platform => platform !== 'youtube_long')
   if (durationSec != null && durationSec < YOUTUBE_LONG_MIN_SEC) {
     return others
-      ? `${t('这段素材不足 3 分钟，做不了 YouTube 横屏。')} ${t('YouTube 横屏会跳过，其他平台照常生成。')}`
-      : t('这段素材不足 3 分钟，做不了 YouTube 横屏。')
+      ? `${t('이 원본은 3분이 되지 않아 YouTube 가로 영상을 만들 수 없습니다.')} ${t('YouTube 가로 영상은 건너뛰고, 다른 플랫폼은 그대로 생성됩니다.')}`
+      : t('이 원본은 3분이 되지 않아 YouTube 가로 영상을 만들 수 없습니다.')
   }
   return others
-    ? t('YouTube 横屏至少需要一条 3 分钟或更长的片段。如果素材做不出这样一条，这个版本会被跳过，其他平台仍会生成。')
-    : t('YouTube 横屏至少需要一条 3 分钟或更长的片段。如果素材做不出这样一条，这个版本会被跳过。')
+    ? t('YouTube 가로 영상에는 3분 이상의 클립이 최소 하나 필요합니다. 원본에서 만들 수 없으면 그 버전은 건너뛰고, 다른 플랫폼은 계속 생성됩니다.')
+    : t('YouTube 가로 영상에는 3분 이상의 클립이 최소 하나 필요합니다. 원본에서 만들 수 없으면 그 버전은 건너뜁니다.')
 }
 
 function blockMessage(reason: string, readiness?: ImportReadiness | null) {
-  if (reason === 'pending') return t('正在确认导入条件…')
+  if (reason === 'pending') return t('가져오기 조건을 확인하는 중…')
   if (reason === 'analysis' || reason === 'visual' || reason === 'transcription') {
     const hint = validationHint(readiness?.checks?.[reason])
     if (hint) return hint
   }
   if (reason === 'analysis') {
     const code = readiness?.checks?.analysis?.code
-    if (code === 'no_model') return t('服务商已保存，请选择精彩片段分析模型。')
+    if (code === 'no_model') return t('서비스 제공자를 저장했습니다. 하이라이트 분석 모델을 선택하세요.')
     if (code === 'image_model_in_analysis') {
       const model = readiness?.checks?.analysis?.label || ''
-      return t('{{model}} 是生图模型，只能用于封面，不能做分析。请到「设置 → 服务商与模型」改用对话模型后再生成。', { model })
+      return t('{{model}}은(는) 표지용 이미지 모델이며 분석에는 쓸 수 없습니다. ‘설정 → 서비스 제공자 및 모델’에서 대화 모델로 바꾼 뒤 다시 생성하세요.', { model })
     }
-    return t('请先连接 AI 服务，再导入视频。')
+    return t('영상을 가져오기 전에 AI 서비스를 먼저 연결하세요.')
   }
-  if (reason === 'transcription') return t('还没有可用的转写。可以附上 SRT 字幕，或先准备好转写。')
+  if (reason === 'transcription') return t('사용할 수 있는 받아쓰기가 없습니다. SRT 자막을 첨부하거나 먼저 받아쓰기를 준비하세요.')
   if (reason === 'visual') return readiness?.checks?.visual?.code === 'vision_unsupported'
-    ? t('画面理解使用的模型不能看图。请到「设置 → 服务商与模型」换一个能看图的模型后再生成。')
-    : t('请先配好画面分析模型，再生成成片。')
-  if (reason === 'ffmpeg') return t('找不到 FFmpeg，无法生成成片。')
+    ? t('화면 이해에 쓰는 모델은 이미지를 볼 수 없습니다. ‘설정 → 서비스 제공자 및 모델’에서 이미지를 볼 수 있는 모델로 바꾼 뒤 생성하세요.')
+    : t('영상을 만들기 전에 화면 분석 모델을 먼저 설정하세요.')
+  if (reason === 'ffmpeg') return t('FFmpeg를 찾지 못해 영상을 만들 수 없습니다.')
   return ''
 }
 
@@ -373,7 +373,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
   const needsSourceTranscript = !subtitle && !platformSubtitles && !options.skip_transcription &&
     (effectiveSource === 'file' ? !!file : urlPreview?.preview_route === 'local_transcription') &&
     transcriber?.ok === false && !transcriber.skippable && !isTranscriptionInProgress
-  const subtitleLabel = subtitle?.name || (platformSubtitles ? t('平台字幕') : '')
+  const subtitleLabel = subtitle?.name || (platformSubtitles ? t('플랫폼 자막') : '')
   const latestDraft = useRef<ImportDraft | null>(null)
   latestDraft.current = { source, url, file, subtitle, options, platforms, browser, platformSource: platformSource.current, workflowMode, motionSkin }
   useEffect(() => () => {
@@ -486,11 +486,11 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
     trackAutoChoiceOverridden({ field: 'platform', stage: 'pre_import' }, true)
   }
   const readyToStart = (trigger: 'paste' | 'drop' | 'button', next?: { url?: string; file?: File | null }, readiness: ImportReadiness | null = currentReadiness, preview = urlPreview) => {
-    if (blocked) { trackExperience('import_blocked', { reason: 'setup_required', placement: 'home_setup' }); setError(t("请先连接 AI 服务，再导入视频。")); onBlocked?.(); return false }
+    if (blocked) { trackExperience('import_blocked', { reason: 'setup_required', placement: 'home_setup' }); setError(t("영상을 가져오기 전에 AI 서비스를 먼저 연결하세요.")); onBlocked?.(); return false }
     const nextFile = next && 'file' in next ? next.file : file
     const nextUrl = next?.url ?? url
     const nextSource = next?.file ? 'file' : next?.url ? 'link' : effectiveSource
-    if (nextSource === 'file' ? !nextFile && !activeRemote : !nextUrl.trim()) { setError(t("请先添加视频文件或链接")); return false }
+    if (nextSource === 'file' ? !nextFile && !activeRemote : !nextUrl.trim()) { setError(t("먼저 동영상 파일이나 링크를 추가하세요")); return false }
     const previewNeedsLocalAsr = previewUrlRef.current === nextUrl.trim() && preview?.preview_route === 'local_transcription'
     const reason = submissionBlock(readiness, !!subtitle, settled, { source: nextSource, allowLinkWithoutWhisper: !previewNeedsLocalAsr && (allowLink || (previewUrlRef.current === nextUrl.trim() && preview?.preview_route === 'platform_subtitle')) })
     if (reason === 'pending') { setError(blockMessage(reason, readiness)); return false }
@@ -630,7 +630,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
     if (source === 'link' && normalizedUrl && normalizedUrl !== url) setUrl(normalizedUrl)
     if (source === 'link' && normalizedUrl && !importUrlKind(normalizedUrl)) {
       // Surface an immediate validation error instead of silently returning when inspect() rejects non-Bilibili/YouTube links (#831).
-      setError(t('请输入有效的B站或YouTube视频链接'))
+      setError(t('유효한 Bilibili 또는 YouTube 동영상 링크 입력'))
       return
     }
     if (source === 'link' && normalizedUrl && !preview) {
@@ -728,7 +728,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
         body.append('source_window_end', String(windowChoice.end))
       }
       if (subtitle) body.append('subtitle', subtitle)
-      body.append('name', (activeRemote ? activeRemote.title : file && effectiveSource === 'file' ? file.name.replace(/\.[^.]+$/, '') : t("智能剪辑")).slice(0, 180))
+      body.append('name', (activeRemote ? activeRemote.title : file && effectiveSource === 'file' ? file.name.replace(/\.[^.]+$/, '') : t("스마트 편집")).slice(0, 180))
       if (effectiveSource === 'file' && file) body.append('video', file)
       else if (!activeRemote) { body.append('url', normalizedUrl || url.trim()); if (browser) body.append('browser', browser) }
       body.append('flow_id', flowId)
@@ -768,7 +768,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
   const attachSubtitle = (picked?: File) => {
     if (!picked) return
     if (!picked.name.toLowerCase().endsWith('.srt') || !picked.size || picked.size > 2 * 1024 * 1024) {
-      setError(t('请选择 2 MB 以内的非空 SRT 字幕文件。'))
+      setError(t('내용이 있는 2 MB 이하의 SRT 파일을 선택하세요.'))
       return
     }
     resumeSubmit.current = false
@@ -897,16 +897,16 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
   }
   if (blocked) return <><section className="ac-welcome" aria-labelledby="welcome-title">
     <div className="ac-welcome-copy">
-      <h1 id="welcome-title">{t('把长视频剪成精彩片段')}</h1>
-      <p>{t('导入一段视频或粘贴链接，让 AI 帮你找到值得分享的片段。')}</p>
-      <Btn variant="cta" onClick={onBlocked}>{t('剪自己的视频')}</Btn>
+      <h1 id="welcome-title">{t('긴 영상에서\n하이라이트 만들기')}</h1>
+      <p>{t('동영상을 가져오거나 링크를 붙여 넣으면 AI가 공유할 만한 장면을 찾아요.')}</p>
+      <Btn variant="cta" onClick={onBlocked}>{t('내 영상 편집')}</Btn>
     </div>
     <figure className="ac-welcome-sample" aria-labelledby="welcome-sample-title">
       <figcaption>
-        <span>{t('示例项目')}</span>
-        <strong id="welcome-sample-title">{t('Sam Altman 访谈')}</strong>
+        <span>{t('예시 프로젝트')}</span>
+        <strong id="welcome-sample-title">{t('샘 올트먼 인터뷰')}</strong>
         <button type="button" className="ac-welcome-play" disabled={exampleBusy} aria-busy={exampleBusy} onClick={onExample}>
-          {exampleBusy ? t('加载中…') : t('先看示例')}
+          {exampleBusy ? t('불러오는 중…') : t('예시 보기')}
         </button>
       </figcaption>
     </figure>
@@ -927,7 +927,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
   const platformPillText = platforms.length <= 1
     ? platformLabel(platforms[0] || 'douyin')
     : `${platformLabel(platforms[0])} +${platforms.length - 1}`
-  const stylePillText = t('风格：{{name}}', {
+  const stylePillText = t('스타일: {{name}}', {
     name: templatesOn ? styleDisplayName(options.html_template) : portraitStyleDisplayName(options.portrait_style),
   })
   const customOptionsCount = [
@@ -946,8 +946,8 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
 
   if (!oneClickLauncher) {
     return <section className="ac-creative-import">
-      <h1 className="ac-title">{t("放入视频，直接生成可发布成片。")}</h1>
-      <p className="studio-muted">{t("选择发布平台，AI 会自动挑选内容、完成剪辑与渲染。生成后可直接下载或继续编辑。")}</p>
+      <h1 className="ac-title">{t("영상을 넣으면 바로 올릴 수 있는 완성본을 만듭니다.")}</h1>
+      <p className="studio-muted">{t("올릴 플랫폼을 고르면 AI가 장면을 골라 편집하고 렌더링합니다. 완성되면 바로 내려받거나 계속 편집할 수 있습니다.")}</p>
       <div className="studio-import-box">
         {autoEditFlag && <div className="studio-row" style={{ marginBottom: 8, gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <Segmented ariaLabel={t('studio.autoEdit.title')} value={workflowMode} onChange={v => { if (!busy) setWorkflowMode(v as 'clip' | 'auto_edit') }}
@@ -977,25 +977,25 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
             </div>
             <Btn size="sm" disabled={busy} onClick={() => setRemote(undefined)}>{t('移除')}</Btn>
           </div> : <div className={`ac-dropzone${dragging ? ' is-hot' : ''}`} onDragEnter={event => { event.preventDefault(); setDragging(true) }} onDragOver={event => { event.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
-            <p className="ac-dropzone-title">{t('把链接或视频放在这里')}</p>
+            <p className="ac-dropzone-title">{t('여기에 링크나 영상을 놓으세요')}</p>
             <p className="ac-dropzone-hint">{t('batchImport.dropHint')}</p>
-            <label className="studio-field ac-dropzone-field"><span className="studio-sr">{t("视频链接")}</span><textarea placeholder={t("粘贴 B 站或 YouTube 视频链接")} value={url} onChange={event => { setPending(null); clearPreview(); setUrl(event.target.value); if (event.target.value) { setFile(null); setSource('link') } }} onBlur={event => { const value = event.target.value.trim(); if (importUrlKind(value)) void runInspect(value, 'blur') }} disabled={busy}/></label>
+            <label className="studio-field ac-dropzone-field"><span className="studio-sr">{t("동영상 링크")}</span><textarea placeholder={t("Bilibili 또는 YouTube 동영상 링크를 붙여넣으세요")} value={url} onChange={event => { setPending(null); clearPreview(); setUrl(event.target.value); if (event.target.value) { setFile(null); setSource('link') } }} onBlur={event => { const value = event.target.value.trim(); if (importUrlKind(value)) void runInspect(value, 'blur') }} disabled={busy}/></label>
             {file && <p className="ac-dropzone-file"><span>{file.name}</span><button type="button" className="studio-link" disabled={busy} onClick={() => setFile(null)}>{t('移除')}</button></p>}
-            <label className="studio-link ac-dropzone-file-label">{t('batchImport.choose')}<input type="file" multiple aria-label={t("视频文件")} accept="video/mp4,video/webm,video/quicktime,.mkv,.avi,.m4v,.flv,.ts,.mts,.m2ts,.mpg,.mpeg,.wmv" disabled={busy} onChange={event => { const picked = [...(event.target.files || [])]; event.target.value = ''; pickVideos(picked) }}/></label>
+            <label className="studio-link ac-dropzone-file-label">{t('batchImport.choose')}<input type="file" multiple aria-label={t("동영상 파일")} accept="video/mp4,video/webm,video/quicktime,.mkv,.avi,.m4v,.flv,.ts,.mts,.m2ts,.mpg,.mpeg,.wmv" disabled={busy} onChange={event => { const picked = [...(event.target.files || [])]; event.target.value = ''; pickVideos(picked) }}/></label>
           </div>}
           <div style={{ marginTop: 10 }}>{replayPicker}</div>
         </> : <>
-          <div className="studio-row"><Segmented ariaLabel={t("导入来源")} value={source} onChange={v => {
+          <div className="studio-row"><Segmented ariaLabel={t("가져오기 소스")} value={source} onChange={v => {
             if (busy || v === source) return
             clearPreview(); setPending(null)
             if (v !== 'replay') { setRemote(undefined); if (replayFile.current?.file === file) { replayFile.current = null; setFile(null) } }
             if (v === 'replay') { previewTicket.current++; setPreviewLoading(false) }
             setSource(v)
-          }} options={[{value:'link',label:t("链接导入")},{value:'file',label:t("文件导入")},{value:'replay',label:<ReplayTabLabel active={source === 'replay'} />}]}/></div>
-          {source === 'link' ? <label className="studio-field"><span className="studio-sr">{t("视频链接")}</span><textarea placeholder={t("粘贴 B 站或 YouTube 视频链接")} value={url} onChange={e=>{ setPending(null); clearPreview(); setUrl(e.target.value) }} onBlur={e => { const value = e.target.value.trim(); if (importUrlKind(value)) void runInspect(value, 'blur') }} onPaste={event => { const text = event.clipboardData.getData('text'); const extracted = parseImportUrl(text); if (extracted && importUrlKind(extracted)) { if (shouldAutoStart(pasteFlag, 'paste')) { event.preventDefault(); arm('paste', { url: extracted }) } else { void runInspect(extracted, 'paste') } } }} disabled={busy}/></label>
+          }} options={[{value:'link',label:t("링크 가져오기")},{value:'file',label:t("파일 가져오기")},{value:'replay',label:<ReplayTabLabel active={source === 'replay'} />}]}/></div>
+          {source === 'link' ? <label className="studio-field"><span className="studio-sr">{t("동영상 링크")}</span><textarea placeholder={t("Bilibili 또는 YouTube 동영상 링크를 붙여넣으세요")} value={url} onChange={e=>{ setPending(null); clearPreview(); setUrl(e.target.value) }} onBlur={e => { const value = e.target.value.trim(); if (importUrlKind(value)) void runInspect(value, 'blur') }} onPaste={event => { const text = event.clipboardData.getData('text'); const extracted = parseImportUrl(text); if (extracted && importUrlKind(extracted)) { if (shouldAutoStart(pasteFlag, 'paste')) { event.preventDefault(); arm('paste', { url: extracted }) } else { void runInspect(extracted, 'paste') } } }} disabled={busy}/></label>
             : source === 'file' ? (
               <div className="studio-file">
-                <input type="file" multiple hidden ref={videoInput} aria-label={t('视频文件')}
+                <input type="file" multiple hidden ref={videoInput} aria-label={t('동영상 파일')}
                   accept="video/mp4,video/webm,video/quicktime,.mkv,.avi,.m4v,.flv,.ts,.mts,.m2ts,.mpg,.mpeg,.wmv" disabled={busy}
                   onChange={event => {
                     const picked = [...(event.currentTarget.files || [])]
@@ -1004,7 +1004,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
                   }} />
                 {file && <span className="studio-file-name" title={file.name} role="status">{file.name}</span>}
                 <Btn size="sm" disabled={busy} aria-describedby="studio-video-formats" onClick={() => videoInput.current?.click()}>
-                  {file ? t('换一个视频') : t('选择一段视频')}
+                  {file ? t('다른 동영상 사용') : t('동영상 선택')}
                 </Btn>
                 <small id="studio-video-formats">MP4 / MOV / MKV / WEBM / AVI</small>
               </div>
@@ -1014,34 +1014,34 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
                   <strong title={selectedReplayTitle}>{selectedReplayTitle}</strong>
                   <span>{replayOriginName(replayOrigin)}</span>
                 </div>
-                <Btn size="sm" disabled={busy} onClick={() => { setRemote(undefined); replayFile.current = null; setFile(null); setError('') }}>{t('换一场')}</Btn>
+                <Btn size="sm" disabled={busy} onClick={() => { setRemote(undefined); replayFile.current = null; setFile(null); setError('') }}>{t('다른 방송 선택')}</Btn>
               </div>
             ) : (
               <LiveReplayPicker inline {...replayHandlers} />
             )}
         </>}
         {(source !== 'replay' || !!selectedReplayTitle) && <div className="studio-source-subtitles">
-          <input type="file" accept=".srt" hidden ref={subtitleInput} aria-label={t('已有字幕')} disabled={busy}
+          <input type="file" accept=".srt" hidden ref={subtitleInput} aria-label={t('기존 자막')} disabled={busy}
             onChange={event => { attachSubtitle(event.target.files?.[0]); event.target.value = '' }} />
-          {needsSourceTranscript && recovery.phase === 'idle' && <span>{t('选择字幕来源')}</span>}
-          {subtitleLabel && <span role="status">{t('将使用 {{name}}', { name: subtitleLabel })}</span>}
-          <Btn size="sm" disabled={busy} onClick={() => subtitleInput.current?.click()}>{t(subtitle ? '更换字幕' : '上传 SRT 字幕')}</Btn>
+          {needsSourceTranscript && recovery.phase === 'idle' && <span>{t('자막 소스 선택')}</span>}
+          {subtitleLabel && <span role="status">{t('사용할 자막 · {{name}}', { name: subtitleLabel })}</span>}
+          <Btn size="sm" disabled={busy} onClick={() => subtitleInput.current?.click()}>{t(subtitle ? '자막 교체' : 'SRT 자막 첨부')}</Btn>
           {needsSourceTranscript && recovery.phase === 'idle' && <>
             {transcriber?.repair === 'install_whisper' && <Btn size="sm" disabled={busy}
-              onClick={() => { resumeSubmit.current = false; recover.open(transcriber.code, transcriber.model) }}>{t('本机转写')}</Btn>}
-            <Btn size="sm" disabled={busy} onClick={() => openSettings(CLOUD_TRANSCRIPTION_DESTINATION)}>{t('改用云端转写')}</Btn>
+              onClick={() => { resumeSubmit.current = false; recover.open(transcriber.code, transcriber.model) }}>{t('이 기기에서 음성 인식')}</Btn>}
+            <Btn size="sm" disabled={busy} onClick={() => openSettings(CLOUD_TRANSCRIPTION_DESTINATION)}>{t('클라우드 받아쓰기로 바꾸기')}</Btn>
           </>}
           {subtitle && <Btn size="sm" variant="text" disabled={busy} onClick={() => setSubtitle(null)}>{t('移除')}</Btn>}
         </div>}
         {templatesOn && visualOn && portraitChosen && <StyleProbeLine sourceKey={styleSourceKey} />}
-        {remembered ? <div className="ac-platform-line"><p>{t('为 {{names}} 制作', { names })}</p><button type="button" className="studio-link" disabled={busy} onClick={() => setPlatformOpen(open => !open)}>{t('改')}</button></div> : null}
+        {remembered ? <div className="ac-platform-line"><p>{t('{{names}}용으로 제작', { names })}</p><button type="button" className="studio-link" disabled={busy} onClick={() => setPlatformOpen(open => !open)}>{t('변경')}</button></div> : null}
         {(!remembered || platformOpen) && <PlatformPicker value={platforms} onChange={changePlatforms} disabled={busy}/>}
         {templatesOn && portraitChosen && <TemplatePicker visual={visualOn} disabled={busy} value={options.html_template} sourceKey={styleSourceKey} url={url} file={file} sourceKind={effectiveSource === 'file' ? (file ? 'file' : 'none') : (url.trim() ? 'link' : 'none')} onChange={(html_template: HtmlTemplateChoice) => setOptions({...options, html_template})}/>}
-        {!templatesOn && portraitChosen && <div className="studio-field"><span>{t('竖版版式')}</span><Select aria-label={t('竖版版式')} disabled={busy} value={options.portrait_style || 'auto'} options={[{value:'auto',label:t('按平台默认')},{value:'interview',label:t('访谈式（人物窗口）')},{value:'podcast',label:t('播客式（满屏）')}]} onChange={portrait_style=>setOptions({...options,portrait_style})}/><small>{t('仅调整竖版布局，字幕与发布文案语言仍按平台。')}</small></div>}
-        {templatesOn && options.html_template === 'classic' && portraitChosen && <div className="studio-field"><span>{t('竖版版式')}</span><Select aria-label={t('竖版版式')} disabled={busy} value={options.portrait_style || 'auto'} options={[{value:'auto',label:t('按平台默认')},{value:'interview',label:t('访谈式（人物窗口）')},{value:'podcast',label:t('播客式（满屏）')}]} onChange={portrait_style=>setOptions({...options,portrait_style})}/><small>{t('仅调整竖版布局，字幕与发布文案语言仍按平台。')}</small></div>}
-        <OutputCaptionsSwitch label={t('成片显示字幕')} hint={t('关闭后成片不带字幕。标题只在封面上，不会烧进视频。')} />
-        <OutputBrandingSwitch label={t('自动添加品牌片尾')} hint={t('默认开启，为自动成片及修改后的导出添加 1.8 秒 AutoClip 动画。关闭后不影响已生成的视频。')} />
-        <details className="studio-details"><summary>{t("有特别要求？（选填）")}</summary><label className="studio-field"><span className="studio-sr">{t("制作要求")}</span><input aria-label={t("制作要求")} placeholder={t("例如：保留完整观点或挑战过程")} maxLength={1000} value={options.instruction} disabled={busy} onChange={e=>setOptions({...options,instruction:e.target.value})}/></label></details>
+        {!templatesOn && portraitChosen && <div className="studio-field"><span>{t('세로 영상 레이아웃')}</span><Select aria-label={t('세로 영상 레이아웃')} disabled={busy} value={options.portrait_style || 'auto'} options={[{value:'auto',label:t('플랫폼 기본값')},{value:'interview',label:t('인터뷰 (인물 창)')},{value:'podcast',label:t('팟캐스트 (전체 화면)')}]} onChange={portrait_style=>setOptions({...options,portrait_style})}/><small>{t('세로 레이아웃만 변경합니다. 자막과 게시글 언어는 플랫폼 설정을 따릅니다.')}</small></div>}
+        {templatesOn && options.html_template === 'classic' && portraitChosen && <div className="studio-field"><span>{t('세로 영상 레이아웃')}</span><Select aria-label={t('세로 영상 레이아웃')} disabled={busy} value={options.portrait_style || 'auto'} options={[{value:'auto',label:t('플랫폼 기본값')},{value:'interview',label:t('인터뷰 (인물 창)')},{value:'podcast',label:t('팟캐스트 (전체 화면)')}]} onChange={portrait_style=>setOptions({...options,portrait_style})}/><small>{t('세로 레이아웃만 변경합니다. 자막과 게시글 언어는 플랫폼 설정을 따릅니다.')}</small></div>}
+        <OutputCaptionsSwitch label={t('완성 영상에 자막 표시')} hint={t('끄면 완성본에 자막이 없습니다. 제목은 커버에만 있고 영상에 굽지 않습니다.')} />
+        <OutputBrandingSwitch label={t('브랜드 아웃트로 자동 추가')} hint={t('기본으로 켜져 있습니다. 자동 생성 영상과 편집 후 내보내기에 1.8초 AutoClip 애니메이션을 추가합니다. 꺼도 기존 영상은 변경되지 않습니다.')} />
+        <details className="studio-details"><summary>{t("특별한 요청이 있나요? (선택)")}</summary><label className="studio-field"><span className="studio-sr">{t("제작 요청")}</span><input aria-label={t("제작 요청")} placeholder={t("예: 주장을 끝까지 남기기, 도전 과정 전체 남기기")} maxLength={1000} value={options.instruction} disabled={busy} onChange={e=>setOptions({...options,instruction:e.target.value})}/></label></details>
         {needsSourceTranscript && recovery.phase === 'idle' && (
           <CalmAsrChoiceCard
             busy={busy}
@@ -1085,7 +1085,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
         </div>}
         {effectiveSource === 'file' && !!file && !subtitle && typeof longGate.durationSec === 'number' && longGate.durationSec > FIRST_WINDOW_END_SEC && !String(transcriber?.code || '').startsWith('cloud') && !shouldSuggestFirstWindow(hasSuccessHistory(), longGate.durationSec) && (
           <div className="studio-url-preview" role="status" data-testid="file-long-local-asr-tip">
-            <p className="studio-url-preview-warn" role="note">{t('视频超过 30 分钟且需要本地转写，低配电脑耗时较长；可先处理前 30 分钟，或在设置中改用 base 模型 / 云端转写。')}</p>
+            <p className="studio-url-preview-warn" role="note">{t('30분을 넘는 영상의 로컬 음성 인식은 저사양 PC에서 오래 걸릴 수 있습니다. 앞 30분만 먼저 처리하거나 설정에서 base 모델 또는 클라우드 전사로 전환해 보세요.')}</p>
             <div className="studio-actions studio-url-preview-actions">
               <Btn size="sm" variant="default" disabled={busy || !settled} data-testid="file-long-local-window-partial" onClick={() => {
                 firstWindowDecided.current = true
@@ -1093,7 +1093,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
                 setOptions(prev => ({ ...prev, source_window: { start: 0, end: FIRST_WINDOW_END_SEC } }))
                 setPending(null)
                 void submit('button', undefined, true)
-              }}>{t('只处理前 30 分钟')}</Btn>
+              }}>{t('처음 30분만')}</Btn>
             </div>
           </div>
         )}
@@ -1145,25 +1145,25 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
           onDismiss={() => { clearPreview(); setUrl(''); setPending(null); firstWindowDecided.current = false }}
         />}
         {platforms.includes('youtube_long') && <p className="studio-muted" role="note">{longFormNotice(longGate.durationSec, platforms)}</p>}
-        {assist && <details className="studio-details" open><summary>{t("下载遇到登录限制时")}</summary><BrowserCookieControl assist browser={browser} busy={busy} onChange={setBrowser} selectRef={browserRef} /></details>}
-        {pending && <div className="ac-undo" role="status"><span>{t('即将开始制作。')}</span><button type="button" className="ac-undo-action" onClick={undo}>{t('撤销')}</button></div>}
-        <div className="studio-row studio-import-bottom"><div><span className="studio-muted">{t('会按所选平台自动制作，数量由素材内容决定。')}</span>{!hidePreferences && <button className="studio-link studio-preferences-link" disabled={busy} onClick={()=>setPreferences(true)}>{t("高级偏好")}</button>}</div>{!hidePrimaryCta && <Btn variant="cta" disabled={!settled} loading={busy} onClick={() => submit('button')}>{!settled ? t('正在确认导入条件…') : busy && activeRemote ? t('channels.directWorking') : busy ? t("正在生成") : replayOrigin ? t("replays.generate") : t("生成成片")}</Btn>}</div>
+        {assist && <details className="studio-details" open><summary>{t("다운로드에 로그인이 필요한 경우")}</summary><BrowserCookieControl assist browser={browser} busy={busy} onChange={setBrowser} selectRef={browserRef} /></details>}
+        {pending && <div className="ac-undo" role="status"><span>{t('곧 제작을 시작합니다.')}</span><button type="button" className="ac-undo-action" onClick={undo}>{t('실행 취소')}</button></div>}
+        <div className="studio-row studio-import-bottom"><div><span className="studio-muted">{t('고른 플랫폼마다 자동으로 만듭니다. 개수는 원본 내용에 따라 정해집니다.')}</span>{!hidePreferences && <button className="studio-link studio-preferences-link" disabled={busy} onClick={()=>setPreferences(true)}>{t("高级偏好")}</button>}</div>{!hidePrimaryCta && <Btn variant="cta" disabled={!settled} loading={busy} onClick={() => submit('button')}>{!settled ? t('가져오기 조건을 확인하는 중…') : busy && activeRemote ? t('channels.directWorking') : busy ? t("생성 중") : replayOrigin ? t("replays.generate") : t("영상 생성")}</Btn>}</div>
         <TranscriptionGatePrompt state={recovery} busy={busy} onInstall={() => recover.install()} onRetry={() => recover.retry()} onContinue={() => continueAfterRecovery(null)} navigate={openSettings} onAttach={() => subtitleInput.current?.click()}/>
         {error&&<p className="studio-error" role="alert">{error}</p>}
       </div>
       {persistentQueueBanner}
-      <Dialog open={preferences} onClose={()=>setPreferences(false)} title={t("制作偏好")} description={t("默认由 AI 匹配。你指定的选项优先，生成后也可以修改。")} footer={<div className="studio-actions"><Btn onClick={()=>{setOptions({...defaultImportOptions,instruction:options.instruction});clearSubtitle();setBrowser('')}}>{t("恢复自动")}</Btn><Btn variant="cta" onClick={()=>setPreferences(false)}>{t("完成")}</Btn></div>}>
+      <Dialog open={preferences} onClose={()=>setPreferences(false)} title={t("제작 환경설정")} description={t("기본적으로 AI가 설정합니다. 직접 선택한 옵션이 우선하며 생성 후에도 수정할 수 있습니다.")} footer={<div className="studio-actions"><Btn onClick={()=>{setOptions({...defaultImportOptions,instruction:options.instruction});clearSubtitle();setBrowser('')}}>{t("자동 설정으로 복원")}</Btn><Btn variant="cta" onClick={()=>setPreferences(false)}>{t("完成")}</Btn></div>}>
         <ImportPreferences value={options} onChange={setOptions} bilingualSrtDetected={bilingualSrt}/>
-        {source==='link'&&<details className="studio-details"><summary>{t("下载遇到登录限制时")}</summary><BrowserCookieControl browser={browser} busy={busy} onChange={setBrowser} assist={false} /></details>}
+        {source==='link'&&<details className="studio-details"><summary>{t("다운로드에 로그인이 필요한 경우")}</summary><BrowserCookieControl browser={browser} busy={busy} onChange={setBrowser} assist={false} /></details>}
       </Dialog>
-      <Dialog open={longGate.open} onClose={() => setLongGate(prev => ({ ...prev, open: false }))} title={t('YouTube 横屏')} description={youtubeLongOnlyTooShort ? <>{longFormNotice(longGate.durationSec, platforms)} {t('请再选一个其他平台。')}</> : longFormNotice(longGate.durationSec, platforms)} footer={youtubeLongOnlyTooShort ? <div className="studio-actions"><Btn onClick={() => setLongGate(prev => ({ ...prev, open: false }))}>{t('知道了')}</Btn></div> : <div className="studio-actions"><Btn onClick={() => setLongGate(prev => ({ ...prev, open: false }))}>{t('取消')}</Btn><Btn variant="cta" onClick={() => { const trigger = longGate.trigger || 'button'; setLongGate(prev => ({ ...prev, open: false })); void submit(trigger, undefined, true) }}>{t('确认并开始')}</Btn></div>} />
-      <Dialog open={firstWindowGate.open} onClose={() => setFirstWindowGate(prev => ({ ...prev, open: false }))} title={t('首次素材建议')} description={t('第一次建议先试 30 分钟以内，确认模型配置没问题')} footer={<div className="studio-actions" data-testid="t2-first-window-dialog"><Btn onClick={() => setFirstWindowGate(prev => ({ ...prev, open: false }))}>{t('取消')}</Btn><Btn onClick={() => { firstWindowDecided.current = true; sourceWindowOverride.current = null; setOptions(prev => ({ ...prev, source_window: null })); setFirstWindowGate(prev => ({ ...prev, open: false })); void submit(firstWindowGate.trigger || 'button', undefined, true) }}>{t('处理全片')}</Btn><Btn variant="cta" onClick={() => { firstWindowDecided.current = true; sourceWindowOverride.current = { start: 0, end: FIRST_WINDOW_END_SEC }; setOptions(prev => ({ ...prev, source_window: { start: 0, end: FIRST_WINDOW_END_SEC } })); setFirstWindowGate(prev => ({ ...prev, open: false })); void submit(firstWindowGate.trigger || 'button', undefined, true) }}>{t('只处理前 30 分钟')}</Btn></div>} />
+      <Dialog open={longGate.open} onClose={() => setLongGate(prev => ({ ...prev, open: false }))} title={t('YouTube 가로 영상')} description={youtubeLongOnlyTooShort ? <>{longFormNotice(longGate.durationSec, platforms)} {t('다른 플랫폼도 함께 선택해 주세요.')}</> : longFormNotice(longGate.durationSec, platforms)} footer={youtubeLongOnlyTooShort ? <div className="studio-actions"><Btn onClick={() => setLongGate(prev => ({ ...prev, open: false }))}>{t('알겠습니다')}</Btn></div> : <div className="studio-actions"><Btn onClick={() => setLongGate(prev => ({ ...prev, open: false }))}>{t('취소')}</Btn><Btn variant="cta" onClick={() => { const trigger = longGate.trigger || 'button'; setLongGate(prev => ({ ...prev, open: false })); void submit(trigger, undefined, true) }}>{t('확인하고 시작')}</Btn></div>} />
+      <Dialog open={firstWindowGate.open} onClose={() => setFirstWindowGate(prev => ({ ...prev, open: false }))} title={t('첫 소재 제안')} description={t('처음에는 30분 이내로 시험해 모델 설정을 확인하세요')} footer={<div className="studio-actions" data-testid="t2-first-window-dialog"><Btn onClick={() => setFirstWindowGate(prev => ({ ...prev, open: false }))}>{t('취소')}</Btn><Btn onClick={() => { firstWindowDecided.current = true; sourceWindowOverride.current = null; setOptions(prev => ({ ...prev, source_window: null })); setFirstWindowGate(prev => ({ ...prev, open: false })); void submit(firstWindowGate.trigger || 'button', undefined, true) }}>{t('전체 처리')}</Btn><Btn variant="cta" onClick={() => { firstWindowDecided.current = true; sourceWindowOverride.current = { start: 0, end: FIRST_WINDOW_END_SEC }; setOptions(prev => ({ ...prev, source_window: { start: 0, end: FIRST_WINDOW_END_SEC } })); setFirstWindowGate(prev => ({ ...prev, open: false })); void submit(firstWindowGate.trigger || 'button', undefined, true) }}>{t('처음 30분만')}</Btn></div>} />
     </section>
   }
 
   return <section className="ac-creative-import">
-    <h1 className="ac-title">{t("放入视频，直接生成可发布成片。")}</h1>
-    <p className="studio-muted ac-launcher-subtitle">{t("选择发布平台，AI 会自动挑选内容、完成剪辑与渲染。生成后可直接下载或继续编辑。")}</p>
+    <h1 className="ac-title">{t("영상을 넣으면 바로 올릴 수 있는 완성본을 만듭니다.")}</h1>
+    <p className="studio-muted ac-launcher-subtitle">{t("올릴 플랫폼을 고르면 AI가 장면을 골라 편집하고 렌더링합니다. 완성되면 바로 내려받거나 계속 편집할 수 있습니다.")}</p>
     <div
       className={`studio-import-box ac-launcher ac-dropzone${dragging ? ' is-dragging is-hot' : ''}`}
       data-testid="one-click-launcher"
@@ -1179,7 +1179,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
         multiple
         hidden
         ref={videoInput}
-        aria-label={t('视频文件')}
+        aria-label={t('동영상 파일')}
         accept="video/mp4,video/webm,video/quicktime,.mkv,.avi,.m4v,.flv,.ts,.mts,.m2ts,.mpg,.mpeg,.wmv"
         disabled={busy}
         onChange={event => {
@@ -1193,14 +1193,14 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
         accept=".srt"
         hidden
         ref={subtitleInput}
-        aria-label={t('已有字幕')}
+        aria-label={t('기존 자막')}
         disabled={busy}
         onChange={event => { attachSubtitle(event.target.files?.[0]); event.target.value = '' }}
       />
 
       {dragging && (
         <div className="ac-launcher-drop-overlay" aria-hidden="true">
-          <span>{t('松开鼠标以导入视频')}</span>
+          <span>{t('놓아서 동영상 가져오기')}</span>
         </div>
       )}
 
@@ -1228,8 +1228,8 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
       {source === 'replay' && !selectedReplayTitle ? (
         <div className="ac-launcher-replay-panel">
           <div className="ac-launcher-replay-head">
-            <strong>{t('直播回放')}</strong>
-            <Btn size="sm" variant="text" disabled={busy} onClick={() => { setSource('link'); setRemote(undefined) }}>{t('返回')}</Btn>
+            <strong>{t('라이브 다시보기')}</strong>
+            <Btn size="sm" variant="text" disabled={busy} onClick={() => { setSource('link'); setRemote(undefined) }}>{t('뒤로')}</Btn>
           </div>
           <LiveReplayPicker inline {...replayHandlers} />
         </div>
@@ -1245,7 +1245,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
                 className="ac-launcher-chip-action"
                 disabled={busy}
                 onClick={() => { setRemote(undefined); replayFile.current = null; setFile(null); setError('') }}
-              >{t('换一场')}</button>
+              >{t('다른 방송 선택')}</button>
               <button
                 type="button"
                 className="ac-launcher-chip-remove"
@@ -1258,10 +1258,10 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
             <>
               <div className="ac-launcher-textarea-wrap">
                 <label className="ac-launcher-field">
-                  <span className="studio-sr">{t("视频链接")}</span>
+                  <span className="studio-sr">{t("동영상 링크")}</span>
                   <textarea
                     rows={2}
-                    placeholder={t("粘贴 B 站 / YouTube 链接，或拖拽本地视频到这里")}
+                    placeholder={t("Bilibili / YouTube 링크를 붙여넣거나 로컬 동영상을 여기에 끌어다 놓으세요")}
                     value={url}
                     onChange={event => {
                       setPending(null)
@@ -1303,7 +1303,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
                     data-testid="launcher-local-file-btn"
                     disabled={busy}
                     onClick={() => videoInput.current?.click()}
-                  >{t('本地文件')}</button>
+                  >{t('로컬 파일')}</button>
                   <button
                     type="button"
                     className="ac-launcher-source-btn"
@@ -1332,7 +1332,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
                         className="ac-launcher-chip-action"
                         disabled={busy}
                         onClick={() => videoInput.current?.click()}
-                      >{t('换一个视频')}</button>
+                      >{t('다른 동영상 사용')}</button>
                       <button
                         type="button"
                         className="ac-launcher-chip-remove"
@@ -1344,7 +1344,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
                   )}
                   {subtitle && (
                     <div className="ac-launcher-file-chip ac-launcher-file-chip--srt" role="status">
-                      <span className="ac-launcher-chip-name" title={subtitle.name}>{t('将使用 {{name}}', { name: subtitle.name })}</span>
+                      <span className="ac-launcher-chip-name" title={subtitle.name}>{t('사용할 자막 · {{name}}', { name: subtitle.name })}</span>
                       <button
                         type="button"
                         className="ac-launcher-chip-remove"
@@ -1454,7 +1454,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
 
       {effectiveSource === 'file' && !!file && !subtitle && typeof longGate.durationSec === 'number' && longGate.durationSec > FIRST_WINDOW_END_SEC && !String(transcriber?.code || '').startsWith('cloud') && !shouldSuggestFirstWindow(hasSuccessHistory(), longGate.durationSec) && (
         <div className="studio-url-preview ac-launcher-preview" role="status" data-testid="file-long-local-asr-tip">
-          <p className="studio-url-preview-warn" role="note">{t('视频超过 30 分钟且需要本地转写，低配电脑耗时较长；可先处理前 30 分钟，或在设置中改用 base 模型 / 云端转写。')}</p>
+          <p className="studio-url-preview-warn" role="note">{t('30분을 넘는 영상의 로컬 음성 인식은 저사양 PC에서 오래 걸릴 수 있습니다. 앞 30분만 먼저 처리하거나 설정에서 base 모델 또는 클라우드 전사로 전환해 보세요.')}</p>
           <div className="studio-actions studio-url-preview-actions">
             <Btn size="sm" variant="default" disabled={busy || !settled} data-testid="file-long-local-window-partial" onClick={() => {
               firstWindowDecided.current = true
@@ -1462,14 +1462,14 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
               setOptions(prev => ({ ...prev, source_window: { start: 0, end: FIRST_WINDOW_END_SEC } }))
               setPending(null)
               void submit('button', undefined, true)
-            }}>{t('只处理前 30 分钟')}</Btn>
+            }}>{t('처음 30분만')}</Btn>
           </div>
         </div>
       )}
 
       {platforms.includes('youtube_long') && <p className="studio-muted ac-launcher-note" role="note">{longFormNotice(longGate.durationSec, platforms)}</p>}
-      {assist && <details className="studio-details" open><summary>{t("下载遇到登录限制时")}</summary><BrowserCookieControl assist browser={browser} busy={busy} onChange={setBrowser} selectRef={browserRef} /></details>}
-      {pending && <div className="ac-undo" role="status"><span>{t('即将开始制作。')}</span><button type="button" className="ac-undo-action" onClick={undo}>{t('撤销')}</button></div>}
+      {assist && <details className="studio-details" open><summary>{t("다운로드에 로그인이 필요한 경우")}</summary><BrowserCookieControl assist browser={browser} busy={busy} onChange={setBrowser} selectRef={browserRef} /></details>}
+      {pending && <div className="ac-undo" role="status"><span>{t('곧 제작을 시작합니다.')}</span><button type="button" className="ac-undo-action" onClick={undo}>{t('실행 취소')}</button></div>}
       <TranscriptionGatePrompt state={recovery} busy={busy} onInstall={() => recover.install()} onRetry={() => recover.retry()} onContinue={() => continueAfterRecovery(null)} navigate={openSettings} onAttach={() => subtitleInput.current?.click()}/>
       {error && <p className="studio-error" role="alert">{error}</p>}
 
@@ -1516,7 +1516,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
               <span className={activeRange ? 'ac-mono' : undefined}>
                 {activeRange
                   ? `${formatRangeClock(activeRange.start)} – ${formatRangeClock(activeRange.end)}`
-                  : t('处理范围')}
+                  : t('처리 구간')}
               </span>
               <span className="ac-launcher-caret" aria-hidden="true">{rangeOpen ? '▴' : <Icon.ChevronDown size={14} />}</span>
             </button>
@@ -1533,7 +1533,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
               onClick={() => setPreferences(true)}
             >
               <span className="ac-launcher-pill-icon" aria-hidden="true"><Icon.Settings size={14} /></span>
-              <span>{t('偏好')}</span>
+              <span>{t('옵션')}</span>
               {customOptionsCount > 0 && <span className="ac-launcher-pill-badge">{customOptionsCount}</span>}
             </button>
           )}
@@ -1542,7 +1542,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
         <div className="ac-launcher-cta">
           {!hidePrimaryCta && (
             <Btn variant="cta" data-testid="launcher-submit-btn" disabled={!settled} loading={busy} onClick={() => { setRangeOpen(false); void submit('button') }}>
-              {!settled ? t('正在确认导入条件…') : busy && activeRemote ? t('channels.directWorking') : busy ? t("正在生成") : replayOrigin ? t("replays.generate") : t("生成成片")}
+              {!settled ? t('가져오기 조건을 확인하는 중…') : busy && activeRemote ? t('channels.directWorking') : busy ? t("생성 중") : replayOrigin ? t("replays.generate") : t("영상 생성")}
             </Btn>
           )}
         </div>
@@ -1553,9 +1553,9 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
     <Dialog
       open={platformOpen}
       onClose={() => setPlatformOpen(false)}
-      title={t('准备发布到哪里？')}
+      title={t('어디에 올리시나요?')}
       closable
-      closeLabel={t('关闭')}
+      closeLabel={t('닫기')}
       className="ac-launcher-dialog ac-launcher-dialog--platforms"
       footer={<div className="ac-launcher-dialog-foot is-end"><Btn variant="cta" onClick={() => setPlatformOpen(false)}>{t('完成')}</Btn></div>}
     >
@@ -1567,7 +1567,7 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
       onClose={() => setStyleOpen(false)}
       title={t('editing_style.title')}
       closable
-      closeLabel={t('关闭')}
+      closeLabel={t('닫기')}
       className="ac-launcher-dialog ac-launcher-dialog--wide"
       footer={<div className="ac-launcher-dialog-foot is-end"><Btn variant="cta" onClick={() => setStyleOpen(false)}>{t('完成')}</Btn></div>}
     >
@@ -1587,19 +1587,19 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
       )}
       {(!templatesOn || options.html_template === 'classic') && portraitChosen && (
         <div className="studio-field">
-          <span>{t('竖版版式')}</span>
+          <span>{t('세로 영상 레이아웃')}</span>
           <Select
-            aria-label={t('竖版版式')}
+            aria-label={t('세로 영상 레이아웃')}
             disabled={busy}
             value={options.portrait_style || 'auto'}
             options={[
-              { value: 'auto', label: t('按平台默认') },
-              { value: 'interview', label: t('访谈式（人物窗口）') },
-              { value: 'podcast', label: t('播客式（满屏）') },
+              { value: 'auto', label: t('플랫폼 기본값') },
+              { value: 'interview', label: t('인터뷰 (인물 창)') },
+              { value: 'podcast', label: t('팟캐스트 (전체 화면)') },
             ]}
             onChange={portrait_style => setOptions({ ...options, portrait_style })}
           />
-          <small>{t('仅调整竖版布局，字幕与发布文案语言仍按平台。')}</small>
+          <small>{t('세로 레이아웃만 변경합니다. 자막과 게시글 언어는 플랫폼 설정을 따릅니다.')}</small>
         </div>
       )}
     </Dialog>
@@ -1607,23 +1607,23 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
     <Dialog
       open={preferences}
       onClose={() => setPreferences(false)}
-      title={t("制作偏好")}
-      description={t("默认由 AI 匹配。你指定的选项优先，生成后也可以修改。")}
+      title={t("제작 환경설정")}
+      description={t("기본적으로 AI가 설정합니다. 직접 선택한 옵션이 우선하며 생성 후에도 수정할 수 있습니다.")}
       closable
-      closeLabel={t('关闭')}
+      closeLabel={t('닫기')}
       className="ac-launcher-dialog"
       footer={
         <div className="ac-launcher-dialog-foot">
-          <Btn onClick={() => { setOptions({ ...defaultImportOptions }); setSubtitle(null); setBrowser('') }}>{t("恢复自动")}</Btn>
+          <Btn onClick={() => { setOptions({ ...defaultImportOptions }); setSubtitle(null); setBrowser('') }}>{t("자동 설정으로 복원")}</Btn>
           <Btn variant="cta" onClick={() => setPreferences(false)}>{t("完成")}</Btn>
         </div>
       }
     >
       <label className="studio-field ac-launcher-instruction-field">
-        <span>{t("有特别要求？（选填）")}</span>
+        <span>{t("특별한 요청이 있나요? (선택)")}</span>
         <input
-          aria-label={t("制作要求")}
-          placeholder={t("例如：保留完整观点或挑战过程")}
+          aria-label={t("제작 요청")}
+          placeholder={t("예: 주장을 끝까지 남기기, 도전 과정 전체 남기기")}
           maxLength={1000}
           value={options.instruction}
           disabled={busy}
@@ -1632,21 +1632,21 @@ export default function CreativeImport({ onImported, blocked = false, onBlocked,
       </label>
       <div className="ac-launcher-srt-row">
         <div className="ac-launcher-srt-info">
-          <b>{t('已有字幕')}</b>
-          <small>{subtitleLabel ? t('将使用 {{name}}', { name: subtitleLabel }) : t('可选：附带 SRT 字幕文件')}</small>
+          <b>{t('기존 자막')}</b>
+          <small>{subtitleLabel ? t('사용할 자막 · {{name}}', { name: subtitleLabel }) : t('선택 사항: SRT 자막 파일 첨부')}</small>
         </div>
         <div className="studio-actions">
-          <Btn size="sm" disabled={busy} onClick={() => subtitleInput.current?.click()}>{t(subtitle ? '更换字幕' : '上传 SRT 字幕')}</Btn>
+          <Btn size="sm" disabled={busy} onClick={() => subtitleInput.current?.click()}>{t(subtitle ? '자막 교체' : 'SRT 자막 첨부')}</Btn>
           {subtitle && <Btn size="sm" variant="text" disabled={busy} onClick={clearSubtitle}>{t('移除')}</Btn>}
         </div>
       </div>
-      <OutputCaptionsSwitch label={t('成片显示字幕')} hint={t('关闭后成片不带字幕。标题只在封面上，不会烧进视频。')} />
-      <OutputBrandingSwitch label={t('自动添加品牌片尾')} hint={t('默认开启，为自动成片及修改后的导出添加 1.8 秒 AutoClip 动画。关闭后不影响已生成的视频。')} />
+      <OutputCaptionsSwitch label={t('완성 영상에 자막 표시')} hint={t('끄면 완성본에 자막이 없습니다. 제목은 커버에만 있고 영상에 굽지 않습니다.')} />
+      <OutputBrandingSwitch label={t('브랜드 아웃트로 자동 추가')} hint={t('기본으로 켜져 있습니다. 자동 생성 영상과 편집 후 내보내기에 1.8초 AutoClip 애니메이션을 추가합니다. 꺼도 기존 영상은 변경되지 않습니다.')} />
       <ImportPreferences value={options} onChange={setOptions} bilingualSrtDetected={bilingualSrt} />
-      {source === 'link' && <details className="studio-details"><summary>{t("下载遇到登录限制时")}</summary><BrowserCookieControl browser={browser} busy={busy} onChange={setBrowser} assist={false} /></details>}
+      {source === 'link' && <details className="studio-details"><summary>{t("다운로드에 로그인이 필요한 경우")}</summary><BrowserCookieControl browser={browser} busy={busy} onChange={setBrowser} assist={false} /></details>}
     </Dialog>
 
-    <Dialog open={longGate.open} onClose={() => setLongGate(prev => ({ ...prev, open: false }))} title={t('YouTube 横屏')} description={youtubeLongOnlyTooShort ? <>{longFormNotice(longGate.durationSec, platforms)} {t('请再选一个其他平台。')}</> : longFormNotice(longGate.durationSec, platforms)} footer={youtubeLongOnlyTooShort ? <div className="studio-actions"><Btn onClick={() => setLongGate(prev => ({ ...prev, open: false }))}>{t('知道了')}</Btn></div> : <div className="studio-actions"><Btn onClick={() => setLongGate(prev => ({ ...prev, open: false }))}>{t('取消')}</Btn><Btn variant="cta" onClick={() => { const trigger = longGate.trigger || 'button'; setLongGate(prev => ({ ...prev, open: false })); void submit(trigger, undefined, true) }}>{t('确认并开始')}</Btn></div>} />
-    <Dialog open={firstWindowGate.open} onClose={() => setFirstWindowGate(prev => ({ ...prev, open: false }))} title={t('首次素材建议')} description={t('第一次建议先试 30 分钟以内，确认模型配置没问题')} footer={<div className="studio-actions" data-testid="t2-first-window-dialog"><Btn onClick={() => setFirstWindowGate(prev => ({ ...prev, open: false }))}>{t('取消')}</Btn><Btn onClick={() => { firstWindowDecided.current = true; sourceWindowOverride.current = null; setOptions(prev => ({ ...prev, source_window: null })); setFirstWindowGate(prev => ({ ...prev, open: false })); void submit(firstWindowGate.trigger || 'button', undefined, true) }}>{t('处理全片')}</Btn><Btn variant="cta" onClick={() => { firstWindowDecided.current = true; sourceWindowOverride.current = { start: 0, end: FIRST_WINDOW_END_SEC }; setOptions(prev => ({ ...prev, source_window: { start: 0, end: FIRST_WINDOW_END_SEC } })); setFirstWindowGate(prev => ({ ...prev, open: false })); void submit(firstWindowGate.trigger || 'button', undefined, true) }}>{t('只处理前 30 分钟')}</Btn></div>} />
+    <Dialog open={longGate.open} onClose={() => setLongGate(prev => ({ ...prev, open: false }))} title={t('YouTube 가로 영상')} description={youtubeLongOnlyTooShort ? <>{longFormNotice(longGate.durationSec, platforms)} {t('다른 플랫폼도 함께 선택해 주세요.')}</> : longFormNotice(longGate.durationSec, platforms)} footer={youtubeLongOnlyTooShort ? <div className="studio-actions"><Btn onClick={() => setLongGate(prev => ({ ...prev, open: false }))}>{t('알겠습니다')}</Btn></div> : <div className="studio-actions"><Btn onClick={() => setLongGate(prev => ({ ...prev, open: false }))}>{t('취소')}</Btn><Btn variant="cta" onClick={() => { const trigger = longGate.trigger || 'button'; setLongGate(prev => ({ ...prev, open: false })); void submit(trigger, undefined, true) }}>{t('확인하고 시작')}</Btn></div>} />
+    <Dialog open={firstWindowGate.open} onClose={() => setFirstWindowGate(prev => ({ ...prev, open: false }))} title={t('첫 소재 제안')} description={t('처음에는 30분 이내로 시험해 모델 설정을 확인하세요')} footer={<div className="studio-actions" data-testid="t2-first-window-dialog"><Btn onClick={() => setFirstWindowGate(prev => ({ ...prev, open: false }))}>{t('취소')}</Btn><Btn onClick={() => { firstWindowDecided.current = true; sourceWindowOverride.current = null; setOptions(prev => ({ ...prev, source_window: null })); setFirstWindowGate(prev => ({ ...prev, open: false })); void submit(firstWindowGate.trigger || 'button', undefined, true) }}>{t('전체 처리')}</Btn><Btn variant="cta" onClick={() => { firstWindowDecided.current = true; sourceWindowOverride.current = { start: 0, end: FIRST_WINDOW_END_SEC }; setOptions(prev => ({ ...prev, source_window: { start: 0, end: FIRST_WINDOW_END_SEC } })); setFirstWindowGate(prev => ({ ...prev, open: false })); void submit(firstWindowGate.trigger || 'button', undefined, true) }}>{t('처음 30분만')}</Btn></div>} />
   </section>
 }

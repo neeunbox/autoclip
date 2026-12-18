@@ -1,6 +1,6 @@
 id: red_white_kinetic
 version: 2
-name: { zh: "高能双拍", en: "Pulse Clash" }
+name: { zh: "高能双拍", en: "Pulse Clash", locales: {ko: "하이 펄스 듀얼"}}
 fit:
   formats: {vlog: 1.0, sit_down_interview: 0.95, podcast_studio: 0.9, keynote_stage: 0.9}
   needs_face: false
@@ -38,7 +38,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: "专为高能观点口播打造：红白交错大小字体 30fps 弹性动效字幕，重点词巨幅红白交替炸屏且严格避脸", en: "High-energy alternating crimson-red and pure-white mixed-size kinetic captions with bouncy 30fps spring motion"}
+  desc: {zh: "专为高能观点口播打造：红白交错大小字体 30fps 弹性动效字幕，重点词巨幅红白交替炸屏且严格避脸", en: "High-energy alternating crimson-red and pure-white mixed-size kinetic captions with bouncy 30fps spring motion", locales: {ko: "하이 에너지 의견 영상 전용: 빨강·흰색이 엇갈리는 크고 작은 글꼴의 30fps 탄성 모션 자막으로, 핵심 단어가 거대한 빨강·흰색으로 번갈아 화면을 가득 채우며 얼굴은 철저히 피합니다"}}
   tags: [kinetic, red, white, viral, animated]
   category: general
   order: 69
@@ -49,10 +49,10 @@ variables:
   - key: accent_color
     kind: color
     default: "#EF4444"
-    label: {zh: "主色", en: "Accent"}
+    label: {zh: "主色", en: "Accent", locales: {ko: "강조색"}}
   - key: font_scale
     kind: select
     default: "M"
     options: ["S", "M", "L"]
-    label: {zh: "字号", en: "Size"}
+    label: {zh: "字号", en: "Size", locales: {ko: "글자 크기"}}
 qa: {}

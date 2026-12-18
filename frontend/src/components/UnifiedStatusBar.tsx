@@ -1,8 +1,8 @@
 import { t } from '../i18n'
 import { useTranslation } from 'react-i18next'
 /**
- * 统一状态栏组件 - 替换旧的复杂进度系统
- * 支持下载中、处理中、完成等状态的统一显示
+ * 통합 상태 표시줄 컴포넌트 - 기존의 복잡한 진행 시스템을 대체
+ * 다운로드 중, 처리 중, 완료 등의 상태를 통일해서 표시
  */
 
 import React, { useEffect, useRef, useState } from 'react'
@@ -33,8 +33,8 @@ export const UnifiedStatusBar: React.FC<UnifiedStatusBarProps> = ({
   useTranslation()
   const progress = useSimpleProgressStore(state => state.byId[projectId] ?? null)
   const notifiedTerminalRef = useRef<string | null>(null)
-  // null：这次还没从接口读到进度。不能用 useState(downloadProgress)，
-  // 否则卡片第一次挂上时的 5% 占位会一直留在这里。
+  // null: 이번에는 아직 API에서 진행률을 읽지 못했다는 뜻. useState(downloadProgress)를 쓰면 안 된다.
+  // 그러면 카드가 처음 마운트될 때의 5% 자리표시값이 계속 남아 있게 된다.
   const [polledProgress, setPolledProgress] = useState<number | null>(null)
   const shownDownloadProgress = displayedDownloadPercent(downloadProgress, polledProgress)
 
@@ -46,7 +46,7 @@ export const UnifiedStatusBar: React.FC<UnifiedStatusBarProps> = ({
   const isTerminal = Boolean(progress && (isCompleted(progress.stage) || isFailed(progress.stage, progress.message)))
   const shouldPoll = (status === 'processing' || status === 'pending') && !isTerminal
 
-  // 按项目引用计数订阅进度轮询，不依赖 progress 对象避免每次更新重建定时器
+  // 프로젝트별 참조 카운트로 진행률 폴링을 구독하며, progress 객체에 의존하지 않아 갱신할 때마다 타이머를 다시 만들지 않는다
   useEffect(() => {
     if (!shouldPoll) return
     return useSimpleProgressStore.getState().subscribeProject(projectId, 5000)
@@ -60,46 +60,46 @@ export const UnifiedStatusBar: React.FC<UnifiedStatusBarProps> = ({
     return () => getKeepAwakeController().setSource(`statusbar:${projectId}`, false)
   }, [status, projectId])
 
-  // 下载进度轮询
+  // 다운로드 진행률 폴링
   useEffect(() => {
     if (status === 'downloading') {
       let cancelled = false
       const pollDownloadProgress = async () => {
         try {
-          console.log(`轮询下载进度: ${projectId}`)
+          console.log(`다운로드 진행률 조회: ${projectId}`)
           const response = await fetch(
             apiConfigManager.buildUrl(`/projects/${projectId}`),
             { headers: apiTokenHeaders() },
           )
           if (cancelled || !response.ok) {
             if (!cancelled && !response.ok) {
-              console.error('获取项目数据失败:', response.status, response.statusText)
+              console.error('프로젝트 데이터 가져오기 실패:', response.status, response.statusText)
             }
             return
           }
           const projectData = await response.json()
           if (cancelled) return
-          console.log('项目数据:', projectData)
+          console.log('프로젝트 데이터:', projectData)
           const newProgress = readDownloadProgress(projectData)
-          console.log(`下载进度更新: ${newProgress}%`)
+          console.log(`다운로드 진행률 갱신: ${newProgress}%`)
           setPolledProgress(newProgress)
           onDownloadProgressUpdate?.(newProgress)
 
           if (newProgress >= 100) {
-            console.log('下载完成，切换到处理状态')
+            console.log('다운로드 완료, 처리 상태로 전환')
             setTimeout(() => {
               onStatusChange?.('processing')
             }, 1000)
           }
         } catch (error) {
-          if (!cancelled) console.error('获取下载进度失败:', error)
+          if (!cancelled) console.error('다운로드 진행률 가져오기 실패:', error)
         }
       }
 
-      // 立即获取一次
+      // 즉시 한 번 가져오기
       pollDownloadProgress()
       
-      // 每5秒轮询一次，减少频繁请求
+      // 5초마다 폴링해 잦은 요청을 줄인다
       const interval = setInterval(pollDownloadProgress, 5000)
       
       return () => {
@@ -109,7 +109,7 @@ export const UnifiedStatusBar: React.FC<UnifiedStatusBarProps> = ({
     }
   }, [status, projectId, onDownloadProgressUpdate, onStatusChange])
 
-  // 处理状态变化
+  // 처리 상태 변화
   useEffect(() => {
     if (!progress) return
     if (isCompleted(progress.stage) || isFailed(progress.stage, progress.message)) {
@@ -122,8 +122,8 @@ export const UnifiedStatusBar: React.FC<UnifiedStatusBarProps> = ({
     }
   }, [projectId, progress, onStatusChange])
 
-  // ===== Calm Premium 状态展示（见 DESIGN.md）=====
-  // 进行中：细进度线 + 标签 + 右侧 mono 百分比
+  // ===== Calm Premium 상태 표시(DESIGN.md 참고) =====
+  // 진행 중: 가는 진행선 + 라벨 + 오른쪽 mono 퍼센트
   const ProgressRow = ({ label, percent }: { label: string; percent: number }) => (
     <div style={{ width: '100%' }}>
       <div style={{ height: 4, background: 'var(--ac-line)', borderRadius: 999, overflow: 'hidden' }}>
@@ -135,7 +135,7 @@ export const UnifiedStatusBar: React.FC<UnifiedStatusBarProps> = ({
       </div>
     </div>
   )
-  // 终态：小圆点 + 标签
+  // 종료 상태: 작은 원 + 라벨
   const StatusRow = ({ label, dot, color }: { label: string; dot: string; color: string }) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 7, height: 4 + 9 + 12.5 + 2, minHeight: 26 }}>
       <span style={{ width: 6, height: 6, borderRadius: '50%', background: dot, flex: '0 0 auto' }} />
@@ -144,23 +144,23 @@ export const UnifiedStatusBar: React.FC<UnifiedStatusBarProps> = ({
   )
 
   if (status === 'importing') return <ProgressRow label={t("导入中")} percent={downloadProgress} />
-  if (status === 'downloading') return <ProgressRow label={t("下载中")} percent={shownDownloadProgress} />
+  if (status === 'downloading') return <ProgressRow label={t("다운로드 중")} percent={shownDownloadProgress} />
 
   if (status === 'processing') {
-    if (!progress) return <ProgressRow label={t("初始化中")} percent={0} />
+    if (!progress) return <ProgressRow label={t("초기화 중")} percent={0} />
     const { stage, percent, message } = progress
-    if (isFailed(stage, message)) return <StatusRow label={t("处理失败")} dot="var(--ac-error)" color="var(--ac-error)" />
+    if (isFailed(stage, message)) return <StatusRow label={t("처리 실패")} dot="var(--ac-error)" color="var(--ac-error)" />
     return <ProgressRow label={getStageDisplayName(stage)} percent={percent} />
   }
 
   if (status === 'completed') return <StatusRow label={t("已完成")} dot="var(--ac-ok)" color="var(--ac-sub)" />
-  if (status === 'failed') return <StatusRow label={t("处理失败")} dot="var(--ac-error)" color="var(--ac-error)" />
+  if (status === 'failed') return <StatusRow label={t("처리 실패")} dot="var(--ac-error)" color="var(--ac-error)" />
 
-  // 等待
+  // 대기
   return <StatusRow label={t("等待中")} dot="var(--ac-muted)" color="var(--ac-muted)" />
 }
 
-// 简化的进度条组件 - 用于详细进度显示
+// 간소화된 진행 막대 컴포넌트 - 상세 진행 표시용
 interface SimpleProgressDisplayProps {
   projectId: string
   status: string

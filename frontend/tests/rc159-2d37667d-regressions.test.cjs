@@ -141,8 +141,8 @@ test('submitting remake keeps existing OutputVariantCard intact instead of flipp
   assert.deepEqual(before.variantCards.map(c => c.variant.id), ['v1'])
   assert.deepEqual(before.draftCards.map(c => c.draft.id), [])
   assert.equal(before.sectionCount, 1)
-  assert.ok(before.buttons.some(b => b.children === '重做'), 'header remake button should use concise 重做')
-  assert.ok(!before.buttons.some(b => b.children === '用同一素材再做一个'), 'header should not use verbose 用同一素材再做一个')
+  assert.ok(before.buttons.some(b => b.children === '다시 만들기'), 'header remake button should use concise 重做')
+  assert.ok(!before.buttons.some(b => b.children === '같은 소재로 하나 더 만들기'), 'header should not use verbose 用同一素材再做一个')
 
   // 2. Immediately after submitting remake (auto_start flips to false, no new draft yet):
   // MUST keep rendering v1 as OutputVariantCard, NOT flip it into DraftResultCard!
@@ -157,7 +157,7 @@ test('submitting remake keeps existing OutputVariantCard intact instead of flipp
   assert.deepEqual(afterSubmit.variantCards.map(c => c.variant.id), ['v1'])
   assert.deepEqual(afterSubmit.draftCards.map(c => c.draft.id), [])
   assert.equal(afterSubmit.sectionCount, 1)
-  assert.ok(afterSubmit.buttons.some(b => b.children === '重做'), 'header button stays 重做 after submitting remake')
+  assert.ok(afterSubmit.buttons.some(b => b.children === '다시 만들기'), 'header button stays 重做 after submitting remake')
 
   // 3. After remake creates a new standalone draft d2:
   // Original v1 stays OutputVariantCard; new d2 appends as DraftResultCard (no duplicate d1).
@@ -200,19 +200,19 @@ test('ExportCover consistently shows reference-frame opt-out notice even when vi
   const msgs = (warning, cfg) => Array.from(mod.coverStatusMessages(warning, cfg))
   // View Cover surface with needs_source_validation AND opt-out enabled -> MUST include opt-out notice without hiding source-frame status
   assert.deepEqual(msgs('needs_source_validation', optOutCfg), [
-    '当前是截帧封面',
-    '已关闭上传参考帧，当前使用本地排版封面',
+    '현재는 프레임 커버입니다',
+    '참고 프레임 전송이 꺼져 있어 로컬 레이아웃 커버를 사용 중입니다.',
   ])
   // Exported dialog / crop_grade_text_only with opt-out enabled -> single opt-out notice, no duplicate
-  assert.deepEqual(msgs(null, optOutCfg), ['已关闭上传参考帧，当前使用本地排版封面'])
-  assert.deepEqual(msgs('frame_sending_disabled', optOutCfg), ['已关闭上传参考帧，当前使用本地排版封面'])
+  assert.deepEqual(msgs(null, optOutCfg), ['참고 프레임 전송이 꺼져 있어 로컬 레이아웃 커버를 사용 중입니다.'])
+  assert.deepEqual(msgs('frame_sending_disabled', optOutCfg), ['참고 프레임 전송이 꺼져 있어 로컬 레이아웃 커버를 사용 중입니다.'])
   // Without opt-out config -> only source-frame notice
   assert.deepEqual(msgs('needs_source_validation', { enabled: true, configured: true, allow_send_frame: true }), [
-    '当前是截帧封面',
+    '현재는 프레임 커버입니다',
   ])
   // Real failure -> never show opt-out notice alongside failure
   assert.deepEqual(msgs('image_service_unavailable', optOutCfg), [
-    '生图失败，已改成本地排版或截帧',
+    '이미지 생성에 실패해 로컬 레이아웃이나 영상 프레임으로 바꿨습니다.',
   ])
 })
 

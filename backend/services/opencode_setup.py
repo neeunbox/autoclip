@@ -1,6 +1,6 @@
-"""把 AutoClip 接入 opencode CLI（opencode.json 的 mcp 配置）。
+"""AutoClip을 opencode CLI에 연결합니다(opencode.json의 mcp 설정).
 
-opencode（https://opencode.ai）的本地 MCP server 写在配置文件的 mcp 段：
+opencode(https://opencode.ai)의 로컬 MCP server는 설정 파일의 mcp 섹션에 작성합니다:
 
     {
       "mcp": {
@@ -8,13 +8,13 @@ opencode（https://opencode.ai）的本地 MCP server 写在配置文件的 mcp 
       }
     }
 
-- 全局配置：`~/.config/opencode/opencode.json`（`OPENCODE_CONFIG` / `XDG_CONFIG_HOME` 可改路径）
-- 项目配置：`<项目>/opencode.json`；opencode 会合并多处配置，项目覆盖全局
-- 同时存在 `.json` 与 `.jsonc` 时 opencode 先读 json 再读 jsonc（后者覆盖同名键）：
-  只有 jsonc 时直接写它；两份都有且 jsonc 里已有 mcp 段时拒绝写入（避免“写入成功但实际加载旧配置”）
+- 전역 설정: `~/.config/opencode/opencode.json`(`OPENCODE_CONFIG` / `XDG_CONFIG_HOME`으로 경로 변경 가능)
+- 프로젝트 설정: `<프로젝트>/opencode.json`; opencode는 여러 곳의 설정을 병합하며 프로젝트 설정이 전역을 덮어씁니다
+- `.json`과 `.jsonc`가 함께 있으면 opencode는 json을 먼저 읽고 jsonc를 나중에 읽습니다(뒤쪽이 같은 이름의 키를 덮어씀):
+  jsonc만 있으면 그 파일에 바로 쓰고, 둘 다 있으면서 jsonc에 이미 mcp 섹션이 있으면 쓰기를 거부합니다("쓰기는 성공했지만 실제로는 예전 설정이 로드되는" 상황을 방지)
 
-对应 CLI：`autoclip mcp install opencode`（`--scope project` 写项目配置、`--print` 只打印片段）。
-本模块只做配置读写与命令探测，不 import 后端重依赖，方便 CLI 与测试单独使用。
+해당 CLI: `autoclip mcp install opencode`(`--scope project`는 프로젝트 설정에 쓰고, `--print`는 조각만 출력).
+이 모듈은 설정 읽기/쓰기와 명령 탐지만 수행하며 백엔드의 무거운 의존성을 import 하지 않아 CLI와 테스트에서 따로 쓰기 편합니다.
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ DEFAULT_SERVER_NAME = "autoclip"
 
 
 def detect_server() -> Dict[str, Any]:
-    """探测用什么命令启动 MCP server：PATH 里的 autoclip → autoclip-mcp → python -m backend.mcp_server。"""
+    """MCP server를 시작할 명령을 탐지합니다: PATH의 autoclip → autoclip-mcp → python -m backend.mcp_server."""
     exe = shutil.which("autoclip")
     if exe:
         return {"command": [exe, "mcp"], "cwd": None, "environment": None, "kind": "autoclip"}
@@ -49,7 +49,7 @@ def detect_server() -> Dict[str, Any]:
 
 
 def opencode_config_path(scope: str = "global", project_dir: Optional[Path] = None) -> Path:
-    """目标配置文件：global → ~/.config/opencode/opencode.json；project → <目录>/opencode.json。"""
+    """대상 설정 파일: global → ~/.config/opencode/opencode.json; project → <디렉터리>/opencode.json."""
     if scope == "project":
         base = Path(project_dir).expanduser() if project_dir else Path.cwd()
         return base / "opencode.json"
@@ -62,7 +62,7 @@ def opencode_config_path(scope: str = "global", project_dir: Optional[Path] = No
 
 
 def build_entry(server: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """opencode `mcp` 段里的 autoclip 条目（type=local）。"""
+    """opencode `mcp` 섹션의 autoclip 항목(type=local)."""
     server = server or detect_server()
     entry: Dict[str, Any] = {"type": "local", "command": list(server["command"]), "enabled": True}
     if server.get("cwd"):
@@ -73,12 +73,12 @@ def build_entry(server: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
 
 
 def render_snippet(entry: Dict[str, Any], name: str = DEFAULT_SERVER_NAME) -> str:
-    """手动合并进 opencode 配置时用的 JSON 片段。"""
+    """opencode 설정에 수동으로 병합할 때 쓰는 JSON 조각."""
     return json.dumps({"mcp": {name: entry}}, ensure_ascii=False, indent=2)
 
 
 def _strip_comments(text: str) -> str:
-    """去掉 // 与 /* */ 注释；字符串（含转义）里的内容不动。"""
+    """// 와 /* */ 주석을 제거합니다. 문자열(이스케이프 포함) 안의 내용은 건드리지 않습니다."""
     out: List[str] = []
     i, n = 0, len(text)
     in_str = False
@@ -115,7 +115,7 @@ def _strip_comments(text: str) -> str:
 
 
 def _strip_trailing_commas(text: str) -> str:
-    """去掉对象 / 数组结尾多余的逗号；字符串里的逗号不动。"""
+    """객체 / 배열 끝의 불필요한 쉼표를 제거합니다. 문자열 안의 쉼표는 건드리지 않습니다."""
     out: List[str] = []
     i, n = 0, len(text)
     in_str = False
@@ -149,12 +149,12 @@ def _strip_trailing_commas(text: str) -> str:
 
 
 def parse_config_text(text: str) -> Tuple[Dict[str, Any], bool]:
-    """解析 opencode 配置文本，返回 (data, 是否走了 JSONC 宽松模式)。
+    """opencode 설정 텍스트를 파싱하여 (data, JSONC 관대 모드를 거쳤는지 여부)를 반환합니다.
 
-    先按严格 JSON 解析；失败再容忍注释与尾随逗号（opencode 官方支持 JSONC）。
-    两种都失败时抛 json.JSONDecodeError。
+    먼저 엄격한 JSON으로 파싱하고, 실패하면 주석과 후행 쉼표를 허용합니다(opencode는 공식적으로 JSONC를 지원).
+    둘 다 실패하면 json.JSONDecodeError를 발생시킵니다.
     """
-    text = text.lstrip("\ufeff")  # Windows 编辑器可能带 UTF-8 BOM
+    text = text.lstrip("\ufeff")  # Windows 편집기는 UTF-8 BOM을 붙일 수 있음
     try:
         data = json.loads(text)
         lenient = False
@@ -162,7 +162,7 @@ def parse_config_text(text: str) -> Tuple[Dict[str, Any], bool]:
         data = json.loads(_strip_trailing_commas(_strip_comments(text)))
         lenient = True
     if not isinstance(data, dict):
-        raise json.JSONDecodeError("opencode 配置顶层必须是 JSON 对象", text, 0)
+        raise json.JSONDecodeError("opencode 설정의 최상위는 JSON 객체여야 합니다", text, 0)
     return data, lenient
 
 
@@ -174,12 +174,12 @@ def install_opencode(
     force: bool = False,
     discover_jsonc: bool = True,
 ) -> Dict[str, Any]:
-    """把 autoclip 写进 opencode 配置（合并写入：不动其它键，重装也保留同名条目里的自定义字段）。
+    """autoclip을 opencode 설정에 씁니다(병합 쓰기: 다른 키는 건드리지 않고, 재설치해도 같은 이름 항목의 사용자 정의 필드를 유지).
 
-    返回报告：ok / action / path / entry / snippet / backup / warnings / error / hint。
-    action 取值 created / updated / unchanged / manual；manual = 没有写文件，
-    需要用户手动合并 snippet（配置解析失败，或带注释又没给 force）。
-    discover_jsonc=False 时严格写 target，用于 OPENCODE_CONFIG 显式指定的文件。
+    보고서를 반환합니다: ok / action / path / entry / snippet / backup / warnings / error / hint.
+    action 값은 created / updated / unchanged / manual; manual = 파일을 쓰지 않았으며,
+    사용자가 snippet을 수동으로 병합해야 함(설정 파싱 실패, 또는 주석이 있는데 force를 주지 않은 경우).
+    discover_jsonc=False이면 target에 엄격하게 쓰며, OPENCODE_CONFIG로 명시한 파일에 사용합니다.
     """
     server = server or detect_server()
     entry = build_entry(server)
@@ -195,8 +195,8 @@ def install_opencode(
         "hint": None,
     }
 
-    # 同时存在 opencode.json / opencode.jsonc 时，opencode 先读 json 再读 jsonc（后者覆盖）：
-    # 只有 jsonc 就写 jsonc；两份都有且 jsonc 里已有 mcp 段时拒绝写入，避免“成功但不生效”。
+    # opencode.json / opencode.jsonc가 함께 있으면 opencode는 json을 먼저 읽고 jsonc를 나중에 읽음(뒤쪽이 덮어씀):
+    # jsonc만 있으면 jsonc에 씀; 둘 다 있고 jsonc에 이미 mcp 섹션이 있으면 쓰기를 거부하여 "성공했지만 적용되지 않는" 상황을 방지.
     write_target = target
     if discover_jsonc and target.name == "opencode.json":
         jsonc_path = target.with_name("opencode.jsonc")
@@ -208,15 +208,15 @@ def install_opencode(
                     jsonc_data, _ = parse_config_text(jsonc_path.read_text(encoding="utf-8-sig"))
                 except Exception as e:  # noqa: BLE001
                     report.update(
-                        error=f"同目录的 opencode.jsonc 无法解析：{e}",
-                        hint="opencode.jsonc 覆盖 opencode.json；请先处理它，或手动合并下面的片段",
+                        error=f"같은 디렉터리의 opencode.jsonc를 파싱할 수 없습니다: {e}",
+                        hint="opencode.jsonc가 opencode.json을 덮어씁니다. 먼저 이를 처리하거나 아래 조각을 수동으로 병합해 주세요",
                     )
                     return report
                 if isinstance(jsonc_data.get("mcp"), dict):
                     report.update(
-                        error="opencode.json 与 opencode.jsonc 同时存在，且 jsonc 里已有 mcp 段（它覆盖 json），"
-                              "继续写入会出现“成功但实际不生效”",
-                        hint=f"请只保留一份配置，或手动把下面的片段合并进 {jsonc_path.name}",
+                        error="opencode.json과 opencode.jsonc가 함께 있고 jsonc에 이미 mcp 섹션이 있습니다(json을 덮어씀)."
+                              "계속 쓰면 「성공했지만 실제로는 적용되지 않는」 상황이 생깁니다",
+                        hint=f"설정을 하나만 남기거나, 아래 조각을 {jsonc_path.name}에 수동으로 병합해 주세요",
                     )
                     return report
     report["path"] = str(write_target)
@@ -228,25 +228,25 @@ def install_opencode(
         try:
             data, lenient = parse_config_text(write_target.read_text(encoding="utf-8-sig"))
         except Exception as e:  # noqa: BLE001
-            report.update(error=f"现有配置无法解析：{e}", hint="为免误删，请手动把下面的片段合并进配置")
+            report.update(error=f"기존 설정을 파싱할 수 없습니다: {e}", hint="실수로 삭제되는 것을 막기 위해 아래 조각을 설정에 수동으로 병합해 주세요")
             return report
         if lenient and not force:
             report.update(
-                error="现有配置带注释 / 尾随逗号（JSONC），重写会丢注释，没有动它",
-                hint=f"确认可接受时重跑并加 --force（会先备份为 {write_target.name}.bak）",
+                error="기존 설정에 주석 / 후행 쉼표(JSONC)가 있어 다시 쓰면 주석이 사라지므로 건드리지 않았습니다",
+                hint=f"받아들일 수 있다면 --force를 붙여 다시 실행하세요({write_target.name}.bak으로 먼저 백업됨)",
             )
             return report
     if write_target is not target:
-        report["warnings"].append("未找到 opencode.json，本次写入 opencode.jsonc（它优先级更高）")
+        report["warnings"].append("opencode.json을 찾지 못해 이번에는 opencode.jsonc에 썼습니다(우선순위가 더 높음)")
 
     mcp = data.get("mcp")
     if mcp is not None and not isinstance(mcp, dict):
-        report.update(action="error", error="配置里的 mcp 字段不是对象，未改动", hint="请手动清理 mcp 字段后重试")
+        report.update(action="error", error="설정의 mcp 필드가 객체가 아니므로 변경하지 않았습니다", hint="mcp 필드를 수동으로 정리한 뒤 다시 시도해 주세요")
         return report
     mcp = dict(mcp or {})
 
-    # 重装只更新安装器负责的字段（type / command / 模块回退的 cwd 与 PYTHONPATH），
-    # 保留同名条目里用户自己的 environment、timeout、enabled 等设置。
+    # 재설치는 설치기가 담당하는 필드(type / command / 모듈 대체용 cwd와 PYTHONPATH)만 갱신하고,
+    # 같은 이름 항목 안의 사용자 자신의 environment, timeout, enabled 등 설정은 유지함.
     existing_entry = mcp.get(name)
     merged = entry
     if isinstance(existing_entry, dict):
@@ -257,7 +257,7 @@ def install_opencode(
             env = dict(merged.get("environment") or {})
             for k, v in (entry.get("environment") or {}).items():
                 if k == "PYTHONPATH":
-                    # 当前安装路径优先，同时保留用户的额外模块路径；重复安装不再追加。
+                    # 현재 설치 경로를 우선하면서 사용자의 추가 모듈 경로는 유지; 중복 설치 시 다시 추가하지 않음.
                     paths = env[k].split(os.pathsep) if env.get(k) else []
                     env[k] = os.pathsep.join([v, *(p for p in paths if p != v)])
                 else:
@@ -285,11 +285,11 @@ def install_opencode(
     write_target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     if lenient:
-        report["warnings"].append(f"原配置的注释 / 尾随逗号未保留，已重写为纯 JSON（备份：{backup}）")
+        report["warnings"].append(f"원래 설정의 주석 / 후행 쉼표는 유지되지 않았으며 순수 JSON으로 다시 썼습니다(백업: {backup})")
     if isinstance(existing_entry, dict) and existing_entry.get("enabled") is False:
-        report["warnings"].append("原有条目 enabled=false，opencode 不会加载它；本次未改动该字段")
+        report["warnings"].append("기존 항목이 enabled=false여서 opencode가 로드하지 않습니다. 이번에는 이 필드를 변경하지 않았습니다")
     if server.get("kind") == "module":
-        report["warnings"].append("PATH 里没有 autoclip 命令，已回退到 python -m backend.mcp_server（依赖 cwd / PYTHONPATH）")
+        report["warnings"].append("PATH에 autoclip 명령이 없어 python -m backend.mcp_server로 대체했습니다(cwd / PYTHONPATH에 의존)")
 
     report.update(ok=True, action="updated" if exists else "created", backup=str(backup) if backup else None)
     return report

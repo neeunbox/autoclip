@@ -1,6 +1,6 @@
 """
-配置文件 - 管理API密钥、文件路径等配置信息
-支持新的配置管理系统和向后兼容
+설정 파일 - API 키, 파일 경로 등 설정 정보를 관리한다
+새로운 설정 관리 시스템과 하위 호환을 지원한다
 """
 import os
 import json
@@ -12,7 +12,7 @@ from enum import Enum
 
 from . import path_utils
 
-# 视频分类枚举
+# 영상 분류 열거형
 class VideoCategory(str, Enum):
     DEFAULT = "default"
     KNOWLEDGE = "knowledge"
@@ -23,7 +23,7 @@ class VideoCategory(str, Enum):
     CONTENT_REVIEW = "content_review"
     ENTERTAINMENT = "entertainment"
 
-# 视频分类配置
+# 영상 분류 설정
 VIDEO_CATEGORIES_CONFIG = {
     VideoCategory.DEFAULT: {
         "name": "默认",
@@ -75,62 +75,62 @@ VIDEO_CATEGORIES_CONFIG = {
     }
 }
 
-# 项目根目录
+# 프로젝트 루트 디렉터리
 PROJECT_ROOT = path_utils.get_project_root()
 
-# 输入文件路径
+# 입력 파일 경로
 INPUT_DIR = PROJECT_ROOT / "input"
 INPUT_VIDEO = INPUT_DIR / "input.mp4"
 INPUT_SRT = INPUT_DIR / "input.srt"
 INPUT_TXT = INPUT_DIR / "input.txt"
 
-# 输出目录
+# 출력 디렉터리
 DATA_DIR = path_utils.get_data_directory()
 OUTPUT_DIR = path_utils.get_output_directory()
 CLIPS_DIR = OUTPUT_DIR / "clips"
 COLLECTIONS_DIR = OUTPUT_DIR / "collections"
 METADATA_DIR = OUTPUT_DIR / "metadata"
 
-# Prompt文件路径
+# Prompt 파일 경로
 PROMPT_DIR = Path(__file__).parent.parent / "prompt"
 PROMPT_FILES = {
-    "outline": PROMPT_DIR / "大纲.txt",
-    "timeline": PROMPT_DIR / "时间点.txt", 
-    "recommendation": PROMPT_DIR / "推荐理由.txt",
-    "title": PROMPT_DIR / "标题生成.txt",
-    "clustering": PROMPT_DIR / "主题聚类.txt",
+    "outline": PROMPT_DIR / "outline.txt",
+    "timeline": PROMPT_DIR / "timeline.txt", 
+    "recommendation": PROMPT_DIR / "recommendation.txt",
+    "title": PROMPT_DIR / "title.txt",
+    "clustering": PROMPT_DIR / "clustering.txt",
     "collection_title": PROMPT_DIR / "collection_title.txt"
 }
 
-# API配置
+# API 설정
 DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY", "")
-MODEL_NAME = "qwen-plus"  # 通义千问模型名称
+MODEL_NAME = "qwen-plus"  # 통의천문 모델 이름
 
-# 语音识别配置
+# 음성 인식 설정
 SPEECH_RECOGNITION_METHOD = os.getenv("SPEECH_RECOGNITION_METHOD", "whisper_local")
 SPEECH_RECOGNITION_LANGUAGE = os.getenv("SPEECH_RECOGNITION_LANGUAGE", "auto")
 SPEECH_RECOGNITION_MODEL = os.getenv("SPEECH_RECOGNITION_MODEL", "base")
 SPEECH_RECOGNITION_TIMEOUT = int(os.getenv("SPEECH_RECOGNITION_TIMEOUT", "1000"))
 
-# 处理参数
-CHUNK_SIZE = 5000  # 文本分块大小
-MIN_SCORE_THRESHOLD = 0.7  # 最低评分阈值
-MAX_CLIPS_PER_COLLECTION = 5  # 每个合集最大切片数
+# 처리 파라미터
+CHUNK_SIZE = 5000  # 텍스트 분할 크기
+MIN_SCORE_THRESHOLD = 0.7  # 최저 점수 임계값
+MAX_CLIPS_PER_COLLECTION = 5  # 컬렉션당 최대 클립 수
 
-# 新增：话题提取控制参数
-MIN_TOPIC_DURATION_MINUTES = 2  # 话题最小时长（分钟）
-MAX_TOPIC_DURATION_MINUTES = 12  # 话题最大时长（分钟）
-TARGET_TOPIC_DURATION_MINUTES = 5  # 话题目标时长（分钟）
-MIN_TOPICS_PER_CHUNK = 3  # 每个文本块最少话题数
-MAX_TOPICS_PER_CHUNK = 8  # 每个文本块最多话题数
+# 추가: 토픽 추출 제어 파라미터
+MIN_TOPIC_DURATION_MINUTES = 2  # 토픽 최소 길이(분)
+MAX_TOPIC_DURATION_MINUTES = 12  # 토픽 최대 길이(분)
+TARGET_TOPIC_DURATION_MINUTES = 5  # 토픽 목표 길이(분)
+MIN_TOPICS_PER_CHUNK = 3  # 텍스트 블록당 최소 토픽 수
+MAX_TOPICS_PER_CHUNK = 8  # 텍스트 블록당 최대 토픽 수
 
-# 确保输出目录存在
+# 출력 디렉터리가 존재하도록 보장한다
 for dir_path in [CLIPS_DIR, COLLECTIONS_DIR, METADATA_DIR]:
     dir_path.mkdir(parents=True, exist_ok=True)
 
-# 新的配置管理系统
+# 새로운 설정 관리 시스템
 class Settings(BaseModel):
-    """系统设置"""
+    """시스템 설정"""
     dashscope_api_key: Optional[str] = ""
     model_name: str = "qwen-plus"
     chunk_size: int = 5000
@@ -138,20 +138,20 @@ class Settings(BaseModel):
     max_clips_per_collection: int = 5
     max_retries: int = 3
     timeout_seconds: int = 30
-    # 新增话题提取控制参数
+    # 토픽 추출 제어 파라미터 추가
     min_topic_duration_minutes: int = 2
     max_topic_duration_minutes: int = 12
     target_topic_duration_minutes: int = 5
     min_topics_per_chunk: int = 3
     max_topics_per_chunk: int = 8
-    # 语音识别配置
+    # 음성 인식 설정
     speech_recognition_method: str = "whisper_local"
     speech_recognition_language: str = "auto"
     speech_recognition_model: str = "base"
     speech_recognition_timeout: int = 1000
-    # B站上传配置 (已移除 bilitool 相关功能)
+    # B站(Bilibili) 업로드 설정 (bilitool 관련 기능 제거됨)
     # bilibili_auto_upload: bool = False
-    # bilibili_default_tid: int = 21  # 默认分区：日常
+    # bilibili_default_tid: int = 21  # 기본 파티션: 일상
     # bilibili_max_concurrent_uploads: int = 3
     # bilibili_upload_timeout_minutes: int = 30
     # bilibili_auto_generate_tags: bool = True
@@ -160,18 +160,18 @@ class Settings(BaseModel):
     @validator('min_score_threshold')
     def validate_score_threshold(cls, v):
         if not 0 <= v <= 1:
-            raise ValueError('评分阈值必须在0-1之间')
+            raise ValueError('점수 임계값은 0~1 사이여야 합니다')
         return v
     
     @validator('chunk_size')
     def validate_chunk_size(cls, v):
         if v <= 0:
-            raise ValueError('分块大小必须大于0')
+            raise ValueError('분할 크기는 0보다 커야 합니다')
         return v
 
 @dataclass
 class APIConfig:
-    """API配置"""
+    """API 설정"""
     model_name: str = "qwen-plus"
     api_key: Optional[str] = None
     base_url: str = "https://dashscope.aliyuncs.com"
@@ -179,7 +179,7 @@ class APIConfig:
 
 @dataclass
 class ProcessingConfig:
-    """处理配置"""
+    """처리 설정"""
     chunk_size: int = 5000
     min_score_threshold: float = 0.7
     max_clips_per_collection: int = 5
@@ -188,9 +188,9 @@ class ProcessingConfig:
 
 # @dataclass
 # class BilibiliConfig:
-#     """B站上传配置 (已移除 bilitool 相关功能)"""
+#     """B站(Bilibili) 업로드 설정 (bilitool 관련 기능 제거됨)"""
 #     auto_upload: bool = False
-#     default_tid: int = 21  # 默认分区：日常
+#     default_tid: int = 21  # 기본 파티션: 일상
 #     max_concurrent_uploads: int = 3
 #     upload_timeout_minutes: int = 30
 #     auto_generate_tags: bool = True
@@ -198,7 +198,7 @@ class ProcessingConfig:
 
 @dataclass
 class PathConfig:
-    """路径配置"""
+    """경로 설정"""
     project_root: Path = field(default_factory=lambda: PROJECT_ROOT)
     data_dir: Path = field(default_factory=path_utils.get_data_directory)
     uploads_dir: Path = field(default_factory=path_utils.get_uploads_directory)
@@ -207,7 +207,7 @@ class PathConfig:
     temp_dir: Path = field(default_factory=path_utils.get_temp_directory)
 
 class ConfigManager:
-    """配置管理器"""
+    """설정 관리자"""
     
     def __init__(self):
         self.settings = Settings()
@@ -215,12 +215,12 @@ class ConfigManager:
         self._setup_prompt_files()
     
     def _load_settings(self):
-        """加载设置"""
-        # 从环境变量加载
+        """설정을 불러온다"""
+        # 환경 변수에서 불러온다
         if os.getenv("DASHSCOPE_API_KEY"):
             self.settings.dashscope_api_key = os.getenv("DASHSCOPE_API_KEY")
         
-        # 从配置文件加载
+        # 설정 파일에서 불러온다
         config_file = path_utils.get_settings_file_path()
         if config_file.exists():
             try:
@@ -230,22 +230,22 @@ class ConfigManager:
                         if hasattr(self.settings, key):
                             setattr(self.settings, key, value)
             except Exception as e:
-                print(f"加载配置文件失败: {e}")
+                print(f"설정 파일 불러오기 실패: {e}")
     
     def _setup_prompt_files(self):
-        """设置提示词文件"""
+        """프롬프트 파일을 설정한다"""
         self.prompt_files = PROMPT_FILES.copy()
         
-        # 确保提示词目录存在
+        # 프롬프트 디렉터리가 존재하도록 보장한다
         PROMPT_DIR.mkdir(parents=True, exist_ok=True)
         
-        # 创建默认提示词文件
+        # 기본 프롬프트 파일을 생성한다
         default_prompts = {
-            "大纲.txt": "请分析以下视频内容，提取主要话题和结构：\n\n{content}",
-            "时间点.txt": "请为以下话题定位具体的时间区间：\n\n{content}",
-            "推荐理由.txt": "请评估以下内容的质量和推荐度：\n\n{content}",
-            "标题生成.txt": "请为以下内容生成吸引人的标题：\n\n{content}",
-            "主题聚类.txt": "请将以下话题按主题进行聚合：\n\n{content}"
+            "outline.txt": "다음 영상 내용을 분석하여 주요 화제와 구조를 추출해 주세요:\n\n{content}",
+            "timeline.txt": "다음 화제의 구체적인 시간 구간을 찾아 주세요:\n\n{content}",
+            "recommendation.txt": "다음 내용의 품질과 추천도를 평가해 주세요:\n\n{content}",
+            "title.txt": "다음 내용에 대해 시선을 끄는 제목을 만들어 주세요:\n\n{content}",
+            "clustering.txt": "다음 화제를 주제별로 묶어 주세요:\n\n{content}"
         }
         
         for filename, content in default_prompts.items():
@@ -255,17 +255,17 @@ class ConfigManager:
                     with open(file_path, 'w', encoding='utf-8') as f:
                         f.write(content)
                 except Exception as e:
-                    print(f"创建提示词文件失败 {filename}: {e}")
+                    print(f"프롬프트 파일 생성 실패 {filename}: {e}")
     
     def get_api_config(self) -> APIConfig:
-        """获取API配置"""
+        """API 설정을 가져온다"""
         return APIConfig(
             model_name=self.settings.model_name,
             api_key=self.settings.dashscope_api_key
         )
     
     def get_processing_config(self) -> ProcessingConfig:
-        """获取处理配置"""
+        """처리 설정을 가져온다"""
         return ProcessingConfig(
             chunk_size=self.settings.chunk_size,
             min_score_threshold=self.settings.min_score_threshold,
@@ -275,11 +275,11 @@ class ConfigManager:
         )
     
     def get_path_config(self) -> PathConfig:
-        """获取路径配置"""
+        """경로 설정을 가져온다"""
         return PathConfig()
     
     # def get_bilibili_config(self) -> BilibiliConfig:
-    #     """获取B站上传配置 (已移除 bilitool 相关功能)"""
+    #     """B站(Bilibili) 업로드 설정을 가져온다 (bilitool 관련 기능 제거됨)"""
     #     return BilibiliConfig(
     #         auto_upload=self.settings.bilibili_auto_upload,
     #         default_tid=self.settings.bilibili_default_tid,
@@ -290,7 +290,7 @@ class ConfigManager:
     #     )
     
     def ensure_project_directories(self, project_id: str):
-        """确保项目目录结构存在"""
+        """프로젝트 디렉터리 구조가 존재하도록 보장한다"""
         paths = self.get_project_paths(project_id)
         
         for path in paths.values():
@@ -298,14 +298,14 @@ class ConfigManager:
                 path.mkdir(parents=True, exist_ok=True)
     
     def get_project_paths(self, project_id: str) -> Dict[str, Path]:
-        """获取项目路径配置"""
+        """프로젝트 경로 설정을 가져온다"""
         data_dir = self.get_path_config().data_dir
         projects_dir = data_dir / "projects"
         project_base = projects_dir / project_id
         
         return {
             "project_base": project_base,
-            "input_dir": project_base / "raw",  # 修改为raw目录
+            "input_dir": project_base / "raw",  # raw 디렉터리로 변경
             "output_dir": project_base / "output",
             "clips_dir": project_base / "output" / "clips",
             "collections_dir": project_base / "output" / "collections",
@@ -316,7 +316,7 @@ class ConfigManager:
     
     
     def update_settings(self, **kwargs):
-        """更新设置"""
+        """설정을 업데이트한다"""
         for key, value in kwargs.items():
             if hasattr(self.settings, key):
                 setattr(self.settings, key, value)
@@ -324,7 +324,7 @@ class ConfigManager:
         self._save_settings()
     
     def _save_settings(self):
-        """保存设置到文件"""
+        """설정을 파일에 저장한다"""
         config_file = path_utils.get_settings_file_path()
         config_file.parent.mkdir(parents=True, exist_ok=True)
         
@@ -332,10 +332,10 @@ class ConfigManager:
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(self.settings.dict(), f, ensure_ascii=False, indent=2)
         except Exception as e:
-            print(f"保存配置文件失败: {e}")
+            print(f"설정 파일 저장 실패: {e}")
     
     def export_config(self) -> Dict[str, Any]:
-        """导出配置"""
+        """설정을 내보낸다"""
         return {
             "api_config": {
                 "model_name": self.settings.model_name,
@@ -355,7 +355,7 @@ class ConfigManager:
             #     "upload_timeout_minutes": self.settings.bilibili_upload_timeout_minutes,
             #     "auto_generate_tags": self.settings.bilibili_auto_generate_tags,
             #     "tag_limit": self.settings.bilibili_tag_limit
-            # },  # 已移除 bilitool 相关功能
+            # },  # bilitool 관련 기능 제거됨
             "paths": {
                 "project_root": str(self.get_path_config().project_root),
                 "data_dir": str(self.get_path_config().data_dir),
@@ -365,16 +365,16 @@ class ConfigManager:
             }
         }
 
-# 根据视频分类获取prompt文件路径
+# 영상 분류에 따라 prompt 파일 경로를 가져온다
 def get_prompt_files(video_category: str = VideoCategory.DEFAULT) -> Dict[str, Path]:
     """
-    根据视频分类获取对应的prompt文件路径
-    如果分类专用的prompt文件不存在，则回退到默认prompt文件
+    영상 분류에 해당하는 prompt 파일 경로를 가져온다
+    분류 전용 prompt 파일이 없으면 기본 prompt 파일로 되돌린다
     """
     category_prompt_dir = PROMPT_DIR / video_category
     default_prompt_files = PROMPT_FILES.copy()
     
-    # 如果分类目录存在，尝试使用分类专用的prompt文件
+    # 분류 디렉터리가 있으면 분류 전용 prompt 파일을 사용해 본다
     if category_prompt_dir.exists():
         category_prompt_files = {}
         for key, default_path in default_prompt_files.items():
@@ -382,13 +382,13 @@ def get_prompt_files(video_category: str = VideoCategory.DEFAULT) -> Dict[str, P
             if category_file.exists():
                 category_prompt_files[key] = category_file
             else:
-                # 回退到默认文件
+                # 기본 파일로 되돌린다
                 category_prompt_files[key] = default_path
         return category_prompt_files
     
-    # 如果分类目录不存在，返回默认prompt文件
+    # 분류 디렉터리가 없으면 기본 prompt 파일을 반환한다
     return default_prompt_files
 
-# 创建全局配置管理器实例
+# 전역 설정 관리자 인스턴스를 생성한다
 config_manager = ConfigManager()
 

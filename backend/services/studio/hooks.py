@@ -148,12 +148,12 @@ def _default_style_for_angle(angle: HookAngle) -> str:
 
 def _platform_tone_hint(strategy_id: str | None) -> str:
     if strategy_id in ('douyin', 'tiktok'):
-        return '短视频节奏明快，适合强观点冲突或结果前置'
+        return '숏폼 리듬이 빠르고, 강한 관점 충돌이나 결과 선공개에 적합'
     if strategy_id == 'xiaohongshu':
-        return '偏实用干货与反差经验，克制真诚，不油腻'
+        return '실용적인 알짜 정보와 반전 경험 중심, 절제되고 진솔하며 느끼하지 않게'
     if strategy_id in ('youtube_shorts', 'youtube_long', 'bilibili'):
-        return '偏信息密度与悬念感，逻辑扎实不标题党'
-    return '克制有信息量，直接切入主题'
+        return '정보 밀도와 궁금증 중심, 논리가 탄탄하고 낚시 제목은 금지'
+    return '절제되고 정보량 있게, 주제로 바로 진입'
 
 
 def generate_hook_package(
@@ -182,19 +182,19 @@ def generate_hook_package(
             part for part in (draft.title, draft.hook, *[s.evidence for s in scenes if s.evidence]) if part
         )[:1200]
 
-    lang_hint = '与原字幕/标题相同语言' if draft.language == 'source' else draft.language
+    lang_hint = '원본 자막/제목과 같은 언어' if draft.language == 'source' else draft.language
     system_prompt = (
-        '你是顶级短视频开场编辑。请根据给定的切片真实台词，输出前 3 秒优化方案。要求：\n'
-        '1. 生成 3 版严格正交的开场大字，angle 必须分别覆盖 contrarian（反常识/观点冲突）、'
-        'result（具体数字或结果冲击）、question（痛点/悬念提问）。\n'
-        '2. 每条开场大字必须能在 0.8 秒内扫读完：中文 8-16 字，英文 4-9 词，严禁「震惊！」「一定要看！」等廉价标题党，'
-        '所有主张和数字必须严格来自真实台词，严禁编造。\n'
-        '3. recommended_style 仅限 editorial / comic / neon / frosted / arena / plain。\n'
-        '4. 从 candidates 中挑选最多 3 个最适合剪到开头 0:00 先播 2-4 秒的高光原声 ID（highlights），'
-        '严禁编造不存在的 ID 或时间戳。若 candidates 为空则返回空数组 []。\n'
-        '严格返回 JSON 对象：'
+        '당신은 최고 수준의 숏폼 오프닝 편집자입니다. 주어진 클립의 실제 대사를 바탕으로 첫 3초 최적화안을 출력하세요. 요구사항:\n'
+        '1. 서로 완전히 직교하는 오프닝 큰 글자 3개 안을 만드세요. angle은 각각 contrarian(상식 뒤집기/관점 충돌), '
+        'result(구체적 수치나 결과의 충격), question(고민거리/궁금증 유발 질문)을 모두 다뤄야 합니다.\n'
+        '2. 각 오프닝 큰 글자는 0.8초 안에 훑어 읽을 수 있어야 합니다. 중국어·한국어는 8-16자, 영어는 4-9단어이며, 「震惊！」「一定要看！」 같은 값싼 낚시 제목은 금지입니다. '
+        '모든 주장과 숫자는 실제 대사에서 그대로 나와야 하며 지어내면 안 됩니다.\n'
+        '3. recommended_style은 editorial / comic / neon / frosted / arena / plain 중 하나만 허용됩니다.\n'
+        '4. candidates에서 맨 앞 0:00에 먼저 2-4초 재생하기에 가장 좋은 하이라이트 원음 ID(highlights)를 최대 3개 고르세요. '
+        '존재하지 않는 ID나 타임스탬프를 지어내면 안 됩니다. candidates가 비어 있으면 빈 배열 []을 반환하세요.\n'
+        'JSON 객체만 엄격히 반환하세요: '
         '{"variants":[{"angle":"contrarian|result|question","text":"...","recommended_style":"editorial"}],'
-        '"highlights":[{"id":"H1","reason":"一句话说明为什么抓人"}]}'
+        '"highlights":[{"id":"H1","reason":"왜 시선을 끄는지 한 문장으로 한국어로 설명"}]}'
     )
     payload = {
         'language': lang_hint,
@@ -211,11 +211,11 @@ def generate_hook_package(
     caller = llm_fn or intelligence.text_json
     raw = caller(system_prompt, payload)
     if not isinstance(raw, dict):
-        raise ModelResponseInvalid('模型返回的开场方案格式无效，请重试')
+        raise ModelResponseInvalid('모델이 반환한 오프닝 안의 형식이 올바르지 않습니다. 다시 시도해 주세요')
 
     raw_variants = raw.get('variants')
     if not isinstance(raw_variants, list) or not raw_variants:
-        raise ModelResponseInvalid('模型未返回有效的开场方案，请重试')
+        raise ModelResponseInvalid('모델이 유효한 오프닝 안을 반환하지 않았습니다. 다시 시도해 주세요')
 
     by_angle: dict[HookAngle, dict[str, Any]] = {}
     overflow: list[dict[str, Any]] = []
@@ -250,7 +250,7 @@ def generate_hook_package(
         })
 
     if not variants_out:
-        raise ModelResponseInvalid('模型返回的开场文案为空，请重试')
+        raise ModelResponseInvalid('모델이 반환한 오프닝 문구가 비어 있습니다. 다시 시도해 주세요')
 
     # Resolve grounded highlights strictly from candidate_map (zero hallucinated timecodes).
     highlights_out: list[dict[str, Any]] = []

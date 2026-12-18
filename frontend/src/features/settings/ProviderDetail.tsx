@@ -48,12 +48,12 @@ export function modelGroupOf(m: DetailModel): GroupKey {
 }
 // Each model lands in exactly one group, so the header count equals the rows. No per-group limits.
 const MODEL_GROUP: Array<{ key: GroupKey; title: string; open: boolean }> = [
-  { key: 'language', title: '语言', open: true },
-  { key: 'image', title: '图像生成', open: true },
-  { key: 'asr', title: '语音识别', open: true },
-  { key: 'audio', title: '语音合成 / 音频', open: false },
-  { key: 'video', title: '视频', open: false },
-  { key: 'other', title: '其它类型', open: false },
+  { key: 'language', title: '언어', open: true },
+  { key: 'image', title: '이미지 생성', open: true },
+  { key: 'asr', title: '음성 인식', open: true },
+  { key: 'audio', title: '음성 합성 / 오디오', open: false },
+  { key: 'video', title: '영상', open: false },
+  { key: 'other', title: '기타 유형', open: false },
 ]
 
 export default function ProviderDetail({
@@ -177,7 +177,7 @@ export default function ProviderDetail({
               ))
           )}
           {connected && <StatusDot tone="ok" label={preset.auth === 'none' ? t('settings.providers.available') : t('settings.providers.connected')} />}
-          {!connected && status !== 'failed' && isCatalogConfigured(settings, preset, persisted) && <span className="ac-badge">{t('已配置')}</span>}
+          {!connected && status !== 'failed' && isCatalogConfigured(settings, preset, persisted) && <span className="ac-badge">{t('설정됨')}</span>}
         </h3>
         {/* Active promotion hides the long hint for built-in sponsors; dynamic providers keep their concise note. */}
         {(!showPromo || (preset.dynamic && Boolean(preset.hint))) && (
@@ -197,7 +197,7 @@ export default function ProviderDetail({
         {showConnectPanel && (
           <section className="ac-provider-detail-card" data-panel="connect">
             {needsEndpoint && (
-              <p className="ac-note">{t('请先填写接口地址，再测试连接。')}</p>
+              <p className="ac-note">{t('API 엔드포인트를 입력한 후 연결을 테스트하세요.')}</p>
             )}
 
             {kind === 'oauth_subscription' && connection && (
@@ -304,7 +304,7 @@ export default function ProviderDetail({
             {canTest && connection && (kind !== 'oauth_subscription' || connected) && (
               <div className="ac-provider-test-row">
                 <p className="ac-note">{t('settings.providers.test_cost')}</p>
-                {persisted && <p className="ac-note">{t('自动匹配剪辑、画面理解、转写和封面模型。有云端转写时，音频会发送给这家服务商。')}</p>}
+                {persisted && <p className="ac-note">{t('이 제공업체가 지원하는 편집, 화면 분석, 음성 인식, 표지 모델을 설정합니다. 클라우드 음성 인식 시 오디오가 이 제공업체로 전송됩니다.')}</p>}
                 {persisted && mainConnection(settings)?.id && mainConnection(settings)?.id !== persisted.id && (
                   <label className="ac-provider-default-check" data-testid="provider-set-as-default">
                     <input
@@ -327,38 +327,38 @@ export default function ProviderDetail({
                         void m.configureProvider(persisted, undefined, { makePrimary: hasOtherPrimary ? setAsDefaultRef.current : true })
                       }}
                     >
-                      {t('测试并启用')}
+                      {t('테스트 및 활성화')}
                     </Btn>
                   ) : (
                     <Btn variant="cta" size="sm" className="ac-btn--pill" disabled={testDisabled} loading={(testing && m.testingKind === 'quick') || !!listing} onClick={onTest}>
-                      {t('快速测试')}
+                      {t('빠른 테스트')}
                     </Btn>
                   )}
                   {testing && m.testingKind === 'trial' && (
-                    <Btn size="sm" variant="text" onClick={() => m.cancelTrial()}>{t('取消试跑')}</Btn>
+                    <Btn size="sm" variant="text" onClick={() => m.cancelTrial()}>{t('시범 실행 취소')}</Btn>
                   )}
                 </div>
                 <details className="ac-provider-advanced" data-testid="provider-advanced-actions">
-                  <summary className="ac-note">{t('更多操作')}</summary>
+                  <summary className="ac-note">{t('더 보기')}</summary>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 8 }}>
                     {persisted && (
                       <Btn size="sm" className="ac-btn--pill" disabled={testDisabled} loading={(testing && m.testingKind === 'quick') || !!listing} onClick={onTest}>
-                        {t('快速测试')}
+                        {t('빠른 테스트')}
                       </Btn>
                     )}
                     <Btn size="sm" className="ac-btn--pill" disabled={testDisabled} loading={testing && m.testingKind === 'trial'} onClick={() => void m.testCatalogProvider(preset.id, connection, 'trial')}>
-                      {t('试跑一段')}
+                      {t('시범 실행')}
                     </Btn>
                     {persisted && persisted.has_key && m.clearConnectionKey && (
                       <Btn size="sm" variant="text" disabled={m.saving} onClick={() => void m.clearConnectionKey(persisted.id)}>
-                        {t('清除已保存密钥')}
+                        {t('저장된 키 지우기')}
                       </Btn>
                     )}
                     {persisted && m.removeConnection && (
                       <Btn size="sm" variant="danger" disabled={m.saving} onClick={() => {
                         void m.removeConnection(persisted.id).then(() => onBack())
                       }}>
-                        {t('删除此服务商')}
+                        {t('공급자 삭제')}
                       </Btn>
                     )}
                   </div>
@@ -368,7 +368,7 @@ export default function ProviderDetail({
                   const quotaTarget = isQuota ? rechargeTarget(preset.id, connection.base_url) : null
                   const quotaLabel = quotaTarget?.displayName
                     ? t('quota.recharge_provider', { name: quotaTarget.displayName })
-                    : t('去充值')
+                    : t('충전하기')
                   return (
                     <div
                       className={isQuota ? 'ac-quota-warn' : undefined}
@@ -402,7 +402,7 @@ export default function ProviderDetail({
                       )}
                       {m.suggestedModelFix?.connectionId === connection.id && (
                         <Btn size="sm" variant="cta" className="ac-btn--pill" data-testid="provider-model-autofix" disabled={m.saving || testing} onClick={() => void m.applySuggestedModelFix?.()}>
-                          {t('一键切换为 {{model}} 并重测', { model: m.suggestedModelFix.recommendedModel })}
+                          {t('{{model}}(으)로 전환 후 다시 테스트', { model: m.suggestedModelFix.recommendedModel })}
                         </Btn>
                       )}
                     </div>
@@ -411,7 +411,7 @@ export default function ProviderDetail({
                 {status !== 'failed' && m.suggestedModelFix?.connectionId === connection.id && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                     <Btn size="sm" variant="cta" className="ac-btn--pill" data-testid="provider-model-autofix" disabled={m.saving || testing} onClick={() => void m.applySuggestedModelFix?.()}>
-                      {t('一键切换为 {{model}} 并重测', { model: m.suggestedModelFix.recommendedModel })}
+                      {t('{{model}}(으)로 전환 후 다시 테스트', { model: m.suggestedModelFix.recommendedModel })}
                     </Btn>
                   </div>
                 )}
@@ -435,7 +435,7 @@ export default function ProviderDetail({
 
         {kind === 'local_asr' && (
           <section className="ac-provider-detail-card" data-panel="connect">
-            <h4 className="ac-provider-models-title">{t('配置')}</h4>
+            <h4 className="ac-provider-models-title">{t('구성')}</h4>
             {preset.id === 'whisper' && (
               <>
                 {settings.transcription?.provider !== 'whisper_local' && (
@@ -467,8 +467,8 @@ export default function ProviderDetail({
         {showModels && (
           <section className="ac-provider-detail-card" data-panel="models">
             <h4 className="ac-provider-models-title">
-              {t('可用模型')}
-              <span className="count">{fetched ? (persisted ? `${t('在选择器显示')} ${models.filter(x => enabledSet.has(x.id)).length} / ${models.length}` : models.length) : t('测通后获取')}</span>
+              {t('사용 가능한 모델')}
+              <span className="count">{fetched ? (persisted ? `${t('선택 목록에 표시')} ${models.filter(x => enabledSet.has(x.id)).length} / ${models.length}` : models.length) : t('테스트 성공 후 가져옴')}</span>
               {persisted && (persisted.api_key || persisted.has_key || (kind === 'oauth_subscription' && connected)) && (
                 <Btn variant="text" size="sm" disabled={!!listing} onClick={() => void m.discover(persisted, true)}>{t('刷新')}</Btn>
               )}
@@ -478,14 +478,14 @@ export default function ProviderDetail({
             {connection && listErrors[connection.id] && <p className="ac-note">{t('settings.providers.models_empty')}</p>}
             {fetched && models.length > 0 && persisted && (
               <p className="ac-note ac-provider-model-hint" data-visibility={customized ? 'custom' : 'recommended'}>
-                {t('勾选要在选择器中显示的型号。隐藏型号后，已选用途仍会使用它。')}
-                {customized && <button type="button" className="ac-link-button" onClick={resetRecommended}>{t('恢复推荐')}</button>}
+                {t('선택 목록에 표시할 모델을 고르세요. 숨겨도 이미 지정된 용도에서는 계속 사용합니다.')}
+                {customized && <button type="button" className="ac-link-button" onClick={resetRecommended}>{t('추천으로 복원')}</button>}
               </p>
             )}
             {fetched && models.length > 0 && <ModelGroups models={models} enabled={enabledSet} onToggle={persisted ? toggleModels : undefined} onDeclare={persisted ? (id, role) => m.declareModel(persisted, id, role) : undefined} />}
             {connection && !busy[connection.id] && !fetched && (
               <p className="ac-note" data-models-hint="pending">
-                {t(kind === 'oauth_subscription' ? 'settings.providers.chatgpt_subscription.models_pending' : '填写 API 密钥并测通后，将自动拉取可用模型。')}
+                {t(kind === 'oauth_subscription' ? 'settings.providers.chatgpt_subscription.models_pending' : 'API 키를 입력하고 테스트에 성공하면 사용 가능한 모델을 자동으로 가져옵니다.')}
               </p>
             )}
             {connection && !busy[connection.id] && fetched && !models.length && (
@@ -495,7 +495,7 @@ export default function ProviderDetail({
         )}
         {advancedConnections.length > 0 && (
           <details className="ac-disclosure ac-provider-detail-card" data-panel="advanced">
-            <summary>{t('高级')}</summary>
+            <summary>{t('고급')}</summary>
             {advancedConnections.map(row => <div key={
               !savedAdvanced.some(item => item === row) || (draftSession.current?.preset === preset.id && draftSession.current.id === row.id)
                 ? `new:${preset.id}` : `saved:${row.id}`
@@ -527,8 +527,8 @@ function ModelGroups({ models, enabled: on, onToggle, onDeclare }: {
   const query = search.trim().toLowerCase()
   return (
     <>
-      <input type="search" aria-label={t('搜索模型')} placeholder={t('搜索模型')} value={search} onChange={event => setSearch(event.target.value)} />
-      {query && !models.some(model => model.id.toLowerCase().includes(query)) && <p className="ac-note">{t('没有匹配的模型。')}</p>}
+      <input type="search" aria-label={t('모델 검색')} placeholder={t('모델 검색')} value={search} onChange={event => setSearch(event.target.value)} />
+      {query && !models.some(model => model.id.toLowerCase().includes(query)) && <p className="ac-note">{t('맞는 모델이 없습니다.')}</p>}
       {MODEL_GROUP.map(group => {
         const rows = models.filter(model => modelGroupOf(model) === group.key && model.id.toLowerCase().includes(query)).sort((a, b) => Number(on.has(b.id)) - Number(on.has(a.id)))
         if (!rows.length) return null
@@ -537,20 +537,20 @@ function ModelGroups({ models, enabled: on, onToggle, onDeclare }: {
           <li key={model.id} className={`ac-mono${!on.has(model.id) && onToggle ? ' is-hidden' : ''}`} data-model-id={model.id}>
             {onToggle
               ? <label className="ac-provider-model-check">
-                  <input type="checkbox" checked={on.has(model.id)} aria-label={`${t('在选择器显示')} ${model.id}`} onChange={event => onToggle([model.id], event.target.checked)} />
+                  <input type="checkbox" checked={on.has(model.id)} aria-label={`${t('선택 목록에 표시')} ${model.id}`} onChange={event => onToggle([model.id], event.target.checked)} />
                   <span>{model.id}</span>
                 </label>
               : model.id}
             {!!model.manual_roles?.length && onDeclare && (
-              <select aria-label={`${t('指定模型用途')} ${model.id}`}
+              <select aria-label={`${t('모델 용도 지정')} ${model.id}`}
                 value={model.capability_source === 'custom' ? (model.image ? 'cover' : model.capability === 'multimodal' ? 'vision' : 'analysis') : ''}
                 onChange={event => onDeclare(model.id, event.target.value as 'analysis' | 'vision' | 'cover' | '')}>
-                <option value="">{t('未指定用途')}</option>
-                {model.manual_roles.map(role => <option key={role} value={role}>{t(role === 'cover' ? '封面生成' : role === 'vision' ? '画面理解' : '精彩片段分析')}</option>)}
+                <option value="">{t('용도 미지정')}</option>
+                {model.manual_roles.map(role => <option key={role} value={role}>{t(role === 'cover' ? '표지 생성' : role === 'vision' ? '화면 이해' : '精彩片段分析')}</option>)}
               </select>
             )}
             {group.key === 'language' && model.capability === 'multimodal' && (
-              <span className="ac-provider-cap">{t('视觉')}</span>
+              <span className="ac-provider-cap">{t('시각')}</span>
             )}
           </li>
         )
@@ -560,12 +560,12 @@ function ModelGroups({ models, enabled: on, onToggle, onDeclare }: {
               {t(group.title)}<span className="count">{onToggle ? `${enabled}/${rows.length}` : rows.length}</span>
               {onToggle && (
                 <span className="ac-provider-model-bulk">
-                  <button type="button" disabled={enabled === rows.length} onClick={event => { event.preventDefault(); onToggle(rows.map(m => m.id), true) }}>{t('全部显示')}</button>
-                  <button type="button" disabled={enabled === 0} onClick={event => { event.preventDefault(); onToggle(rows.map(m => m.id), false) }}>{t('全部隐藏')}</button>
+                  <button type="button" disabled={enabled === rows.length} onClick={event => { event.preventDefault(); onToggle(rows.map(m => m.id), true) }}>{t('모두 표시')}</button>
+                  <button type="button" disabled={enabled === 0} onClick={event => { event.preventDefault(); onToggle(rows.map(m => m.id), false) }}>{t('모두 숨기기')}</button>
                 </span>
               )}
             </summary>
-            {group.key === 'other' && <p className="ac-note">{t('服务商未标明输入类型，可按模型文档选择。')}</p>}
+            {group.key === 'other' && <p className="ac-note">{t('제공업체가 입력 유형을 명시하지 않았습니다. 모델 문서를 확인하고 선택하세요.')}</p>}
             {(onToggle ? rows.filter(model => on.has(model.id)) : rows).length > 0 && (
               <ul className="ac-provider-model-list" data-model-rows="enabled">
                 {(onToggle ? rows.filter(model => on.has(model.id)) : rows).map(model => renderRow(model))}
@@ -573,7 +573,7 @@ function ModelGroups({ models, enabled: on, onToggle, onDeclare }: {
             )}
             {onToggle && rows.length > enabled && (
               <details open={query ? true : undefined} className="ac-provider-model-off" data-model-rows="disabled">
-                <summary>{t('已隐藏')}<span className="count">({rows.length - enabled})</span></summary>
+                <summary>{t('숨김')}<span className="count">({rows.length - enabled})</span></summary>
                 <ul className="ac-provider-model-list">
                   {rows.filter(model => !on.has(model.id)).map(model => renderRow(model))}
                 </ul>

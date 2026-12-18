@@ -173,8 +173,8 @@ export default function KeyGuidePrompt() {
           </Row>
         )}
         {discoverModel && (
-          <Row stack wide label={t('模型 ID')} hint={t('自动获取模型列表，也可以直接输入模型 ID。')}>
-            <Input aria-label={t('模型 ID')} value={model} maxLength={200} placeholder={t('可选')}
+          <Row stack wide label={t('모델 ID')} hint={t('모델 목록을 자동으로 가져옵니다. 모델 ID를 직접 입력할 수도 있습니다.')}>
+            <Input aria-label={t('모델 ID')} value={model} maxLength={200} placeholder={t('선택 사항')}
               onChange={event => setModel(event.target.value)} />
           </Row>
         )}

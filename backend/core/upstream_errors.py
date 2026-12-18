@@ -1,10 +1,10 @@
-"""上游 HTTP 错误分类（1.5.7 成功率契约）。
+"""업스트림 HTTP 오류 분류(1.5.7 성공률 규약).
 
-只提供能力：解析状态码 + 响应体，输出稳定枚举。不改现有调用链、不重试、不上报。
-后续埋点 / 设置页校验 / 退避 / 付费前预检都只应引用这里的枚举与 ``classify_upstream_error``。
+기능만 제공한다: 상태 코드 + 응답 본문을 파싱해 안정적인 열거형을 출력한다. 기존 호출 체인을 바꾸지 않고, 재시도하지 않으며, 보고하지 않는다.
+이후의 계측 / 설정 페이지 검증 / 백오프 / 유료 호출 전 사전 점검은 모두 여기 있는 열거형과 ``classify_upstream_error``만 참조해야 한다.
 
-兼容 OpenAI、new-api（88API / Infistar）、Gemini、DeepSeek、DashScope 的常见错误信封。
-返回值只有枚举、是否可重试、一句中文 i18n key——不含响应原文、URL、密钥或用户内容。
+OpenAI, new-api(88API / Infistar), Gemini, DeepSeek, DashScope의 일반적인 오류 봉투(envelope)와 호환된다.
+반환값은 열거형, 재시도 가능 여부, 중국어 문장 한 줄의 i18n key뿐이며, 응답 원문, URL, 키, 사용자 콘텐츠는 포함하지 않는다.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from typing import Any
 
 
 class UpstreamErrorType(str, Enum):
-    """机器可读分类。埋点 ``upstream_error_type`` 只允许这些值。"""
+    """기계가 읽을 수 있는 분류. 계측 ``upstream_error_type``에는 이 값들만 허용된다."""
 
     INVALID_KEY = "invalid_key"
     INSUFFICIENT_QUOTA = "insufficient_quota"
@@ -40,7 +40,7 @@ def _hint_keys() -> dict[UpstreamErrorType, str]:
 
 HINT_KEYS: dict[UpstreamErrorType, str] = _hint_keys()
 
-# 瞬时故障才重试。401/402/403/404、余额、权限、地址错、截断、未知一律不重试。
+# 일시적 장애일 때만 재시도한다. 401/402/403/404, 잔액, 권한, 주소 오류, 잘림, 알 수 없음은 모두 재시도하지 않는다.
 RETRYABLE_TYPES: frozenset[UpstreamErrorType] = frozenset({
     UpstreamErrorType.RATE_LIMITED,
     UpstreamErrorType.UPSTREAM_UNAVAILABLE,
@@ -52,7 +52,7 @@ _HTML_HEAD = re.compile(r"<!doctype\s+html|<html[\s>]|<head[\s>]|<title[\s>]", r
 _STATUS_IN_TEXT = re.compile(r"(?:error[_ ]code|status(?:[_ ]code)?|http)\s*[:=]?\s*(\d{3})\b", re.I)
 _LENGTH_REASONS = frozenset({"length", "max_tokens", "max_output_tokens"})
 
-# 结构化 code / type / Gemini reason / DashScope code。只匹配规范化后的小写 token。
+# 구조화된 code / type / Gemini reason / DashScope code. 정규화된 소문자 token만 매칭한다.
 _CODE_QUOTA = frozenset({
     "insufficient_quota", "insufficient_user_quota", "insufficient_balance",
     "billing_not_active", "billing_quota_exceeded", "quota_exceeded",
@@ -84,8 +84,8 @@ _QUOTA_HINTS = (
 _LOCAL_OOM_HINTS = (
     "requires more system memory", "out of memory", "cuda out of memory", "not enough memory",
 )
-LOCAL_OOM_HINT = "本地模型所需内存超过当前可用内存，请换更小的模型（如 4B/7B）或改用云端模型。"
-GEO_BLOCKED_HINT = "当前地区暂不支持直接访问该模型接口，请切换网络地区、使用中转接口或更换其他模型服务商。"
+LOCAL_OOM_HINT = "로컬 모델에 필요한 메모리가 현재 사용 가능한 메모리를 초과합니다. 더 작은 모델(예: 4B/7B)로 바꾸거나 클라우드 모델을 사용해 주세요."
+GEO_BLOCKED_HINT = "현재 지역에서는 이 모델 API에 직접 접근할 수 없습니다. 네트워크 지역을 변경하거나 중계 엔드포인트 또는 다른 모델 제공업체를 사용해 주세요."
 _KEY_HINTS = (
     "invalid api key", "incorrect api key", "invalid_api_key", "invalid token",
     "无效的令牌", "令牌无效", "令牌已禁用", "令牌已过期", "api key not valid",
@@ -156,10 +156,10 @@ def classify_upstream_error(
     finish_reason: str | None = None,
     error_name: str | None = None,
 ) -> ClassifiedUpstreamError:
-    """根据 HTTP 状态码和响应体分类。
+    """HTTP 상태 코드와 응답 본문으로 분류한다.
 
-    ``body`` 可以是 dict / JSON 字符串 / bytes / 异常原文。结果不含任何正文片段。
-    ``finish_reason`` 用于 200 + ``length`` 截断。``error_name`` 用于无状态码的超时/断连。
+    ``body`` dict / JSON 문자열 / bytes / 예외 원문일 수 있다. 결과에는 본문 조각이 전혀 포함되지 않는다.
+    ``finish_reason`` 200 + ``length`` 잘림에 쓴다. ``error_name``은 상태 코드가 없는 타임아웃/연결 끊김에 쓴다.
     """
     status = _coerce_status(status_code)
     payload, text = _coerce_body(body)
@@ -230,7 +230,7 @@ def _transport_class_fallback(error: BaseException) -> UpstreamErrorType | None:
 
 
 def classify_exception(error: BaseException, *, finish_reason: str | None = None) -> ClassifiedUpstreamError:
-    """从常见 SDK 异常取出状态码和响应体再分类。不改变异常、不重试。"""
+    """일반적인 SDK 예외에서 상태 코드와 응답 본문을 꺼내 분류한다. 예외를 바꾸지 않고 재시도하지 않는다."""
     status, body = http_error_parts(error)
     classified = classify_upstream_error(
         status, body, finish_reason=finish_reason, error_name=type(error).__name__,
@@ -247,10 +247,10 @@ def classify_exception(error: BaseException, *, finish_reason: str | None = None
 
 
 def http_error_parts(error: BaseException) -> tuple[int | None, Any]:
-    """沿异常取出 ``(status_code, body)``，读不到 body 时退回 ``str(error)``。
+    """예외에서 ``(status_code, body)``를 꺼내고, body를 읽을 수 없으면 ``str(error)``로 대체한다.
 
-    google-genai 把响应 JSON 放在 ``details``（以及 ``response``）上，不设 ``body``。
-    这里把那份 JSON 交给分类器，才能读到 ``quotaId`` / ``retryDelay``。
+    google-genai는 응답 JSON을 ``details``(및 ``response``)에 두고 ``body``는 설정하지 않는다.
+    여기서 그 JSON을 분류기에 넘겨야 ``quotaId`` / ``retryDelay``를 읽을 수 있다.
     """
     status = _status_from_obj(error)
     body: Any = _first_attr(error, "body")
@@ -478,8 +478,8 @@ def _error_fields(payload: dict[str, Any] | None, text: str) -> tuple[str, str, 
     for item in details:
         if item.get("reason"):
             reasons.append(str(item["reason"]))
-    # Gemini 把 HTTP 状态写在 error.code（数字），真正的原因在 details[].reason。
-    # quotaId / retryDelay 不在 reason 里，必须另外带进分类文本。
+    # Gemini는 HTTP 상태를 error.code(숫자)에 쓰고, 실제 원인은 details[].reason에 있다.
+    # quotaId / retryDelay는 reason에 없으므로 분류 텍스트에 따로 포함시켜야 한다.
     code = _symbolic_code(*reasons, error.get("reason"), error.get("code"), payload.get("code"))
     kind = _symbolic_code(error.get("type"), error.get("status"), payload.get("type"), payload.get("status"))
     message = _first_str(error.get("message"), payload.get("message"), error.get("msg"))
@@ -628,7 +628,7 @@ def symbolic_error_code(body: Any) -> str:
 
 
 def _symbolic_code(*values: Any) -> str:
-    """跳过纯数字状态码，只取 invalid_api_key / API_KEY_INVALID 这类符号。"""
+    """순수 숫자 상태 코드는 건너뛰고 invalid_api_key / API_KEY_INVALID 같은 기호만 취한다."""
     for value in values:
         if isinstance(value, bool) or value is None:
             continue
@@ -671,7 +671,7 @@ def _body_from_response(response: Any) -> Any:
         if callable(value):
             try:
                 parsed = value()
-            except Exception:  # noqa: BLE001 - 分类不得因读 body 失败而抛
+            except Exception:  # noqa: BLE001 - 분류는 body 읽기 실패 때문에 예외를 던지면 안 된다
                 continue
             if parsed not in (None, ""):
                 return parsed

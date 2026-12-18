@@ -88,7 +88,7 @@ test('startup, settings open and the idle interval are wired, and the notice doe
   assert.match(watch, /'startup' \| 'resume'/)
   assert.match(watch, /refreshSponsorPromo\('interval'/)
   assert.match(settings, /data-provider-service-notice/)
-  assert.match(settings, /已保存的接口和密钥保持不变/)
+  assert.match(settings, /이 서비스가 불안정합니다\. 저장된 엔드포인트와 키는 그대로입니다\./)
   const setup = fs.readFileSync(path.join(__dirname, '../src/features/settings/FirstRunSetup.tsx'), 'utf8')
   const primary = setup.slice(setup.indexOf('const primary'), setup.indexOf('const main'))
   assert.ok(primary.indexOf('frozen.current = true') < primary.indexOf('chooseProvider'))
@@ -107,15 +107,15 @@ test('startup, settings open and the idle interval are wired, and the notice doe
     choices: ['apimart', 'other'],
     default: 'apimart',
     statuses: { apimart: 'healthy', api88: 'out_of_service' },
-    notices: { api88: { en: 'Stopped', ja: '停止', zh: '暂停' } },
+    notices: { api88: { en: 'Stopped', ja: '중지', zh: '일시정지' } },
   }), 'ja')
   assert.equal(switched.length, 2)
   assert.equal(switched[0].label, 'vision')
   assert.equal(switched[1].label, 'cover')
-  assert.equal(switched[0].text, '停止')
+  assert.equal(switched[0].text, '중지')
   assert.equal(promo.enabledUsageNotices(switched, promo.applySponsorPromo({
     choices: ['apimart', 'other'], default: 'apimart', statuses: { api88: 'out_of_service' },
-    notices: { api88: { en: 'Stopped', ja: '停止', zh: '暂停' } },
+    notices: { api88: { en: 'Stopped', ja: '중지', zh: '일시정지' } },
   }), 'en')[0].text, 'Stopped')
 })
 

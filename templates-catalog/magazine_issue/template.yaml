@@ -1,6 +1,6 @@
 id: magazine_issue
 version: 2
-name: { zh: "封面特刊", en: "Cover Issue" }
+name: { zh: "封面特刊", en: "Cover Issue", locales: {ko: "커버 특집호"}}
 fit:
   formats: {vlog: 1.0, sit_down_interview: 0.95, podcast_studio: 0.9, keynote_stage: 0.9}
   needs_face: false
@@ -38,7 +38,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: "高质感时尚刊物风：顶部极细横线刊号栏（ISSUE · 标题）+ 底部 Playfair Display 衬线斜体混排字幕", en: "High-fashion editorial magazine look: hairline issue header at top + refined Playfair Display regular/italic captions"}
+  desc: {zh: "高质感时尚刊物风：顶部极细横线刊号栏（ISSUE · 标题）+ 底部 Playfair Display 衬线斜体混排字幕", en: "High-fashion editorial magazine look: hairline issue header at top + refined Playfair Display regular/italic captions", locales: {ko: "고급 패션 잡지 스타일: 상단의 아주 가는 가로선 호수 바(ISSUE · 제목) + 하단 Playfair Display 세리프 이탤릭 혼합 자막"}}
   tags: [magazine, editorial, playfair, fashion, animated]
   category: general
   order: 76

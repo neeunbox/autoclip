@@ -1,10 +1,10 @@
 """
-云端 OpenAI 兼容预设：DeepSeek / Seed / Kimi / GLM / Grok / Infistar / 88API / APIMart（赞助）。
+클라우드 OpenAI 호환 프리셋: DeepSeek / Seed / Kimi / GLM / Grok / Infistar / 88API / APIMart(후원).
 
-底层仍是 openai + 官方 base_url，和 Ollama 预设同一套路，但必须带各家自己的 key，
-不能复用用户的 OpenAI key。设置页、CLI、MCP 都用 `--provider deepseek` 这种名字。
+내부적으로는 여전히 openai + 공식 base_url이며 Ollama 프리셋과 같은 방식이지만, 각 업체 자체 key를 반드시 넣어야 하고
+사용자의 OpenAI key를 재사용할 수 없다. 설정 페이지, CLI, MCP 모두 `--provider deepseek` 같은 이름을 쓴다.
 
-产品语义（地址、默认模型、显示名）来自 ``backend/presets/provider_presets.json``。
+제품 의미 정보(주소, 기본 모델, 표시 이름)는 다음에서 가져온다: ``backend/presets/provider_presets.json``。
 """
 from __future__ import annotations
 
@@ -69,8 +69,8 @@ def normalize_cloud_preset_key(name: Optional[str]) -> Optional[str]:
 
 def resolve_cloud_preset(provider: Optional[str], base_url: Optional[str] = None) -> Optional[Tuple[str, str, CloudPreset]]:
     """
-    若 provider 是 deepseek / seed / kimi / glm / grok / infistar / api88（或别名），返回 (openai, base_url, preset)。
-    不是云端预设则返回 None。
+    provider가 deepseek / seed / kimi / glm / grok / infistar / api88(또는 별칭)이면 (openai, base_url, preset)을 반환한다.
+    클라우드 프리셋이 아니면 None을 반환한다.
     """
     key = normalize_cloud_preset_key(provider)
     if not key:

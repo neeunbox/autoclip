@@ -1,9 +1,9 @@
 """
-发布导出：按需把一条切片渲成可直接上传的成片。
+발행 내보내기: 필요할 때 클립 하나를 바로 업로드할 수 있는 완성본으로 렌더링합니다.
 
-默认流水线仍出 16:9 stream-copy 素材；用户点「发布导出」才重编码。
-一个 ffmpeg 调用：帧精确裁切 + 画幅预设 + 烧字幕 + 标题卡。
-方案见 docs/QUALITY_AND_PUBLISH_PLAN.md 线 2。
+기본 파이프라인은 여전히 16:9 stream-copy 소재를 출력하며, 사용자가 「발행 내보내기」를 눌러야 재인코딩합니다.
+ffmpeg 호출 한 번으로: 프레임 단위 정밀 자르기 + 화면비 프리셋 + 자막 입히기 + 제목 카드.
+방안은 docs/QUALITY_AND_PUBLISH_PLAN.md 라인 2를 참고하세요.
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ class ExportRequest:
     preset: str = "douyin"
     subtitles: bool = True
     title_card: bool = True
-    layout: Optional[str] = None  # 覆盖预设：blur / crop / fit / none
+    layout: Optional[str] = None  # 프리셋 덮어쓰기: blur / crop / fit / none
     brand_outro: bool = False
 
 
@@ -62,7 +62,7 @@ def find_source_video(project_id: str) -> Path:
     vids = sorted(p for p in raw.glob("input.*") if p.stem == 'input' and p.suffix.lower() in video_suffixes and p.is_file())
     if vids:
         return vids[0]
-    raise FileNotFoundError(f"项目 {project_id} 没有源视频（raw/input.*）")
+    raise FileNotFoundError(f"프로젝트 {project_id}에 원본 영상(raw/input.*)이 없습니다")
 
 
 def find_source_srt(project_id: str) -> Optional[Path]:
@@ -86,7 +86,7 @@ def load_clip_meta(project_id: str, clip_id: str) -> Dict[str, Any]:
         for c in clips:
             if str(c.get("id")) == str(clip_id):
                 return c
-    raise FileNotFoundError(f"项目 {project_id} 没有切片 {clip_id}")
+    raise FileNotFoundError(f"프로젝트 {project_id}에 클립 {clip_id}가 없습니다")
 
 
 def cjk_font_family(font: Path) -> str:
@@ -327,8 +327,8 @@ def _build_filter(req: ExportRequest, spec: Dict[str, Any], srt_path: Optional[P
         last = nxt
     if not parts:
         return None
-    # 最后一条没有输出标签时 ffmpeg 也能用，但我们都打了标签：把最后标签接到默认输出
-    # filter_complex 最后一个 [tag] 需要 map
+    # 마지막 줄에 출력 레이블이 없어도 ffmpeg는 동작하지만 여기서는 모두 레이블을 붙임: 마지막 레이블을 기본 출력에 연결
+    # filter_complex의 마지막 [tag]는 map이 필요함
     return ";".join(parts), last
 
 
@@ -364,39 +364,39 @@ def _check_export_disk_space(out_dir: Path, duration_sec: float) -> None:
             req_mb = max(1, required // (1024 * 1024))
             logger.warning('Pre-export disk space guard triggered: path=%s free_mb=%d required_mb=%d', target, free_mb, req_mb)
             raise UserFacingError(
-                f'磁盘可用空间不足（剩余约 {free_mb} MB，至少需要 {req_mb} MB），请清理磁盘空间后重试。',
+                f'디스크 여유 공간이 부족합니다(남은 공간 약 {free_mb} MB, 최소 {req_mb} MB 필요). 디스크 공간을 정리한 뒤 다시 시도해 주세요.',
                 code='disk',
             )
 
 
 def export_clip(req: ExportRequest) -> Dict[str, Any]:
-    """同步导出一条切片。幂等：同参数已存在直接返回。"""
+    """클립 하나를 동기 방식으로 내보냅니다. 멱등: 같은 인자의 결과가 이미 있으면 바로 반환합니다."""
     if req.preset not in PRESETS:
-        raise ValueError(f"未知预设: {req.preset}（可选 {', '.join(PRESETS)}）")
+        raise ValueError(f"알 수 없는 프리셋: {req.preset}(선택 가능: {', '.join(PRESETS)})")
     spec = PRESETS[req.preset]
     if req.preset == '1080p60' and req.layout not in (None, 'fit'):
-        raise ValueError("1080p60 使用固定横屏等比适配，不支持覆盖画幅")
+        raise ValueError("1080p60은 고정 가로 비율 맞춤을 사용하므로 화면비 덮어쓰기를 지원하지 않습니다")
     clip = load_clip_meta(req.project_id, req.clip_id)
     studio = clip.get('source_type') == 'studio'
     if studio and req.preset != '1080p60':
         duration = float(clip['duration_sec'])
         if spec.get('max_sec') and duration > spec['max_sec']:
-            raise ValueError(f"成片超过 {req.preset} 的 {spec['max_sec']} 秒限制，请回编辑器调整后重新导出")
+            raise ValueError(f"완성본이 {req.preset}의 {spec['max_sec']}초 제한을 넘습니다. 편집기로 돌아가 조정한 뒤 다시 내보내 주세요")
         return {'ok': True, 'path': clip['video_path'], 'cached': True, 'preset': 'studio',
                 'clip_id': req.clip_id, 'title': clip['title'], 'duration_sec': duration,
                 'studio_job_id': clip['studio_job_id'], 'revision': clip['revision'],
                 'width': clip['width'], 'height': clip['height'],
-                'warnings': [*clip['warnings'], '使用已导出的成片，保留原有画幅、文字和声音，不重复渲染']}
+                'warnings': [*clip['warnings'], '이미 내보낸 완성본을 사용하며, 기존 화면비, 글자, 소리를 유지하고 다시 렌더링하지 않습니다']}
     video = Path(clip['video_path']) if studio else find_source_video(req.project_id)
     start = 0 if studio else to_seconds(clip["start_time"])
     end = float(clip['duration_sec']) if studio else to_seconds(clip["end_time"])
     duration = max(0.1, end - start)
     warnings: List[str] = []
     if studio:
-        warnings.append("Studio 成片按 1080p60 重编码，保留已渲染的文字与声音，不重复烧录字幕和标题卡")
+        warnings.append("Studio 완성본을 1080p60으로 재인코딩하며, 이미 렌더링된 글자와 소리를 유지하고 자막과 제목 카드를 다시 입히지 않습니다")
     if spec.get("max_sec") and duration > spec["max_sec"]:
         duration = float(spec["max_sec"])
-        warnings.append(f"按时长上限截到 {spec['max_sec']}s（{req.preset}）")
+        warnings.append(f"길이 상한에 맞춰 {spec['max_sec']}s로 잘랐습니다({req.preset})")
 
     title = str(clip.get("generated_title") or clip.get("title") or clip.get("outline") or f"切片{req.clip_id}")
     from backend.core.path_utils import get_project_directory
@@ -427,7 +427,7 @@ def export_clip(req: ExportRequest) -> Dict[str, Any]:
     _check_export_disk_space(out_dir, duration)
     font = resolve_cjk_font()
     if req.title_card and not studio and not font:
-        warnings.append("没找到中文字体，已跳过标题卡")
+        warnings.append("중국어 글꼴을 찾지 못해 제목 카드를 건너뛰었습니다")
     # Stage the render on the destination volume and keep cleanup best-effort.
     # A temporary file lock must not change the outcome of an already-finished export.
     with (
@@ -447,7 +447,7 @@ def export_clip(req: ExportRequest) -> Dict[str, Any]:
                 srt_file = tmpdir / "clip.srt"
                 srt_file.write_text(body, encoding="utf-8")
             else:
-                warnings.append("没有可用字幕，成片不烧字")
+                warnings.append("사용할 수 있는 자막이 없어 완성본에 자막을 입히지 않습니다")
         if req.title_card and not studio and font:
             title_file = tmpdir / "title.txt"
             title_file.write_text(title[:40], encoding="utf-8")
@@ -468,16 +468,16 @@ def export_clip(req: ExportRequest) -> Dict[str, Any]:
             cmd += ["-r", str(spec['fps']), "-fps_mode", "cfr"]
         cmd += ["-map", "0:a:0?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", *render_limits.output_args(),
                 "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-y", str(temp_output)]
-        logger.info("发布导出: %s", " ".join(cmd))
+        logger.info("발행 내보내기: %s", " ".join(cmd))
         cmd, priority = render_limits.low_priority(cmd)
         proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="ignore", **priority)
         if proc.returncode != 0 or not temp_output.exists() or temp_output.stat().st_size == 0:
-            raise RuntimeError((proc.stderr or proc.stdout or "ffmpeg 失败")[-800:])
+            raise RuntimeError((proc.stderr or proc.stdout or "ffmpeg 실패")[-800:])
         from backend.services.output_branding import append_outro
         info = _probe(temp_output)
         append_outro(temp_output, out_path, width=int(info.get('width') or 0), height=int(info.get('height') or 0), enabled=req.brand_outro)
         if not out_path.exists() or out_path.stat().st_size == 0:
-            raise RuntimeError('最终成片文件为空')
+            raise RuntimeError('최종 완성본 파일이 비어 있습니다')
 
         info = _probe(out_path)
         result = {
@@ -517,7 +517,7 @@ def _probe(path: Path) -> Dict[str, Any]:
             pass
         return out
     except Exception as e:  # noqa: BLE001
-        logger.debug(f"ffprobe 失败: {e}")
+        logger.debug(f"ffprobe 실패: {e}")
         return {}
 
 
@@ -539,7 +539,7 @@ def _run_job(job_id: str, req: ExportRequest) -> None:
         with _jobs_lock:
             _jobs[job_id].update(status="completed", percent=100, result=result)
     except Exception as e:  # noqa: BLE001
-        logger.exception("发布导出失败")
+        logger.exception("발행 내보내기 실패")
         with _jobs_lock:
             _jobs[job_id].update(status="failed", percent=100, error=str(e)[:500])
 

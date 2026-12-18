@@ -83,7 +83,7 @@ test('a production build hides the experiment section', () => {
   assert.equal(panel.default(), null)
   const app = loadAppSection(false)
   assert.equal(walk(app.app, item => item.type === app.panel.default), false)
-  assert.equal(containsTitle(app.app, '实验功能'), false)
+  assert.equal(containsTitle(app.app, '실험 기능'), false)
 })
 
 test('a dev build shows the experiment section', () => {
@@ -91,8 +91,8 @@ test('a dev build shows the experiment section', () => {
   assert.equal(panel.flagOverridesVisible(), true)
   const tree = panel.default()
   assert.equal(tree.type, 'Section')
-  assert.equal(tree.props.title, '实验功能')
+  assert.equal(tree.props.title, '실험 기능')
   const app = loadAppSection(true)
   assert.equal(walk(app.app, item => item.type === app.panel.default), true)
-  assert.equal(containsTitle(app.app, '实验功能'), true)
+  assert.equal(containsTitle(app.app, '실험 기능'), true)
 })

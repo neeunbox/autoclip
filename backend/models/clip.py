@@ -1,6 +1,6 @@
 """
-切片模型
-定义视频切片的基本信息和状态
+클립 모델
+영상 클립의 기본 정보와 상태를 정의한다
 """
 
 import enum
@@ -10,119 +10,119 @@ from sqlalchemy.orm import relationship
 from .base import BaseModel
 
 class ClipStatus(str, enum.Enum):
-    """切片状态枚举"""
-    PENDING = "pending"           # 待处理
-    PROCESSING = "processing"     # 处理中
-    COMPLETED = "completed"       # 已完成
-    FAILED = "failed"            # 失败
+    """클립 상태 열거형"""
+    PENDING = "pending"           # 대기 중
+    PROCESSING = "processing"     # 처리 중
+    COMPLETED = "completed"       # 완료됨
+    FAILED = "failed"            # 실패
 
 class Clip(BaseModel):
-    """切片模型"""
+    """클립 모델"""
     
     __tablename__ = "clips"
     
-    # 基本信息
+    # 기본 정보
     title = Column(
         String(255), 
         nullable=False, 
-        comment="切片标题"
+        comment="클립 제목"
     )
     description = Column(
         Text, 
         nullable=True, 
-        comment="切片描述"
+        comment="클립 설명"
     )
     
-    # 状态信息
+    # 상태 정보
     status = Column(
         Enum(ClipStatus), 
         default=ClipStatus.PENDING,
         nullable=False,
-        comment="切片状态"
+        comment="클립 상태"
     )
     
-    # 时间信息
+    # 시간 정보
     start_time = Column(
         Integer, 
         nullable=False, 
-        comment="开始时间（秒）"
+        comment="시작 시간(초)"
     )
     end_time = Column(
         Integer, 
         nullable=False, 
-        comment="结束时间（秒）"
+        comment="종료 시간(초)"
     )
     duration = Column(
         Integer, 
         nullable=False, 
-        comment="切片时长（秒）"
+        comment="클립 길이(초)"
     )
     
-    # 评分信息
+    # 점수 정보
     score = Column(
         Float, 
         nullable=True, 
-        comment="切片评分"
+        comment="클립 점수"
     )
     recommendation_reason = Column(
         Text, 
         nullable=True, 
-        comment="推荐理由"
+        comment="추천 이유"
     )
     
-    # 文件信息
+    # 파일 정보
     video_path = Column(
         String(500), 
         nullable=True, 
-        comment="切片视频文件路径"
+        comment="클립 영상 파일 경로"
     )
     thumbnail_path = Column(
         String(500), 
         nullable=True, 
-        comment="缩略图文件路径"
+        comment="썸네일 파일 경로"
     )
     
-    # 处理信息
+    # 처리 정보
     processing_step = Column(
         Integer, 
         nullable=True, 
-        comment="处理步骤（1-6）"
+        comment="처리 단계(1-6)"
     )
     
-    # 标签和元数据
+    # 태그와 메타데이터
     tags = Column(
         JSON, 
         nullable=True, 
-        comment="切片标签"
+        comment="클립 태그"
     )
     clip_metadata = Column(
         JSON, 
         nullable=True, 
-        comment="切片元数据（精简版，完整数据存储在文件系统）"
+        comment="클립 메타데이터(간소화 버전, 전체 데이터는 파일 시스템에 저장)"
     )
     
-    # 添加计算属性
+    # 계산 속성을 추가한다
     @property
     def metadata_file_path(self) -> Optional[str]:
-        """获取完整元数据文件路径"""
+        """전체 메타데이터 파일 경로를 가져온다"""
         if self.clip_metadata and 'metadata_file' in self.clip_metadata:
             return self.clip_metadata['metadata_file']
         return None
     
     @property
     def has_full_content(self) -> bool:
-        """是否有完整内容文件"""
+        """전체 내용 파일이 있는지"""
         return self.metadata_file_path is not None
     
-    # 外键关联
+    # 외래 키 연관
     project_id = Column(
         String(36), 
         ForeignKey("projects.id", ondelete="CASCADE"),
         nullable=False,
-        comment="所属项目ID"
+        comment="소속 프로젝트 ID"
     )
     
-    # 关联关系
+    # 연관 관계
     project = relationship(
         "Project", 
         back_populates="clips"
@@ -138,21 +138,21 @@ class Clip(BaseModel):
     
     @property
     def is_processing(self):
-        """是否正在处理"""
+        """처리 중인지"""
         return self.status == ClipStatus.PROCESSING
     
     @property
     def is_completed(self):
-        """是否已完成"""
+        """완료되었는지"""
         return self.status == ClipStatus.COMPLETED
     
     @property
     def has_error(self):
-        """是否有错误"""
+        """오류가 있는지"""
         return self.status == ClipStatus.FAILED
     
     def get_time_range(self) -> str:
-        """获取时间范围字符串"""
+        """시간 범위 문자열을 가져온다"""
         try:
             start_time = int(self.start_time) if self.start_time else 0
             end_time = int(self.end_time) if self.end_time else 0
@@ -163,6 +163,6 @@ class Clip(BaseModel):
             return "00:00 - 00:00"
     
     def calculate_duration(self):
-        """计算切片时长"""
+        """클립 길이를 계산한다"""
         self.duration = self.end_time - self.start_time
         return self.duration

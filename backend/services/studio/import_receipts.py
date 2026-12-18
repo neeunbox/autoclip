@@ -27,7 +27,7 @@ _INITIALIZED = b'STUDIO_IMPORT_RECEIPTS_V2\n'
 
 def uncertain(status=409):
     return HTTPException(status, {'import_state': 'unknown',
-        'message': '导入回执尚未确定，请先核对已有项目，不要重复上传。'})
+        'message': '가져오기 영수증이 아직 확정되지 않았습니다. 기존 프로젝트를 먼저 확인하고 중복 업로드하지 마세요.'})
 
 
 def ledger_path() -> Path:
@@ -187,11 +187,11 @@ async def fingerprint(values):
         while chunk := await file.read(1024 * 1024):
             count += len(chunk)
             if key == 'subtitle' and count > 2 * 1024 * 1024:
-                raise HTTPException(422, '字幕文件为空或超过 2 MB')
+                raise HTTPException(422, '자막 파일이 비어 있거나 2 MB를 초과합니다')
             digest.update(chunk)
         await file.seek(0)
         if not count:
-            raise HTTPException(422, '上传文件为空，请重新选择')
+            raise HTTPException(422, '업로드한 파일이 비어 있습니다. 다시 선택해 주세요')
         material[key] = {'sha256': digest.hexdigest(), 'size': count,
                          'name': file.filename, 'type': file.content_type}
     return hashlib.sha256(json.dumps(material, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
@@ -211,7 +211,7 @@ def idempotent_import(fn):
                     or len(form.getlist('import_operation_id')) != 1
                     or kwargs.get('video') is None or any(
                     kwargs.get(field) for field in ('url', 'obs_capture_id', 'twitch_video_id', 'channel_replay_id'))):
-                raise HTTPException(422, '仅本地视频上传支持导入操作回执')
+                raise HTTPException(422, '로컬 영상 업로드만 가져오기 작업 영수증을 지원합니다')
             operation = hashlib.sha256(key.encode()).hexdigest()
             payload = await fingerprint(kwargs)
             path = ledger_path()

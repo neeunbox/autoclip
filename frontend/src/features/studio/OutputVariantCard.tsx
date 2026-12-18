@@ -17,10 +17,10 @@ import { effectiveSubtitles } from './subtitleState'
 import { readableFailure, failureStep, BILLING_GUIDANCE } from './failureAction'
 
 const framingHints: Record<NonNullable<OutputVariant['framing']>, string> = {
-  speaker: '已按说话人重新取景',
-  full_frame: '画面里没有可跟随的人物，保留完整画面',
-  full_frame_pending: '人物识别组件准备中，这条先保留完整画面',
-  full_frame_captions: '原片自带字幕，保留完整画面以免裁掉字幕',
+  speaker: '말하는 사람을 따라 다시 구도를 잡았습니다',
+  full_frame: '따라갈 인물이 없어 전체 화면을 유지했습니다',
+  full_frame_pending: '인물 인식을 준비 중이라 이 영상은 전체 화면을 유지했습니다',
+  full_frame_captions: '원본에 자막이 있어 잘리지 않도록 전체 화면을 유지했습니다',
 }
 
 const PORTRAIT_STRATEGIES = PORTRAIT_STRATEGY_IDS
@@ -28,14 +28,14 @@ const LANDSCAPE_STRATEGIES = LANDSCAPE_STRATEGY_IDS
 
 function variantAspectLabel(variant: OutputVariant, draft?: Draft, job?: RenderJob): string {
   if (draft?.aspect) {
-    return t(draft.aspect === 'portrait' ? '9:16 竖屏' : draft.aspect === 'landscape' ? '16:9 横屏' : '原画幅')
+    return t(draft.aspect === 'portrait' ? '9:16 세로' : draft.aspect === 'landscape' ? '16:9 가로' : '원본 화면 비율')
   }
   if (job?.result?.width && job?.result?.height) {
-    return t(job.result.height > job.result.width ? '9:16 竖屏' : '16:9 横屏')
+    return t(job.result.height > job.result.width ? '9:16 세로' : '16:9 가로')
   }
-  if (PORTRAIT_STRATEGIES.has(variant.strategy_id)) return t('9:16 竖屏')
-  if (LANDSCAPE_STRATEGIES.has(variant.strategy_id)) return t('16:9 横屏')
-  return t('原画幅')
+  if (PORTRAIT_STRATEGIES.has(variant.strategy_id)) return t('9:16 세로')
+  if (LANDSCAPE_STRATEGIES.has(variant.strategy_id)) return t('16:9 가로')
+  return t('원본 화면 비율')
 }
 
 export default function OutputVariantCard({ projectId, variant, draft, job, onRetry, onProduce, onViewed, recommendation, billable }: { projectId: string; variant: OutputVariant; draft?: Draft; job?: RenderJob; onRetry: () => void; onProduce: () => void; onViewed?: () => void; recommendation?: { recommended_template?: VariantProperties['recommended_template']; accepted_recommendation?: boolean }; billable?: boolean }) {
@@ -51,10 +51,10 @@ export default function OutputVariantCard({ projectId, variant, draft, job, onRe
   const failed = variant.status === 'failed'
   const onDemand = variant.status === 'on_demand'
   const duration = job?.result?.duration ?? (draft ? draft.scenes.reduce((sum, scene) => sum + scene.end - scene.start, 0) : 0)
-  const title = post?.title || draft?.title || t('正在准备成片')
+  const title = post?.title || draft?.title || t('영상 준비 중')
   const aspect = variantAspectLabel(variant, draft, job)
   const language = draft?.language
-    ? (draft.language === 'source' ? t('原语言') : languages.find(l => l.value === draft.language)?.label ?? draft.language)
+    ? (draft.language === 'source' ? t('원래 언어') : languages.find(l => l.value === draft.language)?.label ?? draft.language)
     : ''
   const metaLine = [aspect, language].filter(Boolean).join(' · ')
   const hasEdit = completed && !!variant.render_job_id && !!draft
@@ -76,16 +76,16 @@ export default function OutputVariantCard({ projectId, variant, draft, job, onRe
     setFeedbackMode(prev => (prev === 'card_dislike' ? null : 'card_dislike'))
   }
   return <article className="ac-card studio-output-card" aria-label={title}>
-    <div className="studio-variant-thumb" title={productionDetails}>{completed && variant.render_job_id ? <video className="studio-variant-video" aria-label={t('播放成片')} onPlay={() => { if (!playedRef.current) { playedRef.current = true; trackOutputPlayed(projectId, analytics) } onViewed?.() }} controls preload="metadata" poster={variant.cover ? studioApi.variantCover(projectId, variant.id) : exportPoster(projectId, job)} src={studioApi.video(projectId, variant.render_job_id)}/> : <div className="ac-variant-skel-wrap" aria-hidden="true" />}<span className="ac-tag ac-tag--tl">{(() => { const lbl = variant.strategy_id && variant.strategy_id !== 'original' ? platformLabel(variant.strategy_id) : ''; return !lbl || lbl === t('所选平台') ? aspect : lbl })()}</span>{duration > 0 && <span className="ac-tag ac-tag--br">{fmtDuration(duration)}</span>}{!completed && <span className="ac-tag studio-output-progress" role="status">{failed ? t('生成失败') : onDemand ? t('备选片段 · 需要时再生成') : variant.status === 'preparing' ? t('正在准备取景与包装') : job?.status === 'running' ? t('正在生成') : t('排队生成中')}</span>}</div>
+    <div className="studio-variant-thumb" title={productionDetails}>{completed && variant.render_job_id ? <video className="studio-variant-video" aria-label={t('완성 영상 재생')} onPlay={() => { if (!playedRef.current) { playedRef.current = true; trackOutputPlayed(projectId, analytics) } onViewed?.() }} controls preload="metadata" poster={variant.cover ? studioApi.variantCover(projectId, variant.id) : exportPoster(projectId, job)} src={studioApi.video(projectId, variant.render_job_id)}/> : <div className="ac-variant-skel-wrap" aria-hidden="true" />}<span className="ac-tag ac-tag--tl">{(() => { const lbl = variant.strategy_id && variant.strategy_id !== 'original' ? platformLabel(variant.strategy_id) : ''; return !lbl || lbl === t('선택한 플랫폼') ? aspect : lbl })()}</span>{duration > 0 && <span className="ac-tag ac-tag--br">{fmtDuration(duration)}</span>}{!completed && <span className="ac-tag studio-output-progress" role="status">{failed ? t('생성 실패') : onDemand ? t('예비 클립 · 필요할 때 생성') : variant.status === 'preparing' ? t('프레이밍과 패키징 준비 중') : job?.status === 'running' ? t('생성 중') : t('排队生成中')}</span>}</div>
     <div className="ac-card-body">
       <h2 className="ac-card-title">{title}</h2>
       {metaLine && <p className="studio-result-meta">{metaLine}</p>}
       {hasOutro && <p className="studio-output-hint">
-        {t('包含 Made with AutoClip 片尾')}{' · '}
-        <Link className="ac-link" to="/settings?section=outro">{t('设置')}</Link>
+        {t('“Made with AutoClip” 엔딩 포함')}{' · '}
+        <Link className="ac-link" to="/settings?section=outro">{t('설정')}</Link>
       </p>}
-      {draft?.fallback_origin === 'local_quick_cut' && <p className="studio-output-hint">{t('快速保底成片 · 可编辑导出')}</p>}
-      {variant.trimmed_to_sec && <p className="studio-output-hint">{t('平台上限 {{seconds}} 秒，已在句子结束处截断', { seconds: variant.trimmed_to_sec })}</p>}
+      {draft?.fallback_origin === 'local_quick_cut' && <p className="studio-output-hint">{t('빠른 대체 컷 · 편집 및 내보내기 가능')}</p>}
+      {variant.trimmed_to_sec && <p className="studio-output-hint">{t('플랫폼 제한이 {{seconds}}초라서 문장이 끝나는 지점에서 잘랐습니다', { seconds: variant.trimmed_to_sec })}</p>}
       {packagingHint && <p className="studio-output-hint">{packagingHint}</p>}
       {failed && <p className="studio-output-hint studio-error">{(() => { const step = failureStep('render', null, variant.error_code); const text = readableFailure(variant.error || job?.error, variant.error_code); return step ? `${t(step)}：${t(text)}` : t(text) })()}</p>}
       {failed && billable && <p className="studio-billing">{t(BILLING_GUIDANCE)}</p>}
@@ -93,11 +93,11 @@ export default function OutputVariantCard({ projectId, variant, draft, job, onRe
         {completed && variant.render_job_id && <StudioDownloadLink className="studio-output-download" projectId={projectId} jobId={variant.render_job_id} draftId={draft?.id || job?.draft_id} onSaved={downloaded} variant={analytics}/>}
         {completed && variant.render_job_id
           ? <Btn size="sm" onClick={() => navigate(studioPublishPreviewPath(projectId, job.draft_id, job.job_id, variant.id))}>{t('发布')}</Btn>
-          : draft && <Btn variant="text" onClick={() => navigate(`/project/${projectId}/studio/${draft.id}?variant=${encodeURIComponent(variant.id)}`)}>{t('预览与修改')}</Btn>}
-        {hasEdit && <Btn size="sm" className="studio-card-edit-btn" title={t('编辑')} aria-label={`${t('编辑')} · ${title}`} onClick={() => navigate(`/project/${projectId}/studio/${draft.id}?variant=${encodeURIComponent(variant.id)}&export=${encodeURIComponent(variant.render_job_id!)}`)}><Icon.Edit size={14} /><span>{t('编辑')}</span></Btn>}
-        {completed && variant.render_job_id && <Btn size="sm" variant="text" className={`studio-card-dislike-btn${feedbackMode === 'card_dislike' ? ' is-active' : ''}${feedbackSent ? ' is-sent' : ''}`} title={t('效果不好？点此反馈')} aria-label={`${t('效果不好？点此反馈')} · ${title}`} aria-pressed={feedbackMode === 'card_dislike'} onClick={toggleDislike}><Icon.ThumbsDown size={15} /></Btn>}
-        {failed && <Btn variant="text" onClick={onRetry}>{t('重试这条')}</Btn>}
-        {onDemand && <Btn variant="text" onClick={onProduce}>{t('生成这条')}</Btn>}
+          : draft && <Btn variant="text" onClick={() => navigate(`/project/${projectId}/studio/${draft.id}?variant=${encodeURIComponent(variant.id)}`)}>{t('미리보기 및 수정')}</Btn>}
+        {hasEdit && <Btn size="sm" className="studio-card-edit-btn" title={t('편집')} aria-label={`${t('편집')} · ${title}`} onClick={() => navigate(`/project/${projectId}/studio/${draft.id}?variant=${encodeURIComponent(variant.id)}&export=${encodeURIComponent(variant.render_job_id!)}`)}><Icon.Edit size={14} /><span>{t('편집')}</span></Btn>}
+        {completed && variant.render_job_id && <Btn size="sm" variant="text" className={`studio-card-dislike-btn${feedbackMode === 'card_dislike' ? ' is-active' : ''}${feedbackSent ? ' is-sent' : ''}`} title={t('결과가 아쉬운가요? 피드백 보내기')} aria-label={`${t('결과가 아쉬운가요? 피드백 보내기')} · ${title}`} aria-pressed={feedbackMode === 'card_dislike'} onClick={toggleDislike}><Icon.ThumbsDown size={15} /></Btn>}
+        {failed && <Btn variant="text" onClick={onRetry}>{t('이것만 다시 시도')}</Btn>}
+        {onDemand && <Btn variant="text" onClick={onProduce}>{t('이 클립 생성')}</Btn>}
       </div></div>
       {feedbackMode && <OutputFeedback key={feedbackMode} projectId={projectId} variant={analytics} trigger={feedbackMode} onSubmitted={() => setFeedbackSent(true)} onDone={() => setFeedbackMode(null)}/>}
     </div>

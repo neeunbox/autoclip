@@ -65,10 +65,10 @@ AutoClip is **local-first**:
 
 ---
 
-## 中文说明（签名状态与安装包校验指引）
+## Summary (Signing Status & Installer Verification)
 
-AutoClip 由独立开发者免费维护，所有正式安装包均通过 GitHub Actions 公开构建并附带 `build-provenance.json`（含源码 commit 与 SHA-256 校验值）：
+AutoClip is maintained for free by an independent developer. Every official installer is built publicly on GitHub Actions and ships with `build-provenance.json` (containing the source commit and SHA-256 checksums):
 
-- **macOS（Apple Silicon，自 `v1.7.3` 起）**：已使用 Apple Developer ID Application 证书签名、开启 Hardened Runtime，并通过 `xcrun notarytool` 完成 Apple 公证、装订票据（staple）及 `spctl -a -vvv` 校验。下载 `.dmg` 后拖入「应用程序」直接双击打开即可，无需执行 `xattr` 命令或绕过 Gatekeeper。
-- **Windows（x64）**：通过 SignPath Foundation 申请的开源代码签名证书仍在推进中（进度见 [#119](https://github.com/zhouxiaoka/autoclip/issues/119)）。安装时若弹出 SmartScreen 蓝色拦截框，点击**更多信息 → 仍要运行**即可。
-- **隐私承诺**：剪辑与渲染完全在本机完成，不会上传你的视频或 API Key；可选匿名统计可在设置页随时关闭。
+- **macOS (Apple Silicon, from `v1.7.3`)**: signed with an Apple Developer ID Application certificate, Hardened Runtime enabled, notarized by Apple via `xcrun notarytool`, ticket stapled, and verified with `spctl -a -vvv`. After downloading the `.dmg`, drag the app into **Applications** and double-click to open it. No `xattr` command or Gatekeeper workaround is needed.
+- **Windows (x64)**: the open-source code signing certificate requested through SignPath Foundation is still in progress (see [#119](https://github.com/zhouxiaoka/autoclip/issues/119)). If the blue SmartScreen dialog appears during installation, click **More info → Run anyway**.
+- **Privacy commitment**: clipping and rendering run entirely on your machine, and your videos and API keys are never uploaded. Optional anonymous analytics can be turned off at any time in Settings.

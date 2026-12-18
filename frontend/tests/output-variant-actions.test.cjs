@@ -40,7 +40,7 @@ test('completed videos with a confirmed outro show a visible shortcut to the out
     job: { status, brand_outro: true, result: { duration: 30, outro_applied: outroApplied } },
   }))
 
-  assert.match(render(true), /<p[^>]*>包含 Made with AutoClip 片尾.*<a href="\/settings\?section=outro">设置<\/a><\/p>/)
+  assert.match(render(true), /<p[^>]*>“Made with AutoClip” 엔딩 포함.*<a href="\/settings\?section=outro">설정<\/a><\/p>/)
   assert.doesNotMatch(render(false), /section=outro/)
   assert.doesNotMatch(render(undefined), /section=outro/)
   assert.doesNotMatch(render(true, 'rendering'), /section=outro/)
@@ -49,11 +49,11 @@ test('completed videos with a confirmed outro show a visible shortcut to the out
 test('result page retries a failed output and has no append-platform entry',()=>{
  assert.match(api,/`\/studio\/\$\{pid\}\/retry`, \{ scope: 'variant', variant_id: variantId/)
  assert.doesNotMatch(api,/appendPlatforms/)
- assert.doesNotMatch(results,/追加平台版本/)
+ assert.doesNotMatch(results,/다른 플랫폼 버전 추가/)
  assert.doesNotMatch(results,/appendPlatforms/)
  assert.match(results,/studioApi\.retryOutputVariant\(project\.id, variant\.id\)/)
  assert.doesNotMatch(results,/studioApi\.import\(/)
- assert.match(card,/重试这条/)
+ assert.match(card,/이것만 다시 시도/)
 })
 
 test('completed variants publish their own file and only bilibili variants go straight to B站',()=>{

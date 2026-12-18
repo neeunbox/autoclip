@@ -112,7 +112,7 @@ def vision_call(content, config=None, *, allow_event_list=False, allow_frame_ste
     # the frozen identity, else the config actually being sent (never re-read settings).
     identity = config.get('identity') or sent_vision_identity(config)
     if not base or not model:
-        raise UserFacingError('当前模型只能处理文字，不能看画面。请到「设置 → 服务商与模型」换一个能看图的模型，或改用字幕分析。')
+        raise UserFacingError("이 모델은 글만 처리할 수 있고 화면은 볼 수 없습니다. ‘설정 → 서비스 제공자 및 모델’에서 이미지를 볼 수 있는 모델로 바꾸거나 자막 분석으로 전환하세요.")
     from backend.services.model_settings_source import provider_model_mismatch_message
     mismatch_msg = provider_model_mismatch_message(config.get('provider') or '', model, base)
     if mismatch_msg:
@@ -226,7 +226,7 @@ def vision_call(content, config=None, *, allow_event_list=False, allow_frame_ste
                 except ResponsesModalityUnsupportedError as exc:
                     raise failure(
                         'vision_unsupported',
-                        '当前 ChatGPT 订阅通道不支持图片输入，已自动退回字幕分析或请改用支持视觉的 API 模型。',
+                        '현재 ChatGPT 구독 채널은 이미지 입력을 지원하지 않아 자막 분석으로 자동 전환했습니다. 비전을 지원하는 API 모델로 바꿔 주세요.',
                         exc.http_status,
                     ) from None
                 except (chatgpt_siwc.SIWCError, ResponsesTransportError) as exc:
@@ -246,7 +246,7 @@ def vision_call(content, config=None, *, allow_event_list=False, allow_frame_ste
                         if any(tok in low_msg for tok in ('image', 'vision', 'multimodal', 'unsupported', 'media')):
                             raise failure(
                                 'vision_unsupported',
-                                '当前 ChatGPT 订阅通道不支持图片输入，已自动退回字幕分析或请改用支持视觉的 API 模型。',
+                                '현재 ChatGPT 구독 채널은 이미지 입력을 지원하지 않아 자막 분석으로 자동 전환했습니다. 비전을 지원하는 API 모델로 바꿔 주세요.',
                                 exc.http_status,
                             ) from None
                         raise failure('provider_error', exc.message, exc.http_status) from None
@@ -429,7 +429,7 @@ def vision_call(content, config=None, *, allow_event_list=False, allow_frame_ste
                 prev_err = chunk_last_error()
                 if isinstance(prev_err, intel.VisionRequestError):
                     raise prev_err
-                raise failure('provider_error', '视觉模型调用次数已达上限，请稍后重试', upstream_error_type='upstream_unavailable')
+                raise failure('provider_error', '비전 모델 호출 횟수가 한도에 도달했습니다. 잠시 후 다시 시도해 주세요', upstream_error_type='upstream_unavailable')
             while True:
                 read_detail['text'] = None
                 try:
@@ -495,7 +495,7 @@ def vision_call(content, config=None, *, allow_event_list=False, allow_frame_ste
                             continue
                         if _try_preset_failover():
                             continue
-                    raise failure('timeout', '视觉模型响应超时，请稍后重试；原素材已保留。', upstream_error_type='timeout') from None
+                    raise failure('timeout', "비전 모델 응답이 시간 초과되었습니다. 잠시 후 다시 시도하세요. 원본 소재는 그대로입니다.", upstream_error_type='timeout') from None
                 except intel.urllib.error.HTTPError as error:
                     status = error.code
                     if status == 429:
@@ -585,14 +585,14 @@ def vision_call(content, config=None, *, allow_event_list=False, allow_frame_ste
                     if vision_400_unsupported:
                         raise failure(
                             'vision_unsupported',
-                            '当前模型不支持图片输入，已自动退回字幕分析或请改用支持视觉的模型。',
+                            '현재 모델은 이미지 입력을 지원하지 않아 자막 분석으로 자동 전환했습니다. 비전을 지원하는 모델로 바꿔 주세요.',
                             status,
                             upstream_error_type=info.error_type.value,
                         ) from None
                     if status == 429:
-                        message = '视觉模型请求过于频繁，请稍后手动重试；不会自动重复请求'
+                        message = '비전 모델 요청이 너무 잦습니다. 잠시 후 직접 다시 시도해 주세요. 자동으로 요청을 반복하지 않습니다'
                     else:
-                        message = info.hint_key or f'视觉模型请求失败（HTTP {status}），请检查视觉模型设置后重试'
+                        message = info.hint_key or f'비전 모델 요청이 실패했습니다(HTTP {status}). 비전 모델 설정을 확인한 뒤 다시 시도해 주세요'
                     raise failure(
                         studio_code_for(info.error_type, status),
                         message,
@@ -608,7 +608,7 @@ def vision_call(content, config=None, *, allow_event_list=False, allow_frame_ste
                     info = classify_upstream_error(status, detail)
                     if should_failover_http_error(info.error_type, status, detail, error) and _try_preset_failover():
                         continue
-                    message = info.hint_key or '视觉模型请求失败，请检查视觉模型设置后重试'
+                    message = info.hint_key or '비전 모델 요청이 실패했습니다. 비전 모델 설정을 확인한 뒤 다시 시도해 주세요'
                     raise failure(
                         studio_code_for(info.error_type, status),
                         message,
@@ -625,7 +625,7 @@ def vision_call(content, config=None, *, allow_event_list=False, allow_frame_ste
                                 continue
                             if _try_preset_failover():
                                 continue
-                        raise failure('timeout', '视觉模型连接超时，请检查网络后重试；原素材已保留', upstream_error_type='timeout') from None
+                        raise failure('timeout', '비전 모델 연결 시간이 초과되었습니다. 네트워크를 확인한 뒤 다시 시도해 주세요. 원본 소스는 보존되었습니다', upstream_error_type='timeout') from None
                     if isinstance(
                         error.reason,
                         (ConnectionResetError, ConnectionAbortedError, BrokenPipeError, EOFError, HTTPException),
@@ -633,15 +633,15 @@ def vision_call(content, config=None, *, allow_event_list=False, allow_frame_ste
                         'Vision URLError connection reset (%s); retrying once', type(error.reason).__name__
                     ):
                         continue
-                    raise failure('connection', '无法连接视觉模型，请检查接口地址与网络后重试', upstream_error_type='connection') from None
+                    raise failure('connection', '비전 모델에 연결할 수 없습니다. 엔드포인트 주소와 네트워크를 확인한 뒤 다시 시도해 주세요', upstream_error_type='connection') from None
                 except (OSError, EOFError, HTTPException):
                     if _try_clip_job_transient_retry('Vision connection dropped transiently; retrying once'):
                         continue
-                    raise failure('connection', '视觉模型连接中断，请稍后重试；原素材已保留', upstream_error_type='connection') from None
+                    raise failure('connection', '비전 모델 연결이 끊겼습니다. 잠시 후 다시 시도해 주세요. 원본 소스는 보존되었습니다', upstream_error_type='connection') from None
                 except (ValueError, UnicodeError):
                     if _try_preset_failover():
                         continue
-                    raise failure('invalid_response', '视觉模型返回了无法解析的响应，请检查接口兼容性后重试', upstream_error_type='invalid_response') from None
+                    raise failure('invalid_response', '비전 모델이 해석할 수 없는 응답을 반환했습니다. 인터페이스 호환성을 확인한 뒤 다시 시도해 주세요', upstream_error_type='invalid_response') from None
                 _telem['result'] = result
                 from backend.core import llm_usage
                 llm_usage.record(model, result.get('usage') if isinstance(result, dict) else None, kind='vision',
@@ -654,9 +654,9 @@ def vision_call(content, config=None, *, allow_event_list=False, allow_frame_ste
                         if known_text_only(model):
                             from backend.services.provider_validation import VISION_BLOCK_MESSAGE
                             raise UserFacingError(VISION_BLOCK_MESSAGE)
-                        raise failure('output_truncated', '视觉模型输出被截断，本次未生成完整结果；请尝试较短素材或其他视觉模型', upstream_error_type='output_truncated')
+                        raise failure('output_truncated', '비전 모델의 출력이 잘려 이번에는 완전한 결과가 생성되지 않았습니다. 더 짧은 소스나 다른 비전 모델을 사용해 보세요', upstream_error_type='output_truncated')
                     if choice.get('finish_reason') == 'content_filter' or choice.get('message', {}).get('refusal'):
-                        raise failure('refused', '视觉模型未处理这段素材，请检查素材或更换模型', upstream_error_type='content_filter')
+                        raise failure('refused', '비전 모델이 이 소스를 처리하지 않았습니다. 소스를 확인하거나 모델을 바꿔 주세요', upstream_error_type='content_filter')
                     value = intel.decode_json(choice['message']['content'])
                     # Some compatible models return the requested events as a bare array.
                     # Only scan/refinement declare that meaning; other stages remain strict.
@@ -684,7 +684,7 @@ def vision_call(content, config=None, *, allow_event_list=False, allow_frame_ste
                 except (ValueError, KeyError, IndexError, TypeError, AttributeError):
                     if _try_preset_failover():
                         continue
-                    raise failure('invalid_response', '视觉模型未返回完整的结构化结果，请检查模型兼容性后重试', upstream_error_type='invalid_response') from None
+                    raise failure('invalid_response', '비전 모델이 완전한 구조화 결과를 반환하지 않았습니다. 모델 호환성을 확인한 뒤 다시 시도해 주세요', upstream_error_type='invalid_response') from None
     except Exception as error:
         remember_chunk_error(error)
         _telem['error'] = error

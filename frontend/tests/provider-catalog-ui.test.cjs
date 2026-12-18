@@ -139,7 +139,7 @@ test('custom gateways are editable without a repair warning', () => {
   assert.ok(nodes.some(node => node.props && node.props['data-provider-group'] === 'custom'))
   const card = nodes.find(node => node.props && node.props['data-provider-id'] === 'custom:gw')
   assert.ok(card)
-  assert.match(textOf(card), /编辑/)
+  assert.match(textOf(card), /편집/)
 })
 
 test('whisper is not marked available until the local model is ready', () => {
@@ -163,7 +163,7 @@ test('catalog distinguishes configured credentials from verified connections', (
     })
     const card = flatten(tree).find(node => node.props?.['data-provider-id'] === 'deepseek')
     assert.equal(card.props.className.includes('is-connected'), validation_status === 'ok')
-    assert.match(textOf(card), validation_status === 'ok' ? /settings\.providers\.connected/ : /已配置/)
+    assert.match(textOf(card), validation_status === 'ok' ? /settings\.providers\.connected/ : /설정됨/)
     assert.equal(flatten(card).some(node => node.props?.['data-status']), validation_status === 'ok')
   }
 })
@@ -208,9 +208,9 @@ test('detail only shows a successful status for verified connections or ready lo
       if (validation_status === 'ok') {
         assert.match(textOf(tree), /settings\.providers\.connected|settings\.providers\.available/)
       } else if (validation_status === 'unchecked') {
-        assert.match(textOf(tree), /已配置/)
+        assert.match(textOf(tree), /설정됨/)
       } else {
-        assert.doesNotMatch(textOf(tree), /已配置/, 'failed validation must not show 已配置 badge')
+        assert.doesNotMatch(textOf(tree), /설정됨/, 'failed validation must not show 已配置 badge')
       }
     }
   }
@@ -255,15 +255,15 @@ test('detail shows a configure form for an unconnected preset without writing a 
   const tree = Detail({
     preset: {
       id: 'siliconflow',
-      display_name: '硅基流动',
+      display_name: 'SiliconFlow',
       ui_name: '',
-      short_name: '硅基流动',
+      short_name: 'SiliconFlow',
       group: 'popular',
       protocol: 'openai-completions',
       base_url: 'https://api.siliconflow.cn/v1',
       capabilities: ['language', 'asr', 'image'],
       docs_url: 'https://cloud.siliconflow.cn/account/ak',
-      hint: '硅基流动。国内直连，OpenAI 兼容。',
+      hint: 'SiliconFlow. 중국에서 바로 연결되며 OpenAI 호환입니다.',
       auth: 'api_key',
     },
     m: {
@@ -279,7 +279,7 @@ test('detail shows a configure form for an unconnected preset without writing a 
   })
   const nodes = flatten(tree)
   assert.equal(nodes.find(node => node.props && node.props['data-provider-id'])?.props['data-connect-kind'], 'compatible')
-  assert.match(textOf(tree), /测试连接|可用模型/)
+  assert.match(textOf(tree), /测试连接|사용 가능한 모델/)
   const fields = nodes.find(node => node.props && node.props['data-fields'] === 'compatible')
   assert.ok(fields)
   fields.props.onClick()
@@ -456,7 +456,7 @@ test('provider detail uses two-column connect/models layout without analysis Mod
   assert.ok(flatten(tree).some(node => node.props?.['data-panel'] === 'connect'))
   assert.ok(flatten(tree).some(node => node.props?.['data-panel'] === 'models'))
   assert.equal(flatten(tree).some(node => node.props?.role === 'analysis'), false)
-  assert.match(textOf(tree), /可用模型|测通后/)
+  assert.match(textOf(tree), /사용 가능한 모델|测通后/)
 })
 
 test('locked catalog detail shows editable 接口地址 and 测试连接', () => {
@@ -470,7 +470,7 @@ test('locked catalog detail shows editable 接口地址 and 测试连接', () =>
     '../../utils/externalLinks': { openExternalLink: () => {} },
     '../../components/SpeechRecognitionConfig': { default: () => null },
     './ProviderFields': { default: ({ connection, onEdit }) => React.createElement('div', { 'data-fields': true },
-      React.createElement('input', { 'aria-label': '接口地址', value: connection.base_url, onChange: e => onEdit({ base_url: e.target.value }) }),
+      React.createElement('input', { 'aria-label': 'API 엔드포인트', value: connection.base_url, onChange: e => onEdit({ base_url: e.target.value }) }),
       React.createElement('input', { 'aria-label': 'API Key', value: connection.api_key || '', onChange: e => onEdit({ api_key: e.target.value }) }),
     ) },
     './ModelPicker': { default: () => null },
@@ -488,10 +488,10 @@ test('locked catalog detail shows editable 接口地址 and 测试连接', () =>
     onBack: () => {},
   })
   const nodes = flatten(detail)
-  const address = nodes.find(node => node.props?.['aria-label'] === '接口地址')
+  const address = nodes.find(node => node.props?.['aria-label'] === 'API 엔드포인트')
   assert.ok(address)
   assert.equal(address.props.value, openai.base_url)
-  const testBtn = nodes.find(node => node.type === 'button' && textOf(node).includes('快速测试'))
+  const testBtn = nodes.find(node => node.type === 'button' && textOf(node).includes('빠른 테스트'))
   assert.ok(testBtn)
   testBtn.props.onClick()
   assert.equal(tests.length, 1)
@@ -541,20 +541,20 @@ for (const [presetId, address, legacy] of [
     const field = () => render().find(node => node.type === 'input')
     assert.equal(field().props.value, preset.base_url)
     assert.equal(m.settings.connections.length, legacy ? 1 : 0)
-    if (legacy) assert.equal(render().find(node => node.type === 'button' && textOf(node) === '快速测试').props.disabled, false)
+    if (legacy) assert.equal(render().find(node => node.type === 'button' && textOf(node) === '빠른 테스트').props.disabled, false)
     field().props.onChange(address)
     assert.equal(field().props.value, address)
     const connectionId = m.settings.connections[0].id
     field().props.onChange('')
     assert.equal(field().props.value, '')
-    assert.equal(render().find(node => node.type === 'button' && textOf(node) === '快速测试').props.disabled, true)
+    assert.equal(render().find(node => node.type === 'button' && textOf(node) === '빠른 테스트').props.disabled, true)
     field().props.onChange('https://gateway.example/first/v1')
     field().props.onChange(address)
     m.editConnection(m.settings.connections[0], { api_key: 'test-only' })
-    const enableBtn = render().find(node => node.type === 'button' && textOf(node) === '测试并启用')
+    const enableBtn = render().find(node => node.type === 'button' && textOf(node) === '테스트 및 활성화')
     assert.equal(enableBtn.props.disabled, false)
     enableBtn.props.onClick()
-    for (const label of ['快速测试', '试跑一段']) {
+    for (const label of ['빠른 테스트', '시범 실행']) {
       const button = render().find(node => node.type === 'button' && textOf(node) === label)
       assert.equal(button.props.disabled, false)
       button.props.onClick()
@@ -580,7 +580,7 @@ test('all endpoint-only catalog cards open an address entry flow without binding
     '../../components/SpeechRecognitionConfig': { default: () => null },
     './ProviderFields': { default: ({ connection, onEdit }) => React.createElement('input', {
       'data-endpoint-setup': connection.catalog_provider_id || connection.provider,
-      'aria-label': '接口地址',
+      'aria-label': 'API 엔드포인트',
       value: connection.base_url,
       onChange: event => onEdit({ base_url: event.target.value }),
     }) },
@@ -603,10 +603,10 @@ test('all endpoint-only catalog cards open an address entry flow without binding
     const nodes = flatten(detail)
     const input = nodes.find(node => node.props?.['data-endpoint-setup'] === preset.id)
     assert.ok(input, preset.id)
-    assert.match(textOf(detail), /请先填写接口地址/)
+    assert.match(textOf(detail), /API 엔드포인트를 입력한 후/)
     input.props.onChange({ target: { value: 'https://endpoint.example.test/v1' } })
     assert.deepEqual(edits, [{ id: preset.id, patch: { base_url: 'https://endpoint.example.test/v1' } }])
-    const testBtn = nodes.find(node => node.type === 'button' && textOf(node).includes('快速测试'))
+    const testBtn = nodes.find(node => node.type === 'button' && textOf(node).includes('빠른 테스트'))
     assert.ok(testBtn, '快速测试 for ' + preset.id)
     assert.equal(settings.analysis, null)
   }
@@ -645,8 +645,8 @@ test('sponsor detail keeps only essentials: key, address, one-click, test, model
     '../../components/SpeechRecognitionConfig': { default: () => null },
     './ProviderFields': { default: ({ connection }) => React.createElement('div', { 'data-fields': true },
       React.createElement('button', { type: 'button' }, 'settings.providers.one_click'),
-      React.createElement('input', { 'aria-label': 'API 密钥', value: connection.api_key || '' }),
-      React.createElement('input', { 'aria-label': '接口地址', value: connection.base_url }),
+      React.createElement('input', { 'aria-label': 'API 키', value: connection.api_key || '' }),
+      React.createElement('input', { 'aria-label': 'API 엔드포인트', value: connection.base_url }),
     ) },
     './ModelPicker': { default: () => null },
     './SenseVoiceConfig': { default: () => null },
@@ -663,11 +663,11 @@ test('sponsor detail keeps only essentials: key, address, one-click, test, model
       onBack: () => {},
     })
     const text = textOf(tree)
-    assert.equal(/推广分成|项目维护|领取条件|注册并领取|接入说明|仅保存在本机|unconnected_guide|one_click_hint/.test(text), false)
-    assert.match(text, /快速测试/)
-    assert.match(text, /可用模型/)
-    assert.ok(flatten(tree).some(n => n.props?.['aria-label'] === '接口地址'))
-    assert.ok(flatten(tree).some(n => n.props?.['aria-label'] === 'API 密钥'))
+    assert.equal(/推广分成|项目维护|领取条件|注册并领取|설정 안내|仅保存在本机|unconnected_guide|one_click_hint/.test(text), false)
+    assert.match(text, /빠른 테스트/)
+    assert.match(text, /사용 가능한 모델/)
+    assert.ok(flatten(tree).some(n => n.props?.['aria-label'] === 'API 엔드포인트'))
+    assert.ok(flatten(tree).some(n => n.props?.['aria-label'] === 'API 키'))
     assert.ok(flatten(tree).some(n => n.type === 'button' && /one_click|一键获取/.test(textOf(n))))
   }
 })
@@ -746,9 +746,9 @@ test('custom gateway cards show an unsaved badge while pending save and clear it
   const savedCard = unsavedNodes.find(node => node.props?.['data-provider-id'] === 'custom:gw-saved')
   const draftCard = unsavedNodes.find(node => node.props?.['data-provider-id'] === 'custom:gw-draft')
   assert.equal(savedCard.props['data-unsaved'], undefined)
-  assert.doesNotMatch(textOf(savedCard), /有未保存的更改/)
+  assert.doesNotMatch(textOf(savedCard), /저장하지 않은 변경 사항이 있습니다/)
   assert.equal(draftCard.props['data-unsaved'], '1')
-  assert.match(textOf(draftCard), /有未保存的更改/)
+  assert.match(textOf(draftCard), /저장하지 않은 변경 사항이 있습니다/)
 
   const afterSaveTree = Catalog({
     settings: current, query: '', filter: 'all', moreOpen: false, selectedId: null,
@@ -757,7 +757,7 @@ test('custom gateway cards show an unsaved badge while pending save and clear it
   })
   const afterSaveCard = flatten(afterSaveTree).find(node => node.props?.['data-provider-id'] === 'custom:gw-draft')
   assert.equal(afterSaveCard.props['data-unsaved'], undefined)
-  assert.doesNotMatch(textOf(afterSaveCard), /有未保存的更改/)
+  assert.doesNotMatch(textOf(afterSaveCard), /저장하지 않은 변경 사항이 있습니다/)
 })
 
 test('dynamic providers omit the generic sponsor badge and show only clean offer copy when provided', () => {

@@ -183,7 +183,7 @@ _LOAD_CV2_ORIG = load_cv2
 _state_lock = threading.Lock()
 _state: dict[str, Any] = {"status": "unknown", "progress": 0, "message": ""}
 _install_owner_tid: int | None = None
-# 自动安装失败后的冷却：这段时间里竖屏任务不再自动重装，直接用完整画面；设置页点“重新安装”不受限。
+# 자동 설치 실패 후의 쿨다운: 이 시간 동안 세로 영상 작업은 자동 재설치를 하지 않고 전체 화면을 그대로 씁니다. 설정 화면에서 “재설치”를 눌렀을 때는 제한이 없습니다.
 AUTO_RETRY_COOLDOWN_SECONDS = 30 * 60
 
 _detectors: dict[tuple[int, int, float], Any] = {}

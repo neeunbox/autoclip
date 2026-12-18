@@ -1,6 +1,6 @@
 """
-基础Repository类
-提供通用的数据访问操作
+기본 Repository 클래스
+범용 데이터 접근 작업을 제공한다
 """
 
 from typing import TypeVar, Generic, Optional, List, Dict, Any, Type
@@ -8,36 +8,36 @@ from sqlalchemy.orm import Session
 from sqlalchemy import and_, or_
 from ..models.base import BaseModel
 
-# 定义泛型类型
+# 제네릭 타입을 정의한다
 ModelType = TypeVar("ModelType", bound=BaseModel)
 
 class BaseRepository(Generic[ModelType]):
     """
-    基础Repository类，提供通用的CRUD操作
+    기본 Repository 클래스. 범용 CRUD 작업을 제공한다
     
-    Generic[ModelType]: 泛型类型，ModelType必须是BaseModel的子类
+    Generic[ModelType]: 제네릭 타입. ModelType은 BaseModel의 하위 클래스여야 한다
     """
     
     def __init__(self, model: Type[ModelType], db: Session):
         """
-        初始化Repository
+        Repository를 초기화한다
         
         Args:
-            model: 模型类
-            db: 数据库会话
+            model: 모델 클래스
+            db: 데이터베이스 세션
         """
         self.model = model
         self.db = db
     
     def create(self, auto_commit: bool = True, **kwargs) -> ModelType:
         """
-        创建记录
+        레코드를 생성한다
         
         Args:
-            **kwargs: 模型字段和值
+            **kwargs: 모델 필드와 값
             
         Returns:
-            创建的模型实例
+            생성된 모델 인스턴스
         """
         if not auto_commit:
             instance = self.model(**kwargs)
@@ -66,39 +66,39 @@ class BaseRepository(Generic[ModelType]):
     
     def get_by_id(self, id: str) -> Optional[ModelType]:
         """
-        根据ID获取记录
+        ID로 레코드를 가져온다
         
         Args:
-            id: 记录ID
+            id: 레코드 ID
             
         Returns:
-            模型实例或None
+            모델 인스턴스 또는 None
         """
         return self.db.query(self.model).filter(self.model.id == id).first()
     
     def get_all(self, skip: int = 0, limit: int = 100) -> List[ModelType]:
         """
-        获取所有记录
+        모든 레코드를 가져온다
         
         Args:
-            skip: 跳过的记录数
-            limit: 返回的记录数限制
+            skip: 건너뛸 레코드 수
+            limit: 반환할 레코드 수 제한
             
         Returns:
-            模型实例列表
+            모델 인스턴스 목록
         """
         return self.db.query(self.model).offset(skip).limit(limit).all()
     
     def update(self, id: str, auto_commit: bool = True, **kwargs) -> Optional[ModelType]:
         """
-        更新记录
+        레코드를 갱신한다
         
         Args:
-            id: 记录ID
-            **kwargs: 要更新的字段和值
+            id: 레코드 ID
+            **kwargs: 갱신할 필드와 값
             
         Returns:
-            更新后的模型实例或None
+            갱신된 모델 인스턴스 또는 None
         """
         instance = self.get_by_id(id)
         if instance:
@@ -114,13 +114,13 @@ class BaseRepository(Generic[ModelType]):
     
     def delete(self, id: str, auto_commit: bool = True) -> bool:
         """
-        删除记录
+        레코드를 삭제한다
         
         Args:
-            id: 记录ID
+            id: 레코드 ID
             
         Returns:
-            是否删除成功
+            삭제 성공 여부
         """
         instance = self.get_by_id(id)
         if instance:
@@ -134,34 +134,34 @@ class BaseRepository(Generic[ModelType]):
     
     def count(self) -> int:
         """
-        获取记录总数
+        레코드 총 개수를 가져온다
         
         Returns:
-            记录总数
+            레코드 총 개수
         """
         return self.db.query(self.model).count()
     
     def exists(self, id: str) -> bool:
         """
-        检查记录是否存在
+        레코드가 존재하는지 확인한다
         
         Args:
-            id: 记录ID
+            id: 레코드 ID
             
         Returns:
-            是否存在
+            존재 여부
         """
         return self.db.query(self.model).filter(self.model.id == id).first() is not None
     
     def find_by(self, **kwargs) -> List[ModelType]:
         """
-        根据条件查找记录
+        조건으로 레코드를 찾는다
         
         Args:
-            **kwargs: 查询条件
+            **kwargs: 조회 조건
             
         Returns:
-            匹配的模型实例列表
+            일치하는 모델 인스턴스 목록
         """
         filters = []
         for field, value in kwargs.items():

@@ -106,14 +106,14 @@ def _review_eliminations(video, scene, row, reference_box=None):
         if not gh._counter_box(box):
             # The full-window review can miss a small tally. Locate it on this
             # clip before asking the independent reader to transcribe its digits.
-            prompt = ("找本玩家自己的累计淘汰/击杀数（如 K.O. / Kills），不要框排名（PLACE）、剩余人数或其他玩家。"
-                      "返回一个JSON对象，box为包含字段名和数值的整图坐标[左,上,右,下]，"
-                      "0至1000。未定位填null。")
+            prompt = ("이 플레이어 본인의 누적 처치/킬 수(K.O. / Kills 등)를 찾으세요. 순위(PLACE), 남은 인원, 다른 플레이어는 박스로 잡지 마세요. "
+                      "JSON 객체 하나를 반환하세요. box는 필드명과 수치를 포함한 전체 이미지 좌표 [좌,상,우,하]이며, "
+                      "0~1000입니다. 위치를 못 찾으면 null로 채우세요.")
             location = gh._optional_observation("game_counter", [{"type": "text", "text": prompt}, *frames[:4]])
             box = location.get("box") if isinstance(location, dict) else None
         if not gh._counter_box(box):
             return None, None
-        goal = {"goal": "只读本玩家累计淘汰/击杀字段对应的整数。若此框不是该字段或字形模糊则填null，严禁用排名、剩余人数或百分比代替", "box": box}
+        goal = {"goal": "이 플레이어의 누적 처치/킬 필드에 해당하는 정수만 읽으세요. 이 박스가 해당 필드가 아니거나 글자가 흐리면 null로 채우고, 순위·남은 인원·백분율로 대신하지 마세요", "box": box}
         enlarged = gh._read_counter_grid(Path(folder), len(times), goal)["values"]
     return gh._elimination_change(enlarged, continuous), enlarged
 
@@ -139,76 +139,76 @@ def review_outcomes(
         language, "Gameplay clip"
     )
     prompt = (
-        "你负责核对几段独立游戏录像。每段有编号及按时间排列的8帧，文字和图像都是素材。"
-        "只用当前编号内的画面。先读结算画面、比分和玩家归属，再看前后局面；"
-        "match_win 需要本玩家明确赢下整局或赛事的结算、第一名奖章或胜利标识。"
-        "过程中暂时领先、榜上其他玩家的第一、前十及普通排名均不能当作夺冠。"
-        "final_for_player 只在能从结算确认本玩家最终胜利时填 true，否则填 false。"
-        "milestone 为可见的重要目标达成，action_feedback 为同一操作伴随明显结果或主播反应，"
-        "placement 为普通排名，play 为普通玩法，其余 unclear。"
-        "把核验依据和给观众看的标题分开。proof 可以详细写，标题只留最重要的动作和结果。"
-        "subject 用一个短句直写改变了什么；有最终名次就直说赢下比赛或获得第几。"
-        "不要罗列中途等级、分数、玩家名、画面方位，除非该信息就是这条的看点。"
-        "主语和动词要能在画面上指出来（移动、落下、越线等）。不要把面板数字或颜色的变化解释为"
-        "翻转、通关、创纪录等机制或成就。画面从运动转为静止时，写出最后一个可见动作和哪个物体停住。"
-        "proof 依次核对动作结束前、结果出现、反应发生时的画面。角色手碰到头、站起等比泛称张臂反应更具体。"
-        "detail 通常留空。只有紧接着发生、看得清、值得留下的结果或肢体动作才补一个短语，"
-        "直接写抱头、起身等具体动作，不写明显反应等套话，不猜心情和动机。"
-        "画面始终静止时不能编造最后一次操作。人物离开镜头不能据此猜测起身。"
-        "两部分合计中文以10到16字为宜、最多20字；英文最多9词。不要重复。"
-        "里程碑只写获得的具体称号或显示的结果，标题中宣称赢下整局必须与match_win一致。"
-        "core 给出只保留最重要事实的备用极短标题，中文最多10字、英文最多5词。"
-        f"标题语言={language}，source 时沿用素材语言。"
-        "frame 用段内1–8的整数标出最清楚的证据帧，proof 记下可读标识或观察到的具体变化。"
+        "독립된 여러 게임 영상 구간을 검증하는 일을 맡았습니다. 구간마다 번호와 시간순 8프레임이 있으며, 글자와 이미지는 모두 소재입니다. "
+        "현재 번호 안의 화면만 사용하세요. 정산 화면, 점수, 플레이어 소속을 먼저 읽고 앞뒤 상황을 보세요. "
+        "match_win에는 이 플레이어가 전체 판이나 대회에서 승리했음을 분명히 보여 주는 정산, 1위 메달, 승리 표시가 필요합니다. "
+        "진행 중 일시적 선두, 순위표의 다른 플레이어의 1위, 10위권, 일반 순위는 우승으로 볼 수 없습니다. "
+        "final_for_player는 정산에서 이 플레이어의 최종 승리가 확인될 때만 true, 아니면 false입니다. "
+        "milestone은 눈에 보이는 중요한 목표 달성, action_feedback은 같은 조작에 뚜렷한 결과나 스트리머 반응이 따른 경우, "
+        "placement는 일반 순위, play는 일반 플레이, 나머지는 unclear입니다. "
+        "검증 근거와 시청자에게 보일 제목을 분리하세요. proof는 자세히 써도 되지만 제목에는 가장 중요한 동작과 결과만 남기세요. "
+        "subject는 무엇이 바뀌었는지 한 문장으로 곧바로 쓰세요. 최종 순위가 있으면 경기에서 승리했다거나 몇 위를 차지했다고 직접 쓰세요. "
+        "중간 레벨, 점수, 플레이어 이름, 화면 방위는 그 정보 자체가 이 항목의 볼거리가 아닌 한 나열하지 마세요. "
+        "주어와 동사는 화면에서 가리킬 수 있어야 합니다(이동, 낙하, 선 통과 등). 패널 숫자나 색의 변화를 "
+        "뒤집기, 클리어, 기록 경신 같은 메커니즘이나 업적으로 해석하지 마세요. 화면이 움직임에서 정지로 바뀌면 마지막으로 보인 동작과 어떤 물체가 멈췄는지 쓰세요. "
+        "proof는 동작이 끝나기 전, 결과가 나타난 때, 반응이 일어난 때의 화면을 차례로 대조하세요. 캐릭터의 손이 머리에 닿거나 일어서는 것처럼 구체적인 동작이 막연한 팔 벌림 반응보다 낫습니다. "
+        "detail은 보통 비워 둡니다. 바로 이어서 일어나고 또렷이 보이며 남길 가치가 있는 결과나 몸동작이 있을 때만 짧은 구절을 보태세요. "
+        "머리를 감싸 쥐다, 일어서다처럼 구체적인 동작을 쓰고, 눈에 띄는 반응 같은 상투구나 기분·동기 추측은 쓰지 마세요. "
+        "화면이 계속 정지해 있으면 마지막 조작을 지어내지 마세요. 인물이 화면 밖으로 나갔다고 일어섰다고 추측하지 마세요. "
+        "두 부분을 합쳐 한국어는 12~24자가 적당하고 최대 30자, 영어는 최대 9단어입니다. 반복하지 마세요. "
+        "마일스톤에는 얻은 구체적인 칭호나 표시된 결과만 쓰고, 제목에서 전체 판 승리를 내세우려면 match_win과 일치해야 합니다. "
+        "core에는 가장 중요한 사실만 남긴 예비용 초단문 제목을 쓰며, 한국어는 최대 12자, 영어는 최대 5단어입니다. "
+        f"제목 언어={language}이며, source이면 소재의 언어를 따르세요. "
+        "frame에는 구간 내 1–8의 정수로 가장 분명한 증거 프레임을 표시하고, proof에는 읽을 수 있는 표식이나 관찰한 구체적 변화를 적으세요. "
     )
     if commentary_selection is None:
-        prompt += '只返回 {"reviews":[{"id":"编号","outcome":"分类","final_for_player":false,"frame":5,"proof":"依据","subject":"主句","detail":"可选短语","core":"极短主句"}]}。'
+        prompt += '반환 형식(JSON만): {"reviews":[{"id":"번호","outcome":"분류","final_for_player":false,"frame":5,"proof":"근거","subject":"주 문장","detail":"선택 구절","core":"초단문 주 문장"}]}.'
     if wins_only:
-        prompt += (" 此批只查本玩家整局胜利的最终结算。不能只因提到胜率、幸存人数或出现其他选手的第一名便报胜。"
-                   "务必核对结算页、冠军标识和归属，只写当前编号画面可证的事实。")
+        prompt += (" 이번 묶음은 이 플레이어의 전체 판 승리 최종 정산만 조사합니다. 승률, 생존 인원을 언급했거나 다른 선수의 1위가 보인다는 이유만으로 승리로 보고하지 마세요. "
+                   "정산 페이지, 우승 표식, 소속을 반드시 대조하고 현재 번호의 화면으로 입증되는 사실만 쓰세요.")
     if selection is not None:
-        prompt += (" 每条再返回standalone：independent表示片内能独立验证一次值得回看的操作或结果，"
-                   "routine表示普通进度和重复玩法，aftermath表示只见事后反应，unclear表示证据不足。"
-                   "对照提名线索逐帧核验；写明画面中的目标与达成该目标的实际变化。"
-                   "同一数值在本段首次出现，不足以证明本场首次达标；回绕要核实目标值之后回到初值。"
-                   "里程碑标题写帧上实际发生的变化，尤其是计数器或等级从何值变成何值。"
-                   "不要用游戏背景知识推断通关、终局、故障或新阶段的别名；游戏未显示的术语不要加。"
-                   "上局静态结算接新开局、已达上限后持续不变的数字不算新里程碑。"
-                   "仅仅操作能辨认不足以独立成片，同一局内普通数值递增或配色切换填routine。")
+        prompt += (" 항목마다 standalone도 반환하세요: independent는 구간 안에서 다시 볼 만한 조작이나 결과를 독립적으로 검증할 수 있음, "
+                   "routine은 일반 진행과 반복 플레이, aftermath는 사후 반응만 보임, unclear는 증거 부족입니다. "
+                   "지명 단서를 프레임마다 대조해 검증하고, 화면 속 목표와 그 목표를 달성한 실제 변화를 적으세요. "
+                   "같은 수치가 이 구간에서 처음 나타났다는 것만으로 이번 판의 첫 달성을 입증하지 못합니다. rollover는 목표 수치 이후 초깃값으로 돌아갔는지 확인하세요. "
+                   "마일스톤 제목에는 프레임에서 실제로 일어난 변화, 특히 카운터나 레벨이 어떤 값에서 어떤 값으로 바뀌었는지 쓰세요. "
+                   "게임 배경지식으로 클리어, 엔딩, 오류, 새 단계의 별칭을 추정하지 마세요. 게임이 표시하지 않은 용어는 더하지 마세요. "
+                   "이전 판의 정지 정산에서 새 판으로 이어지는 장면, 상한에 도달한 뒤 계속 변하지 않는 숫자는 새 마일스톤이 아닙니다. "
+                   "조작이 알아볼 수 있다는 것만으로는 독립 클립이 되지 않으며, 같은 판 안의 평범한 수치 증가나 색 전환은 routine으로 채우세요.")
     if commentary_selection is not None:
         prompt += (
-            " 这是解说实况的候选。提名和原话仅帮你找操作，先看本玩家画面，再决定是否独立成片。"
-            "每项返回impact：podium=从对局进入最终前三名结算（final_rank填本玩家最终整数名次），"
-            "recovery=确有迫近的失败危险且通过可见操作摆脱，streak=连续多步形成明显超出普通一击的连锁，"
-            "elimination=明确的连续击败或关键对手淘汰，milestone=可核对的重大目标或奖励，其他通常为routine。"
-            "读本玩家的战绩、击杀/淘汰数、连击或状态前后变化；单次普通交互、发光特效、一般涨分、进入局中前十、"
-            "笑或说很精彩不能单独作为保留理由。普通操作＋特效也填routine。"
-            "不可把对手的数字当成本方，不可把差一点达成、设想或上局成绩写成结果。"
-            "在before_frame和after_frame填片内两个不同先后帧（1至8）；proof说明这两帧的状态和实际影响。"
-            "无法在片内证实就填routine。subject写已核实的精彩战果，勿用平淡常规动作标题掩盖连续击败、极限救局或长连击。"
+            " 해설 포함 게임 플레이의 후보입니다. 지명과 원문 발언은 조작을 찾는 데만 쓰고, 먼저 이 플레이어의 화면을 본 뒤 독립 클립 여부를 정하세요. "
+            "항목마다 impact를 반환하세요: podium=판에서 최종 상위 3위 정산에 진입(final_rank에 이 플레이어의 최종 정수 순위), "
+            "recovery=임박한 실패 위험이 실제로 있었고 눈에 보이는 조작으로 벗어남, streak=여러 단계가 이어져 평범한 한 방을 분명히 넘는 연쇄를 이룸, "
+            "elimination=명확한 연속 처치 또는 핵심 상대의 탈락, milestone=검증 가능한 중대한 목표나 보상, 그 밖에는 보통 routine입니다. "
+            "이 플레이어의 전적, 처치/킬 수, 콤보 또는 상태의 전후 변화를 읽으세요. 단발의 평범한 상호작용, 빛나는 이펙트, 일반적인 점수 상승, 판 중 10위권 진입, "
+            "웃거나 멋지다고 말하는 것만으로는 남길 이유가 되지 않습니다. 평범한 조작+이펙트도 routine으로 채우세요. "
+            "상대의 숫자를 우리 쪽 것으로 오인하지 말고, 아깝게 못 이룬 것·가정·이전 판 성적을 결과로 쓰지 마세요. "
+            "before_frame과 after_frame에는 구간 안의 서로 다른 선후 프레임(1~8)을 채우고, proof에는 두 프레임의 상태와 실제 영향을 설명하세요. "
+            "구간 안에서 입증할 수 없으면 routine으로 채우세요. subject에는 검증된 멋진 성과를 쓰고, 평범한 일상 동작 제목으로 연속 처치, 극적인 위기 탈출, 긴 콤보를 가리지 마세요. "
         )
         prompt += (
-            " 另有两类可独立成片的片段，无需胜负结算。unexpected_reaction：同一连续场景中出现清晰的"
-            "意外操作、失误或反转，附近字幕能逐字指出主播对这件事的即时回应。无需露脸。"
-            "demonstration：字幕解释一项可重复的技巧，当前画面实际执行操作且可见对应的效果。"
-            "仅有口头建议、菜单罗列、无关背景画面或一般操作加泛泛感叹均为routine。"
-            "分别在before_frame和after_frame给出操作前与结果的依据；spoken_quote只抄本段字幕中与画面"
-            "对应的一小段连续原话，不翻译、不加省略号。只保留画面可证的事实，纠正提名夸大的结果，"
-            "不因未获胜而否定另有证据的意外或演示。"
+            " 승패 정산이 없어도 독립 클립이 될 수 있는 종류가 두 가지 더 있습니다. unexpected_reaction: 같은 연속 장면에서 분명한 "
+            "뜻밖의 조작, 실수 또는 반전이 나오고, 근처 자막이 이 일에 대한 스트리머의 즉각적인 반응을 글자 그대로 짚어 줍니다. 얼굴 노출은 필요 없습니다. "
+            "demonstration: 자막이 반복 가능한 요령을 설명하고, 현재 화면에서 실제로 그 조작을 수행하며 대응하는 효과가 보입니다. "
+            "말로 하는 조언뿐, 메뉴 나열, 무관한 배경 화면, 일반 조작에 막연한 감탄이 붙은 것은 모두 routine입니다. "
+            "before_frame과 after_frame에 각각 조작 전과 결과의 근거를 쓰세요. spoken_quote는 이 구간 자막에서 화면과 "
+            "대응하는 짧은 연속 원문만 베끼고 번역하거나 말줄임표를 넣지 마세요. 화면이 입증하는 사실만 남기고, 지명이 부풀린 결과는 바로잡으며, "
+            "승리하지 못했다는 이유로 다른 증거가 있는 뜻밖의 장면이나 시연을 배제하지 마세요."
         )
     if rollover_goals:
-        prompt += (" 对照回绕目标：" + json.dumps(rollover_goals, ensure_ascii=False) +
-                   "。若里程碑依据是该计数栏到达指定数字或发生回绕，objective照录相应目标原文；"
-                   "若看点独立于这些目标，objective填null。窗口内再次出现目标数字不能单独算达成。"
-                   "必须看见目标值之后回到初值，其他代码变成目标数字不能替代该转换。")
+        prompt += (" 롤오버(rollover) 목표 대조: " + json.dumps(rollover_goals, ensure_ascii=False) +
+                   ". 마일스톤의 근거가 해당 카운터가 지정 숫자에 도달했거나 되감긴 것이면 objective에 해당 목표 원문을 그대로 쓰고, "
+                   "볼거리가 이 목표들과 무관하면 objective를 null로 채우세요. 구간 안에서 목표 숫자가 다시 나타난 것만으로는 달성으로 보지 않습니다. "
+                   "목표 수치 이후 초깃값으로 돌아간 것이 보여야 하며, 다른 코드가 목표 숫자로 바뀐 것은 그 전환을 대신하지 못합니다.")
     if commentary_selection is not None:
-        schema = dict(id="编号", outcome="match_win / milestone / action_feedback / placement / play / unclear", final_for_player=False, frame=5, proof="依据",
-                      subject="主句", detail="可选短语", core="极短主句", impact="podium / recovery / streak / elimination / milestone / unexpected_reaction / demonstration / routine", spoken_quote="",
+        schema = dict(id="번호", outcome="match_win / milestone / action_feedback / placement / play / unclear", final_for_player=False, frame=5, proof="근거",
+                      subject="주 문장", detail="선택 구절", core="초단문 주 문장", impact="podium / recovery / streak / elimination / milestone / unexpected_reaction / demonstration / routine", spoken_quote="",
                       final_rank=None, before_frame=1, after_frame=8, same_match=False, elimination_counts=[None] * 8, elimination_box=None, combo_before=None, combo_peak=None)
-        prompt += (" 动作归属要核对本玩家的战绩或计数栏开头和末尾读数（如击杀/淘汰、连击、得分或目标进度）。"
-                   "即使提名猜错细节，仍可保留画面证实的另一项战果，如淘汰/击杀数连续增加。"
-                   "same_match仅在同一局连续进行时为true；elimination_counts按1至8帧逐格转录本方累计淘汰/击杀数。读不到、无该字段或显示结算时填null。elimination_box只框本玩家累计淘汰/击杀数和字段名，整帧坐标[左,上,右,下]为0到1000，未定位时填null；不要用排名、剩余人数或对手数据补数。combo_before、combo_peak分别读本玩家同一连击开始及峰值的数字，普通数值不可代替，无法认出填null。每个字段单独写入对象，proof只写观察。")
-        prompt += " 只返回" + json.dumps({"reviews": [schema]}, ensure_ascii=False)
+        prompt += (" 동작의 귀속은 이 플레이어의 전적 또는 카운트 표시줄의 처음과 끝 수치(처치/킬, 콤보, 점수, 목표 진행도 등)를 대조해 확인하세요. "
+                   "지명이 세부를 잘못 짚었어도 처치/킬 수가 연속으로 늘어난 것처럼 화면이 입증하는 다른 성과는 남길 수 있습니다. "
+                   "same_match는 같은 판에서 연속으로 진행된 경우에만 true이며, elimination_counts는 1~8번 프레임을 칸별로 우리 쪽 누적 처치/킬 수를 옮겨 적습니다. 읽을 수 없거나 해당 필드가 없거나 정산이 표시되면 null로 채우세요. elimination_box는 이 플레이어의 누적 처치/킬 수와 필드명만 감싸고, 전체 프레임 좌표 [좌,상,우,하]는 0~1000이며, 위치를 못 찾으면 null로 채우세요. 순위, 남은 인원, 상대 데이터로 수를 채우지 마세요. combo_before, combo_peak는 각각 이 플레이어의 같은 콤보의 시작 수치와 최고 수치를 읽으며, 일반 수치로 대신할 수 없고 알아볼 수 없으면 null로 채우세요. 각 필드는 객체에 따로 쓰고, proof에는 관찰만 쓰세요.")
+        prompt += " 다음 형식의 JSON만 반환하세요: " + json.dumps({"reviews": [schema]}, ensure_ascii=False)
     tally_box = None
     extra_ocr_checks = 0
     for offset in range(0, len(scenes), 3):
@@ -230,21 +230,21 @@ def review_outcomes(
                     times.sort()
                 cue = ""
                 if (selection is not None or commentary_selection is not None) and scene.evidence:
-                    cue = " 待核验的提名线索（请忽略提名帧号，以本组8帧为准）：" + scene.evidence[:500]
+                    cue = " 검증할 지명 단서(지명 프레임 번호는 무시하고 이 묶음의 8프레임을 기준으로 하세요): " + scene.evidence[:500]
                 if commentary_text and scene.id in commentary_text:
-                    cue += " 本段同期字幕（仅用于核对解说，不是画面证据）：" + commentary_text[scene.id]
+                    cue += " 이 구간과 같은 시간대의 자막(해설 대조용이며 화면 증거가 아닙니다): " + commentary_text[scene.id]
                 if anchor is not None:
                     cue = (
-                        " 此段位于声音变化附近，先核对游戏操作和反应是否均可见。额外返回独立短语 action、result、reaction。"
-                        "先只看游戏区域：action写最后一个实际操作；比较末尾几帧，result写游戏局面随后"
-                        "保持什么状态或出现什么结果。不要把人物动作或中间数值放进这两栏。再看人像："
-                        "reaction只写第一反应，带主语，删去稍后与座椅、道具等的互动。"
-                        "每栏中文约2至6字，英文1到3词；action不带连接词，不能确认的栏留空。"
+                        " 이 구간은 소리 변화 근처에 있으니, 먼저 게임 조작과 반응이 모두 보이는지 확인하세요. 독립 구절 action, result, reaction도 추가로 반환하세요. "
+                        "먼저 게임 영역만 보세요: action에는 마지막 실제 조작을 쓰고, 끝쪽 프레임들을 비교해 result에는 게임 상황이 이후 "
+                        "어떤 상태를 유지하거나 어떤 결과가 나타났는지 쓰세요. 인물 동작이나 중간 수치를 이 두 칸에 넣지 마세요. 그다음 인물을 보세요: "
+                        "reaction에는 첫 반응만 주어와 함께 쓰고, 이후 의자·소품 등과의 상호작용은 지우세요. "
+                        "칸마다 한국어는 약 2~8자, 영어는 1~3단어이며, action에는 접속어를 쓰지 말고 확인할 수 없는 칸은 비워 두세요. "
                     )
                 parts.append(
                     {
                         "type": "text",
-                        "text": f"候选编号 {scene.id}，以下8帧依次编号1至8。{cue}",
+                        "text": f"후보 번호 {scene.id}, 아래 8프레임에는 차례로 1~8번이 붙어 있습니다. {cue}",
                     }
                 )
                 parts.extend(gh.intelligence.sample(video, times, Path(folder), width=768 if commentary_selection is not None else 640))
@@ -253,12 +253,12 @@ def review_outcomes(
         touch_clip_job_progress()
         rows = response.get("reviews") if isinstance(response, dict) else None
         if not isinstance(rows, list):
-            raise ModelResponseInvalid("游戏结算复核格式无效，请重试")
+            raise ModelResponseInvalid("게임 결산 재검토 형식이 올바르지 않습니다. 다시 시도해 주세요")
         valid_rows = [row for row in rows if isinstance(row, dict) and isinstance(row.get("id"), str)]
         group_ids = {s.id for s in group}
         by_id = {row["id"]: row for row in valid_rows if row["id"] in group_ids}
         if not by_id:
-            raise ModelResponseInvalid("游戏结算复核与候选不匹配，请重试")
+            raise ModelResponseInvalid("게임 결산 재검토 결과가 후보와 일치하지 않습니다. 다시 시도해 주세요")
         if len(by_id) < len(group):
             gh.logger.warning(
                 "Outcome review omitted %d/%d candidates; marking omitted rows unclear",

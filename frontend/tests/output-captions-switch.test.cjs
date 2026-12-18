@@ -7,10 +7,10 @@ const ts = require('typescript')
 const React = require('react')
 const { runInSandbox } = require('./vm-sandbox.cjs')
 
-const HINT = '关闭后成片不带字幕。标题只在封面上，不会烧进视频。'
-const MAIN = '成片显示字幕'
-const SETTINGS = '自动成片压字幕'
-const SAVE_ERROR = '保存失败，请稍后重试'
+const HINT = '끄면 완성본에 자막이 없습니다. 제목은 커버에만 있고 영상에 굽지 않습니다.'
+const MAIN = '완성 영상에 자막 표시'
+const SETTINGS = '자동 완성본에 자막 넣기'
+const SAVE_ERROR = '저장하지 못했습니다. 다시 시도해 주세요'
 const LANGS = ['zh', 'zh-TW', 'en', 'ja', 'ko', 'es', 'pt', 'ru', 'fr', 'id', 'tr', 'vi', 'de', 'it', 'pl', 'th', 'nl', 'uk', 'hi', 'ar']
 const h = React.createElement
 const { act } = React
@@ -296,7 +296,7 @@ serial('the captions row sits below the editing style and above special requests
   const after = window.Node.DOCUMENT_POSITION_FOLLOWING
   assert.equal(style.compareDocumentPosition(row) & after, after)
   assert.equal(row.compareDocumentPosition(details) & after, after)
-  assert.equal(details.querySelector('summary').textContent, '有特别要求？（选填）')
+  assert.equal(details.querySelector('summary').textContent, '특별한 요청이 있나요? (선택)')
   await main.unmount()
 
   const plain = await mountMain(false)
@@ -312,6 +312,6 @@ test('the main-page captions hint exists in all eight locales', () => {
     const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, `../src/i18n/locales/${lang}.json`), 'utf8'))
     assert.ok(catalog[HINT], lang)
     assert.ok(catalog[MAIN], lang)
-    if (lang !== 'zh') assert.notEqual(catalog[HINT], HINT, lang)
+    if (lang !== 'zh' && lang !== 'ko') assert.notEqual(catalog[HINT], HINT, lang)
   }
 })

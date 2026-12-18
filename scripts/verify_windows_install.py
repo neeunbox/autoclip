@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Windows 安装后冒烟：用安装目录里自带的 Python 跑，验证用户实际拿到的运行时。
+"""Windows 설치 후 스모크: 설치 폴더에 들어 있는 Python으로 실행해 사용자가 실제로 받는 런타임을 검증한다.
 
-不需要网络和模型 key。覆盖：
-- 后端能以桌面模式启动并通过 /health
-- 来源守卫：自家 Origin 放行，其他网页的写请求被拒
-- 内置 ffmpeg 能生成、切片、探测视频（Windows 上最常出问题的环节）
-- yt-dlp 能拿到内置 ffmpeg 的路径（链接导入合并音视频依赖它）
-- 保存 provider，上传真实公开访谈和 SRT，整条流水线完成并产出 H.264/AAC
-  模型使用 loopback 协议 fixture，验证安装链路，不声称模型剪辑质量
+네트워크와 모델 key가 필요 없다. 검증 범위:
+- 백엔드가 데스크톱 모드로 시작되고 /health를 통과함
+- 출처 가드: 자체 Origin은 허용하고, 다른 웹페이지의 쓰기 요청은 거부함
+- 내장 ffmpeg로 영상을 생성, 자르기, 탐색할 수 있음(Windows에서 가장 문제가 잦은 부분)
+- yt-dlp가 내장 ffmpeg 경로를 얻을 수 있음(링크 가져오기의 영상·음성 병합이 이에 의존)
+- provider를 저장하고, 실제 공개 인터뷰와 SRT를 업로드해 전체 파이프라인이 완료되고 H.264/AAC가 산출됨
+  모델은 loopback 프로토콜 fixture를 사용하며, 설치 경로를 검증할 뿐 모델의 편집 품질은 주장하지 않는다
 
-用法（CI 在 NSIS 静默安装后调用）：
-    "<安装目录>\\resources\\python\\python.exe" -B scripts\\verify_windows_install.py --resources "<安装目录>\\resources"
+사용법(CI가 NSIS 무인 설치 후 호출):
+    "<설치 폴더>\\resources\\python\\python.exe" -B scripts\\verify_windows_install.py --resources "<설치 폴더>\\resources"
 """
 import argparse
 import json
@@ -31,7 +31,7 @@ from posthog_bundle_check import (  # noqa: E402
     assert_binary_contains_posthog_key,
     assert_packaged_telemetry_identity,
 )
-# CI 控制台默认 cp1252，打印中文会直接崩；桌面端由 Rust 注入 PYTHONUTF8，这里自己兜住
+# CI 콘솔은 기본이 cp1252라 중국어를 출력하면 바로 죽는다. 데스크톱 쪽은 Rust가 PYTHONUTF8을 주입하므로 여기서 직접 막아 둔다
 for stream in (sys.stdout, sys.stderr):
     try:
         stream.reconfigure(encoding="utf-8", errors="replace")
@@ -41,7 +41,7 @@ for stream in (sys.stdout, sys.stderr):
 parser = argparse.ArgumentParser()
 parser.add_argument("--resources", type=Path, required=True)
 parser.add_argument("--report", type=Path)
-parser.add_argument("--launch-desktop", action="store_true", help="通过安装后的桌面 exe 启动后端")
+parser.add_argument("--launch-desktop", action="store_true", help="설치된 데스크톱 exe로 백엔드를 시작")
 parser.add_argument('--source-video', type=Path, default=Path(__file__).resolve().parents[1] / 'backend/assets/example/source.mp4')
 parser.add_argument('--source-srt', type=Path, default=Path(__file__).resolve().parents[1] / 'backend/assets/example/source.srt')
 args = parser.parse_args()
@@ -51,13 +51,13 @@ args.source_video = args.source_video.resolve(strict=True)
 args.source_srt = args.source_srt.resolve(strict=True)
 resources = args.resources.resolve(strict=True)
 if not Path(sys.executable).resolve().is_relative_to(resources / "python"):
-    parser.error("必须用安装目录里的 python.exe 运行，而不是开发环境的 Python")
+    parser.error("설치 폴더의 python.exe로 실행해야 하며, 개발 환경의 Python으로 실행하면 안 됩니다")
 
 ffmpeg = resources / "ffmpeg" / "ffmpeg.exe"
 ffprobe = resources / "ffmpeg" / "ffprobe.exe"
 for required in (resources / "backend" / "desktop_main.py", resources / "backend" / "core" / "failure_messages.json", resources / "backend" / "assets" / "fonts" / "NotoSansSC-Medium.ttf", ffmpeg, ffprobe):
     if not required.is_file():
-        raise SystemExit(f"安装目录缺少文件: {required}")
+        raise SystemExit(f"설치 폴더에 파일이 없습니다: {required}")
 
 root = Path(tempfile.mkdtemp(prefix="autoclip-win-smoke-"))
 os.environ.update(
@@ -82,12 +82,12 @@ def step(name):
     print(f"==> {name}", flush=True)
 
 
-step("内置 ffmpeg 生成、切片、探测")
+step("내장 ffmpeg 생성, 자르기, 탐색")
 source = root / "fixture.mp4"
 subprocess.run([str(ffmpeg), "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=30:duration=3",
                 "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=3",
                 "-c:v", "libx264", "-c:a", "aac", "-shortest", str(source)], check=True, timeout=60)
-clip = root / "clip 中文 名.mp4"  # 非 ASCII 文件名曾导致 500（#189）
+clip = root / "clip 中文 名.mp4"  # 비 ASCII 파일 이름이 500을 일으킨 적이 있음(#189)
 subprocess.run([str(ffmpeg), "-v", "error", "-ss", "1", "-i", str(source), "-t", "1", "-c", "copy", str(clip)],
                check=True, timeout=60)
 probe = json.loads(subprocess.run([str(ffprobe), "-v", "error", "-show_format", "-of", "json", str(clip)],
@@ -95,7 +95,7 @@ probe = json.loads(subprocess.run([str(ffprobe), "-v", "error", "-show_format", 
 assert 0.5 <= float(probe["format"]["duration"]) <= 1.6, probe
 report["ffmpeg_clip"] = "passed"
 
-step("yt-dlp 拿到内置 ffmpeg 与 JS 运行时")
+step("yt-dlp가 내장 ffmpeg와 JS 런타임을 얻음")
 from backend.utils.ffmpeg_utils import ytdlp_ffmpeg_options  # noqa: E402
 from yt_dlp.utils._jsruntime import NodeJsRuntime  # noqa: E402
 opts = ytdlp_ffmpeg_options()
@@ -107,10 +107,10 @@ assert node_info is not None and node_info.supported, node_info
 report["ytdlp_ffmpeg"] = "passed"
 report["ytdlp_js_runtime"] = f"node {node_info.version}"
 
-step("桌面应用启动" if args.launch_desktop else "桌面后端启动")
+step("데스크톱 앱 시작" if args.launch_desktop else "데스크톱 백엔드 시작")
 if args.launch_desktop:
     apps = [p for p in resources.parent.glob('*.exe') if 'uninstall' not in p.name.lower()]
-    assert len(apps) == 1, f"无法唯一定位安装后的应用: {apps}"
+    assert len(apps) == 1, f"설치된 앱을 하나로 특정할 수 없습니다: {apps}"
     from windows_desktop_crt import verify
     assert_binary_contains_posthog_key(apps[0], os.environ.get("VITE_PUBLIC_POSTHOG_KEY", ""))
     report['desktop_crt'] = verify(apps[0])
@@ -141,7 +141,7 @@ try:
         time.sleep(0.5)
     if "port" not in port:
         print("\n".join(lines[-60:]))
-        raise SystemExit("桌面后端没有在 90 秒内输出 PORT=")
+        raise SystemExit("데스크톱 백엔드가 90초 안에 PORT=를 출력하지 않았습니다")
     base = f"http://127.0.0.1:{port['port']}"
     with urlopen(base + "/health", timeout=10) as r:
         assert r.status == 200
@@ -169,10 +169,10 @@ try:
             user32.EnumWindows(inspect_window, 0)
             if not windows:
                 time.sleep(.5)
-        assert windows, "桌面程序没有创建可见窗口"
+        assert windows, "데스크톱 프로그램이 보이는 창을 만들지 않았습니다"
         report['desktop_window'] = 'passed'
 
-    step("来源守卫")
+    step("출처 가드")
     def post(origin):
         req = Request(base + "/api/v1/settings/privacy", method="PUT", data=b'{"crash_reports":false}',
                       headers={"Content-Type": "application/json", "Origin": origin})
@@ -181,11 +181,11 @@ try:
                 return r.status
         except HTTPError as e:
             return e.code
-    assert post("http://tauri.localhost") != 403, "Windows 自家界面的 Origin 被拦了"
-    assert post("https://evil.example") == 403, "其他网页的写请求没被拦"
+    assert post("http://tauri.localhost") != 403, "Windows 자체 UI의 Origin이 차단되었습니다"
+    assert post("https://evil.example") == 403, "다른 웹페이지의 쓰기 요청이 차단되지 않았습니다"
     report["origin_guard"] = "passed"
 
-    step("保存 provider 并跑通真实本地视频（loopback 协议 fixture）")
+    step("provider 저장 후 실제 로컬 영상 처리 완료(loopback 프로토콜 fixture)")
     from installed_video_acceptance import run
     report["installed_video"] = run(base, root, resources, args.source_video, args.source_srt)
 except BaseException:

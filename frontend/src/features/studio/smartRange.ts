@@ -159,21 +159,21 @@ export interface RangePreset {
 /** Build sensible quick presets for the given video duration. */
 export function buildRangePresets(totalSec: number): RangePreset[] {
   const dur = Math.max(0, Math.round(totalSec))
-  const list: RangePreset[] = [{ id: 'full', labelKey: '整条视频', range: null }]
+  const list: RangePreset[] = [{ id: 'full', labelKey: '전체 영상', range: null }]
   if (dur > 35 * 60) {
-    list.push({ id: 'first30', labelKey: '前 30 分钟', range: { start: 0, end: 30 * 60 } })
+    list.push({ id: 'first30', labelKey: '처음 30분', range: { start: 0, end: 30 * 60 } })
     const midSpan = Math.min(Math.round(dur * 0.4), 45 * 60)
     const midStart = Math.round((dur - midSpan) / 2)
-    list.push({ id: 'middle', labelKey: '中间精华段', range: { start: midStart, end: midStart + midSpan } })
-    list.push({ id: 'last30', labelKey: '最后 30 分钟', range: { start: dur - 30 * 60, end: dur } })
-    list.push({ id: 'second_half', labelKey: '后半段', range: { start: Math.round(dur / 2), end: dur } })
+    list.push({ id: 'middle', labelKey: '중간 구간', range: { start: midStart, end: midStart + midSpan } })
+    list.push({ id: 'last30', labelKey: '마지막 30분', range: { start: dur - 30 * 60, end: dur } })
+    list.push({ id: 'second_half', labelKey: '후반부', range: { start: Math.round(dur / 2), end: dur } })
   } else if (dur > 6 * 60) {
     const half = Math.round(dur / 2)
-    list.push({ id: 'first30', labelKey: '前半段', range: { start: 0, end: half } })
+    list.push({ id: 'first30', labelKey: '전반부', range: { start: 0, end: half } })
     const q1 = Math.round(dur * 0.25)
     const q3 = Math.round(dur * 0.75)
-    list.push({ id: 'middle', labelKey: '中间精华段', range: { start: q1, end: q3 } })
-    list.push({ id: 'second_half', labelKey: '后半段', range: { start: half, end: dur } })
+    list.push({ id: 'middle', labelKey: '중간 구간', range: { start: q1, end: q3 } })
+    list.push({ id: 'second_half', labelKey: '후반부', range: { start: half, end: dur } })
   }
   return list
 }

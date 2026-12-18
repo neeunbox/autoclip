@@ -346,10 +346,10 @@ def write_summary(counts: dict[str, list[int]] | None) -> None:
     summary = os.environ.get('GITHUB_STEP_SUMMARY')
     if not summary:
         return
-    lines = ['### 行数变化（只展示，不拦截）', '', '| | 增加 | 删除 | 净变化 |', '|---|---:|---:|---:|']
-    labels = (('product', '产品'), ('tests', '测试'), ('docs', '文档'), ('other', '其他'))
+    lines = ['### 줄 수 변화 (표시만 하며 차단하지 않음)', '', '| | 추가 | 삭제 | 순변화 |', '|---|---:|---:|---:|']
+    labels = (('product', '제품'), ('tests', '테스트'), ('docs', '문서'), ('other', '기타'))
     if counts is None:
-        lines.append('| 行数 |  |  | 未能和基线比较 |')
+        lines.append('| 줄 수 |  |  | 기준선과 비교하지 못함 |')
     else:
         for key, label in labels:
             added, deleted = counts[key]
@@ -409,12 +409,12 @@ def casefold_collisions(paths) -> list[str]:
     for group in exact.values():
         unique = tuple(sorted(set(group)))
         if len(unique) > 1:
-            found.append('大小写相同的路径: ' + ', '.join(unique))
+            found.append('대소문자만 다른 동일 경로: ' + ', '.join(unique))
             reported.add(unique)
     for group in stems.values():
         unique = tuple(sorted(set(group)))
         if len(unique) > 1 and unique not in reported:
-            found.append('大小写折叠后的模块名相同: ' + ', '.join(unique))
+            found.append('대소문자 폴딩 후 모듈 이름이 같음: ' + ', '.join(unique))
     return found
 
 
@@ -457,7 +457,7 @@ def directory_casefold_collisions(paths) -> list[str]:
     found = []
     for spellings in directories.values():
         if len(spellings) > 1:
-            found.append('目录名大小写不同: ' + ', '.join(sorted(spellings)))
+            found.append('디렉터리 이름의 대소문자가 다름: ' + ', '.join(sorted(spellings)))
     for rel in files:
         spellings = directories.get(rel.casefold())
         if not spellings:
@@ -465,7 +465,7 @@ def directory_casefold_collisions(paths) -> list[str]:
         mixed = set(spellings)
         mixed.add(rel)
         if len(mixed) > 1:
-            found.append('文件和目录大小写折叠后相同: ' + ', '.join(sorted(mixed)))
+            found.append('파일과 디렉터리가 대소문자 폴딩 후 같음: ' + ', '.join(sorted(mixed)))
     return sorted(found)
 
 
@@ -625,7 +625,7 @@ def global_urlopen_telemetry_mixes(root: Path = ROOT) -> list[str]:
                 for scope in (fn, *_nested_functions(fn)):
                     for line, list_name in _unguarded_appends(scope):
                         if posthog or _reads_telemetry(fn, list_name):
-                            found.append(f'{path.relative_to(root)}:{line}: 未过滤的 JSON body 被当成 PostHog 事件')
+                            found.append(f'{path.relative_to(root)}:{line}: 필터링하지 않은 JSON body를 PostHog 이벤트로 취급함')
     return sorted(found)
 
 
@@ -799,48 +799,48 @@ def main() -> int:
     problems = []
     filenames = review_filenames()
     if filenames:
-        problems.append('审查轮次测试文件名:\n' + '\n'.join(filenames))
+        problems.append('리뷰 라운드 테스트 파일 이름:\n' + '\n'.join(filenames))
     notes = review_notes()
     if notes:
-        problems.append('审查编号注释:\n' + '\n'.join(notes))
+        problems.append('리뷰 번호 주석:\n' + '\n'.join(notes))
     literals = error_code_literals()
     if literals:
-        problems.append('错误码字面量不在目录里:\n' + '\n'.join(literals))
+        problems.append('오류 코드 리터럴이 카탈로그에 없음:\n' + '\n'.join(literals))
     copies = handwritten_error_code_sets()
     if copies:
-        problems.append('手写错误码集合:\n' + '\n'.join(copies))
+        problems.append('직접 작성한 오류 코드 집합:\n' + '\n'.join(copies))
     sentences = catalog_sentence_copies()
     if sentences:
-        problems.append('手写失败文案:\n' + '\n'.join(sentences))
+        problems.append('직접 작성한 실패 문구:\n' + '\n'.join(sentences))
     paths = tracked_paths()
     collisions = casefold_collisions(paths)
     if collisions:
-        problems.append('跨平台文件名碰撞:\n' + '\n'.join(collisions))
+        problems.append('크로스 플랫폼 파일 이름 충돌:\n' + '\n'.join(collisions))
     directories = directory_casefold_collisions(paths)
     if directories:
         problems.append(
-            '目录名忽略大小写后相同。macOS 和 Windows 不能同时存放，Linux CI 仍会通过。'
-            '改掉冲突的文件或目录名，让 casefold 后每一级只有一种写法。\n' + '\n'.join(directories)
+            '대소문자를 무시하면 디렉터리 이름이 같습니다. macOS와 Windows에서는 함께 둘 수 없지만 Linux CI는 계속 통과합니다.'
+            '충돌하는 파일 또는 디렉터리 이름을 고쳐서 casefold 후 각 단계에 표기가 하나만 남게 하세요.\n' + '\n'.join(directories)
         )
     mixes = global_urlopen_telemetry_mixes()
     if mixes:
         problems.append(
-            '全局 urlopen 把诊断上传和 PostHog 记到一起。诊断请求没有 event。'
-            '记录之前要确认 event 是字符串；只想断言 PostHog 时，patch 发出事件的那个模块的 urllib.request，'
-            '不要 patch 进程全局的 urllib.request.urlopen。\n' + '\n'.join(mixes)
+            '전역 urlopen이 진단 업로드와 PostHog를 함께 기록합니다. 진단 요청에는 event가 없습니다.'
+            '기록하기 전에 event가 문자열인지 확인하세요. PostHog만 검증하려면 이벤트를 보내는 그 모듈의 urllib.request를 patch하고,'
+            '프로세스 전역 urllib.request.urlopen은 patch하지 마세요.\n' + '\n'.join(mixes)
         )
     tauri_hits = tauri_invoke_contracts()
     if tauri_hits:
-        problems.append('未注册的 Tauri invoke 命令:\n' + '\n'.join(tauri_hits))
+        problems.append('등록되지 않은 Tauri invoke 명령:\n' + '\n'.join(tauri_hits))
     orphan_hits = orphaned_ui_components()
     if orphan_hits:
-        problems.append('新增孤立 UI 组件（0 引用）:\n' + '\n'.join(orphan_hits))
+        problems.append('새로 추가된 고립 UI 컴포넌트(참조 0건):\n' + '\n'.join(orphan_hits))
     flag_hits = feature_flag_parity()
     if flag_hits:
-        problems.append('前后端 Feature Flag 漂移:\n' + '\n'.join(flag_hits))
+        problems.append('프런트엔드·백엔드 Feature Flag 불일치:\n' + '\n'.join(flag_hits))
     pollution_hits = production_offline_script_pollution()
     if pollution_hits:
-        problems.append('生产目录禁止混入离线实验/跑分脚本:\n' + '\n'.join(pollution_hits))
+        problems.append('프로덕션 디렉터리에 오프라인 실험/벤치마크 스크립트를 섞으면 안 됨:\n' + '\n'.join(pollution_hits))
     if problems:
         print('\n\n'.join(problems), file=sys.stderr)
         return 1

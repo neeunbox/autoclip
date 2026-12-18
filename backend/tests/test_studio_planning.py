@@ -67,7 +67,7 @@ def test_r4_auto_vision_request_error_carries_unavailable_tip(source, monkeypatc
     configure(monkeypatch, 'unavailable', mode='auto')
 
     def down(*_a, **_k):
-        raise intelligence.VisionRequestError('timeout', '视觉模型请求超时')
+        raise intelligence.VisionRequestError('timeout', "비전 모델 요청이 시간 초과")
 
     monkeypatch.setattr(intelligence, 'vision_call', down)
     monkeypatch.setattr(intelligence, 'sample', lambda *_a, **_k: [])
@@ -188,7 +188,7 @@ def test_new_hints_exist_in_all_eight_locales():
         catalog = json.loads((root_dir / f'{lang}.json').read_text(encoding='utf-8'))
         for key in KEYS + (WHISPER_DOWNLOAD_USER_ERROR,):
             assert catalog.get(key), (lang, key)
-            if lang != 'zh':
+            if lang != 'ko':
                 assert catalog[key] != key, (lang, key)
     summary = (Path(__file__).resolve().parents[2] / 'frontend/src/features/studio/PlanSummary.tsx').read_text(encoding='utf-8')
     for code, key in ((planning.SOURCE_TOO_LONG_CODE, KEYS[0]), (planning.FRAME_EXTRACT_FALLBACK_CODE, KEYS[1])):

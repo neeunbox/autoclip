@@ -299,7 +299,7 @@ def retry_missing_text_model(
 
 
 def call_text(mgr: Any, prompt: str, input_data: Any = None, **kwargs: Any) -> str:
-    """调用LLM。设了 AUTOCLIP_LLM_CACHE_DIR 时按 sha1(prompt+input) 录制 / 回放，给回归集用。"""
+    """LLM을 호출한다. AUTOCLIP_LLM_CACHE_DIR을 설정하면 sha1(prompt+input) 기준으로 녹화 / 재생하며, 회귀 테스트 세트용이다."""
     from backend.core.model_recovery import remembered_model
     from backend.core.project_cancellation import checkpoint
 
@@ -311,14 +311,14 @@ def call_text(mgr: Any, prompt: str, input_data: Any = None, **kwargs: Any) -> s
     provider, info = route.provider, route.info
     cache_path = _mgr()._llm_cache_path(prompt, input_data)
     if cache_path is not None and cache_path.exists():
-        logger.info("LLM 缓存命中")
+        logger.info("LLM 캐시 적중")
         return cache_path.read_text(encoding="utf-8")
     if not provider:
         init_error = (info.get("init_error_type") if isinstance(info, dict) else None) or getattr(
             mgr, "_init_error_type", None
         )
         if init_error:
-            raise RuntimeError(f"LLM提供商初始化失败 ({init_error})，请检查服务商配置或重启应用")
+            raise RuntimeError(f"LLM 제공자 초기화 실패 ({init_error}), 서비스 제공자 설정을 확인하거나 앱을 다시 시작하세요")
         raise ValueError("未配置LLM提供商，请自备 API Key 并到「设置 → 服务商与模型」填写")
 
     saved = str(info.get("model") or getattr(provider, "model_name", "") or "").strip()
@@ -386,5 +386,5 @@ def call_text(mgr: Any, prompt: str, input_data: Any = None, **kwargs: Any) -> s
         from backend.core.job_budget import promote_if_budget_spent
 
         promote_if_budget_spent(e)
-        logger.error("LLM调用失败: %s", sanitize_exception_text(e))
+        logger.error("LLM 호출 실패: %s", sanitize_exception_text(e))
         raise _mgr().log_safe_exception(e) from None

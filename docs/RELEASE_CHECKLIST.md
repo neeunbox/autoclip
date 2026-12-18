@@ -1,161 +1,161 @@
-# AutoClip 发版流程
+# AutoClip 릴리스 절차
 
-> 2026-09-29 起所有发版都按这份执行。背景：9-22 到 9-27 六天发了 5 个版本，每版都没经过真机验收就直接推给全部用户，
-> 热修又带出新问题。原则变成：**攒批、验收、先小范围、再推给所有人**。
-> 先构建未打标签的内部安装包并完成双平台产品验收，通过后才创建公开标签。构建和 Release 正文由 `desktop-build.yml` 自动完成。2026-10-02 起按 [完整测试验收工作流](docs/TESTING_ACCEPTANCE.md) 留可校验证据；转正必须通过 Release Acceptance。勾选清单本身不代表验收通过。
+> 2026-09-29부터 모든 릴리스는 이 문서대로 진행합니다. 배경: 9-22부터 9-27까지 6일 동안 5개 버전을 냈고, 매 버전이 실기기 검수 없이 바로 모든 사용자에게 배포되었으며,
+> 핫픽스가 또 새 문제를 만들었습니다. 원칙은 **모아서, 검수하고, 먼저 소수에게, 그다음 모두에게**로 바뀌었습니다.
+> 먼저 태그 없는 내부 설치 패키지를 빌드하고 두 플랫폼 제품 검수를 마친 뒤, 통과해야 공개 태그를 만듭니다. 빌드와 Release 본문은 `desktop-build.yml`이 자동으로 처리합니다. 2026-10-02부터 [전체 테스트 검수 워크플로](docs/TESTING_ACCEPTANCE.md)에 따라 검증 가능한 증거를 남기며, 정식 전환은 반드시 Release Acceptance를 통과해야 합니다. 체크리스트에 체크한 것만으로는 검수 통과가 아닙니다.
 
-## 0. 先给问题分级
+## 0. 먼저 문제 등급 나누기
 
-发现问题时先定级，级别决定要不要马上发版。
+문제를 발견하면 먼저 등급을 정합니다. 등급에 따라 바로 릴리스할지가 정해집니다.
 
-| 级别 | 什么情况 | 怎么处理 |
+| 등급 | 어떤 경우 | 처리 방법 |
 |---|---|---|
-| **S1 优先热修** | 装不上、打不开、升级失败、丢数据、安全漏洞、常见升级配置挡住核心入口或主流程集中失败 | 立即排查、止血并准备最小补丁（见第 4 节）；验收通过后发布，时限不能覆盖质量门槛 |
-| **S2 进本周常规版** | 某个功能在特定条件下失败，有绕过办法 | 修好合进 main，周四随常规版发出 |
-| **S3 排进计划** | 体验问题、文案、少见的边界情况 | 进 Roadmap，不单独发版 |
+| **S1 우선 핫픽스** | 설치 불가, 실행 불가, 업그레이드 실패, 데이터 손실, 보안 취약점, 흔한 업그레이드 설정이 핵심 진입점을 막거나 주요 흐름이 집중적으로 실패 | 즉시 조사하고 피해를 막은 뒤 최소 패치를 준비합니다(4절 참고). 검수 통과 후 배포하며, 시한이 품질 기준을 대신할 수 없습니다 |
+| **S2 이번 주 정기 버전** | 특정 조건에서 어떤 기능이 실패하지만 우회 방법이 있음 | 고쳐서 main에 합치고, 목요일 정기 버전과 함께 배포합니다 |
+| **S3 계획에 편성** | 사용 경험 문제, 문구, 드문 경계 상황 | Roadmap에 넣고, 따로 릴리스하지 않습니다 |
 
-大多数用户反馈是 S2。把 S2 当 S1 处理，版本数就会失控。
+대부분의 사용자 피드백은 S2입니다. S2를 S1처럼 처리하면 버전 수가 걷잡을 수 없이 늘어납니다.
 
-## 1. 节奏与版本号
+## 1. 주기와 버전 번호
 
-- **常规版每周最多一版**，建议周四切版。main 上没有可发的就不发，不为凑版本发版。
-- **热修版只为 S1**，不受每周一版限制，但只包含修复那个问题的最小改动。
-- 版本号：`X.Y.Z+1` 用于兼容性修复；1.5.1、1.5.2、1.5.3 保留为未通过验收的预发布。下一候选只在源码中准备编号；公开标签和正式发布须有会话授权。内部修复、重复构建不递增公开版本号。新功能单独进入后续常规版本；修复期间不合新功能。
-- 同一个 tag 永远不重打。发现问题就用下一个补丁号。
+- **정기 버전은 주당 최대 1개**이며, 목요일에 버전을 자르는 것을 권장합니다. main에 배포할 것이 없으면 내지 않으며, 버전 수를 채우려고 릴리스하지 않습니다.
+- **핫픽스 버전은 S1에만** 냅니다. 주당 1개 제한을 받지 않지만, 그 문제를 고치는 최소 변경만 담습니다.
+- 버전 번호: `X.Y.Z+1`은 호환성 수정에 씁니다. 1.5.1, 1.5.2, 1.5.3은 검수를 통과하지 못한 사전 배포로 남깁니다. 다음 후보는 소스에서만 번호를 준비하며, 공개 태그와 정식 배포에는 세션 승인이 필요합니다. 내부 수정이나 반복 빌드로는 공개 버전 번호를 올리지 않습니다. 새 기능은 이후 정기 버전에 따로 넣고, 수정 기간에는 새 기능을 합치지 않습니다.
+- 같은 tag는 절대 다시 찍지 않습니다. 문제가 있으면 다음 패치 번호를 씁니다.
 
-## 2. 周中（合入 main）
+## 2. 주중(main에 병합)
 
-- [ ] 只合并 **CI 全绿 + PR 描述写了「怎么验的」** 的 PR。外部 PR 按 `HANDOFF.md` 第三节原则处理。
-- [ ] 每个合入的 PR 在 `CHANGELOG.md` 的 `## [未发布]` 里留一行，写给用户看，不写内部实现。
-- [ ] 周报（`scripts/weekly_digest.py`）里的高频问题按第 0 节定级。
+- [ ] **CI 전부 녹색 + PR 설명에 「어떻게 검증했는지(怎么验的)」가 적힌** PR만 병합합니다. 외부 PR은 `HANDOFF.md` 3절 원칙대로 처리합니다.
+- [ ] 병합하는 PR마다 `CHANGELOG.md`의 `## [未发布]`에 한 줄을 남깁니다. 사용자가 읽을 내용으로 쓰고, 내부 구현은 쓰지 않습니다.
+- [ ] 주간 보고(`scripts/weekly_digest.py`)의 자주 나오는 문제는 0절에 따라 등급을 정합니다.
 
-## 3. 常规版
+## 3. 정기 버전
 
-### 3.1 切版前（周三）
-- [ ] main CI 绿：`gh run list --branch main --limit 1`
-- [ ] `python scripts/bump_version.py --check` 版本号一致
-- [ ] 本地统一检查：`python scripts/quality_gate.py --report /absolute/local/evidence/quality.json`；记录提交和未提交改动
-- [ ] 通读 `CHANGELOG.md [未发布]`：面向用户、能对应到 issue / PR、没有内部路径 / 密钥；并为应用内更新弹窗单独写一段简洁的 `### 要点`（含 `#### 中文` 与 `#### English`，各 3–5 条纯面向用户的短条目，不写内部架构/签名协议/Sentry/CI/PR 编号，供 `write_updater_manifest.py` 写入 `latest.json`）
-- [ ] 服务商实测档位：有 PostHog 凭证时跑 `python scripts/provider_quality_report.py`，用近 14 天设备级成功率与成功耗时 p50 核对 `backend/presets/provider_quality.json`；没有凭证时脚本只打印 HogQL，不阻塞发版
+### 3.1 버전 자르기 전(수요일)
+- [ ] main CI 녹색: `gh run list --branch main --limit 1`
+- [ ] `python scripts/bump_version.py --check` 버전 번호 일치
+- [ ] 로컬 통합 검사: `python scripts/quality_gate.py --report /absolute/local/evidence/quality.json`; 커밋과 커밋하지 않은 변경을 기록합니다
+- [ ] `CHANGELOG.md [未发布]`를 끝까지 읽습니다: 사용자 대상이고, issue / PR과 대응되며, 내부 경로 / 키가 없어야 합니다. 앱 내 업데이트 팝업용으로 간결한 `### 要点`을 따로 씁니다(`#### 中文`과 `#### English`를 포함, 각각 3–5개의 순수 사용자 대상 짧은 항목, 내부 구조/서명 프로토콜/Sentry/CI/PR 번호는 쓰지 않음, `write_updater_manifest.py`가 `latest.json`에 씁니다)
+- [ ] 서비스 제공자 실측 등급: PostHog 자격 증명이 있으면 `python scripts/provider_quality_report.py`를 실행해, 최근 14일 기기 단위 성공률과 성공 소요 시간 p50으로 `backend/presets/provider_quality.json`을 대조합니다. 자격 증명이 없으면 스크립트는 HogQL만 출력하며 릴리스를 막지 않습니다
 
-### 3.2 标签前：内部构建与双平台产品验收
-- [ ] 用 `bump_version.py X.Y.Z --commit` 准备未公开候选版本，但**不打 tag**；后续修复继续使用这个未公开编号
-- [ ] 完整源码检查与 PR CI 通过；冻结完整提交 SHA，推送候选分支
-- [ ] 在该分支运行 **Desktop Build**（`workflow_dispatch`），同时选 macOS / Windows。只生成 Actions artifacts，不创建 Release；已有公开版本号或已有标签会被拒绝
-- [ ] 构建与安装/升级检查全绿；下载双平台包、签名和 `internal-desktop-provenance`，核对源码 SHA、run ID、全部包哈希
-- [ ] 运行 `scripts/internal_acceptance.py init` 生成全 pending 的内部记录；逐项完成以下矩阵和每条修复，真实模型、费用、环境及限制按实际记录
-- [ ] 仅重跑修复影响的断言；已通过未影响断言按 [影响承接合同](docs/TESTING_ACCEPTANCE.md#影响范围与原执行证据承接) 保留原来源/包哈希/执行时间，并另记当前复核时间；独立 gate/证据分支改动不重建冻结产品
-- [ ] 有 pending / failed / skipped 场景或未解释的主流程失败时，继续在内部修复、重建、重新验收，**不得打 tag**
-- [ ] **验收发现的问题打 tag 前必须修复并复验**：在新的内部包上按原复现步骤重新验收通过；不能作为「已知问题」带进 tag
+### 3.2 태그 전: 내부 빌드와 두 플랫폼 제품 검수
+- [ ] `bump_version.py X.Y.Z --commit`으로 공개 전 후보 버전을 준비하되 **tag는 찍지 않습니다**. 이후 수정도 이 비공개 번호를 계속 씁니다
+- [ ] 전체 소스 검사와 PR CI 통과, 전체 커밋 SHA를 고정하고 후보 브랜치를 push합니다
+- [ ] 그 브랜치에서 **Desktop Build**(`workflow_dispatch`)를 실행하고 macOS / Windows를 함께 선택합니다. Actions artifacts만 만들고 Release는 만들지 않습니다. 이미 공개된 버전 번호나 기존 태그는 거부됩니다
+- [ ] 빌드와 설치/업그레이드 검사 전부 녹색. 두 플랫폼 패키지, 서명, `internal-desktop-provenance`를 내려받아 소스 SHA, run ID, 모든 패키지 해시를 대조합니다
+- [ ] `scripts/internal_acceptance.py init`을 실행해 전부 pending인 내부 기록을 만듭니다. 아래 매트릭스와 각 수정을 하나씩 완료하고, 실제 모델, 비용, 환경과 제약을 실제대로 기록합니다
+- [ ] 수정이 영향을 준 단언만 다시 실행합니다. 이미 통과했고 영향받지 않은 단언은 [영향 승계 계약](docs/TESTING_ACCEPTANCE.md#영향-범위와-원-실행-증거-승계)에 따라 원래 출처/패키지 해시/실행 시간을 유지하고 현재 재검토 시간을 따로 기록합니다. 독립 gate/증거 브랜치 변경은 고정된 제품을 다시 빌드하지 않습니다
+- [ ] pending / failed / skipped 시나리오나 설명되지 않은 주요 흐름 실패가 있으면 내부에서 계속 수정, 재빌드, 재검수하며 **tag를 찍지 않습니다**
+- [ ] **검수에서 발견한 문제는 tag 전에 반드시 수정하고 재검증합니다**: 새 내부 패키지에서 원래 재현 단계대로 다시 검수를 통과해야 하며, 「알려진 문제」로 tag에 가져갈 수 없습니다
 
-两个平台执行 [必测矩阵](docs/TESTING_ACCEPTANCE.md#4-最终安装包的必测矩阵)，包括下面基础项以及迁移、无字幕/视觉、失败恢复、保存/包装和隐私监控。记录内部包 SHA-256、完整提交、系统与运行时；脱敏结果进入 `docs/internal-builds/COMMIT/internal-acceptance.json` 与摘要，原始截图/日志留本地：
+두 플랫폼 모두 [필수 테스트 매트릭스](docs/TESTING_ACCEPTANCE.md#4-최종-설치-패키지-필수-테스트-매트릭스)를 실행합니다. 아래 기본 항목과 마이그레이션, 자막 없음/시각, 실패 복구, 저장/패키징, 개인정보 모니터링을 포함합니다. 내부 패키지 SHA-256, 전체 커밋, 시스템과 런타임을 기록하고, 민감 정보를 지운 결과는 `docs/internal-builds/COMMIT/internal-acceptance.json`과 요약에 넣으며, 원본 스크린샷/로그는 로컬에 둡니다:
 
-- [ ] **Windows**（下载量约 80%，不能省）
-  - [ ] 从上一个正式版**覆盖升级**：安装过程不报文件占用，启动后设置和项目都在
-  - [ ] 干净安装：能启动，设置页保存模型
-  - [ ] 本地视频导入 → 出片 → 预览 → 导出
-  - [ ] YouTube 或 B 站链接导入 → 进度在动 → 出片
-- [ ] **macOS**：同上四项（首次打开仍需右键打开，直到完成公证）
-- [ ] 本版 CHANGELOG 里每条修复，至少在一台机器上亲手确认过
+- [ ] **Windows**(다운로드의 약 80%, 생략 불가)
+  - [ ] 이전 정식 버전에서 **덮어쓰기 업그레이드**: 설치 중 파일 사용 중 오류가 없고, 실행 후 설정과 프로젝트가 남아 있음
+  - [ ] 깨끗한 설치: 실행되고, 설정 페이지에서 모델을 저장할 수 있음
+  - [ ] 로컬 영상 가져오기 → 클립 생성 → 미리보기 → 내보내기
+  - [ ] YouTube 또는 빌리빌리(B站) 링크 가져오기 → 진행률이 움직임 → 클립 생성
+- [ ] **macOS**: 위 네 항목과 같음(공증을 마치기 전까지는 첫 실행 시 여전히 우클릭으로 열어야 함)
+- [ ] 이번 버전 CHANGELOG의 모든 수정을 최소 한 대의 기기에서 직접 확인함
 
-#### 没有 Windows 真机时（当前情况）
+#### Windows 실기기가 없을 때(현재 상황)
 
-Windows 验收分三层，前两层必须过，第三层补上界面和真实网络：
+Windows 검수는 세 층으로 나뉩니다. 앞의 두 층은 반드시 통과해야 하고, 세 번째 층은 화면과 실제 네트워크를 보완합니다.
 
-1. **CI 自动冒烟（必须，tag 构建自动跑，不过就不会出 Release）**：`desktop-build.yml` 的 `smoke-windows-x64` 在干净的 windows-latest 上
-   装上一个正式版 → 在旧版 `resources\backend` 放一个过时文件、在 `%APPDATA%\AutoClip` 放一个用户数据哨兵 → 模拟残留后端占住 `_asyncio.pyd` → 静默覆盖安装本次构建
-   （过时文件必须被清掉、用户数据哨兵必须还在）→ 用安装目录自带的 Python 跑 `scripts/verify_windows_install.py`
-   （内置 ffmpeg 出片、中文文件名、yt-dlp 拿到 ffmpeg、桌面后端启动、来源守卫）。覆盖了近两周 Windows 反馈里的主要故障点，
-   但**看不到界面**，也不下载真实链接。
-2. **Mac 上的 Windows 虚拟机或经授权的测试者（产品验收必须）**：Parallels Desktop / VMware Fusion + Windows 11 ARM（x64 安装包可在 ARM 版 Windows 上仿真运行），
-   或 UTM（免费）。做一次快照当「干净机器」，每次发版还原快照后走上面四项。这是界面、WebView2、真实下载唯一能亲眼看的地方。
-   仿真环境里性能和个别驱动行为和真机不同，记录时注明「ARM 虚拟机」。
-   也可以用专用 Windows 测试 VM（如云上的 Windows Server / Windows 11，开 SSH）跑 [`scripts/winqa/`](scripts/winqa/README.md) 的验收 harness（`run_winqa.sh`）：
-   步骤 0–9 零费用（环境 → 清理 → 装上一版 → 造数据 → 运行中覆盖升级 → 接口检查 → 失败探针 → CI 同款冒烟 → 日志 → 汇总）；
-   步骤 10–14 加 `--real` 跑真实模型场景（有费用，需授权；key 只走 stdin，证据自动脱敏）；修复后用 `--from-step/--to-step` 只重跑受影响的步骤。
-   输出的 `summary.md` / `windows-rows.draft.json` 作为 internal_acceptance 行的证据来源。主机、账号、key 只用环境变量传，不写进仓库；
-   界面项（WebView2 画面、设置页、导出）仍需人工确认，记录里注明「虚拟机」和系统版本。
-3. **Pre-release 测试者（建议）**：经授权联系测试者，使用合法素材按必测矩阵记录结果和包哈希；一句“能用”不足以替代验收。
+1. **CI 자동 스모크(필수, tag 빌드에서 자동 실행, 통과하지 않으면 Release가 나오지 않음)**: `desktop-build.yml`의 `smoke-windows-x64`가 깨끗한 windows-latest에서
+   이전 정식 버전 설치 → 구버전 `resources\backend`에 오래된 파일 하나, `%APPDATA%\AutoClip`에 사용자 데이터 감시 파일 하나를 둠 → 남은 백엔드가 `_asyncio.pyd`를 점유한 상황을 모의 → 이번 빌드를 무음 덮어쓰기 설치
+   (오래된 파일은 반드시 지워지고, 사용자 데이터 감시 파일은 반드시 남아 있어야 함) → 설치 폴더에 들어 있는 Python으로 `scripts/verify_windows_install.py` 실행
+   (내장 ffmpeg로 클립 생성, 중국어 파일 이름, yt-dlp가 ffmpeg를 찾음, 데스크톱 백엔드 시작, 출처 보호). 최근 2주 Windows 피드백의 주요 고장 지점을 다루지만,
+   **화면은 볼 수 없고**, 실제 링크도 내려받지 않습니다.
+2. **Mac의 Windows 가상 머신 또는 승인된 테스터(제품 검수 필수)**: Parallels Desktop / VMware Fusion + Windows 11 ARM(x64 설치 패키지는 ARM판 Windows에서 에뮬레이션으로 실행 가능),
+   또는 UTM(무료). 스냅샷을 하나 떠서 「깨끗한 기기」로 쓰고, 릴리스할 때마다 스냅샷을 복원한 뒤 위 네 항목을 진행합니다. 화면, WebView2, 실제 다운로드를 눈으로 볼 수 있는 유일한 곳입니다.
+   에뮬레이션 환경의 성능과 일부 드라이버 동작은 실기기와 다르므로, 기록에 「ARM 가상 머신」이라고 적습니다.
+   전용 Windows 테스트 VM(예: 클라우드의 Windows Server / Windows 11, SSH 활성화)에서 [`scripts/winqa/`](scripts/winqa/README.md)의 검수 harness(`run_winqa.sh`)를 돌릴 수도 있습니다:
+   0–9단계는 비용 없음(환경 → 정리 → 이전 버전 설치 → 데이터 생성 → 실행 중 덮어쓰기 업그레이드 → 인터페이스 검사 → 실패 탐침 → CI와 같은 스모크 → 로그 → 요약);
+   10–14단계는 `--real`을 붙여 실제 모델 시나리오를 실행합니다(비용 발생, 승인 필요, key는 stdin으로만 전달, 증거는 자동으로 민감 정보 제거). 수정 후에는 `--from-step/--to-step`으로 영향받은 단계만 다시 실행합니다.
+   출력되는 `summary.md` / `windows-rows.draft.json`은 internal_acceptance 행의 증거 출처로 씁니다. 호스트, 계정, key는 환경 변수로만 전달하고 저장소에 쓰지 않습니다.
+   화면 항목(WebView2 화면, 설정 페이지, 내보내기)은 여전히 사람이 확인해야 하며, 기록에 「가상 머신」과 시스템 버전을 적습니다.
+3. **Pre-release 테스터(권장)**: 승인을 받아 테스터에게 연락하고, 적법한 소재로 필수 테스트 매트릭스에 따라 결과와 패키지 해시를 기록합니다. "잘 된다"는 한마디로는 검수를 대신할 수 없습니다.
 
-第 2 层没有证据时保持 **NO-GO**。延长观察期或写免责声明不能替代 Windows 产品验收；不转正、不推给全部用户。
+2층 증거가 없으면 **NO-GO**를 유지합니다. 관찰 기간을 늘리거나 면책 문구를 써도 Windows 제품 검수를 대신할 수 없으며, 정식 전환하지 않고 모든 사용자에게 배포하지 않습니다.
 
-### 3.3 内部验收通过后：打 tag → Pre-release
-- [ ] 将人工审阅过的脱敏内部 manifest 和摘要提交到独立证据分支；保留被验收的源码提交，不能因提交报告而改变构建身份
-- [ ] 运行 **Internal Acceptance**：源码完整 SHA、内部 Desktop Build run ID、已提交 manifest 路径；它核对双平台全部场景、修复、当前包哈希、新执行或受影响断言的新证据、原执行的影响承接证明、时间及实名复核；Internal/Release/Promote 都从同一已审计 dispatch ref 执行 gate
-- [ ] Internal Acceptance 成功且用户已授权本版本后，在**被验收的原提交**创建带注解标签：注解必须有独立一行 `Internal-Acceptance-Run: RUN_ID`；不要在验收后再 bump / 合入修改
-- [ ] 推送标签。tag 的 Desktop Build 会核对上述不可变验收回执；缺失或提交不符时，阻断打包和 Pre-release
-- [ ] exact tag CI、双平台构建、Windows 安装/升级和运行时全绿；**Provider E2E Gate**（mock 必过；tag 上的 live 为 10 条拆 5 家，Environment `provider-e2e` 有 key 时跑，没配 key 则报告标明跳过；滚动窗口未满 20 条应成功样本时不因单次成功率卡死）通过；Release 为 Pre-release，全部 DMG / EXE / wheel / ZIP / updater / 签名 / provenance 齐全
-- [ ] 核对正式构建包哈希与内部包；最终包仍须按必测矩阵留证。发生重建/换包时重跑受影响场景，不能把内部包记录改时间后冒充最终包验收
+### 3.3 내부 검수 통과 후: tag 찍기 → Pre-release
+- [ ] 사람이 검토한, 민감 정보를 지운 내부 manifest와 요약을 독립 증거 브랜치에 커밋합니다. 검수받은 소스 커밋은 그대로 두며, 보고서를 커밋한다고 빌드 신원이 바뀌면 안 됩니다
+- [ ] **Internal Acceptance** 실행: 소스 전체 SHA, 내부 Desktop Build run ID, 커밋한 manifest 경로. 두 플랫폼 모든 시나리오, 수정, 현재 패키지 해시, 새로 실행했거나 영향받은 단언의 새 증거, 원 실행의 영향 승계 증명, 시간과 실명 재검토를 대조합니다. Internal/Release/Promote 모두 같은 감사된 dispatch ref에서 gate를 실행합니다
+- [ ] Internal Acceptance가 성공하고 사용자가 이 버전을 승인한 뒤, **검수받은 원래 커밋**에 주석 태그를 만듭니다. 주석에는 반드시 독립된 한 줄 `Internal-Acceptance-Run: RUN_ID`가 있어야 합니다. 검수 후에 다시 bump하거나 수정을 합치지 않습니다
+- [ ] 태그를 push합니다. tag의 Desktop Build가 위의 변경 불가 검수 영수증을 대조하며, 없거나 커밋이 맞지 않으면 패키징과 Pre-release를 막습니다
+- [ ] exact tag CI, 두 플랫폼 빌드, Windows 설치/업그레이드와 런타임 전부 녹색. **Provider E2E Gate**(mock 필수 통과; tag의 live는 10건을 5곳에 나눔, Environment `provider-e2e`에 key가 있을 때 실행, key가 없으면 보고서에 건너뜀으로 표시; 롤링 창이 성공 기대 표본 20건을 채우지 못하면 한 번의 성공률로 막지 않음) 통과. Release는 Pre-release이며, 모든 DMG / EXE / wheel / ZIP / updater / 서명 / provenance가 갖춰져 있어야 합니다
+- [ ] 정식 빌드 패키지 해시와 내부 패키지를 대조합니다. 최종 패키지도 필수 테스트 매트릭스대로 증거를 남겨야 합니다. 재빌드/패키지 교체가 생기면 영향받은 시나리오를 다시 실행하며, 내부 패키지 기록의 시간만 바꿔 최종 패키지 검수로 위장할 수 없습니다
 
-此时应用内更新和官网还不推送该候选；只有手动下载 Pre-release 的人能装。标签后的核对与观察是第二道门槛，不能取代标签前的内部产品验收。
+이때 앱 내 업데이트와 공식 사이트는 이 후보를 아직 배포하지 않습니다. Pre-release를 직접 내려받은 사람만 설치할 수 있습니다. 태그 후 대조와 관찰은 두 번째 관문이며, 태그 전 내부 제품 검수를 대신할 수 없습니다.
 
-### 3.4 转正前健康核对（验证即转正，不再强制空等 6h/4h）
-- [ ] Sentry：当前版本构建后的错误数 / 受影响用户数没有新的高频错误
-- [ ] 应用内反馈（`from-app` issue）没有集中出现同一个问题
-- [ ] 最终签名包双平台真机验证没有报 S1
-- [ ] 两个平台都在当前 tag 构建完成后具备实际设备及至少 1 个完整完成流程；去重、版本、样本量、观察时间和限制写入摘要，零事件不能填“没有问题”
-- [ ] *(转正后真实流量盯盘)*：Promote 为 Latest 后在 **T+2h** 快速排查 Sentry / `from-app`（有 P0 立即 `halt`），在 **T+24h / T+48h** 复盘 PostHog 成功率；重磅大特性通过 PostHog Feature Flag 灰度放量
+### 3.4 정식 전환 전 상태 점검(검증되면 바로 전환, 6h/4h 대기를 더 이상 강제하지 않음)
+- [ ] Sentry: 현재 버전 빌드 이후 오류 수 / 영향 사용자 수에 새로운 고빈도 오류가 없음
+- [ ] 앱 내 피드백(`from-app` issue)에 같은 문제가 몰려 나오지 않음
+- [ ] 최종 서명 패키지의 두 플랫폼 실기기 검증에서 S1이 보고되지 않음
+- [ ] 두 플랫폼 모두 현재 tag 빌드 완료 후 실제 기기와 최소 1개의 완전한 완료 흐름이 있음. 중복 제거, 버전, 표본 수, 관찰 시간, 제약을 요약에 적으며, 이벤트 0건을 "문제 없음"으로 적을 수 없음
+- [ ] *(정식 전환 후 실제 트래픽 감시)*: Latest로 Promote한 뒤 **T+2h**에 Sentry / `from-app`을 빠르게 점검(P0가 있으면 즉시 `halt`)하고, **T+24h / T+48h**에 PostHog 성공률을 되짚어 봅니다. 큰 신기능은 PostHog Feature Flag로 점진 배포합니다
 
-### 3.5 转正：推给所有人
-- [ ] Actions → **Release Acceptance** → tag、该 tag 的 build run ID、已提交的脱敏验收 manifest 路径；等待成功
-- [ ] Actions → **Promote / Halt Release** → `tag=vX.Y.Z`，`action=promote`，`acceptance_run_id=上一步成功 run ID`
-  → 该版本变成 latest，应用内更新开始推送，官网同步
-- [ ] 成功率发布时间：执行本步 Promote 的人，打开该版本的 GitHub Release，复制 `published_at`（UTC，形如 `YYYY-MM-DDTHH:MM:SSZ`）。到 PostHog 项目 `450605`、出片成功率看板，把每条 insight 里的 `docs/analytics/success_rate.sql` 对应版本参数（`{release_1_5_7}` / `{release_1_5_8}` / `{release_1_5_9}`）换成 `'YYYY-MM-DD HH:MM:SS'`：去掉 `T` 和 `Z`，日期与时间之间改成空格，保留 UTC，外面加单引号（`version_releases` 中该版本那一行的 `released_at_text`）。还没拿到发布时间就填空字符串 `''`，这一版的事件先全部不计入。不要猜日期，也不要把这个时间写回仓库。1.5.6 及更早不在这张表里，不用填
-- [ ] 更新置顶帖 #96 的版本号和「这版修了什么」
-- [ ] 本版修复的 issue：回复「已在 vX.Y.Z 修复，请升级」后关闭；重复的 issue 合并到一个跟踪 issue 再一起关
-- [ ] `HANDOFF.md` 头部状态同步
+### 3.5 정식 전환: 모든 사용자에게 배포
+- [ ] Actions → **Release Acceptance** → tag, 그 tag의 build run ID, 커밋한 민감 정보 제거 검수 manifest 경로. 성공할 때까지 기다립니다
+- [ ] Actions → **Promote / Halt Release** → `tag=vX.Y.Z`, `action=promote`, `acceptance_run_id=이전 단계의 성공 run ID`
+  → 이 버전이 latest가 되고, 앱 내 업데이트 배포가 시작되며, 공식 사이트도 함께 바뀝니다
+- [ ] 성공률 배포 시각: 이 단계의 Promote를 실행한 사람이 해당 버전의 GitHub Release를 열고 `published_at`(UTC, `YYYY-MM-DDTHH:MM:SSZ` 형식)을 복사합니다. PostHog 프로젝트 `450605`의 클립 생성 성공률 대시보드에서, 각 insight 안 `docs/analytics/success_rate.sql`의 해당 버전 매개변수(`{release_1_5_7}` / `{release_1_5_8}` / `{release_1_5_9}`)를 `'YYYY-MM-DD HH:MM:SS'`로 바꿉니다: `T`와 `Z`를 빼고, 날짜와 시간 사이를 공백으로 바꾸고, UTC를 유지하고, 바깥에 작은따옴표를 붙입니다(`version_releases`에서 그 버전 행의 `released_at_text`). 아직 배포 시각을 얻지 못했다면 빈 문자열 `''`을 넣으며, 이 버전의 이벤트는 우선 전부 집계에서 빠집니다. 날짜를 추측하지 말고, 이 시각을 저장소에 다시 쓰지 마세요. 1.5.6 이하는 이 표에 없으므로 채우지 않습니다
+- [ ] 고정 글 #96의 버전 번호와 「이번 버전에서 고친 것(这版修了什么)」을 갱신합니다
+- [ ] 이번 버전에서 고친 issue: 「vX.Y.Z에서 수정되었습니다. 업그레이드해 주세요」라고 답한 뒤 닫습니다. 중복 issue는 하나의 추적 issue로 합친 뒤 함께 닫습니다
+- [ ] `HANDOFF.md` 머리 부분 상태를 맞춥니다
 
-## 4. 热修（S1）
+## 4. 핫픽스(S1)
 
-1. 从**出问题的 tag** 拉分支，不从 main 拉，避免捎带未验证的改动：
+1. **문제가 난 tag**에서 브랜치를 땁니다. 검증되지 않은 변경이 따라오지 않도록 main에서 따지 않습니다:
    ```bash
    git switch -c codex/hotfix-1.5.1 v1.5.0
    ```
-2. 只放修复这一个问题的最小改动，加一条能复现这个问题的回归测试。
-3. 在 hotfix 分支 review；源码检查和 CI 绿后准备未打标签的候选，先按 3.2 完成内部双平台验收和 Internal Acceptance，再按 3.3 在被验收提交打标签。把必需的质量/发布门槛带入，不混入其他运行时整理。
-4. 同一组修复 **cherry-pick 或合并回 main**，别让下个常规版把问题带回来。
-5. 走 3.3 双平台基线与本次回归 + 3.4 转正前双平台真实样本核对 + 3.5 Acceptance 与转正（转正后 T+2h 盯盘）；hotfix 不跳过关键场景。
+2. 이 문제 하나를 고치는 최소 변경만 넣고, 이 문제를 재현하는 회귀 테스트를 하나 추가합니다.
+3. hotfix 브랜치에서 review합니다. 소스 검사와 CI가 녹색이 되면 태그 없는 후보를 준비하고, 먼저 3.2에 따라 내부 두 플랫폼 검수와 Internal Acceptance를 마친 뒤 3.3에 따라 검수받은 커밋에 태그를 찍습니다. 필요한 품질/릴리스 관문은 가져오되, 다른 런타임 정리는 섞지 않습니다.
+4. 같은 수정 묶음을 **main에 cherry-pick 또는 병합**해서, 다음 정기 버전이 문제를 다시 가져오지 않게 합니다.
+5. 3.3 두 플랫폼 기준선과 이번 회귀 + 3.4 정식 전환 전 두 플랫폼 실제 표본 점검 + 3.5 Acceptance와 정식 전환(전환 후 T+2h 감시)을 거칩니다. hotfix도 핵심 시나리오를 건너뛰지 않습니다.
 
-## 5. 坏版本已经推给所有人了
+## 5. 나쁜 버전이 이미 모든 사용자에게 배포됐을 때
 
-按顺序做：
+순서대로 합니다:
 
-1. **止血，先让新用户别再升级**：Actions → **Promote / Halt Release** → `tag=坏版本`，`action=halt`，`fallback_tag=上一个好版本`。
-   坏版本退回 Pre-release，好版本重新成为 latest，应用内更新和官网都退回去。
-2. **告知**：在坏版本的 Release 正文顶部和 #96 写明「vX.Y.Z 有已知问题：…，请暂缓升级 / 已升级的请等待 vX.Y.Z+1」。
-3. **往前修，不回滚**：Tauri 更新器不会给已升级的用户降级，只能按第 4 节发补丁版解决他们的问题。
-4. **收口反馈**：同一问题的 issue 合并到一个跟踪 issue，补丁版转正后统一回复并关闭。
-5. **复盘一行**：在 CHANGELOG 或 `docs/RELEASE_X_Y.md` 里写「为什么这次没被拦住」，并补上对应的测试或冒烟检查项，同类问题不再从同一个地方漏出去。
+1. **피해 차단, 먼저 새 사용자가 더 업그레이드하지 않게 하기**: Actions → **Promote / Halt Release** → `tag=나쁜 버전`, `action=halt`, `fallback_tag=이전의 좋은 버전`.
+   나쁜 버전은 Pre-release로 되돌아가고, 좋은 버전이 다시 latest가 되며, 앱 내 업데이트와 공식 사이트도 되돌아갑니다.
+2. **알림**: 나쁜 버전의 Release 본문 맨 위와 #96에 「vX.Y.Z에 알려진 문제가 있습니다: …, 업그레이드를 미뤄 주세요 / 이미 업그레이드했다면 vX.Y.Z+1을 기다려 주세요」라고 적습니다.
+3. **앞으로 고치고, 되돌리지 않기**: Tauri 업데이터는 이미 업그레이드한 사용자를 다운그레이드하지 않으므로, 4절에 따라 패치 버전을 내서 그들의 문제를 해결할 수밖에 없습니다.
+4. **피드백 정리**: 같은 문제의 issue를 하나의 추적 issue로 합치고, 패치 버전이 정식 전환된 뒤 한꺼번에 답하고 닫습니다.
+5. **회고 한 줄**: CHANGELOG나 `docs/RELEASE_X_Y.md`에 「이번에 왜 막지 못했는지」를 적고, 해당 테스트나 스모크 검사 항목을 보완해서 같은 종류의 문제가 같은 곳에서 다시 새지 않게 합니다.
 
-## 6. 明确不做
+## 6. 하지 않는 것
 
-- 不跳过 Pre-release 直接推给所有人，热修也不跳过。
-- 不在内部产品验收不过时打 tag，也不在最终包验收不过时转正；内部发现问题继续修同一个未公开候选，不靠递增版本号推进。
-- 不重打同名 tag，不手工改四处版本号（用脚本），不手工写 Release 正文（从 CHANGELOG 生成）。
-- 不直接用 `gh release edit` 或 GitHub 网页按钮绕过 Acceptance；promote 会重新检查当前包哈希与构建，旧记录不能放行新包。
-- 热修分支不合新功能；切版日不合新功能。
+- Pre-release를 건너뛰고 바로 모든 사용자에게 배포하지 않습니다. 핫픽스도 건너뛰지 않습니다.
+- 내부 제품 검수를 통과하지 못하면 tag를 찍지 않고, 최종 패키지 검수를 통과하지 못하면 정식 전환하지 않습니다. 내부에서 문제를 발견하면 같은 비공개 후보를 계속 고치며, 버전 번호를 올려서 진행하지 않습니다.
+- 같은 이름의 tag를 다시 찍지 않고, 네 곳의 버전 번호를 손으로 고치지 않으며(스크립트 사용), Release 본문을 손으로 쓰지 않습니다(CHANGELOG에서 생성).
+- `gh release edit`이나 GitHub 웹 버튼으로 Acceptance를 우회하지 않습니다. promote는 현재 패키지 해시와 빌드를 다시 검사하므로, 옛 기록으로 새 패키지를 통과시킬 수 없습니다.
+- 핫픽스 브랜치에는 새 기능을 합치지 않습니다. 버전 자르는 날에도 새 기능을 합치지 않습니다.
 
-## 发布 autoclip-mcp
+## autoclip-mcp 배포
 
-正式发版走 **Promote / Halt Release**（`action=promote`）时，工作流会在转正为 GitHub Latest 后**自动创建对应 `mcp-v<version>` 标签并派发 `.github/workflows/publish-pypi.yml`**，确保 PyPI 上的 `uvx autoclip-mcp` 与桌面端版本始终同步（仅在 `promote` 且 Release 非 draft/prerelease 时执行，若 `mcp-v<version>` 已存在则幂等跳过）。如需单独补发（例如 `.post1`），可手工推送 `mcp-v<version>`。该标签走 `pypi` environment，只允许从 `mcp-v*` 部署。Desktop Build 与发版工作流的 tag 过滤是 `v*`，只匹配以 `v` 开头的标签，不匹配 `mcp-v*`，因此桌面 `v*` 标签不会发到 PyPI，也不必在那些工作流里再排除 `mcp-v*`。
+정식 릴리스가 **Promote / Halt Release**(`action=promote`)를 거치면, 워크플로가 GitHub Latest로 정식 전환한 뒤 **해당 `mcp-v<version>` 태그를 자동으로 만들고 `.github/workflows/publish-pypi.yml`을 실행합니다**. PyPI의 `uvx autoclip-mcp`와 데스크톱 버전이 항상 맞도록 하기 위함입니다(`promote`이고 Release가 draft/prerelease가 아닐 때만 실행, `mcp-v<version>`이 이미 있으면 멱등하게 건너뜀). 따로 다시 배포해야 하면(예: `.post1`) `mcp-v<version>`을 손으로 push할 수 있습니다. 이 태그는 `pypi` environment를 거치며, `mcp-v*`에서만 배포할 수 있습니다. Desktop Build와 릴리스 워크플로의 tag 필터는 `v*`로, `v`로 시작하는 태그만 맞고 `mcp-v*`는 맞지 않습니다. 따라서 데스크톱 `v*` 태그는 PyPI로 배포되지 않으며, 그 워크플로들에서 `mcp-v*`를 따로 제외할 필요도 없습니다.
 
-PyPI 版本可以是产品版本的 post 发行（产品 `1.5.7`、包 `1.5.7.post1`），桌面端版本号不用跟着改。`README.md` 里要有 `<!-- mcp-name: io.github.zhouxiaoka/autoclip-mcp -->`，并与根目录 `server.json` 的 `name` 一致。上传到 PyPI 之后，维护者再在本机执行 `mcp-publisher login github`（GitHub 设备登录）和 `mcp-publisher publish`。CI 不跑 `mcp-publisher`。
+PyPI 버전은 제품 버전의 post 릴리스일 수 있습니다(제품 `1.5.7`, 패키지 `1.5.7.post1`). 데스크톱 버전 번호는 따라 바꾸지 않아도 됩니다. `README.md`에 `<!-- mcp-name: io.github.zhouxiaoka/autoclip-mcp -->`가 있어야 하며, 루트 `server.json`의 `name`과 같아야 합니다. PyPI에 올린 뒤 관리자가 자기 컴퓨터에서 `mcp-publisher login github`(GitHub 기기 로그인)과 `mcp-publisher publish`를 실행합니다. CI는 `mcp-publisher`를 실행하지 않습니다.
 
-## 相关文件
+## 관련 파일
 
-| 用途 | 位置 |
+| 용도 | 위치 |
 |---|---|
-| 版本号统一 + CHANGELOG 滚动 | `scripts/bump_version.py` |
-| 源码质量统一入口 | `scripts/quality_gate.py`、`.github/workflows/ci.yml` |
-| 完整场景、证据与责任 | `docs/TESTING_ACCEPTANCE.md`、`AGENTS.md` |
-| 验收校验 + Actions 证据 | `scripts/release_acceptance.py`、`.github/workflows/release-acceptance.yml` |
-| Release 正文生成 | `scripts/release_notes.py`（`desktop-build.yml` 的 `release` job 调用） |
-| 标签前产品验收 | `scripts/internal_acceptance.py`、`.github/workflows/internal-acceptance.yml`；成功回执绑定提交和内部包哈希 |
-| 构建并发 Pre-release | `.github/workflows/desktop-build.yml`（tag `v*` 触发；`workflow_dispatch` 可只勾一个平台试构建，不会发布） |
-| 发布 autoclip-mcp 到 PyPI | `.github/workflows/publish-pypi.yml`（`promote-release.yml` 转正时自动打 `mcp-v*` 并派发，也可手工推送 `mcp-v*`，走 `pypi` environment） |
-| 转正 / 撤回 | `.github/workflows/promote-release.yml` |
-| 应用内更新地址 | `src-tauri/tauri.conf.json` → `plugins.updater.endpoints`（`releases/latest/download/latest.json`） |
-| 打包脚本 | `scripts/build_macos_arm.sh`、`scripts/build_windows_x64.sh` |
-| 每周反馈周报 | `scripts/weekly_digest.py` |
-| 当前状态 / 待办 | `HANDOFF.md` |
-| 出片成功率发布时间下限 | `docs/analytics/success_rate.sql` 的 `{release_1_5_7}` / `{release_1_5_8}` / `{release_1_5_9}`。Promote 的人用 GitHub Release `published_at`（UTC）填进 PostHog insight，不写回仓库 |
+| 버전 번호 통일 + CHANGELOG 롤링 | `scripts/bump_version.py` |
+| 소스 품질 통합 진입점 | `scripts/quality_gate.py`, `.github/workflows/ci.yml` |
+| 전체 시나리오, 증거와 책임 | `docs/TESTING_ACCEPTANCE.md`, `AGENTS.md` |
+| 검수 검증 + Actions 증거 | `scripts/release_acceptance.py`, `.github/workflows/release-acceptance.yml` |
+| Release 본문 생성 | `scripts/release_notes.py`(`desktop-build.yml`의 `release` job이 호출) |
+| 태그 전 제품 검수 | `scripts/internal_acceptance.py`, `.github/workflows/internal-acceptance.yml`; 성공 영수증이 커밋과 내부 패키지 해시에 묶임 |
+| 빌드 및 Pre-release 배포 | `.github/workflows/desktop-build.yml`(tag `v*`로 실행; `workflow_dispatch`는 플랫폼 하나만 골라 시험 빌드 가능, 배포하지 않음) |
+| autoclip-mcp를 PyPI에 배포 | `.github/workflows/publish-pypi.yml`(`promote-release.yml`이 정식 전환 때 자동으로 `mcp-v*`를 찍고 실행, `mcp-v*`를 손으로 push할 수도 있음, `pypi` environment 사용) |
+| 정식 전환 / 철회 | `.github/workflows/promote-release.yml` |
+| 앱 내 업데이트 주소 | `src-tauri/tauri.conf.json` → `plugins.updater.endpoints`(`releases/latest/download/latest.json`) |
+| 패키징 스크립트 | `scripts/build_macos_arm.sh`, `scripts/build_windows_x64.sh` |
+| 주간 피드백 보고 | `scripts/weekly_digest.py` |
+| 현재 상태 / 할 일 | `HANDOFF.md` |
+| 클립 생성 성공률 배포 시각 하한 | `docs/analytics/success_rate.sql`의 `{release_1_5_7}` / `{release_1_5_8}` / `{release_1_5_9}`. Promote한 사람이 GitHub Release `published_at`(UTC)을 PostHog insight에 넣고, 저장소에 다시 쓰지 않음 |

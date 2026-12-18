@@ -58,13 +58,13 @@ const KEY_HINTS: Array<[RegExp, ProviderKey]> = [
   [/^sk-ant-/, 'compatible'],
 ]
 
-const CONSOLE_COPY = '这是控制台或官网地址，不是模型接口。请改选对应服务商，或用「自定义兼容」填写带 /v1 的接口地址。'
+const CONSOLE_COPY = '콘솔이나 공식 사이트 주소이지 모델 API가 아닙니다. 해당 제공업체를 고르거나 ‘사용자 지정 호환’에 /v1이 포함된 엔드포인트를 입력하세요.'
 export const VISION_UNSUPPORTED = 'vision_unsupported'
-export const VISION_HINT_KEY = '画面理解使用的模型不能看图。设置已保存，开始生成前会拦住。请到「设置 → 服务商与模型」换一个能看图的模型。'
-export const VISION_BLOCK_MESSAGE = '画面理解使用的模型不能看图。请到「设置 → 服务商与模型」换一个能看图的模型后再生成。'
+export const VISION_HINT_KEY = '화면 이해에 쓰는 모델은 이미지를 볼 수 없습니다. 설정은 저장되지만 생성 시작 전에 막힙니다. ‘설정 → 서비스 제공자 및 모델’에서 이미지를 볼 수 있는 모델로 바꾸세요.'
+export const VISION_BLOCK_MESSAGE = '화면 이해에 쓰는 모델은 이미지를 볼 수 없습니다. ‘설정 → 서비스 제공자 및 모델’에서 이미지를 볼 수 있는 모델로 바꾼 뒤 생성하세요.'
 export const IMAGE_MODEL_IN_ANALYSIS = 'image_model_in_analysis'
 export const JSON_INCOMPATIBLE = 'json_incompatible'
-export const JSON_INCOMPATIBLE_HINT = '当前模型未能稳定返回结构化 JSON，建议一键切换为推荐模型后再生成。'
+export const JSON_INCOMPATIBLE_HINT = '이 모델은 구조화된 JSON을 안정적으로 반환하지 못했습니다. 생성 전에 추천 모델로 전환해 주세요.'
 
 /** Locked presets still show the official default and allow overrides (接口地址). */
 export const canEditAddress = (key?: string) => {
@@ -111,26 +111,26 @@ export function telemetryHost(url?: string) {
 }
 
 const SETTINGS_INVALID_KEY_COPY = 'settings.providers.invalid_key_inline'
-const LEGACY_SETTINGS_REDIRECT_KEY = 'API Key 无效或已过期，请到设置里更新后再试'
+const LEGACY_SETTINGS_REDIRECT_KEYS = ['API Key 无效或已过期，请到设置里更新后再试', 'API 키가 잘못되었거나 만료되었습니다. 설정에서 업데이트한 뒤 다시 시도하세요.']
 
 export function validationCopy(errorType?: string, hintKey?: string) {
   if (errorType === 'console_host') return t(CONSOLE_COPY)
   if (errorType === VISION_UNSUPPORTED) return t(hintKey || VISION_HINT_KEY)
-  if (errorType === IMAGE_MODEL_IN_ANALYSIS) return t(hintKey || '该模型是生图模型，只能用于封面，不能做分析。')
+  if (errorType === IMAGE_MODEL_IN_ANALYSIS) return t(hintKey || '이 모델은 표지용 이미지 모델이며 분석에는 쓸 수 없습니다.')
   if (errorType === JSON_INCOMPATIBLE) return t(hintKey || JSON_INCOMPATIBLE_HINT)
-  if (errorType === 'invalid_key' && (!hintKey || hintKey === LEGACY_SETTINGS_REDIRECT_KEY)) {
+  if (errorType === 'invalid_key' && (!hintKey || LEGACY_SETTINGS_REDIRECT_KEYS.includes(hintKey))) {
     return t(SETTINGS_INVALID_KEY_COPY)
   }
   return t(hintKey || hintKeyForUpstreamError(errorType || 'unknown'))
 }
 
 export function keyHintCopy(hint: ProviderKey) {
-  return t('此 key 看起来属于 {{name}}。当前仍使用你选择的服务商，不会自动改。', { name: PROVIDERS[hint]?.name || hint })
+  return t('이 키는 {{name}} 것으로 보입니다. 선택한 제공업체를 유지하며 자동으로 바꾸지 않습니다.', { name: PROVIDERS[hint]?.name || hint })
 }
 
 export function sponsorKeyLink(provider?: string): { label: string; href: string } | null {
-  if (provider === 'api88') return { label: t('去 88API 获取密钥'), href: PROVIDERS.api88.keyUrl }
-  if (provider === 'apimart') return { label: t('去 APIMart 获取密钥'), href: PROVIDERS.apimart.keyUrl }
+  if (provider === 'api88') return { label: t('88API에서 키 받기'), href: PROVIDERS.api88.keyUrl }
+  if (provider === 'apimart') return { label: t('APIMart 키 받기'), href: PROVIDERS.apimart.keyUrl }
   return null
 }
 

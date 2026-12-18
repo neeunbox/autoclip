@@ -124,7 +124,7 @@ class ProgressBarSpec(BaseModel):
     @classmethod
     def even_height(cls, value: int) -> int:
         if int(value) % 2:
-            raise UserFacingError('progress_bar.height 必须是偶数像素')
+            raise UserFacingError('progress_bar.height는 짝수 픽셀이어야 합니다')
         return int(value)
 
 
@@ -146,13 +146,13 @@ class FitSpec(BaseModel):
     @classmethod
     def weights(cls, value: dict[str, float]) -> dict[str, float]:
         if not value:
-            raise UserFacingError('fit.formats 不能为空')
+            raise UserFacingError('fit.formats는 비어 있을 수 없습니다')
         cleaned: dict[str, float] = {}
         for key, weight in value.items():
             if not isinstance(key, str) or not key.strip():
-                raise UserFacingError('fit.formats 的名称无效')
+                raise UserFacingError('fit.formats의 이름이 올바르지 않습니다')
             if isinstance(weight, bool) or not isinstance(weight, (int, float)) or not 0 <= float(weight) <= 1:
-                raise UserFacingError('fit.formats 的权重必须在 0 到 1 之间')
+                raise UserFacingError('fit.formats의 가중치는 0~1 사이여야 합니다')
             cleaned[key] = float(weight)
         return cleaned
 
@@ -168,9 +168,9 @@ class CanvasSpec(BaseModel):
     def even_pixels(cls, value: tuple[int, int]) -> tuple[int, int]:
         width, height = (int(value[0]), int(value[1]))
         if width < 2 or height < 2 or width % 2 or height % 2:
-            raise UserFacingError('overlay_px 必须是偶数像素')
+            raise UserFacingError('overlay_px는 짝수 픽셀이어야 합니다')
         if (width, height) not in ((1080, 1920), (1920, 1080)):
-            raise UserFacingError('HTML 叠加层仅支持 1080×1920 或 1920×1080')
+            raise UserFacingError('HTML 오버레이는 1080×1920 또는 1920×1080만 지원합니다')
         return width, height
 
 
@@ -192,12 +192,12 @@ class ZoomSpec(BaseModel):
     @model_validator(mode='after')
     def mode_fields(self):
         if self.mode == 'creep' and self.creep is None:
-            raise UserFacingError('creep 模式需要 creep 比例')
+            raise UserFacingError('creep 모드에는 creep 비율이 필요합니다')
         if self.mode == 'step':
             if not self.step or len(self.step) < 2:
-                raise UserFacingError('step 模式至少需要两个缩放档')
+                raise UserFacingError('step 모드에는 최소 2개의 확대 단계가 필요합니다')
             if any(not 1 <= float(item) <= 1.4 for item in self.step):
-                raise UserFacingError('step 缩放必须在 1 到 1.4 之间')
+                raise UserFacingError('step 확대 배율은 1~1.4 사이여야 합니다')
         return self
 
 
@@ -229,7 +229,7 @@ class BaseSpec(BaseModel):
     def head_band(self):
         top, bottom = self.head_zone
         if top < 0 or bottom <= top:
-            raise UserFacingError('head_zone 必须是自上而下的区间')
+            raise UserFacingError('head_zone은 위에서 아래로 향하는 구간이어야 합니다')
         return self
 
 
@@ -257,13 +257,13 @@ class OverlaySpec(BaseModel):
     @model_validator(mode='after')
     def named_slots(self):
         if 'subtitle' not in self.slots or 'hook' not in self.slots:
-            raise UserFacingError('overlay.slots 必须包含 hook 和 subtitle')
+            raise UserFacingError('overlay.slots에는 hook과 subtitle이 있어야 합니다')
         subtitle = self.slots['subtitle']
         if isinstance(subtitle, list) or subtitle.max_rows not in (1, 2):
-            raise UserFacingError('字幕槽支持 1 到 2 行')
+            raise UserFacingError('자막 슬롯은 1~2줄을 지원합니다')
         for key, value in self.limits.items():
             if not key.isidentifier() or isinstance(value, bool) or not isinstance(value, (int, float)):
-                raise UserFacingError('overlay.limits 只接受数字')
+                raise UserFacingError('overlay.limits는 숫자만 받습니다')
         return self
 
 
@@ -276,11 +276,11 @@ class FieldSpec(BaseModel):
     def known_fields(self):
         names = [*self.required, *self.optional]
         if any(name not in PACKAGING_FIELDS for name in names):
-            raise UserFacingError('未知包装字段')
+            raise UserFacingError('알 수 없는 패키징 필드입니다')
         if len(names) != len(set(names)):
-            raise UserFacingError('包装字段不能重复')
+            raise UserFacingError('패키징 필드는 중복될 수 없습니다')
         if 'title_lines' not in self.required or 'cues' not in self.required:
-            raise UserFacingError('title_lines 和 cues 是必填字段')
+            raise UserFacingError('title_lines와 cues는 필수 필드입니다')
         return self
 
 
@@ -314,20 +314,20 @@ class TemplateVariableSpec(BaseModel):
     def check_default_matches_kind(self):
         if self.kind == 'color':
             if not isinstance(self.default, str) or not _HEX_COLOR_RE.match(self.default):
-                raise UserFacingError(f'模板变量 {self.key} 的颜色默认值必须为 #RRGGBB')
+                raise UserFacingError(f'템플릿 변수 {self.key}의 색상 기본값은 #RRGGBB여야 합니다')
         elif self.kind == 'boolean':
             if not isinstance(self.default, bool):
-                raise UserFacingError(f'模板变量 {self.key} 的默认值必须为布尔值')
+                raise UserFacingError(f'템플릿 변수 {self.key}의 기본값은 불리언이어야 합니다')
         elif self.kind == 'number':
             if isinstance(self.default, bool) or not isinstance(self.default, (int, float)):
-                raise UserFacingError(f'模板变量 {self.key} 的默认值必须为数字')
+                raise UserFacingError(f'템플릿 변수 {self.key}의 기본값은 숫자여야 합니다')
             if self.min is not None and float(self.default) < self.min:
-                raise UserFacingError(f'模板变量 {self.key} 的默认值低于最小值')
+                raise UserFacingError(f'템플릿 변수 {self.key}의 기본값이 최솟값보다 작습니다')
             if self.max is not None and float(self.default) > self.max:
-                raise UserFacingError(f'模板变量 {self.key} 的默认值高于最大值')
+                raise UserFacingError(f'템플릿 변수 {self.key}의 기본값이 최댓값보다 큽니다')
         elif self.kind == 'select':
             if not self.options or not isinstance(self.default, str) or self.default not in self.options:
-                raise UserFacingError(f'模板变量 {self.key} 的默认值必须在 options 列表中')
+                raise UserFacingError(f'템플릿 변수 {self.key}의 기본값은 options 목록에 있어야 합니다')
         return self
 
 
@@ -353,16 +353,16 @@ class TemplateSpec(BaseModel):
     @classmethod
     def valid_id(cls, value: str) -> str:
         if not is_valid_template_slug(value):
-            raise UserFacingError(f'模板 id 无效或为保留字: {value}')
+            raise UserFacingError(f'템플릿 id가 올바르지 않거나 예약어입니다: {value}')
         return value
 
     @model_validator(mode='after')
     def empty_qa(self):
         if self.qa:
-            raise UserFacingError('v1 不覆盖质检阈值')
+            raise UserFacingError('v1은 품질 검사 임계값을 덮어쓰지 않습니다')
         keys = [v.key for v in self.variables]
         if len(keys) != len(set(keys)):
-            raise UserFacingError('模板 variables 中的 key 不能重复')
+            raise UserFacingError('템플릿 variables의 key는 중복될 수 없습니다')
         return self
 
     def effective_caption_layout(self) -> CaptionLayoutSpec:

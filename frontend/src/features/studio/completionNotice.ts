@@ -28,9 +28,9 @@ const NOTICE_KEY = 'autoclip.notices.v1'
 
 
 export const NOTICE_COPY: Record<NoticeKind, string> = {
-  first_clip: '第一条成片已经做好',
-  all_done: '成片已经全部做好',
-  failed: '这次制作没有完成',
+  first_clip: '첫 영상이 준비되었습니다',
+  all_done: '모든 영상이 준비되었습니다',
+  failed: '이번 제작이 끝나지 않았습니다',
 }
 
 export function noticeCopy(kind: NoticeKind): string {

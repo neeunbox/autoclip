@@ -19,16 +19,16 @@ test('R21 #162: vision-stage user-cause failure sends 「去设置」 to the vis
 })
 
 test('R21 #163: precise upstream type wins over the coarse error_code (one classification)', () => {
-  const perm = '当前令牌没有该模型的权限，请到服务商控制台勾选模型或更换分组。'
+  const perm = '이 토큰에는 해당 모델 권한이 없습니다. 제공업체 콘솔에서 모델을 선택하거나 그룹을 바꾸세요.'
   assert.equal(fa.failureAction('llm_auth_invalid', 'permission_denied').reason, perm)
   assert.equal(fa.failureAction('authentication', 'permission_denied').reason, perm)
   const quota = fa.failureAction('llm_auth_invalid', 'insufficient_quota')
   assert.equal(quota.kind, 'settings')
-  assert.equal(quota.reason, '余额或令牌额度不足，请充值或更换令牌后再试。')
+  assert.equal(quota.reason, '잔액 또는 토큰 한도가 부족합니다. 충전하거나 토큰을 교체한 뒤 다시 시도하세요.')
   assert.equal(quota.reason.includes('API Key'), false)
   assert.equal(fa.failureAction('provider_error', 'insufficient_quota').reason, quota.reason)
   // non-user upstream does not erase a user-cause code
-  assert.equal(fa.failureAction('insufficient_quota', 'rate_limited').reason, '余额或令牌额度不足，请充值或更换令牌后再试。')
+  assert.equal(fa.failureAction('insufficient_quota', 'rate_limited').reason, '잔액 또는 토큰 한도가 부족합니다. 충전하거나 토큰을 교체한 뒤 다시 시도하세요.')
   assert.equal(fa.failureAction('timeout', 'rate_limited').kind, 'retry')
 })
 
@@ -41,12 +41,12 @@ test('B2: whisper gate codes open speech settings, a normal failure still retrie
     const action = fa.failureAction(code)
     assert.equal(action.kind, 'install_asr', code)
     assert.equal(action.destination, '/settings?section=speech', code)
-    assert.equal(action.label, '安装转写', code)
+    assert.equal(action.label, '전사 설치', code)
     assert.equal(readiness.gateKind(code), 'install', `${code} must stay the install half of readiness.GATE_CODES`)
     const page = fa.pageFailureAction({ error_code: code })
     assert.equal(page.kind, 'install_asr', code)
     assert.equal(page.destination, '/settings?section=speech', code)
-    assert.equal(page.label, '安装转写', code)
+    assert.equal(page.label, '전사 설치', code)
   }
   for (const code of ['timeout', 'service_restarted', 'provider_error', 'transcription_empty', 'whisper_installing', 'whisper_model_downloading']) {
     assert.equal(fa.failureAction(code).kind, 'retry', code)
@@ -54,42 +54,42 @@ test('B2: whisper gate codes open speech settings, a normal failure still retrie
   const led = fa.pageFailureAction({ error_code: 'timeout', secondary_error_codes: ['whisper_model_missing'] })
   assert.equal(led.kind, 'install_asr')
   assert.equal(led.destination, '/settings?section=speech')
-  assert.equal(led.label, '安装转写')
+  assert.equal(led.label, '전사 설치')
   const auth = fa.failureAction('llm_auth_invalid')
   assert.equal(auth.kind, 'settings')
   assert.equal(auth.destination, '/settings?section=analysis')
   assert.equal(auth.label, undefined)
   for (const lang of ['zh', 'zh-TW', 'en', 'ja', 'ko', 'es', 'pt', 'ru', 'fr', 'id', 'tr', 'vi', 'de', 'it', 'pl', 'th', 'nl', 'uk', 'hi', 'ar']) {
     const data = JSON.parse(fs.readFileSync(path.resolve(__dirname, `../src/i18n/locales/${lang}.json`), 'utf8'))
-    assert.equal(typeof data['安装转写'], 'string', lang)
-    assert.ok(data['安装转写'].length > 0, lang)
+    assert.equal(typeof data['전사 설치'], 'string', lang)
+    assert.ok(data['전사 설치'].length > 0, lang)
   }
 })
 
 test('X1 suggestedAction maps model, whisper, material and restart', () => {
   const model = fa.suggestedAction('timeout', null, 'analyze')
   assert.equal(model.id, 'switch_model')
-  assert.equal(model.label, '换模型重试')
+  assert.equal(model.label, '다른 모델로 다시 시도')
   assert.equal(model.kind, 'settings')
   assert.equal(model.destination, '/settings?section=analysis')
   assert.equal(fa.suggestedAction('provider_error', 'model_not_found', 'vision').destination, '/settings?section=vision')
   assert.equal(fa.suggestedAction('invalid_response', 'permission_denied', 'subtitle').id, 'switch_model')
-  assert.equal(fa.suggestedAction(null, 'bad_endpoint', 'analyze').label, '换模型重试')
+  assert.equal(fa.suggestedAction(null, 'bad_endpoint', 'analyze').label, '다른 모델로 다시 시도')
   const install = fa.suggestedAction('whisper_not_installed', null, 'subtitle')
   assert.equal(install.id, 'install_transcription')
-  assert.equal(install.label, '安装转写')
+  assert.equal(install.label, '전사 설치')
   assert.equal(install.destination, '/settings?section=speech')
   for (const code of fa.WHISPER_GATE_CODES) assert.equal(fa.suggestedAction(code).id, 'install_transcription', code)
   const material = fa.suggestedAction('source_no_audio')
   assert.equal(material.id, 'change_material')
-  assert.equal(material.label, '换素材 / 加字幕')
+  assert.equal(material.label, '다른 영상으로 바꾸거나 자막 추가')
   assert.equal(material.destination, '/')
   for (const code of ['transcription_empty', 'subtitle_setup', 'source_unreadable', 'timeline_empty']) {
     assert.equal(fa.suggestedAction(code).id, 'change_material', code)
   }
   const restart = fa.suggestedAction('service_restarted', 'timeout', 'render')
   assert.equal(restart.id, 'keep_window')
-  assert.equal(restart.label, '保持窗口打开，或缩短素材')
+  assert.equal(restart.label, '창을 열어 두거나 더 짧은 영상을 사용')
   assert.equal(restart.kind, 'note')
   assert.equal(restart.destination, undefined)
   assert.equal(fa.suggestedAction('frame_extract_failed'), null)
@@ -289,9 +289,9 @@ test('X3: billableCallsLine has N requests, no dollar amount', () => {
     upstream_error_type: 'insufficient_quota',
     billable_calls_before_failure: 5,
   }, fa.RECHARGE_HINT)
-  assert.match(card.billing, /发出了 5 次可能计费/)
-  assert.match(card.billing, /服务商回复余额不足/)
-  assert.match(card.billing, /充值后点测试连接再重试/)
+  assert.match(card.billing, /이번 제작에서 과금 가능 요청을 5회 보냈습니다/)
+  assert.match(card.billing, /서비스 제공자가 잔액 부족이라고 응답했습니다\./)
+  assert.match(card.billing, /충전 후 연결 테스트하고 다시 시도하세요\./)
   assert.equal(card.reason, fa.RECHARGE_HINT)
   // 3C: non-quota failures must NOT use quotaBillingCopy — keep 「本次已消耗 N 次请求」
   const other = fa.presentedFailure({
@@ -309,36 +309,36 @@ test('A3-3: insufficient_quota billable=0 / billable=3 copy + verify-balance loc
     billable_calls_before_failure: 0,
     quota_precheck: 'exhausted',
   })
-  assert.match(zero.billing, /没有向服务商发出计费请求/)
-  assert.match(zero.billing, /余额在开始前已核对/)
+  assert.match(zero.billing, /이번 제작에서는 과금 가능 요청을 보내지 않았습니다\./)
+  assert.match(zero.billing, /시작 전에 잔액을 확인했습니다\./)
   assert.doesNotMatch(zero.billing, /发出了 \d+ 次/)
   const three = fa.presentedFailure({
     error_code: 'provider_error',
     upstream_error_type: 'insufficient_quota',
     billable_calls_before_failure: 3,
   })
-  assert.match(three.billing, /发出了 3 次可能计费/)
+  assert.match(three.billing, /이번 제작에서 과금 가능 요청을 3회 보냈습니다/)
   // Without provider → settings labelled 核对余额并测试连接
   const locked = fa.failureAction('provider_error', 'insufficient_quota')
   assert.equal(locked.kind, 'settings')
   assert.equal(locked.label, fa.QUOTA_RETRY_CHECK_BALANCE)
   for (const lang of ['zh', 'zh-TW', 'en', 'ja', 'ko', 'es', 'pt', 'ru', 'fr', 'id', 'tr', 'vi', 'de', 'it', 'pl', 'th', 'nl', 'uk', 'hi', 'ar']) {
     const data = JSON.parse(fs.readFileSync(path.resolve(__dirname, `../src/i18n/locales/${lang}.json`), 'utf8'))
-    assert.equal(typeof data['核对余额并测试连接'], 'string', lang)
-    assert.equal(typeof data['这次制作没有向服务商发出计费请求。'], 'string', lang)
+    assert.equal(typeof data['잔액 확인 및 연결 테스트'], 'string', lang)
+    assert.equal(typeof data['이번 제작에서는 과금 가능 요청을 보내지 않았습니다.'], 'string', lang)
   }
 })
 
 test('ingest connection copy is the download sentence, not the model sentence or a login CTA', () => {
-  const model = '无法连接模型服务，请检查接口地址与网络；本地模型请先启动服务后重试。'
+  const model = '모델 서비스에 연결할 수 없습니다. API 엔드포인트와 네트워크를 확인하세요. 로컬 모델은 먼저 서비스를 시작한 뒤 다시 시도하세요.'
   const card = fa.presentedFailure({
     error: model,
     error_code: 'connection',
     failure_stage: 'ingest',
   }, model)
   assert.equal(card.step, '下载')
-  assert.equal(card.reason, '下载视频时网络超时或中断。请检查网络后重试，或换一个视频链接。')
-  assert.equal(card.reason.includes('模型'), false)
+  assert.equal(card.reason, '동영상 다운로드가 시간 초과되었거나 네트워크가 끊겼습니다. 네트워크를 확인한 뒤 다시 시도하거나 다른 동영상 링크로 바꾸세요.')
+  assert.equal(card.reason.includes('모델'), false)
   assert.equal(fa.failureAction('connection', null, 'ingest').kind, 'retry')
   assert.equal(fa.suggestedAction('connection', null, 'ingest').id, 'change_material')
   assert.equal(fa.suggestedAction('connection', null, 'analyze').id, 'switch_model')
@@ -348,9 +348,9 @@ test('ingest connection copy is the download sentence, not the model sentence or
     failure_stage: 'analyze',
   }, model)
   assert.equal(analyze.reason, model)
-  assert.equal(analyze.step, '分析')
+  assert.equal(analyze.step, '분석')
   const deleted = fa.presentedFailure({
-    error: '找不到这个视频，它可能已被删除或链接不正确。请核对链接，或换一个视频后重试。',
+    error: '이 동영상을 찾을 수 없습니다. 삭제되었거나 링크가 잘못되었을 수 있습니다. 링크를 확인하거나 다른 동영상으로 다시 시도하세요.',
     error_code: 'source_not_found',
     failure_stage: 'ingest',
   })
@@ -365,7 +365,7 @@ test('ingest connection copy is the download sentence, not the model sentence or
   assert.doesNotMatch(importSrc, /llmFailure/)
   assert.doesNotMatch(importSrc, /upstream_error_type/)
   assert.doesNotMatch(importSrc, /failure_stage/)
-  assert.match(importSrc, /选择已登录的浏览器/)
+  assert.match(importSrc, /로그인된 브라우저 선택/)
   const projectPage = fs.readFileSync(path.resolve(__dirname, '../src/features/studio/StudioResults.tsx'), 'utf8')
   const presentation = fs.readFileSync(path.resolve(__dirname, '../src/features/studio/failurePresentation.ts'), 'utf8')
   assert.match(presentation, /failure_stage === 'ingest' \|\| input\.failure_stage === 'download'/)
@@ -374,7 +374,7 @@ test('ingest connection copy is the download sentence, not the model sentence or
     const data = JSON.parse(fs.readFileSync(path.resolve(__dirname, `../src/i18n/locales/${lang}.json`), 'utf8'))
     const text = data[card.reason]
     assert.equal(typeof text, 'string', lang)
-    assert.equal(text.includes('模型'), false, lang)
+    assert.equal(text.includes('모델'), false, lang)
     assert.notEqual(text, data[model])
   }
 })

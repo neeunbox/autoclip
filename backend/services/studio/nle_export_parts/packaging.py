@@ -76,7 +76,7 @@ def package_nle_archive(ir: NleTimelineIR, fmt: NleFormat) -> tuple[str, bytes]:
             zf.writestr(f'{folder}/IMPORT_GUIDE.txt', guide.encode('utf-8'))
             filename = f'{base}-{fmt}-draft.zip'
         else:
-            raise UserFacingError(f'不支持的工程导出格式: {fmt}')
+            raise UserFacingError(f'지원하지 않는 프로젝트 내보내기 형식: {fmt}')
 
     return filename, buf.getvalue()
 
@@ -137,11 +137,11 @@ def write_local_jianying_draft(
     else:
         detected = m.detect_local_nle_draft_dirs().get(target_app, {})
         if not detected.get('detected') or not detected.get('path'):
-            raise UserFacingError('未检测到本机剪映或 CapCut 草稿目录，请改用「下载草稿 ZIP」')
+            raise UserFacingError('이 PC에서 Jianying(剪映) 또는 CapCut 초안 폴더를 찾지 못했습니다. 「초안 ZIP 다운로드」를 이용해 주세요')
         root = Path(detected['path']).resolve()
 
     if not root.is_dir():
-        raise UserFacingError('草稿目录不存在，请改用「下载草稿 ZIP」')
+        raise UserFacingError('초안 폴더가 없습니다. 「초안 ZIP 다운로드」를 이용해 주세요')
 
     draft_uuid = str(uuid.uuid4()).upper()
     slug = m.sanitize_filename(ir.title, fallback='AutoClip')[:32]
@@ -149,9 +149,9 @@ def write_local_jianying_draft(
     dest = (root / folder_name).resolve()
 
     if dest.parent != root:
-        raise UserFacingError('无效的草稿输出路径')
+        raise UserFacingError('올바르지 않은 초안 출력 경로입니다')
     if dest.exists():
-        raise UserFacingError('目标草稿目录已存在，请重试')
+        raise UserFacingError('대상 초안 폴더가 이미 있습니다. 다시 시도해 주세요')
 
     dest.mkdir(parents=False, exist_ok=False)
     files = m.render_jianying_draft(
@@ -171,5 +171,5 @@ def write_local_jianying_draft(
 
 def validate_artifact_id(artifact_id: str) -> str:
     if not _ARTIFACT_ID_RE.fullmatch(artifact_id or ''):
-        raise UserFacingError('无效的导出文件标识')
+        raise UserFacingError('올바르지 않은 내보내기 파일 식별자입니다')
     return artifact_id

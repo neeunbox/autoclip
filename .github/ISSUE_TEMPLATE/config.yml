@@ -1,14 +1,14 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 📋 当前状态 / 已知问题 / Status & known issues
+  - name: 📋 현재 상태 / 알려진 문제 / Status & known issues
     url: https://github.com/zhouxiaoka/autoclip/issues/96
-    about: 提 issue 前先看这里，你的问题可能已经有答案。Check here first.
-  - name: 💡 想法 / Ideas
+    about: issue를 열기 전에 여기를 먼저 확인하세요. 이미 답이 있을 수 있습니다. Check here first.
+  - name: 💡 아이디어 / Ideas
     url: https://github.com/zhouxiaoka/autoclip/discussions/categories/ideas
-    about: 希望支持什么、怎么用、想要哪个模型，发到 Discussions，不要开 Issue。
-  - name: 🙋 使用提问 / Q&A
+    about: 지원을 원하는 기능, 사용법, 원하는 모델은 Discussions에 올려 주시고 Issue로 열지 마세요.
+  - name: 🙋 사용 질문 / Q&A
     url: https://github.com/zhouxiaoka/autoclip/discussions/categories/q-a
-    about: 怎么用、模型怎么选、切片效果怎么调。能复现的故障仍开 Issue。
-  - name: 🔒 安全问题 / Security
+    about: 사용법, 모델 선택, 클립 품질 조정에 관한 질문입니다. 재현되는 장애는 그대로 Issue로 열어 주세요.
+  - name: 🔒 보안 문제 / Security
     url: https://github.com/zhouxiaoka/autoclip/blob/main/.github/SECURITY.md
-    about: 漏洞或凭据泄露请按安全政策私下联系，不公开敏感细节 / Follow the security policy for private contact.
+    about: 취약점이나 자격 증명 유출은 보안 정책에 따라 비공개로 연락해 주시고 민감한 세부 내용은 공개하지 마세요 / Follow the security policy for private contact.

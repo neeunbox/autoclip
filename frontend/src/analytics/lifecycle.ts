@@ -1,12 +1,12 @@
 /**
- * 应用生命周期埋点 + 全局属性（super properties）。
+ * 앱 생명주기 트래킹 + 전역 속성(super properties).
  *
- * - 全局属性：app_version / os / arch / locale，注册后每条事件自动携带，
- *   方便按"版本 / 系统 / 架构"切片分析（排查"某版本在某系统失败率高"等）。
- * - 生命周期事件：
- *   - app_installed：本设备首次启动（= 装机量代理指标）
- *   - app_opened：每次启动（PostHog 据此自动算 DAU / 留存）
- *   - app_updated：版本号较上次变化
+ * - 전역 속성: app_version / os / arch / locale. 등록하면 모든 이벤트에 자동으로 붙어,
+ *   "버전 / 시스템 / 아키텍처" 단위로 나눠 분석하기 쉽다("특정 버전이 특정 시스템에서 실패율이 높다" 등을 조사).
+ * - 생명주기 이벤트:
+ *   - app_installed: 이 기기에서의 첫 실행(= 설치 수 대용 지표)
+ *   - app_opened: 실행할 때마다(PostHog가 이를 바탕으로 DAU / 리텐션을 자동 계산)
+ *   - app_updated: 버전 번호가 지난번과 달라짐
  */
 import { getVersion } from '@tauri-apps/api/app'
 import { posthog, captureBusinessEvent, isAnalyticsEnabled } from './posthog'
@@ -26,7 +26,7 @@ async function getAppVersion(): Promise<string> {
   try {
     return await getVersion()
   } catch {
-    // 非 Tauri 环境（如浏览器里跑 vite dev）取不到版本
+    // Tauri 환경이 아니면(예: 브라우저에서 vite dev 실행) 버전을 가져올 수 없다
     return import.meta.env.VITE_APP_VERSION || 'unknown'
   }
 }
@@ -72,14 +72,14 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 export interface RuntimeInfo { version: string; os: string; arch: string; locale: string }
 let runtimeInfo: RuntimeInfo = { version: import.meta.env.VITE_APP_VERSION || 'unknown', ...runtimeProperties(), locale: typeof navigator !== 'undefined' ? navigator.language : '' }
 
-/** 启动后缓存的运行环境（版本 / 系统 / 架构），供反馈等场景复用；不依赖埋点是否开启。 */
+/** 시작 후 캐시해 둔 실행 환경(버전 / 시스템 / 아키텍처). 피드백 등에서 재사용하며, 트래킹 활성화 여부와 무관하다. */
 export function getRuntimeInfo(): RuntimeInfo {
   return { ...runtimeInfo, locale: document.documentElement.lang || runtimeInfo.locale }
 }
 
 /**
- * 注册全局属性并上报启动相关生命周期事件。
- * 在 initAnalytics() 之后调用一次。posthog 未初始化时仅缓存运行环境。
+ * 전역 속성을 등록하고 시작 관련 생명주기 이벤트를 보고한다.
+ * initAnalytics() 다음에 한 번 호출한다. posthog가 초기화되지 않았으면 실행 환경만 캐시한다.
  */
 export async function trackLaunch(): Promise<void> {
   const appVersion = await getAppVersion()
@@ -89,7 +89,7 @@ export async function trackLaunch(): Promise<void> {
 
   if (!isAnalyticsEnabled() || typeof posthog?.register !== 'function') return
 
-  // 全局属性：后续每条事件自动携带
+  // 전역 속성: 이후 모든 이벤트에 자동으로 첨부된다
   const cachedHardwareTier = readWindowHardwareTier()
   try {
     posthog.register({
@@ -106,11 +106,11 @@ export async function trackLaunch(): Promise<void> {
     })
   } catch { return }
 
-  // 会话计数
+  // 세션 카운트
   const sessionCount = readInt(SESSION_COUNT_KEY) + 1
   safeSet(SESSION_COUNT_KEY, String(sessionCount))
 
-  // 首次安装
+  // 최초 설치
   let isInstalled = false
   try {
     isInstalled = localStorage.getItem(INSTALL_FLAG_KEY) === 'true'
@@ -121,7 +121,7 @@ export async function trackLaunch(): Promise<void> {
     if (captureBusinessEvent('app_installed', { app_version: appVersion, os, arch })) safeSet(INSTALL_FLAG_KEY, 'true')
   }
 
-  // 版本更新
+  // 버전 업데이트
   let lastVersion: string | null = null
   try {
     lastVersion = localStorage.getItem(LAST_VERSION_KEY)
@@ -133,6 +133,6 @@ export async function trackLaunch(): Promise<void> {
   }
   safeSet(LAST_VERSION_KEY, appVersion)
 
-  // 每次启动
+  // 실행할 때마다
   captureBusinessEvent('app_opened', { app_version: appVersion, session_number: sessionCount })
 }

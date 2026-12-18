@@ -1,51 +1,51 @@
--- 1.5.7 出片成功率（v4 口径）。终态事件由后端发送，看板合入后同步。studio_generation_finished / studio_production_finished 由后端
--- settle_attempt 在落盘后各发一次（runtime=desktop，analytics_environment 仍是 AUTOCLIP_BUILD_ENVIRONMENT）。
--- 前端不再发这两条，避免和后端重复计入分母。分子和分母都是这两条终态，没有单独的起始事件要搬家。
--- 本文件在 #416 之上按 (attempt_sequence, leaf, ts) 取末次，并输出 unknown_flows / 图 6。查询本身不改。
--- 口径见 docs/analytics/TRACKING_PLAN.md §6–§7。所有查询共用同一个 base / c 定义。
+-- 1.5.7 출력 성공률(v4 기준). 종료 이벤트는 백엔드가 보내고 대시보드 병합 후 동기화함. studio_generation_finished / studio_production_finished 는 백엔드
+-- settle_attempt 가 디스크 저장 후 한 번씩 보냄(runtime=desktop, analytics_environment 는 여전히 AUTOCLIP_BUILD_ENVIRONMENT).
+-- 프론트는 이 두 이벤트를 더 보내지 않음(백엔드와 분모 중복 방지). 분자와 분모 모두 이 두 종료 이벤트이며, 옮길 별도 시작 이벤트는 없음.
+-- 이 파일은 #416 위에서 (attempt_sequence, leaf, ts) 기준 마지막 시도를 취하고 unknown_flows / 그림 6 을 출력함. 쿼리 자체는 바꾸지 않음.
+-- 기준은 docs/analytics/TRACKING_PLAN.md §6–§7 참고. 모든 쿼리가 같은 base / c 정의를 공유함.
 --
--- 分母为 0（稀疏的日期 / 版本 / 空窗口）时比率返回 NULL，不是 NaN（R20 #142：nullIf(分母, 0)）。
--- 参数（发版/报数时替换，不再用 now() - 7d 滚动窗口）：
---   {date_from}          固定 UTC 起点（含），例如 '2026-10-09 00:00:00'
---   {date_to}            固定 UTC 终点（不含），例如 '2026-10-16 00:00:00'
---   {internal_cohort_id} 内部账号 cohort id（project 450605 当前为 641509）
---   {release_1_5_7}      1.5.7 正式发布时间（UTC，含）。GitHub Release 的 published_at 形如
---                        YYYY-MM-DDTHH:MM:SSZ，填成带单引号的 'YYYY-MM-DD HH:MM:SS'（去掉 T 和 Z）。
---   {release_1_5_8}      1.5.8 正式发布时间（UTC，含）；格式同上。
---   {release_1_5_9}      1.5.9 正式发布时间（UTC，含）；格式同上。
---                        执行 RELEASE_CHECKLIST.md 3.5 Promote 的人，把它填进 PostHog 项目 450605
---                        看板里本文件的每一条 insight（version_releases 对应版本的 released_at_text）。
---                        本文件不写死日期。空字符串 '' 表示还没填：这一版的事件全部不计入。
---                        1.5.6 及更早不在表里。
+-- 분모가 0(드문 날짜 / 버전 / 빈 구간)이면 비율은 NaN 이 아니라 NULL 을 반환함(R20 #142: nullIf(분모, 0)).
+-- 매개변수(릴리스/보고 시 치환, now() - 7d 이동 구간은 더 쓰지 않음):
+--   {date_from}          고정 UTC 시작(포함), 예: '2026-10-09 00:00:00'
+--   {date_to}            고정 UTC 끝(미포함), 예: '2026-10-16 00:00:00'
+--   {internal_cohort_id} 내부 계정 cohort id(project 450605 는 현재 641509)
+--   {release_1_5_7}      1.5.7 정식 배포 시각(UTC, 포함). GitHub Release 의 published_at 형식은
+--                        YYYY-MM-DDTHH:MM:SSZ 이며, 작은따옴표를 붙인 'YYYY-MM-DD HH:MM:SS'(T 와 Z 제거)로 채움.
+--   {release_1_5_8}      1.5.8 정식 배포 시각(UTC, 포함). 형식은 위와 같음.
+--   {release_1_5_9}      1.5.9 정식 배포 시각(UTC, 포함). 형식은 위와 같음.
+--                        RELEASE_CHECKLIST.md 3.5 Promote 를 실행하는 사람이 PostHog 프로젝트 450605
+--                        대시보드의 이 파일 insight 마다 채워 넣음(version_releases 해당 버전의 released_at_text).
+--                        이 파일에 날짜를 고정하지 않음. 빈 문자열 '' 은 아직 안 채웠다는 뜻이며, 그 버전 이벤트는 모두 집계하지 않음.
+--                        1.5.6 이하는 표에 없음.
 --
--- 定义：
---   attempt  = 一次终态尝试，按 attempt_id 去重（取最后一条）；缺 attempt_id 的历史行按事件 uuid 计。
---   flow     = 用户的一次出片流程：沿 retry_of 回溯到重试链根（最多 4 跳），用根 attempt 的 flow_id；
---              结果取该流程 / 重试链里最后一次 attempt，排序键为 (attempt_sequence, leaf, ts)：先按 attempt_sequence
---              （后端回执的项目内序号，#419；没有序号按 0，所以有序号的 attempt 总排在旧 attempt 后面），其次按 leaf
---              （retry_of 链末端 = 没有被再重试的 attempt），ts（观察时间）只用来打平（事件乱序到达不改结果）。
---   未知流程 = 没有 attempt_sequence 且有不止一个链末端的流程（#419 之前、同 flow_id 多次 attempt，无法证明哪次
---              是最后一次）：不进图 1 / 图 5 的流程分子分母，单独计 unknown_flows（R26 #362）。attempt 级不受影响，
---              单 attempt 或 retry_of 链完整的旧流程照常计算。
---   person   = person_id（不是 distinct_id / 设备）。
---   success  = outcome IN ('completed','success')。partial 不算成功，单独算 partial-delivery 率。
---   全量口径分母剔除（user_hard，只剔除明确的用户行为）：
+-- 정의:
+--   attempt  = 종료된 시도 1회, attempt_id 로 중복 제거(마지막 행 사용). attempt_id 가 없는 과거 행은 이벤트 uuid 로 셈.
+--   flow     = 사용자의 출력 흐름 1회: retry_of 를 따라 재시도 체인 루트까지 거슬러 올라가(최대 4단계) 루트 attempt 의 flow_id 를 씀.
+--              결과는 그 흐름 / 재시도 체인의 마지막 attempt 이며 정렬 키는 (attempt_sequence, leaf, ts): 먼저 attempt_sequence
+--              (백엔드가 돌려준 프로젝트 내 순번, #419. 없으면 0 이라 순번 있는 attempt 가 항상 옛 attempt 뒤에 옴), 다음은 leaf
+--              (retry_of 체인 끝 = 다시 재시도되지 않은 attempt), ts(관측 시각)는 동률 정리에만 씀(이벤트 순서가 뒤바뀌어 와도 결과는 같음).
+--   알 수 없는 흐름 = attempt_sequence 가 없고 체인 끝이 둘 이상인 흐름(#419 이전, 같은 flow_id 로 여러 attempt, 어느 것이
+--              마지막인지 증명 불가): 그림 1 / 그림 5 의 흐름 분자·분모에서 빼고 unknown_flows 로 따로 셈(R26 #362). attempt 단위는 영향 없음.
+--              attempt 가 하나이거나 retry_of 체인이 온전한 옛 흐름은 그대로 계산함.
+--   person   = person_id(distinct_id / 기기 아님).
+--   success  = outcome IN ('completed','success'). partial 은 성공으로 치지 않고 partial-delivery 비율로 따로 셈.
+--   전체 기준 분모 제외(user_hard, 명확한 사용자 행동만 제외):
 --     outcome = cancelled；error_code IN (authentication, llm_auth_invalid, invalid_key, insufficient_quota,
 --     llm_not_configured, cancelled, user_cancelled)；upstream_error_type IN (invalid_key, insufficient_quota, permission_denied)。
---   产品口径分母再剔除（user_x）：error_code IN (connection, source_too_short, source_no_audio, source_unreadable, source_blocked, source_not_found)。
---   两个口径都算产品失败（不剔除）：whisper_not_installed、service_restarted、model_not_found、bad_endpoint
---   （error_code 或 upstream_error_type）。
--- 只看 analytics_environment = 'production' 且 runtime = 'desktop'，排除内部 cohort。
--- validation / development 仍由上面的过滤排除。打成 production 的内部账号仍靠 {internal_cohort_id} 排除。
--- 旧的 1.5.7 内部测试包也是 production + desktop，两个内部 cohort 都是空的，环境和 cohort 分不开。
--- 表 version_releases 给表里的对外版本加发布时间下限：timestamp >= released_at（含）才计入。
--- 1.5.6 及更早不在表里，不受这道下限影响。事件上没有 commit 或构建时间，这里不新增字段，也不改 cohort。
--- 图 5 仍按 app_version 分组。
---   frame_extract_failed（本地抽帧失败，1.5.7 R11）是产品失败，计入两个口径的分母，不在任何剔除列表里。
---   frame_extract_subtitle_fallback / source_too_long_subtitle_route / vision_*_subtitle_fallback 是成功出片上的
---   degrade_reason（降级走字幕），不是失败码，见图 6。
+--   제품 기준 분모 추가 제외(user_x):error_code IN (connection, source_too_short, source_no_audio, source_unreadable, source_blocked, source_not_found)。
+--   두 기준 모두 제품 실패로 셈(제외 안 함): whisper_not_installed, service_restarted, model_not_found, bad_endpoint
+--   (error_code 또는 upstream_error_type).
+-- analytics_environment = 'production' 이고 runtime = 'desktop' 인 것만 보며 내부 cohort 는 제외함.
+-- validation / development 는 위 필터로 제외됨. production 으로 찍힌 내부 계정은 {internal_cohort_id} 로 제외함.
+-- 옛 1.5.7 내부 테스트 빌드도 production + desktop 이고 내부 cohort 둘 다 비어 있어 환경과 cohort 로 구분 불가.
+-- version_releases 표는 공개 버전에 배포 시각 하한을 둠: timestamp >= released_at(포함)일 때만 집계.
+-- 1.5.6 이하는 표에 없어 이 하한의 영향을 받지 않음. 이벤트에 commit·빌드 시각이 없으며 여기서 필드를 추가하거나 cohort 를 바꾸지 않음.
+-- 그림 5 는 여전히 app_version 으로 묶음.
+--   frame_extract_failed(로컬 프레임 추출 실패, 1.5.7 R11)는 제품 실패이며 두 기준 분모에 모두 들어가고 어느 제외 목록에도 없음.
+--   frame_extract_subtitle_fallback / source_too_long_subtitle_route / vision_*_subtitle_fallback 는 성공한 출력에 붙는
+--   degrade_reason(자막 경로로 강등)이며 실패 코드가 아님, 그림 6 참고.
 
--- 图 1：按日 按次 / 按流程 成功率（全量 + 产品）与 partial-delivery 率
+-- 그림 1: 일별 시도별 / 흐름별 성공률(전체 + 제품)과 partial-delivery 비율
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text
   UNION ALL
@@ -74,7 +74,7 @@ WITH version_releases AS (
     AND timestamp >= toDateTime({date_from}, 'UTC')
     AND timestamp < toDateTime({date_to}, 'UTC')
     AND person_id NOT IN COHORT {internal_cohort_id}
-    -- HogQL 未匹配的 LEFT JOIN 得到 '' 而不是 NULL，表外版本（1.5.6 及更早）也要放行。
+    -- HogQL 에서 매칭 안 된 LEFT JOIN 은 NULL 이 아니라 '' 이 되므로 표 밖 버전(1.5.6 이하)도 통과시켜야 함.
     AND (vr.app_version IS NULL OR vr.app_version = '' OR (vr.released_at_text != '' AND timestamp >= toDateTime(nullIf(vr.released_at_text, ''), 'UTC')))
   GROUP BY aid
 ), chained AS (
@@ -122,7 +122,7 @@ SELECT toString(d1.d) AS dt, d1.ok AS ok,
 FROM d1 LEFT JOIN d2 ON d1.d = d2.d
 ORDER BY dt;
 
--- 图 2：按人（person_id）首次合格出片成功率（全量 + 产品）
+-- 그림 2: 사람별(person_id) 첫 유효 출력 성공률(전체 + 제품)
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text
   UNION ALL
@@ -145,7 +145,7 @@ WITH version_releases AS (
     AND timestamp >= toDateTime({date_from}, 'UTC')
     AND timestamp < toDateTime({date_to}, 'UTC')
     AND person_id NOT IN COHORT {internal_cohort_id}
-    -- HogQL 未匹配的 LEFT JOIN 得到 '' 而不是 NULL，表外版本（1.5.6 及更早）也要放行。
+    -- HogQL 에서 매칭 안 된 LEFT JOIN 은 NULL 이 아니라 '' 이 되므로 표 밖 버전(1.5.6 이하)도 통과시켜야 함.
     AND (vr.app_version IS NULL OR vr.app_version = '' OR (vr.released_at_text != '' AND timestamp >= toDateTime(nullIf(vr.released_at_text, ''), 'UTC')))
   GROUP BY aid
 ), c AS (
@@ -169,7 +169,7 @@ SELECT countIf(has_all AND f_all = 'success') AS overall_first_ok, countIf(has_a
   round(product_first_ok / nullIf(product_people, 0), 3) AS product_first_rate
 FROM p;
 
--- 图 3：失败身份（failure_stage × error_code × 归因），按 attempt 去重
+-- 그림 3: 실패 유형(failure_stage × error_code × 원인), attempt 로 중복 제거
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text
   UNION ALL
@@ -191,7 +191,7 @@ WITH version_releases AS (
     AND timestamp >= toDateTime({date_from}, 'UTC')
     AND timestamp < toDateTime({date_to}, 'UTC')
     AND person_id NOT IN COHORT {internal_cohort_id}
-    -- HogQL 未匹配的 LEFT JOIN 得到 '' 而不是 NULL，表外版本（1.5.6 及更早）也要放行。
+    -- HogQL 에서 매칭 안 된 LEFT JOIN 은 NULL 이 아니라 '' 이 되므로 표 밖 버전(1.5.6 이하)도 통과시켜야 함.
     AND (vr.app_version IS NULL OR vr.app_version = '' OR (vr.released_at_text != '' AND timestamp >= toDateTime(nullIf(vr.released_at_text, ''), 'UTC')))
   GROUP BY aid
 ), c AS (
@@ -209,7 +209,7 @@ FROM c WHERE o != 'success'
 GROUP BY stage, error_code, outcome, attribution
 ORDER BY attempts DESC;
 
--- 图 4：模型请求上游错误（诊断，不是成功率分母）
+-- 그림 4: 모델 요청 업스트림 오류(진단용, 성공률 분모 아님)
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text
   UNION ALL
@@ -229,14 +229,14 @@ WHERE event = 'llm_request_finished'
   AND timestamp >= toDateTime({date_from}, 'UTC')
   AND timestamp < toDateTime({date_to}, 'UTC')
   AND person_id NOT IN COHORT {internal_cohort_id}
-  -- HogQL 未匹配的 LEFT JOIN 得到 '' 而不是 NULL，表外版本（1.5.6 及更早）也要放行。
+  -- HogQL 에서 매칭 안 된 LEFT JOIN 은 NULL 이 아니라 '' 이 되므로 표 밖 버전(1.5.6 이하)도 통과시켜야 함.
   AND (vr.app_version IS NULL OR vr.app_version = '' OR (vr.released_at_text != '' AND timestamp >= toDateTime(nullIf(vr.released_at_text, ''), 'UTC')))
 GROUP BY provider, upstream_error_type
 ORDER BY events DESC;
 
 
--- 图 5：按版本（app_version）按次 / 按流程成功率（全量 + 产品）与 partial-delivery 率
--- 与图 1 同一 base / chained / c；流程归到最后一次 attempt 的版本
+-- 그림 5: 버전별(app_version) 시도별 / 흐름별 성공률(전체 + 제품)과 partial-delivery 비율
+-- 그림 1 과 같은 base / chained / c. 흐름은 마지막 attempt 의 버전으로 묶음
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text
   UNION ALL
@@ -265,7 +265,7 @@ WITH version_releases AS (
     AND timestamp >= toDateTime({date_from}, 'UTC')
     AND timestamp < toDateTime({date_to}, 'UTC')
     AND person_id NOT IN COHORT {internal_cohort_id}
-    -- HogQL 未匹配的 LEFT JOIN 得到 '' 而不是 NULL，表外版本（1.5.6 及更早）也要放行。
+    -- HogQL 에서 매칭 안 된 LEFT JOIN 은 NULL 이 아니라 '' 이 되므로 표 밖 버전(1.5.6 이하)도 통과시켜야 함.
     AND (vr.app_version IS NULL OR vr.app_version = '' OR (vr.released_at_text != '' AND timestamp >= toDateTime(nullIf(vr.released_at_text, ''), 'UTC')))
   GROUP BY aid
 ), chained AS (
@@ -312,7 +312,7 @@ SELECT v1.v AS app_version, v1.ok AS ok,
 FROM v1 LEFT JOIN v2 ON v1.v = v2.v
 ORDER BY app_version;
 
--- 图 6：降级走字幕的成功出片（degrade_reason，不是失败；不进剔除列表），按 attempt 去重
+-- 그림 6: 자막 경로로 강등된 성공 출력(degrade_reason, 실패 아님. 제외 목록에 없음), attempt 로 중복 제거
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text
   UNION ALL
@@ -334,7 +334,7 @@ FROM (
     AND timestamp >= toDateTime({date_from}, 'UTC')
     AND timestamp < toDateTime({date_to}, 'UTC')
     AND person_id NOT IN COHORT {internal_cohort_id}
-    -- HogQL 未匹配的 LEFT JOIN 得到 '' 而不是 NULL，表外版本（1.5.6 及更早）也要放行。
+    -- HogQL 에서 매칭 안 된 LEFT JOIN 은 NULL 이 아니라 '' 이 되므로 표 밖 버전(1.5.6 이하)도 통과시켜야 함.
     AND (vr.app_version IS NULL OR vr.app_version = '' OR (vr.released_at_text != '' AND timestamp >= toDateTime(nullIf(vr.released_at_text, ''), 'UTC')))
   GROUP BY aid
 )
@@ -346,9 +346,9 @@ WHERE o_raw IN ('completed', 'success')
 GROUP BY degrade_reason
 ORDER BY attempts DESC;
 
--- 图 7（M1）：一次成功占比
--- 设备在窗口内至少有一次 attempt_index_on_device = 1 的终态；分子是该首次 attempt 成功的设备。
--- 缺 attempt_index_on_device 的历史行不进本图（M1 发版前无法判定「第一次」）。
+-- 그림 7(M1): 한 번에 성공한 비율
+-- 구간 안에 attempt_index_on_device = 1 인 종료 이벤트가 한 번 이상 있는 기기. 분자는 그 첫 attempt 가 성공한 기기.
+-- attempt_index_on_device 가 없는 과거 행은 이 그림에서 뺌(M1 배포 전에는 '첫 번째'를 판정할 수 없음).
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text
   UNION ALL
@@ -385,7 +385,7 @@ SELECT
   round(countIf(first_ok = 1) / nullIf(countIf(has_first = 1), 0), 3) AS first_try_success_rate
 FROM firsts;
 
--- 图 8（M1）：从未成功占比（窗口内有出片终态、但窗口内无一次成功的设备）
+-- 그림 8(M1): 한 번도 성공 못 한 비율(구간 안에 출력 종료 이벤트는 있으나 성공이 한 번도 없는 기기)
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text
   UNION ALL
@@ -421,8 +421,8 @@ SELECT
 FROM devices
 WHERE attempts > 0;
 
--- 图 9（M1）：按 provider 设备级成功率（与 F1 provider_quality_report 同形：每设备每 provider 取末次合格 attempt）
--- 产品口径剔除与图 1 的 user_x 一致；不改 F1 JSON schema。
+-- 그림 9(M1): provider 별 기기 단위 성공률(F1 provider_quality_report 와 같은 형태: 기기·provider 마다 마지막 유효 attempt)
+-- 제품 기준 제외는 그림 1 의 user_x 와 같음. F1 JSON schema 는 바꾸지 않음.
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text
   UNION ALL
@@ -475,11 +475,11 @@ ORDER BY success_rate DESC, devices DESC;
 
 
 -- ---------------------------------------------------------------------------
--- 图 10：service_restarted 按 crash_exit × crash_stage（1.5.9）
+-- 그림 10: service_restarted 를 crash_exit × crash_stage 로 나눔(1.5.9)
 -- ---------------------------------------------------------------------------
--- 口径：与上图相同的 production / desktop / cohort / {date_from}/{date_to}。
--- studio_generation_finished 且 error_code = service_restarted 且 restart_reason = crash。
--- 属性均为枚举/分桶，无原始退出码。按事件计数（不再用 distinct_id）。
+-- 기준: 위 그림과 같은 production / desktop / cohort / {date_from}/{date_to}.
+-- studio_generation_finished 이고 error_code = service_restarted 이고 restart_reason = crash.
+-- 속성은 모두 열거형/구간값이며 원본 종료 코드는 없음. 이벤트 단위로 셈(distinct_id 는 더 쓰지 않음).
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text
   UNION ALL
@@ -507,10 +507,10 @@ ORDER BY restarts DESC;
 
 
 -- ---------------------------------------------------------------------------
--- 图 11：原生成功 vs 兜底成功拆分（v1.7.0 #882 fallback_origin）
+-- 그림 11: 기본 성공과 대체 경로 성공 분리(v1.7.0 #882 fallback_origin)
 -- ---------------------------------------------------------------------------
--- 口径：与图 1 / 图 5 完全一致的 production / desktop / cohort / {date_from}/{date_to} / attempt_id 去重与 user_x 分母。
--- 目的：把 #882 本地快速保底切片（fallback_origin = 'local_quick_cut'）与原生 AI 成功严格拆分，杜绝大盘成功率虚高。
+-- 기준: 그림 1 / 그림 5 와 완전히 같은 production / desktop / cohort / {date_from}/{date_to} / attempt_id 중복 제거와 user_x 분모.
+-- 목적: #882 로컬 빠른 대체 자르기(fallback_origin = 'local_quick_cut')를 기본 AI 성공과 엄격히 나눠 전체 성공률이 부풀려지지 않게 함.
 WITH version_releases AS (
   SELECT '1.5.7' AS app_version, {release_1_5_7} AS released_at_text
   UNION ALL

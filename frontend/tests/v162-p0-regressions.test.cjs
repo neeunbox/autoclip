@@ -42,14 +42,14 @@ test('AUTOCLIP-FRONTEND-R: ModelSettingsLeaveGuard tolerates stale router blocke
     ? [node]
     : [node, ...React.Children.toArray(node.props?.children).flatMap(flatten), ...React.Children.toArray(node.props?.footer).flatMap(flatten)]
   const buttons = flatten(tree).filter(n => n?.type === 'button')
-  const saveBtn = buttons.find(b => b.props.children === '保存并离开')
+  const saveBtn = buttons.find(b => b.props.children === '저장 후 나가기')
   assert.ok(saveBtn)
   // Must not reject even when router blocker throws invariant after async onSave().
   saveBtn.props.onClick()
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(proceeds, 1)
 
-  const stayBtn = buttons.find(b => b.props.children === '继续编辑')
+  const stayBtn = buttons.find(b => b.props.children === '계속 편집')
   stayBtn.props.onClick()
   assert.equal(resets, 1)
 })

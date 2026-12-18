@@ -281,14 +281,14 @@ def cancel_project(project_id: str) -> dict:
             analysis = data.get('analysis')
             if isinstance(analysis, dict) and analysis.get('status') in ('running', 'queued'):
                 analysis['status'] = 'failed'
-                analysis['error'] = '已手动停止处理，可随时重试。'
+                analysis['error'] = "처리를 수동으로 중지했습니다. 언제든지 다시 시도할 수 있습니다."
                 analysis['error_code'] = 'cancelled'
                 analysis['cancelled'] = True
                 stopped = True
             generation = data.get('generation')
             if isinstance(generation, dict) and generation.get('status') in ('screening', 'production', 'rendering', 'running', 'queued'):
                 generation['status'] = 'failed'
-                generation['error'] = '已手动停止处理，可随时重试。'
+                generation['error'] = "처리를 수동으로 중지했습니다. 언제든지 다시 시도할 수 있습니다."
                 generation['error_code'] = 'cancelled'
                 generation['cancelled'] = True
                 stopped = True

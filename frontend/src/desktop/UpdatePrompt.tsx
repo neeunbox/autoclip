@@ -80,11 +80,11 @@ function readSnooze(): string {
 function writeSnooze(version: string) {
   try {
     if (version) sessionStorage.setItem(SNOOZE_KEY, version)
-  } catch { /* 隐私模式 */ }
+  } catch { /* 시크릿 모드 */ }
 }
 
 function clearSnooze() {
-  try { sessionStorage.removeItem(SNOOZE_KEY) } catch { /* 隐私模式 */ }
+  try { sessionStorage.removeItem(SNOOZE_KEY) } catch { /* 시크릿 모드 */ }
 }
 
 export const UpdateProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -356,7 +356,7 @@ function UpdateNotesDisclosure({ rawNotes, fallbackNotes }: { rawNotes?: string;
   if (!items.length) return null
   return (
     <details className="ac-update-details" data-testid="update-notes-disclosure">
-      <summary className="ac-update-summary">{t('查看更新内容')}</summary>
+      <summary className="ac-update-summary">{t('업데이트 내용 보기')}</summary>
       <ul className="ac-update-list">
         {items.map((item, idx) => <li key={idx}>{item}</li>)}
       </ul>
@@ -369,20 +369,20 @@ export const UpdateReminder: React.FC = () => {
   const update = useAppUpdate()
   if (!update.reminderVisible) return null
   const description = update.currentVersion
-    ? t('发现 {{version}}，当前是 {{current}}。下载安装后会自动重启。', { version: update.version, current: update.currentVersion })
-    : t('发现 {{version}}。下载安装后会自动重启。', { version: update.version })
+    ? t('{{version}} 버전을 사용할 수 있습니다(현재: {{current}}). 설치 후 앱이 다시 시작됩니다.', { version: update.version, current: update.currentVersion })
+    : t('{{version}} 버전을 사용할 수 있습니다. 설치 후 앱이 다시 시작됩니다.', { version: update.version })
   return (
     <Dialog
       open
       onClose={update.dismissReminder}
-      title={t('有新版本')}
+      title={t('새 버전이 있습니다')}
       description={description}
       footer={(
         <>
-          <Btn size="sm" variant="text" onClick={update.disableReminders}>{t('不再提醒')}</Btn>
+          <Btn size="sm" variant="text" onClick={update.disableReminders}>{t('알리지 않기')}</Btn>
           <div className="right">
             <Btn size="sm" onClick={update.dismissReminder}>{t('稍后')}</Btn>
-            <Btn size="sm" variant="cta" onClick={() => void update.acceptReminder()}>{t('下载并安装')}</Btn>
+            <Btn size="sm" variant="cta" onClick={() => void update.acceptReminder()}>{t('다운로드 및 설치')}</Btn>
           </div>
         </>
       )}
@@ -409,15 +409,15 @@ export const UpdateToast: React.FC = () => {
 
   if (!update.toastVisible) return null
   const title = update.phase === 'ready' || update.phase === 'restarting'
-    ? t('更新已就绪')
+    ? t('업데이트 준비됨')
     : update.phase === 'failed'
-      ? t('更新没有下载完')
-      : t('正在准备更新')
+      ? t('업데이트를 마치지 못했습니다')
+      : t('업데이트 준비 중')
   const description = update.phase === 'failed'
     ? update.error
     : update.phase === 'downloading'
-      ? t('正在下载 {{version}}', { version: update.version })
-      : t('重启以完成 AutoClip {{version}} 的安装。正在做的项目会保留。', { version: update.version })
+      ? t('{{version}} 다운로드 중', { version: update.version })
+      : t('다시 시작하면 AutoClip {{version}} 설치가 끝납니다. 진행 중인 작업은 그대로 남습니다.', { version: update.version })
 
   return (
     <div className="ac-update-toast" role="status" aria-live="polite" data-phase={update.phase}>
@@ -425,7 +425,7 @@ export const UpdateToast: React.FC = () => {
       <p>{description}</p>
       {update.phase === 'ready' && activeRuns > 0 && (
         <p className="ac-note ac-note--error" data-testid="update-active-runs-warning">
-          {t('当前有项目正在制作，建议完成后再重启更新。')}
+          {t('진행 중인 프로젝트가 있습니다. 완료된 후 재시작하여 업데이트하는 것을 권장합니다.')}
         </p>
       )}
       {update.phase !== 'failed' && <UpdateNotesDisclosure rawNotes={update.rawNotes} fallbackNotes={update.notes} />}
@@ -437,19 +437,19 @@ export const UpdateToast: React.FC = () => {
       )}
       <div className="ac-update-actions">
         {update.phase !== 'restarting' && (
-          <Btn size="sm" variant="text" onClick={update.disableReminders}>{t('不再提醒')}</Btn>
+          <Btn size="sm" variant="text" onClick={update.disableReminders}>{t('알리지 않기')}</Btn>
         )}
         {update.phase !== 'restarting' && (
           <Btn size="sm" variant={update.phase === 'ready' && activeRuns > 0 ? 'cta' : undefined} onClick={update.snooze}>{t('暂不')}</Btn>
         )}
         {update.phase === 'ready' && (
-          <Btn size="sm" variant={activeRuns > 0 ? undefined : 'cta'} disabled={activeRuns > 0} onClick={() => void update.restart()}>{t('更新并重启')}</Btn>
+          <Btn size="sm" variant={activeRuns > 0 ? undefined : 'cta'} disabled={activeRuns > 0} onClick={() => void update.restart()}>{t('업데이트 후 다시 시작')}</Btn>
         )}
         {update.phase === 'failed' && (
-          <Btn size="sm" variant="cta" onClick={() => void update.retry()}>{t('重试')}</Btn>
+          <Btn size="sm" variant="cta" onClick={() => void update.retry()}>{t('재시도')}</Btn>
         )}
         {update.phase === 'restarting' && (
-          <Btn size="sm" variant="cta" loading>{t('正在重启')}</Btn>
+          <Btn size="sm" variant="cta" loading>{t('다시 시작하는 중')}</Btn>
         )}
       </div>
     </div>

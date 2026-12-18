@@ -39,23 +39,23 @@ function routeCompactCopy(preview: UrlInspectPreview, etaMin: number | null): st
   const route = preview.preview_route
   if (route === 'platform_subtitle') {
     return etaMin != null
-      ? `${t('有平台字幕')} · ${t('约 {{minutes}} 分钟', { minutes: etaMin })}`
-      : t('有平台字幕，不需要本地转写')
+      ? `${t('플랫폼 자막 있음')} · ${t('약 {{minutes}}분', { minutes: etaMin })}`
+      : t('플랫폼 자막 있음. 로컬 전사 불필요')
   }
   if (route === 'visual') {
     return etaMin != null
-      ? `${t('无音轨，只能按画面制作（需视觉模型）')} · ${t('约 {{minutes}} 分钟', { minutes: etaMin })}`
-      : t('无音轨，只能按画面制作（需视觉模型）')
+      ? `${t('오디오 없음. 화면만 (비전 모델 필요)')} · ${t('약 {{minutes}}분', { minutes: etaMin })}`
+      : t('오디오 없음. 화면만 (비전 모델 필요)')
   }
   const n = transcriptionEtaMinutes(preview.duration)
   if (etaMin != null) {
     return n != null
-      ? `${t('无字幕，本地转写约 {{minutes}} 分钟', { minutes: n })} · ${t('预计总耗时约 {{minutes}} 分钟', { minutes: etaMin })}`
-      : t('预计总耗时约 {{minutes}} 分钟', { minutes: etaMin })
+      ? `${t('자막 없음. 로컬 전사 약 {{minutes}}분', { minutes: n })} · ${t('총 약 {{minutes}}분 예상', { minutes: etaMin })}`
+      : t('총 약 {{minutes}}분 예상', { minutes: etaMin })
   }
   return n != null
-    ? t('无字幕，本地转写约 {{minutes}} 分钟', { minutes: n })
-    : t('无字幕，需要本地转写')
+    ? t('자막 없음. 로컬 전사 약 {{minutes}}분', { minutes: n })
+    : t('자막 없음. 로컬 전사 필요')
 }
 
 /** Total preview ETA minutes. local_transcription includes ASR + generation. */
@@ -118,14 +118,14 @@ export default function UrlPreview({
 }) {
   if (loading) {
     return (
-      <div className="studio-url-preview ac-launcher-preview is-loading" data-testid="url-preview-loading" role="status" aria-busy="true" aria-label={t('正在读取视频信息…')}>
+      <div className="studio-url-preview ac-launcher-preview is-loading" data-testid="url-preview-loading" role="status" aria-busy="true" aria-label={t('영상 정보 읽는 중…')}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%' }}>
           <Skeleton width={76} height={44} radius={8} />
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
             <Skeleton variant="text" width="64%" height={14} />
             <Skeleton variant="text" width="38%" height={12} />
           </div>
-          <span className="studio-muted" style={{ fontSize: 12, flex: 'none' }}>{t('正在读取视频信息…')}</span>
+          <span className="studio-muted" style={{ fontSize: 12, flex: 'none' }}>{t('영상 정보 읽는 중…')}</span>
         </div>
       </div>
     )
@@ -142,9 +142,9 @@ export default function UrlPreview({
     && onConfirmFirstWindow,
   )
   const hasSecondaryActions = Boolean(needsTranscriptionInstall || showFirstWindow || onConfirm || showLongLocalAsrTip)
-  const titleText = preview.title || t('未命名视频')
+  const titleText = preview.title || t('제목 없는 영상')
   return (
-    <div className="studio-url-preview ac-launcher-preview" data-testid="url-preview" role="region" aria-label={t('视频预览')}>
+    <div className="studio-url-preview ac-launcher-preview" data-testid="url-preview" role="region" aria-label={t('동영상 미리보기')}>
       <div className="studio-url-preview-main ac-launcher-preview-row">
         {preview.thumbnail ? (
           <img className="studio-url-preview-thumb" src={preview.thumbnail} alt="" referrerPolicy="no-referrer" />
@@ -164,7 +164,7 @@ export default function UrlPreview({
         </div>
         {onDismiss && (
           <div className="ac-launcher-preview-dismiss">
-            <Btn size="sm" variant="text" onClick={onDismiss}>{t('换一个链接')}</Btn>
+            <Btn size="sm" variant="text" onClick={onDismiss}>{t('다른 링크')}</Btn>
           </div>
         )}
       </div>
@@ -174,45 +174,45 @@ export default function UrlPreview({
             <p className="studio-url-preview-warn" role="note">{t(VISUAL_SOURCE_TOO_LONG_MESSAGE)}</p>
           )}
           {showLongLocalAsrTip && (
-            <p className="studio-url-preview-warn" role="note" data-testid="long-local-asr-tip">{t('视频超过 30 分钟且需要本地转写，低配电脑耗时较长；可先处理前 30 分钟，或在设置中改用 base 模型 / 云端转写。')}</p>
+            <p className="studio-url-preview-warn" role="note" data-testid="long-local-asr-tip">{t('30분을 넘는 영상의 로컬 음성 인식은 저사양 PC에서 오래 걸릴 수 있습니다. 앞 30분만 먼저 처리하거나 설정에서 base 모델 또는 클라우드 전사로 전환해 보세요.')}</p>
           )}
         </div>
       )}
       {showFirstWindow && (
         <div className="studio-first-window" role="status" data-testid="t2-first-window-prompt">
-          <p className="studio-muted">{t('第一次建议先试 30 分钟以内，确认模型配置没问题')}</p>
+          <p className="studio-muted">{t('처음에는 30분 이내로 시험해 모델 설정을 확인하세요')}</p>
         </div>
       )}
       {hasSecondaryActions && (
         <div className="studio-actions studio-url-preview-actions">
           {needsTranscriptionInstall && (
             <Btn size="sm" variant="cta" loading={installing} disabled={installing} onClick={onInstallTranscription}>
-              {t('安装转写')}
+              {t('전사 설치')}
             </Btn>
           )}
           {showFirstWindow ? (
             <>
               <Btn size="sm" variant={needsTranscriptionInstall ? 'default' : 'cta'} loading={busy} disabled={needsTranscriptionInstall || busy || !settled} onClick={onConfirmFirstWindow} data-testid="t2-window-partial">
-                {t('只处理前 30 分钟')}
+                {t('처음 30분만')}
               </Btn>
               <Btn size="sm" variant="default" disabled={needsTranscriptionInstall || busy || !settled} onClick={onConfirmFull} data-testid="t2-window-full">
-                {t('处理全片')}
+                {t('전체 처리')}
               </Btn>
             </>
           ) : onConfirm ? (
             <>
               <Btn size="sm" variant={needsTranscriptionInstall ? 'default' : 'cta'} loading={busy} disabled={needsTranscriptionInstall || busy || !settled} onClick={onConfirm}>
-                {confirmLabel || t('确认并开始下载')}
+                {confirmLabel || t('확인하고 다운로드 시작')}
               </Btn>
               {showLongLocalAsrTip && (
                 <Btn size="sm" variant="default" disabled={needsTranscriptionInstall || busy || !settled} onClick={onConfirmFirstWindow} data-testid="long-local-window-partial">
-                  {t('只处理前 30 分钟')}
+                  {t('처음 30분만')}
                 </Btn>
               )}
             </>
           ) : showLongLocalAsrTip ? (
             <Btn size="sm" variant="default" disabled={needsTranscriptionInstall || busy || !settled} onClick={onConfirmFirstWindow} data-testid="long-local-window-partial">
-              {t('只处理前 30 分钟')}
+              {t('처음 30분만')}
             </Btn>
           ) : null}
         </div>

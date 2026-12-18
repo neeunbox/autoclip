@@ -217,7 +217,7 @@ export default function SubscriptionProviderDetail({
               </Btn>
             )}
             <Btn size="sm" variant="text" onClick={() => void cancelSignIn()}>
-              {t('取消')}
+              {t('취소')}
             </Btn>
           </div>
         </div>

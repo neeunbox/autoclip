@@ -1,6 +1,6 @@
 id: news
 version: 1
-name: {zh: 新闻, en: News}
+name: {zh: 新闻, en: News, locales: {ko: "뉴스"}}
 fit:
   formats: {sit_down_interview: 0.85, keynote_stage: 0.7, podcast_studio: 0.45, street_interview: 0.25}
   needs_face: true
@@ -36,7 +36,7 @@ caption_layout:
   strip_speaker_prefix: false
   en_key_propagates: true
 meta:
-  desc: {zh: 克制清晰的新闻播报字幕带，适合资讯与演讲, en: Crisp broadcast-style lower-third captions}
+  desc: {zh: 克制清晰的新闻播报字幕带，适合资讯与演讲, en: Crisp broadcast-style lower-third captions, locales: {ko: "절제되고 또렷한 뉴스 방송식 자막 띠로, 정보 전달과 연설 영상에 알맞습니다"}}
   tags: [news, keynote, broadcast]
   category: news
   order: 30

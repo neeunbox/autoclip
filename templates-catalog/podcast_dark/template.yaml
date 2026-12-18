@@ -1,6 +1,6 @@
 id: podcast_dark
 version: 2
-name: { zh: "午夜电台", en: "Midnight FM" }
+name: { zh: "午夜电台", en: "Midnight FM", locales: {ko: "심야 라디오"}}
 fit:
   formats: {podcast_studio: 1.0, sit_down_interview: 0.9, keynote_stage: 0.75}
   needs_face: true
@@ -39,7 +39,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: 极客暗黑播客卡片 + 青色高亮字幕与底部进度条，适合科技播客切片, en: Obsidian dark podcast frame with cyan keyword highlights and progress bar}
+  desc: {zh: 极客暗黑播客卡片 + 青色高亮字幕与底部进度条，适合科技播客切片, en: Obsidian dark podcast frame with cyan keyword highlights and progress bar, locales: {ko: "긱 감성의 다크 팟캐스트 카드 + 청록색 강조 자막과 하단 진행 막대로, 테크 팟캐스트 클립에 알맞습니다"}}
   tags: [podcast, tech, dark, bilingual]
   category: podcast
   order: 60

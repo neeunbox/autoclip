@@ -18,7 +18,7 @@ def test_runtime_with_broken_native_dependency_is_not_installed(monkeypatch):
     monkeypatch.setattr(whisper_runtime, '_probe_runtime_import', broken)
     monkeypatch.setattr(whisper_runtime, '_runtime_import_error', '')
     assert not whisper_runtime.is_installed()
-    assert '依赖加载失败' in whisper_runtime.get_status()['message']
+    assert '의존성을 불러오지 못했습니다' in whisper_runtime.get_status()['message']
     assert whisper_runtime.get_status()['status'] == 'error'
 
 
@@ -50,7 +50,7 @@ def test_outline_accepts_actual_category_json_contract(fenced):
 def test_every_category_outline_example_is_supported():
     import re
     obj = OutlineExtractor.__new__(OutlineExtractor)
-    paths = list(Path('backend/prompt').glob('*/大纲.txt'))
+    paths = list(Path('backend/prompt').glob('*/outline.txt'))
     assert paths
     for path in paths:
         source = path.read_text()

@@ -71,21 +71,21 @@ def test_failure_is_a_warning_and_starts_a_cooldown(monkeypatch, caplog):
     _fake_pip(monkeypatch, [pip_install.TIMEOUT_EXIT, pip_install.TIMEOUT_EXIT])
     with caplog.at_level(logging.INFO, logger=framing.logger.name):
         framing._do_install(None)
-    assert framing._state["status"] == "error" and "镜像" in framing._state["message"]
+    assert framing._state["status"] == "error" and "미러" in framing._state["message"]
     assert all(r.exc_info is None and r.levelno <= logging.WARNING for r in caplog.records)
     assert 29 * 60 < framing.cooldown_remaining() <= 30 * 60
     assert framing.get_status()["cooldown_seconds"] > 0
 
 
 def test_auto_install_skips_during_cooldown_but_manual_reinstall_runs(monkeypatch, caplog):
-    framing._remember_failure("安装失败：下载超时。")
+    framing._remember_failure("설치 실패: 다운로드 시간이 초과되었습니다.")
     started = []
     monkeypatch.setattr(framing, "_do_install", lambda url: started.append(url))
     with caplog.at_level(logging.INFO, logger=framing.logger.name):
         auto = REAL_START_INSTALL()
     assert auto["started"] is False and auto["cooldown_seconds"] > 0
     assert not started
-    assert [r.levelno for r in caplog.records if "不再自动重试" in r.getMessage()] == [logging.INFO]
+    assert [r.levelno for r in caplog.records if "자동으로 다시 시도하지 않습니다" in r.getMessage()] == [logging.INFO]
     manual = REAL_START_INSTALL(manual=True)
     assert manual["started"] is True
     assert framing.cooldown_remaining() == 0
@@ -107,5 +107,5 @@ def test_locked_old_files_stop_cleanly(monkeypatch, caplog):
     with caplog.at_level(logging.WARNING, logger=framing.logger.name):
         framing._do_install(None)
     assert not called
-    assert framing._state["status"] == "error" and "重启" in framing._state["message"]
+    assert framing._state["status"] == "error" and "재시작" in framing._state["message"]
     assert all(r.exc_info is None for r in caplog.records)

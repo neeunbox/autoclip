@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""把 PostHog 里的应用内反馈写进 GitHub。
+"""PostHog의 앱 내 피드백을 GitHub에 기록한다.
 
-故障开 Issue，想法开 Ideas 讨论，其他开 Q&A 讨论。
-同一条反馈编号只写一次。邮箱不进入公开帖，脚本也不读取它。
+장애는 Issue로, 아이디어는 Ideas 토론으로, 그 밖의 것은 Q&A 토론으로 연다.
+같은 피드백 번호는 한 번만 기록한다. 이메일은 공개 글에 넣지 않으며 스크립트도 읽지 않는다.
 
-用法
+사용법
   python3 scripts/ingest_app_feedback.py --dry-run
   python3 scripts/ingest_app_feedback.py --days 14
 
-需要 POSTHOG_PERSONAL_API_KEY。POSTHOG_PROJECT_ID 缺省为文档里的 450605。
-写入时使用已登录的 gh（Actions 里是 GITHUB_TOKEN）。
+POSTHOG_PERSONAL_API_KEY가 필요하다. POSTHOG_PROJECT_ID의 기본값은 문서에 적힌 450605다.
+기록할 때는 로그인된 gh를 사용한다(Actions에서는 GITHUB_TOKEN).
 """
 from __future__ import annotations
 
@@ -295,7 +295,7 @@ def fetch_events(days: int) -> dict[str, Any]:
     key = os.environ.get("POSTHOG_PERSONAL_API_KEY")
     project = os.environ.get("POSTHOG_PROJECT_ID") or DEFAULT_PROJECT_ID
     if not key:
-        return {"ok": False, "items": [], "note": "没有 POSTHOG_PERSONAL_API_KEY"}
+        return {"ok": False, "items": [], "note": "POSTHOG_PERSONAL_API_KEY가 없습니다"}
     query = f"""
       SELECT timestamp, properties.feedback_id, properties.category, properties.source, properties.stage,
              properties.text, properties.app_version, properties.os, properties.arch,
@@ -317,7 +317,7 @@ def fetch_events(days: int) -> dict[str, Any]:
         detail = exc.read().decode("utf-8", "ignore")[:200]
         return {"ok": False, "items": [], "note": f"PostHog HTTP {exc.code}: {detail}"}
     except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "items": [], "note": f"PostHog 失败：{exc}"}
+        return {"ok": False, "items": [], "note": f"PostHog 실패:{exc}"}
     cols = [
         "timestamp", "feedback_id", "category", "source", "stage", "text",
         "app_version", "os", "arch", "llm_provider", "llm_model", "error_message",
@@ -336,7 +336,7 @@ def _run(cmd: list[str], *, input_text: str | None = None) -> tuple[int, str, st
 def _gh_json(args: list[str]) -> Any:
     rc, out, err = _run(["gh", *args])
     if rc != 0:
-        raise RuntimeError((err or out or "gh 失败").strip())
+        raise RuntimeError((err or out or "gh 실패").strip())
     return json.loads(out or "null")
 
 
@@ -350,7 +350,7 @@ def fetch_known_ids() -> set[str]:
         if "from-app" in message and ("not found" in message or "404" in message):
             issues: list[dict[str, Any]] = []
         else:
-            raise RuntimeError((err or out or "读取已有 issue 失败").strip())
+            raise RuntimeError((err or out or "기존 issue 읽기 실패").strip())
     else:
         issues = json.loads(out or "[]")
     texts = [item.get("body") or "" for item in issues or []]
@@ -376,10 +376,10 @@ def ensure_from_app_label() -> None:
         return
     rc, _, err = _run([
         "gh", "label", "create", "from-app", "--repo", REPO, "--color", "6e7781",
-        "--description", "应用内反馈自动写入。不是路线图承诺。",
+        "--description", "앱 내 피드백이 자동으로 기록됩니다. 로드맵 약속이 아닙니다.",
     ])
     if rc != 0 and "already exists" not in (err or "").lower():
-        raise RuntimeError((err or "无法创建 from-app 标签").strip())
+        raise RuntimeError((err or "from-app 라벨을 만들 수 없습니다").strip())
 
 
 def discussion_category_id(name: str) -> tuple[str, str]:
@@ -393,7 +393,7 @@ def discussion_category_id(name: str) -> tuple[str, str]:
     by_name = {node.get("name"): node.get("id") for node in nodes}
     chosen = by_name.get(name) or by_name.get("General")
     if not chosen:
-        raise RuntimeError(f"找不到讨论分类 {name}")
+        raise RuntimeError(f"토론 카테고리 {name}을(를) 찾을 수 없습니다")
     return repository.get("id") or "", chosen
 
 
@@ -409,7 +409,7 @@ def create_issue(post: dict[str, Any]) -> str:
     finally:
         os.unlink(path)
     if rc != 0:
-        raise RuntimeError((err or out or "创建 issue 失败").strip())
+        raise RuntimeError((err or out or "issue 생성 실패").strip())
     return (out or "").strip()
 
 
@@ -430,7 +430,7 @@ def create_discussion(post: dict[str, Any]) -> str:
     }
     rc, out, err = _run(["gh", "api", "graphql", "--input", "-"], input_text=json.dumps(payload))
     if rc != 0:
-        raise RuntimeError((err or out or "创建 discussion 失败").strip())
+        raise RuntimeError((err or out or "discussion 생성 실패").strip())
     data = json.loads(out or "{}")
     if data.get("errors"):
         raise RuntimeError(json.dumps(data["errors"], ensure_ascii=False)[:500])
@@ -451,16 +451,16 @@ def apply_posts(posts: list[dict[str, Any]]) -> list[str]:
             print(url or post["feedback_id"])
         except Exception as exc:  # noqa: BLE001
             errors.append(f"{post['feedback_id']}: {exc}")
-            print(f"失败 {post['feedback_id']}: {exc}", file=sys.stderr)
+            print(f"실패 {post['feedback_id']}: {exc}", file=sys.stderr)
     if errors:
-        raise RuntimeError(f"{len(errors)} 条没有写入")
+        raise RuntimeError(f"{len(errors)}건이 기록되지 않았습니다")
     return urls
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--days", type=int, default=14)
-    parser.add_argument("--dry-run", action="store_true", help="只打印将要写入的标题，不创建")
+    parser.add_argument("--dry-run", action="store_true", help="기록될 제목만 출력하고 생성하지 않음")
     args = parser.parse_args(argv)
     loaded = fetch_events(args.days)
     if not loaded["ok"]:
@@ -469,15 +469,15 @@ def main(argv: list[str] | None = None) -> int:
     try:
         known = fetch_known_ids()
     except Exception as exc:  # noqa: BLE001
-        print(f"读取已有反馈编号失败：{exc}", file=sys.stderr)
+        print(f"기존 피드백 번호 읽기 실패:{exc}", file=sys.stderr)
         return 1
     stats: dict[str, int] = {}
     posts = plan_posts(loaded["items"], known, stats=stats)
     if any(stats.values()):
         print(
-            f"过滤统计：陈旧版本跳过 {stats['skipped_stale_version']} 条，"
-            f"无效/乱码跳过 {stats['skipped_invalid_or_noise']} 条，"
-            f"重复跳过 {stats['skipped_duplicate']} 条。",
+            f"필터링 통계: 오래된 버전 {stats['skipped_stale_version']}건 건너뜀,"
+            f"무효/깨진 글자 {stats['skipped_invalid_or_noise']}건 건너뜀,"
+            f"중복 {stats['skipped_duplicate']}건 건너뜀.",
             file=sys.stderr,
         )
     if args.dry_run:
@@ -485,7 +485,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(preview, ensure_ascii=False, indent=2))
         return 0
     if not posts:
-        print("没有新的应用内反馈。")
+        print("새로운 앱 내 피드백이 없습니다.")
         return 0
     try:
         apply_posts(posts)

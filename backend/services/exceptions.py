@@ -1,6 +1,6 @@
 """
-服务异常体系
-统一的异常处理机制
+서비스 예외 체계
+통합 예외 처리 메커니즘
 """
 
 import logging
@@ -11,46 +11,46 @@ logger = logging.getLogger(__name__)
 
 
 class ErrorCode(Enum):
-    """错误代码枚举"""
-    # 配置相关错误
+    """오류 코드 열거형"""
+    # 설정 관련 오류
     CONFIG_NOT_FOUND = "CONFIG_NOT_FOUND"
     CONFIG_INVALID = "CONFIG_INVALID"
     CONFIG_MISSING_REQUIRED = "CONFIG_MISSING_REQUIRED"
     
-    # 文件相关错误
+    # 파일 관련 오류
     FILE_NOT_FOUND = "FILE_NOT_FOUND"
     FILE_PERMISSION_DENIED = "FILE_PERMISSION_DENIED"
     FILE_CORRUPTED = "FILE_CORRUPTED"
     
-    # 处理相关错误
+    # 처리 관련 오류
     PROCESSING_FAILED = "PROCESSING_FAILED"
     STEP_EXECUTION_FAILED = "STEP_EXECUTION_FAILED"
     PIPELINE_VALIDATION_FAILED = "PIPELINE_VALIDATION_FAILED"
     
-    # 任务相关错误
+    # 작업 관련 오류
     TASK_NOT_FOUND = "TASK_NOT_FOUND"
     TASK_ALREADY_RUNNING = "TASK_ALREADY_RUNNING"
     TASK_CANCELLED = "TASK_CANCELLED"
     
-    # 项目相关错误
+    # 프로젝트 관련 오류
     PROJECT_NOT_FOUND = "PROJECT_NOT_FOUND"
     PROJECT_ALREADY_EXISTS = "PROJECT_ALREADY_EXISTS"
     
-    # 系统相关错误
+    # 시스템 관련 오류
     SYSTEM_ERROR = "SYSTEM_ERROR"
     NETWORK_ERROR = "NETWORK_ERROR"
     TIMEOUT_ERROR = "TIMEOUT_ERROR"
     
-    # 并发相关错误
+    # 동시성 관련 오류
     CONCURRENT_ACCESS = "CONCURRENT_ACCESS"
     LOCK_ACQUISITION_FAILED = "LOCK_ACQUISITION_FAILED"
     
-    # 未知错误
+    # 알 수 없는 오류
     UNKNOWN_ERROR = "UNKNOWN_ERROR"
 
 
 class ServiceError(Exception):
-    """服务异常基类"""
+    """서비스 예외 기본 클래스"""
     
     def __init__(self, 
                  message: str,
@@ -62,13 +62,13 @@ class ServiceError(Exception):
         self.error_code = error_code
         self.details = details or {}
         self.cause = cause
-        self.timestamp = None  # 将在子类中设置
+        self.timestamp = None  # 하위 클래스에서 설정됨
         
-        # 记录错误日志
+        # 오류 로그 기록
         self._log_error()
     
     def _log_error(self):
-        """记录错误日志"""
+        """오류 로그 기록"""
         log_message = f"ServiceError: {self.error_code.value} - {self.message}"
         if self.details:
             log_message += f" | Details: {self.details}"
@@ -78,7 +78,7 @@ class ServiceError(Exception):
         logger.error(log_message)
     
     def to_dict(self) -> Dict[str, Any]:
-        """转换为字典格式"""
+        """딕셔너리 형식으로 변환"""
         return {
             "error_code": self.error_code.value,
             "message": self.message,
@@ -88,14 +88,14 @@ class ServiceError(Exception):
 
 
 class ConfigurationError(ServiceError):
-    """配置相关错误"""
+    """설정 관련 오류"""
     
     def __init__(self, message: str, details: Optional[Dict[str, Any]] = None, cause: Optional[Exception] = None):
         super().__init__(message, ErrorCode.CONFIG_INVALID, details, cause)
 
 
 class FileOperationError(ServiceError):
-    """文件操作相关错误"""
+    """파일 작업 관련 오류"""
     
     def __init__(self, message: str, file_path: Optional[str] = None, details: Optional[Dict[str, Any]] = None, cause: Optional[Exception] = None):
         if file_path:
@@ -105,7 +105,7 @@ class FileOperationError(ServiceError):
 
 
 class ProcessingError(ServiceError):
-    """处理相关错误"""
+    """처리 관련 오류"""
     
     def __init__(self, message: str, step_name: Optional[str] = None, details: Optional[Dict[str, Any]] = None, cause: Optional[Exception] = None):
         if step_name:
@@ -115,7 +115,7 @@ class ProcessingError(ServiceError):
 
 
 class TaskError(ServiceError):
-    """任务相关错误"""
+    """작업 관련 오류"""
     
     def __init__(self, message: str, task_id: Optional[str] = None, details: Optional[Dict[str, Any]] = None, cause: Optional[Exception] = None):
         if task_id:
@@ -125,7 +125,7 @@ class TaskError(ServiceError):
 
 
 class ProjectError(ServiceError):
-    """项目相关错误"""
+    """프로젝트 관련 오류"""
     
     def __init__(self, message: str, project_id: Optional[str] = None, details: Optional[Dict[str, Any]] = None, cause: Optional[Exception] = None):
         if project_id:
@@ -135,7 +135,7 @@ class ProjectError(ServiceError):
 
 
 class ConcurrentError(ServiceError):
-    """并发相关错误"""
+    """동시성 관련 오류"""
     
     def __init__(self, message: str, resource: Optional[str] = None, details: Optional[Dict[str, Any]] = None, cause: Optional[Exception] = None):
         if resource:
@@ -145,29 +145,29 @@ class ConcurrentError(ServiceError):
 
 
 class SystemError(ServiceError):
-    """系统相关错误"""
+    """시스템 관련 오류"""
     
     def __init__(self, message: str, details: Optional[Dict[str, Any]] = None, cause: Optional[Exception] = None):
         super().__init__(message, ErrorCode.SYSTEM_ERROR, details, cause)
 
 
 def handle_service_error(func):
-    """服务错误处理装饰器"""
+    """서비스 오류 처리 데코레이터"""
     def wrapper(*args, **kwargs):
         try:
             return func(*args, **kwargs)
         except ServiceError:
-            # 重新抛出ServiceError
+            # ServiceError 다시 던지기
             raise
         except Exception as e:
-            # 将其他异常包装为ServiceError
-            logger.error(f"未处理的异常: {e}")
-            raise SystemError(f"系统错误: {str(e)}", cause=e)
+            # 그 밖의 예외를 ServiceError로 감싸기
+            logger.error(f"처리되지 않은 예외: {e}")
+            raise SystemError(f"시스템 오류: {str(e)}", cause=e)
     return wrapper
 
 
 def create_error_response(error: ServiceError) -> Dict[str, Any]:
-    """创建错误响应"""
+    """오류 응답 생성"""
     return {
         "success": False,
         "error": error.to_dict()

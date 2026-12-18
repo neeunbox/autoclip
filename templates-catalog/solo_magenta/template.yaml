@@ -1,6 +1,6 @@
 id: solo_magenta
 version: 2
-name: { zh: "洋红快闪", en: "Magenta Cut" }
+name: { zh: "洋红快闪", en: "Magenta Cut", locales: {ko: "마젠타 플래시"}}
 fit:
   formats: {vlog: 1.0, sit_down_interview: 0.95, podcast_studio: 0.9, keynote_stage: 0.9}
   needs_face: false
@@ -38,7 +38,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: "对标 260 万播放 Your First Solo Weekend：高饱和洋红全屏节奏插页 + 正文避脸大小字混排动效", en: "Faithful to 2.6M-view Solo Weekend: punchy magenta interstitial title cuts + face-safe mixed-size kinetic captions"}
+  desc: {zh: "对标 260 万播放 Your First Solo Weekend：高饱和洋红全屏节奏插页 + 正文避脸大小字混排动效", en: "Faithful to 2.6M-view Solo Weekend: punchy magenta interstitial title cuts + face-safe mixed-size kinetic captions", locales: {ko: "조회수 260만 Your First Solo Weekend 벤치마크: 고채도 마젠타 전체 화면 리듬 삽입 컷 + 얼굴을 피하는 크고 작은 글자 혼합 모션 본문 자막"}}
   tags: [viral, magenta, interstitial, minimal, animated]
   category: general
   order: 60

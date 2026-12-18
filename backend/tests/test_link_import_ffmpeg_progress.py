@@ -62,7 +62,7 @@ def test_legacy_download_hook_maps_progress_monotonically(monkeypatch):
 def test_studio_download_hook_writes_percent(monkeypatch):
     from backend.services.studio import jobs
 
-    state = {"analysis": {"status": "running", "message": "准备素材"}}
+    state = {"analysis": {"status": "running", "message": "미디어 준비 중"}}
     monkeypatch.setattr(jobs.store, "change", lambda _pid, mutate: mutate(state))
     hook = jobs.download_progress_hook("p1", min_interval=0)
 
@@ -74,28 +74,28 @@ def test_studio_download_hook_writes_percent(monkeypatch):
     assert state["analysis"]["percent"] == 99  # 下完还要合并，不显示 100
     hook({"status": "finished"})  # 单个文件下完，还没进入合并
     assert state["analysis"]["percent"] == 99
-    assert state["analysis"]["message"] == "准备素材"
+    assert state["analysis"]["message"] == "미디어 준비 중"
 
 
 def test_studio_merge_hook_clears_capped_download_percent(monkeypatch):
     from backend.services.studio import jobs
 
-    state = {"analysis": {"status": "running", "message": "准备素材", "percent": 99}}
+    state = {"analysis": {"status": "running", "message": "미디어 준비 중", "percent": 99}}
     monkeypatch.setattr(jobs.store, "change", lambda _pid, mutate: mutate(state))
     hook = jobs.download_progress_hook("p1", min_interval=0)
 
     hook({"status": "started", "postprocessor": "SubtitlesConvertor"})
-    assert state["analysis"]["message"] == "准备素材"
+    assert state["analysis"]["message"] == "미디어 준비 중"
     assert state["analysis"]["percent"] == 99
 
     hook({"status": "started", "postprocessor": "Merger"})
-    assert state["analysis"]["message"] == jobs.MERGE_MESSAGE == "正在合并音视频"
+    assert state["analysis"]["message"] == jobs.MERGE_MESSAGE == "오디오와 영상 합치는 중"
     assert "percent" not in state["analysis"]
     # 合并期间再来的下载百分比不能把 99 写回去
     hook({"status": "downloading", "downloaded_bytes": 100, "total_bytes": 100})
     hook({"status": "finished", "postprocessor": "Merger"})
     hook({"status": "started", "postprocessor": "VideoRemuxer"})
-    assert state["analysis"]["message"] == "正在合并音视频"
+    assert state["analysis"]["message"] == "오디오와 영상 합치는 중"
     assert "percent" not in state["analysis"]
 
 

@@ -30,6 +30,6 @@ def create_example_project(db: Session = Depends(get_db)):
         status = 504 if getattr(exc, 'code', None) == 'timeout' else 422
         raise HTTPException(status_code=status, detail=str(exc)) from exc
     except Exception:
-        logger.exception('创建示例项目失败')
-        raise HTTPException(status_code=500, detail='创建示例项目失败，请稍后重试')
+        logger.exception('예제 프로젝트 생성 실패')
+        raise HTTPException(status_code=500, detail='예제 프로젝트 생성에 실패했습니다. 잠시 후 다시 시도해 주세요')
     return {'project_id': project.id, 'name': project.name, 'resolution': 'reused' if existing else 'created', 'example_version': (project.processing_config or {}).get('example_version', 1)}

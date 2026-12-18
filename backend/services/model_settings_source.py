@@ -409,6 +409,6 @@ def provider_model_mismatch_message(
         pass
     clean_model = (model or '').strip()[:80]
     return (
-        f'当前模型（{clean_model}）与所选服务商（{display}）不匹配，无法调用。'
-        '请到「设置 → 服务商与模型」选择该服务商支持的模型，或改用对应的服务商/兼容中转地址后再试。'
+        f'현재 모델({clean_model})이 선택한 서비스 제공업체({display})와 맞지 않아 호출할 수 없습니다.'
+        ' 「설정 → 서비스 제공자 및 모델」에서 해당 제공업체가 지원하는 모델을 선택하거나, 해당 서비스 제공업체/호환 중계 주소로 바꾼 뒤 다시 시도해 주세요.'
     )

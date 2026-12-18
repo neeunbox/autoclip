@@ -1,18 +1,18 @@
 """
-海外多平台统一发布网关 — Zernio (getlate.dev)。
+해외 다중 플랫폼 통합 게시 게이트웨이 — Zernio (getlate.dev).
 
-免费档自带 2 个社交账号（含 TikTok），使用单 API Key 通过统一 REST API
-分发到 YouTube / TikTok / Instagram / X / LinkedIn / Threads / Bluesky 等。
+무료 플랜에는 소셜 계정 2개(TikTok 포함)가 포함되며, 단일 API Key로 통합 REST API를 통해
+YouTube / TikTok / Instagram / X / LinkedIn / Threads / Bluesky 등에 배포합니다.
 
-接口契约（https://zernio.com/api/v1，Authorization: Bearer <key>）：
-    GET    /accounts        读取已连接的海外账号及 accountId
-    POST   /media/presign   申请直传预签名 URL（uploadUrl / publicUrl）
-    PUT    <uploadUrl>      直接上传本地 mp4（不带 Authorization 头）
-    POST   /posts           立即发布（publishNow=true）或定时排期（scheduledFor）
-    GET    /posts/{id}      查询各平台最终状态与链接
-    DELETE /posts/{id}      取消已排期任务
+인터페이스 규약(https://zernio.com/api/v1, Authorization: Bearer <key>):
+    GET    /accounts        연결된 해외 계정과 accountId 조회
+    POST   /media/presign   직접 업로드용 사전 서명 URL 요청(uploadUrl / publicUrl)
+    PUT    <uploadUrl>      로컬 mp4를 직접 업로드(Authorization 헤더 없음)
+    POST   /posts           즉시 게시(publishNow=true) 또는 예약 게시(scheduledFor)
+    GET    /posts/{id}      플랫폼별 최종 상태와 링크 조회
+    DELETE /posts/{id}      예약된 작업 취소
 
-视频剪辑仍在本地完成，仅上传成片 mp4。
+영상 편집은 계속 로컬에서 이루어지며 완성 영상 mp4만 업로드합니다.
 """
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ PLATFORMS: list[str] = [
     "facebook", "pinterest",
 ]
 
-# Zernio / 平台本身支持「仅自己可见（private）」的目的地集合；其余平台发帖即公开
+# Zernio / 플랫폼 자체가 「나만 보기(private)」를 지원하는 대상 집합이며, 나머지 플랫폼은 게시하면 곧바로 공개됨
 PRIVATE_SUPPORTED_PLATFORMS: frozenset[str] = frozenset({"youtube", "tiktok"})
 
 _PLATFORM_ALIASES: dict[str, str] = {
@@ -71,7 +71,7 @@ _PLATFORM_ALIASES: dict[str, str] = {
     "bsky": "bluesky",
 }
 
-# Zernio POST /posts 平台枚举将 X 命名为 "twitter"
+# Zernio POST /posts 플랫폼 열거형은 X를 "twitter"로 부름
 _OUTBOUND_PLATFORM_MAP: dict[str, str] = {
     "x": "twitter",
 }
@@ -124,13 +124,13 @@ def _validate_base_url(url: str, *, strict: bool = False) -> str:
     parsed = urlparse(cleaned)
     if parsed.scheme != "https" or not parsed.netloc:
         if strict:
-            raise ZernioError("Zernio API 地址必须使用 HTTPS 协议，禁止明文传输密钥。", 400)
+            raise ZernioError("Zernio API 주소는 HTTPS 프로토콜을 써야 하며, 키를 평문으로 전송할 수 없습니다.", 400)
         return ""
     return cleaned
 
 
 def load_config() -> ZernioConfig:
-    """环境变量（ZERNIO_API_KEY / LATE_API_KEY）优先于本地 zernio.json。"""
+    """환경 변수(ZERNIO_API_KEY / LATE_API_KEY)가 로컬 zernio.json보다 우선합니다."""
     env_base = (os.getenv("ZERNIO_API_BASE") or os.getenv("LATE_API_BASE") or "").strip()
     env_key = (os.getenv("ZERNIO_API_KEY") or os.getenv("LATE_API_KEY") or "").strip()
     data = read_secret_json(config_path())
@@ -144,10 +144,10 @@ def load_config() -> ZernioConfig:
 
 
 def save_config(api_key: str) -> ZernioConfig:
-    """保存 Zernio API Key 到 zernio.json（权限 0600）。"""
+    """Zernio API Key를 zernio.json에 저장합니다(권한 0600)."""
     cleaned = api_key.strip()
     if not cleaned:
-        raise ZernioError("API Key 不能为空", 400)
+        raise ZernioError("API Key는 비어 있을 수 없습니다", 400)
     current = read_secret_json(config_path())
     current["api_key"] = cleaned
     write_secret_json(config_path(), current)
@@ -171,11 +171,11 @@ def normalize_platforms(raw: Sequence[str]) -> list[str]:
             if not name:
                 continue
             if name not in PLATFORMS:
-                raise ValueError(f"Zernio 不支持的平台: {name}（可选 {', '.join(PLATFORMS)}）")
+                raise ValueError(f"Zernio가 지원하지 않는 플랫폼: {name}(선택 가능: {', '.join(PLATFORMS)})")
             if name not in seen:
                 seen.append(name)
     if not seen:
-        raise ValueError("至少指定一个海外发布平台")
+        raise ValueError("해외 게시 플랫폼을 하나 이상 지정해 주세요")
     return seen
 
 
@@ -191,7 +191,7 @@ def _require(config: ZernioConfig | None) -> ZernioConfig:
     cfg = config or load_config()
     if not cfg.configured:
         raise ZernioError(
-            "还没有配置 Zernio API Key：在发布连接器中填写，或设置环境变量 ZERNIO_API_KEY。",
+            "Zernio API Key가 아직 설정되지 않았습니다. 게시 커넥터에 입력하거나 환경 변수 ZERNIO_API_KEY를 설정해 주세요.",
             400,
         )
     valid_base = _validate_base_url(cfg.base_url, strict=True)
@@ -249,10 +249,10 @@ def _raise_for_response(resp: requests.Response, what: str) -> Any:
         msg = _extract_message(payload)
         if resp.status_code == 401:
             detail = f"（{msg}）" if msg else ""
-            msg = f"Zernio API Key 无效或已过期{detail}，请在「发布设置 → Zernio」重新填写 API Key 或重新授权账号。"
-        raise ZernioError(f"{what}失败（HTTP {resp.status_code}）: {msg or payload}", resp.status_code, payload)
+            msg = f"Zernio API Key가 올바르지 않거나 만료되었습니다{detail}. 「게시 설정 → Zernio」에서 API Key를 다시 입력하거나 계정을 다시 승인해 주세요."
+        raise ZernioError(f"{what} 실패(HTTP {resp.status_code}): {msg or payload}", resp.status_code, payload)
     if isinstance(payload, dict) and payload.get("success") is False:
-        raise ZernioError(f"{what}失败: {_extract_message(payload) or payload}", resp.status_code, payload)
+        raise ZernioError(f"{what} 실패: {_extract_message(payload) or payload}", resp.status_code, payload)
     return payload
 
 
@@ -323,14 +323,14 @@ def list_accounts(
     config: ZernioConfig | None = None,
     session: requests.Session | None = None,
 ) -> list[dict[str, Any]]:
-    """GET /accounts 读取所有已绑定的海外社交账号。"""
+    """GET /accounts 연결된 모든 해외 소셜 계정을 조회합니다."""
     cfg = _require(config)
     resp = (session or requests.Session()).get(
         f"{cfg.base_url}/accounts",
         headers=_headers(cfg),
         timeout=30,
     )
-    payload = _raise_for_response(resp, "读取 Zernio 账号列表")
+    payload = _raise_for_response(resp, "Zernio 계정 목록 조회")
     return _parse_accounts(payload)
 
 
@@ -338,7 +338,7 @@ def verify_api_key(
     config: ZernioConfig | None = None,
     session: requests.Session | None = None,
 ) -> dict[str, Any]:
-    """通过 GET /accounts 校验 API Key，并返回已绑定的海外平台列表。"""
+    """GET /accounts로 API Key를 확인하고, 연결된 해외 플랫폼 목록을 반환합니다."""
     accounts = list_accounts(config=config, session=session)
     connected = sorted({acc["platform"] for acc in accounts if acc["active"]})
     reconnect = sorted({acc["platform"] for acc in accounts if acc["needs_reconnect"]})
@@ -424,22 +424,22 @@ def _validate_schedule_window(scheduled_date: str, tz_name: str | None) -> None:
     try:
         dt = datetime.fromisoformat(raw)
     except ValueError as exc:
-        raise ZernioError(f"定时时间格式无效: {scheduled_date}", 400) from exc
+        raise ZernioError(f"예약 시간 형식이 올바르지 않습니다: {scheduled_date}", 400) from exc
     if dt.tzinfo is None:
         tz = UTC
         if tz_name:
             try:
                 tz = ZoneInfo(tz_name)
             except (ZoneInfoNotFoundError, ValueError) as exc:
-                raise ZernioError(f"不认识的时区: {tz_name}", 400) from exc
+                raise ZernioError(f"알 수 없는 시간대: {tz_name}", 400) from exc
         dt = dt.replace(tzinfo=tz)
     now = datetime.now(UTC)
     target_utc = dt.astimezone(UTC)
     if target_utc <= now:
-        raise ZernioError("定时发布时间必须晚于当前时间。", 400)
+        raise ZernioError("예약 게시 시간은 현재 시간보다 늦어야 합니다.", 400)
     if target_utc - now > MAX_PRESIGNED_SCHEDULE_WINDOW:
         raise ZernioError(
-            "Zernio 预签名视频临时存储有效期为 7 天，定时发布时间不能超过未来 7 天。",
+            "Zernio 사전 서명 영상 임시 저장소의 유효 기간은 7일이므로, 예약 게시 시간은 지금부터 7일을 넘길 수 없습니다.",
             400,
         )
 
@@ -457,14 +457,14 @@ def _upload_presigned_video(
             timeout=(15, 30),
         )
     except requests.exceptions.RequestException as exc:
-        raise ZernioError(f"申请 Zernio 上传地址网络超时或连接失败，请检查网络后重试: {exc}") from None
-    presign_data = _raise_for_response(presign_resp, "申请 Zernio 上传地址")
+        raise ZernioError(f"Zernio 업로드 주소를 요청하는 중 네트워크 시간 초과 또는 연결 실패가 발생했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요: {exc}") from None
+    presign_data = _raise_for_response(presign_resp, "Zernio 업로드 주소 요청")
     if not isinstance(presign_data, dict):
-        raise ZernioError("Zernio 预签名接口返回格式异常")
+        raise ZernioError("Zernio 사전 서명 인터페이스가 비정상적인 형식을 반환했습니다")
     upload_url = _http_url(presign_data.get("uploadUrl") or presign_data.get("upload_url"))
     public_url = _http_url(presign_data.get("publicUrl") or presign_data.get("public_url") or presign_data.get("url"))
     if not upload_url or not upload_url.startswith("https://") or not public_url:
-        raise ZernioError("Zernio 未返回有效的 HTTPS uploadUrl / publicUrl")
+        raise ZernioError("Zernio가 올바른 HTTPS uploadUrl / publicUrl을 반환하지 않았습니다")
     put_resp = None
     last_net_exc: requests.exceptions.RequestException | None = None
     for attempt in range(2):
@@ -485,10 +485,10 @@ def _upload_presigned_video(
             last_net_exc = exc
             break
     if put_resp is None:
-        raise ZernioError(f"上传视频到 Zernio 存储超时或连接中断，请检查网络后重试: {last_net_exc}") from None
+        raise ZernioError(f"Zernio 저장소로 영상을 업로드하는 중 시간 초과 또는 연결 끊김이 발생했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요: {last_net_exc}") from None
     if put_resp.status_code >= 400:
         raise ZernioError(
-            f"上传视频到 Zernio 存储失败（HTTP {put_resp.status_code}）: {(put_resp.text or '')[:300]}",
+            f"Zernio 저장소로 영상 업로드 실패(HTTP {put_resp.status_code}): {(put_resp.text or '')[:300]}",
             put_resp.status_code,
         )
     return public_url
@@ -502,7 +502,7 @@ def _resolve_tiktok_privacy(visibility: str, allowed_options: Sequence[str] | No
     if desired in normalized:
         return desired
     raise ZernioError(
-        f"当前 TikTok 账号不支持可见范围 {desired}（仅允许：{', '.join(normalized)}）。",
+        f"현재 TikTok 계정은 공개 범위 {desired}을(를) 지원하지 않습니다(허용: {', '.join(normalized)}).",
         400,
     )
 
@@ -539,7 +539,7 @@ def publish_clip(
     config: ZernioConfig | None = None,
     session: requests.Session | None = None,
 ) -> dict[str, Any]:
-    """导出（或复用成品变体）并通过 Zernio 发布到目标海外平台。"""
+    """내보내기(또는 완성 변형 재사용) 후 Zernio를 통해 대상 해외 플랫폼에 게시합니다."""
     from backend.services.publish_export import (
         ExportRequest,
         export_clip,
@@ -553,13 +553,13 @@ def publish_clip(
         public_only = [p for p in platforms if p not in PRIVATE_SUPPORTED_PLATFORMS]
         if public_only:
             raise ZernioError(
-                f"{', '.join(public_only)} 暂不支持「仅自己可见」，请切为「公开」或取消勾选这些平台。",
+                f"{', '.join(public_only)}은(는) 아직 「나만 보기」를 지원하지 않습니다. 「공개」로 바꾸거나 해당 플랫폼 선택을 해제해 주세요.",
                 400,
             )
 
     if "tiktok" in platforms and not req.tiktok_consent:
         raise ZernioError(
-            "发布到 TikTok 前需要先确认视频预览并授权 TikTok 发布条款。",
+            "TikTok에 게시하기 전에 영상 미리보기를 확인하고 TikTok 게시 약관에 동의해야 합니다.",
             400,
         )
 
@@ -578,13 +578,13 @@ def publish_clip(
     needs_reauth = [p for p in platforms if p not in active_by_platform and p in reconnect_platforms]
     if needs_reauth:
         raise ZernioError(
-            f"Zernio 中以下平台账号授权已过期，请前往 Zernio 后台重新授权后再发布：{', '.join(needs_reauth)}。",
+            f"Zernio에서 다음 플랫폼 계정의 승인이 만료되었습니다. Zernio 관리 화면에서 다시 승인한 뒤 게시해 주세요: {', '.join(needs_reauth)}.",
             401,
         )
     missing = [p for p in platforms if p not in active_by_platform]
     if missing:
         raise ZernioError(
-            f"Zernio 中尚未连接以下平台账号：{', '.join(missing)}。请先在 Zernio 后台绑定后刷新。",
+            f"Zernio에 다음 플랫폼 계정이 아직 연결되지 않았습니다: {', '.join(missing)}. 먼저 Zernio 관리 화면에서 연결한 뒤 새로 고쳐 주세요.",
             400,
         )
 
@@ -599,7 +599,7 @@ def publish_clip(
         clip = output_variant_meta(req.project_id, req.output_variant_id)
         blocked = incompatible_transport_platforms(clip["strategy_id"], platforms)
         if blocked:
-            raise ZernioError(f"横版成片不能发布到 {', '.join(blocked)}，请选择竖版版本", 400)
+            raise ZernioError(f"가로 완성 영상은 {', '.join(blocked)}에 게시할 수 없습니다. 세로 버전을 선택해 주세요", 400)
         export = {"ok": True, "path": clip["video_path"], "preset": clip["strategy_id"], "warnings": clip["warnings"]}
     else:
         clip = load_clip_meta(req.project_id, req.clip_id)
@@ -623,11 +623,11 @@ def publish_clip(
         from backend.services.studio.packaging import foreign_for
         audience = clip.get("audience_language") or platform_strategy(clip["strategy_id"]).audience_language
         if audience == "en" and foreign_for("en", title):
-            raise ZernioError("这个平台的标题需要是英文，请在发布页填写英文标题后再发布", 400)
+            raise ZernioError("이 플랫폼의 제목은 영어여야 합니다. 게시 페이지에서 영어 제목을 입력한 뒤 게시해 주세요", 400)
 
     video_path = Path(export["path"])
     if not video_path.exists() or video_path.stat().st_size == 0:
-        raise ZernioError(f"成片不存在或为空: {video_path}")
+        raise ZernioError(f"완성 영상이 없거나 비어 있습니다: {video_path}")
 
     public_url = _upload_presigned_video(http, cfg, video_path)
     content = (req.description or title).strip() or title
@@ -654,14 +654,14 @@ def publish_clip(
         json=payload,
         timeout=(15, 60),
     )
-    data = _raise_for_response(resp, "Zernio 提交发布")
+    data = _raise_for_response(resp, "Zernio 게시 제출")
     if not isinstance(data, dict):
-        raise ZernioError("Zernio 提交发布返回格式异常，缺少帖子编号（post_id）。")
+        raise ZernioError("Zernio 게시 제출이 비정상적인 형식을 반환했습니다. 게시물 번호(post_id)가 없습니다.")
     post_obj = data.get("post") if isinstance(data.get("post"), dict) else data
     post_id = str(post_obj.get("_id") or post_obj.get("id") or data.get("postId") or "").strip()
     if not post_id:
         raise ZernioError(
-            "Zernio 未返回有效的帖子编号（post_id），已中止本地记录以避免错乱，请前往 Zernio 后台确认是否已创建帖子。",
+            "Zernio가 올바른 게시물 번호(post_id)를 반환하지 않아 혼선을 막기 위해 로컬 기록을 중단했습니다. Zernio 관리 화면에서 게시물이 만들어졌는지 확인해 주세요.",
             502,
             data,
         )
@@ -699,8 +699,8 @@ def publish_clip(
     try:
         _write_record(req.project_id, record)
     except OSError as exc:
-        logger.warning("Zernio 已受理发布（post_id=%s），但本地写入记录失败: %s", post_id, exc)
-        record_warning = f"Zernio 已受理发布（post_id={post_id}），但本地写入记录失败：{exc}。请勿重复提交。"
+        logger.warning("Zernio가 게시를 접수했지만(post_id=%s) 로컬 기록 저장에 실패했습니다: %s", post_id, exc)
+        record_warning = f"Zernio가 게시를 접수했지만(post_id={post_id}) 로컬 기록 저장에 실패했습니다: {exc}. 중복 제출하지 마세요."
 
     out = {
         "ok": True,
@@ -740,9 +740,9 @@ def get_post_status(
             "status": "not_found",
             "final": True,
             "results": [],
-            "message": "Zernio 没有这条发布记录",
+            "message": "Zernio에 이 게시 기록이 없습니다",
         }
-    data = _raise_for_response(resp, "查询 Zernio 发布状态")
+    data = _raise_for_response(resp, "Zernio 게시 상태 조회")
     if not isinstance(data, dict):
         data = {}
     post_obj = data.get("post") if isinstance(data.get("post"), dict) else data
@@ -783,7 +783,7 @@ def cancel_post(
     cfg = _require(config)
     if expected_key_hash and cfg.key_fingerprint() != expected_key_hash:
         raise ZernioError(
-            "当前 Zernio 密钥与创建该排期时的账号不一致，无法自动取消；请切回原密钥或前往 Zernio 后台取消。",
+            "현재 Zernio 키가 이 예약을 만들 때의 계정과 달라 자동으로 취소할 수 없습니다. 원래 키로 되돌리거나 Zernio 관리 화면에서 취소해 주세요.",
             403,
         )
     resp = (session or requests.Session()).delete(
@@ -795,10 +795,10 @@ def cancel_post(
         return {"ok": True, "post_id": post_id, "status": "cancelled"}
     if resp.status_code == 404:
         raise ZernioError(
-            "Zernio 返回 404，无法确认排期已取消（可能是密钥权限不匹配或已被外部修改），请前往 Zernio 后台确认。",
+            "Zernio가 404를 반환하여 예약이 취소되었는지 확인할 수 없습니다(키 권한이 맞지 않거나 외부에서 수정되었을 수 있음). Zernio 관리 화면에서 확인해 주세요.",
             404,
         )
-    _raise_for_response(resp, "取消 Zernio 排期")
+    _raise_for_response(resp, "Zernio 예약 취소")
     return {"ok": True, "post_id": post_id, "status": "cancelled"}
 
 
@@ -841,7 +841,7 @@ def _run_job(job_id: str, req: ZernioPublishRequest) -> None:
     except ZernioError as exc:
         from backend.core.log_redaction import redact_text
 
-        logger.warning("Zernio 发布未完成: status=%s reason=%s", exc.status_code, redact_text(str(exc))[:200])
+        logger.warning("Zernio 게시 미완료: status=%s reason=%s", exc.status_code, redact_text(str(exc))[:200])
         job.update(
             status="failed",
             error=str(exc)[:500],
@@ -853,7 +853,7 @@ def _run_job(job_id: str, req: ZernioPublishRequest) -> None:
             job["accepted_post_id"] = exc.payload["accepted_post_id"]
         _remember_job(job, suppress_disk_error=True)
     except Exception as exc:
-        logger.exception("Zernio 发布失败")
+        logger.exception("Zernio 게시 실패")
         job.update(status="failed", error=str(exc)[:500], error_code="unexpected")
         _remember_job(job, suppress_disk_error=True)
 

@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# AutoClip 一键启动脚本
-# 版本: 2.0
-# 功能: 启动完整的AutoClip系统（单内核后端API + 前端界面）
+# AutoClip 원클릭 시작 스크립트
+# 버전: 2.0
+# 기능: 전체 AutoClip 시스템 시작(단일 커널 백엔드 API + 프런트엔드 UI)
 
 set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -26,29 +26,29 @@ fi
 
 
 # =============================================================================
-# 配置区域
+# 설정 영역
 # =============================================================================
 
-# 服务端口配置
+# 서비스 포트 설정
 BACKEND_PORT=${BACKEND_PORT:-8000}
 FRONTEND_PORT=${FRONTEND_PORT:-3000}
 
-# 服务超时配置
+# 서비스 타임아웃 설정
 BACKEND_STARTUP_TIMEOUT=60
 FRONTEND_STARTUP_TIMEOUT=90
 HEALTH_CHECK_TIMEOUT=10
 
-# 日志配置
+# 로그 설정
 LOG_DIR="logs"
 BACKEND_LOG="$LOG_DIR/backend.log"
 FRONTEND_LOG="$LOG_DIR/frontend.log"
 
-# PID文件
+# PID 파일
 BACKEND_PID_FILE="backend.pid"
 FRONTEND_PID_FILE="frontend.pid"
 
 # =============================================================================
-# 颜色和样式定义
+# 색상 및 스타일 정의
 # =============================================================================
 
 RED='\033[0;31m'
@@ -60,7 +60,7 @@ CYAN='\033[0;36m'
 WHITE='\033[1;37m'
 NC='\033[0m' # No Color
 
-# 图标定义
+# 아이콘 정의
 ICON_SUCCESS="✅"
 ICON_ERROR="❌"
 ICON_WARNING="⚠️"
@@ -73,7 +73,7 @@ ICON_WEB="🌐"
 ICON_HEALTH="💚"
 
 # =============================================================================
-# 工具函数
+# 유틸리티 함수
 # =============================================================================
 
 log_info() {
@@ -101,157 +101,157 @@ log_step() {
     echo -e "\n${CYAN}${ICON_GEAR} $1${NC}"
 }
 
-# 检查命令是否存在
+# 명령이 존재하는지 확인
 command_exists() {
     command -v "$1" >/dev/null 2>&1
 }
 
-# 检查端口是否被占用
+# 포트가 사용 중인지 확인
 port_in_use() {
     lsof -i ":$1" >/dev/null 2>&1
 }
 
-# 等待服务启动
+# 서비스 시작 대기
 wait_for_service() {
     local url="$1"
     local timeout="$2"
     local service_name="$3"
     
-    log_info "等待 $service_name 启动..."
+    log_info "$service_name 시작을 기다리는 중..."
     
     for i in $(seq 1 "$timeout"); do
         if curl -fsS "$url" >/dev/null 2>&1; then
-            log_success "$service_name 已启动"
+            log_success "$service_name 시작됨"
             return 0
         fi
         sleep 1
     done
     
-    log_error "$service_name 启动超时"
+    log_error "$service_name 시작 시간 초과"
     return 1
 }
 
 # =============================================================================
-# 环境检查函数
+# 환경 검사 함수
 # =============================================================================
 
 check_environment() {
-    log_header "环境检查"
+    log_header "환경 검사"
     
-    # 检查操作系统
+    # 운영 체제 확인
     if [[ "$OSTYPE" == "darwin"* ]]; then
-        log_success "检测到 macOS 系统"
+        log_success "macOS 시스템 감지"
     elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
-        log_success "检测到 Linux 系统"
+        log_success "Linux 시스템 감지"
     else
-        log_warning "未识别的操作系统: $OSTYPE"
+        log_warning "인식할 수 없는 운영 체제: $OSTYPE"
     fi
     
-    # 检查必要的命令（在Docker环境中跳过node检查）
+    # 필수 명령 확인(Docker 환경에서는 node 검사를 건너뜀)
     if [[ "${ENVIRONMENT:-}" != "production" ]] || [[ ! -f "/.dockerenv" ]]; then
         local required_commands=("python3" "node" "npm" "curl" "lsof")
         for cmd in "${required_commands[@]}"; do
             if command_exists "$cmd"; then
-                log_success "$cmd 已安装"
+                log_success "$cmd 설치됨"
             else
-                log_error "$cmd 未安装，请先安装"
+                log_error "${cmd}이(가) 설치되어 있지 않습니다. 먼저 설치하세요"
                 exit 1
             fi
         done
     else
-        log_info "Docker环境检测到，跳过node环境检查"
+        log_info "Docker 환경이 감지되어 node 환경 검사를 건너뜁니다"
         local required_commands=("python3" "curl" "lsof")
         for cmd in "${required_commands[@]}"; do
             if command_exists "$cmd"; then
-                log_success "$cmd 已安装"
+                log_success "$cmd 설치됨"
             else
-                log_error "$cmd 未安装，请先安装"
+                log_error "${cmd}이(가) 설치되어 있지 않습니다. 먼저 설치하세요"
                 exit 1
             fi
         done
     fi
     
-    # 检查Python版本
+    # Python 버전 확인
     local python_version=$(python3 --version 2>&1 | cut -d' ' -f2)
-    log_info "Python 版本: $python_version"
+    log_info "Python 버전: $python_version"
     
-    # 检查Node.js版本
+    # Node.js 버전 확인
     local node_version=$(node --version)
-    log_info "Node.js 版本: $node_version"
+    log_info "Node.js 버전: $node_version"
     
-    # 检查虚拟环境
+    # 가상 환경 확인
     if [[ ! -d "venv" ]]; then
-        log_error "虚拟环境不存在，请先创建: python3 -m venv venv"
+        log_error "가상 환경이 없습니다. 먼저 만드세요: python3 -m venv venv"
         exit 1
     fi
-    log_success "虚拟环境存在"
+    log_success "가상 환경 있음"
     
-    # 检查项目结构
+    # 프로젝트 구조 확인
     mkdir -p data
     local required_dirs=("backend" "frontend")
     for dir in "${required_dirs[@]}"; do
         if [[ -d "$dir" ]]; then
-            log_success "目录 $dir 存在"
+            log_success "디렉터리 $dir 있음"
         else
-            log_error "目录 $dir 不存在"
+            log_error "디렉터리 $dir 없음"
             exit 1
         fi
     done
 }
 
 # =============================================================================
-# 服务启动函数
+# 서비스 시작 함수
 # =============================================================================
 
 setup_environment() {
-    log_step "设置环境"
+    log_step "환경 설정"
     
-    # 创建日志目录
+    # 로그 디렉터리 생성
     mkdir -p "$LOG_DIR"
     
-    # 激活虚拟环境
-    log_info "激活虚拟环境..."
+    # 가상 환경 활성화
+    log_info "가상 환경 활성화 중..."
     source venv/bin/activate
     
-    # 设置Python路径
+    # Python 경로 설정
     : "${PYTHONPATH:=}"
     export PYTHONPATH="${PWD}:${PYTHONPATH}"
-    log_info "设置 Python 路径: $PYTHONPATH"
+    log_info "Python 경로 설정: $PYTHONPATH"
     
     if [[ ! -f .env ]]; then
         cp env.example .env
-        log_info "已创建 .env；请按需要编辑模型配置"
+        log_info ".env를 만들었습니다. 필요에 따라 모델 설정을 편집하세요"
     fi
 
-    # 检查Python依赖
-    log_info "检查 Python 依赖..."
+    # Python 의존성 확인
+    log_info "Python 의존성 확인 중..."
     if ! python -c "import fastapi, sqlalchemy, psutil, dotenv" 2>/dev/null; then
-        log_error "缺少依赖，请先执行: python -m pip install -r requirements.txt"
+        log_error "의존성이 없습니다. 먼저 실행하세요: python -m pip install -r requirements.txt"
         exit 1
     fi
-    log_success "Python 依赖检查完成"
+    log_success "Python 의존성 확인 완료"
 }
 
 init_database() {
-    log_step "初始化数据库"
+    log_step "데이터베이스 초기화"
     
-    # 确保数据目录存在
+    # 데이터 디렉터리가 있는지 확인
     mkdir -p data
     
     python scripts/ops/init_database.py
-    log_success "数据库初始化成功"
+    log_success "데이터베이스 초기화 성공"
 }
 
 start_backend() {
-    log_step "启动后端 API 服务"
+    log_step "백엔드 API 서비스 시작"
     
     if port_in_use "$BACKEND_PORT"; then
-        log_error "端口 $BACKEND_PORT 已占用；请先确认所属服务，不会终止其他进程"
+        log_error "포트 ${BACKEND_PORT}이(가) 사용 중입니다. 어떤 서비스인지 먼저 확인하세요. 다른 프로세스는 종료하지 않습니다"
         exit 1
     fi
 
 
-    log_info "启动后端服务 (端口: $BACKEND_PORT)..."
+    log_info "백엔드 서비스 시작 중 (포트: $BACKEND_PORT)..."
     nohup python -m uvicorn backend.main:app \
         --host 0.0.0.0 \
         --port "$BACKEND_PORT" \
@@ -268,37 +268,37 @@ start_backend() {
     STARTED_ROLES+=(backend)
     manage_service record backend "$backend_pid"
     
-    # 等待后端启动
-    if wait_for_service "http://localhost:$BACKEND_PORT/api/v1/health/" "$BACKEND_STARTUP_TIMEOUT" "后端服务" && manage_service check backend; then
-        log_success "后端服务已启动 (PID: $backend_pid)"
+    # 백엔드 시작 대기
+    if wait_for_service "http://localhost:$BACKEND_PORT/api/v1/health/" "$BACKEND_STARTUP_TIMEOUT" "백엔드 서비스" && manage_service check backend; then
+        log_success "백엔드 서비스 시작됨 (PID: $backend_pid)"
     else
-        log_error "后端服务启动失败"
-        log_info "查看日志: tail -f $BACKEND_LOG"
+        log_error "백엔드 서비스 시작 실패"
+        log_info "로그 보기: tail -f $BACKEND_LOG"
         exit 1
     fi
 }
 
 start_frontend() {
-    log_step "启动前端服务"
+    log_step "프런트엔드 서비스 시작"
     
     if port_in_use "$FRONTEND_PORT"; then
-        log_error "端口 $FRONTEND_PORT 已占用；请先确认所属服务，不会终止其他进程"
+        log_error "포트 ${FRONTEND_PORT}이(가) 사용 중입니다. 어떤 서비스인지 먼저 확인하세요. 다른 프로세스는 종료하지 않습니다"
         exit 1
     fi
 
-    # 进入前端目录
+    # 프런트엔드 디렉터리로 이동
     cd frontend || {
-        log_error "无法进入前端目录"
+        log_error "프런트엔드 디렉터리로 이동할 수 없습니다"
         exit 1
     }
     
-    # 检查前端依赖
+    # 프런트엔드 의존성 확인
     if [[ ! -d "node_modules" ]]; then
-        log_info "安装前端依赖..."
+        log_info "프런트엔드 의존성 설치 중..."
         npm ci
     fi
     
-    log_info "启动前端服务 (端口: $FRONTEND_PORT)..."
+    log_info "프런트엔드 서비스 시작 중 (포트: $FRONTEND_PORT)..."
     nohup npm run dev -- --host 0.0.0.0 --port "$FRONTEND_PORT" --strictPort \
         > "../$FRONTEND_LOG" 2>&1 &
     
@@ -307,56 +307,56 @@ start_frontend() {
     cd "$ROOT"
     manage_service record frontend "$frontend_pid"
     
-    # 已返回项目根目录用于记录进程归属。
+    # 프로세스 소유를 기록하기 위해 프로젝트 루트 디렉터리로 돌아왔다.
     
-    # 等待前端启动
-    if wait_for_service "http://localhost:$FRONTEND_PORT/" "$FRONTEND_STARTUP_TIMEOUT" "前端服务" && manage_service check frontend; then
-        log_success "前端服务已启动 (PID: $frontend_pid)"
+    # 프런트엔드 시작 대기
+    if wait_for_service "http://localhost:$FRONTEND_PORT/" "$FRONTEND_STARTUP_TIMEOUT" "프런트엔드 서비스" && manage_service check frontend; then
+        log_success "프런트엔드 서비스 시작됨 (PID: $frontend_pid)"
     else
-        log_error "前端服务启动失败"
-        log_info "查看日志: tail -f $FRONTEND_LOG"
+        log_error "프런트엔드 서비스 시작 실패"
+        log_info "로그 보기: tail -f $FRONTEND_LOG"
         exit 1
     fi
 }
 
 # =============================================================================
-# 健康检查函数
+# 헬스 체크 함수
 # =============================================================================
 
 health_check() {
-    log_header "系统健康检查"
+    log_header "시스템 헬스 체크"
     
     local all_healthy=true
     
-    # 检查后端
-    log_info "检查后端服务..."
+    # 백엔드 확인
+    log_info "백엔드 서비스 확인 중..."
     if curl -fsS "http://localhost:$BACKEND_PORT/api/v1/health/" >/dev/null 2>&1; then
-        log_success "后端服务健康"
+        log_success "백엔드 서비스 정상"
     else
-        log_error "后端服务不健康"
+        log_error "백엔드 서비스 비정상"
         all_healthy=false
     fi
     
-    # 检查前端
-    log_info "检查前端服务..."
+    # 프런트엔드 확인
+    log_info "프런트엔드 서비스 확인 중..."
     if curl -fsS "http://localhost:$FRONTEND_PORT/" >/dev/null 2>&1; then
-        log_success "前端服务健康"
+        log_success "프런트엔드 서비스 정상"
     else
-        log_error "前端服务不健康"
+        log_error "프런트엔드 서비스 비정상"
         all_healthy=false
     fi
     
     if [[ "$all_healthy" == true ]]; then
-        log_success "所有服务健康检查通过"
+        log_success "모든 서비스 헬스 체크 통과"
         return 0
     else
-        log_error "部分服务健康检查失败"
+        log_error "일부 서비스 헬스 체크 실패"
         return 1
     fi
 }
 
 # =============================================================================
-# 清理函数
+# 정리 함수
 # =============================================================================
 
 cleanup() {
@@ -368,37 +368,37 @@ cleanup() {
 }
 
 # =============================================================================
-# 显示系统信息
+# 시스템 정보 표시
 # =============================================================================
 
 show_system_info() {
-    log_header "系统启动完成"
+    log_header "시스템 시작 완료"
     
-    echo -e "${WHITE}🎉 AutoClip 系统已成功启动！${NC}"
+    echo -e "${WHITE}🎉 AutoClip 시스템이 정상적으로 시작되었습니다!${NC}"
     echo ""
-    echo -e "${CYAN}📊 服务状态:${NC}"
-    echo -e "  ${ICON_WEB} 后端 API:     http://localhost:$BACKEND_PORT"
-    echo -e "  ${ICON_WEB} 前端界面:     http://localhost:$FRONTEND_PORT"
-    echo -e "  ${ICON_WEB} API 文档:     http://localhost:$BACKEND_PORT/docs"
-    echo -e "  ${ICON_HEALTH} 健康检查:   http://localhost:$BACKEND_PORT/api/v1/health/"
+    echo -e "${CYAN}📊 서비스 상태:${NC}"
+    echo -e "  ${ICON_WEB} 백엔드 API:     http://localhost:$BACKEND_PORT"
+    echo -e "  ${ICON_WEB} 프런트엔드 UI:     http://localhost:$FRONTEND_PORT"
+    echo -e "  ${ICON_WEB} API 문서:     http://localhost:$BACKEND_PORT/docs"
+    echo -e "  ${ICON_HEALTH} 헬스 체크:   http://localhost:$BACKEND_PORT/api/v1/health/"
     echo ""
-    echo -e "${CYAN}📝 日志文件:${NC}"
-    echo -e "  后端日志: tail -f $BACKEND_LOG"
-    echo -e "  前端日志: tail -f $FRONTEND_LOG"
+    echo -e "${CYAN}📝 로그 파일:${NC}"
+    echo -e "  백엔드 로그: tail -f $BACKEND_LOG"
+    echo -e "  프런트엔드 로그: tail -f $FRONTEND_LOG"
     echo ""
-    echo -e "${CYAN}🛑 停止系统:${NC}"
-    echo -e "  ./stop_autoclip.sh 或按 Ctrl+C"
+    echo -e "${CYAN}🛑 시스템 중지:${NC}"
+    echo -e "  ./stop_autoclip.sh 또는 Ctrl+C"
     echo ""
-    echo -e "${YELLOW}💡 使用说明:${NC}"
-    echo -e "  1. 访问 http://localhost:$FRONTEND_PORT 使用前端界面"
-    echo -e "  2. 上传视频文件或输入B站链接"
-    echo -e "  3. 系统将自动启动AI处理流水线"
-    echo -e "  4. 实时查看处理进度和结果"
+    echo -e "${YELLOW}💡 사용 안내:${NC}"
+    echo -e "  1. http://localhost:$FRONTEND_PORT 에 접속해 프런트엔드 UI를 사용합니다"
+    echo -e "  2. 영상 파일을 업로드하거나 B 站 링크를 입력합니다"
+    echo -e "  3. 시스템이 AI 처리 파이프라인을 자동으로 시작합니다"
+    echo -e "  4. 처리 진행 상황과 결과를 실시간으로 확인합니다"
     echo ""
 }
 
 # =============================================================================
-# 信号处理
+# 시그널 처리
 # =============================================================================
 
 trap cleanup EXIT
@@ -406,22 +406,22 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 # =============================================================================
-# 主函数
+# 메인 함수
 # =============================================================================
 
 main() {
-    log_header "AutoClip 系统启动器 v2.0"
+    log_header "AutoClip 시스템 런처 v2.0"
     
-    # 环境检查
+    # 환경 검사
     check_environment
     
-    # 启动服务
+    # 서비스 시작
     setup_environment
     # Refuse duplicate starts instead of overwriting PID records or killing other apps.
     for role in backend frontend; do
         if [[ -f "$role.pid" ]]; then
             if manage_service check "$role"; then
-                log_error "$role 已运行，请先执行 ./stop_autoclip.sh"
+                log_error "${role}이(가) 이미 실행 중입니다. 먼저 ./stop_autoclip.sh를 실행하세요"
                 exit 1
             fi
             # A stale record is harmless; a live foreign PID is refused by stop.
@@ -432,23 +432,23 @@ main() {
     start_backend
     start_frontend
     
-    # 健康检查
+    # 헬스 체크
     if health_check; then
         STARTUP_COMPLETE=true
         show_system_info
         if [[ "$DETACH" == true ]]; then return; fi
         
-        # 保持脚本运行（不进行循环检查）
-        log_info "系统运行中... 按 Ctrl+C 停止"
-        log_info "如需检查系统状态，请运行: ./status_autoclip.sh"
+        # 스크립트를 계속 실행 상태로 둔다(반복 검사는 하지 않음)
+        log_info "시스템 실행 중... Ctrl+C로 중지"
+        log_info "시스템 상태를 확인하려면 다음을 실행하세요: ./status_autoclip.sh"
         while true; do
-            sleep 3600  # 每小时检查一次，减少频率
+            sleep 3600  # 한 시간마다 확인해 빈도를 줄인다
         done
     else
-        log_error "系统启动失败，请检查日志"
+        log_error "시스템 시작 실패, 로그를 확인하세요"
         exit 1
     fi
 }
 
-# 运行主函数
+# 메인 함수 실행
 main "$@"

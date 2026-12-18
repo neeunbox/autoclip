@@ -38,7 +38,7 @@ def test_screening_reads_the_last_sample_of_low_fps_video(tmp_path, fps):
     content = intelligence.sample(video, times, folder, width=160)
     assert sum(item['type'] == 'image_url' for item in content) == 4
     assert len(list(folder.glob('*.jpg'))) == 4
-    actual_times = [float(item['text'].split()[1]) for item in content if item['type'] == 'text']
+    actual_times = [float(item['text'].split()[2].rstrip('초')) for item in content if item['type'] == 'text']
     assert max(actual_times) <= 2 - 1 / fps
 
 
@@ -47,7 +47,7 @@ def test_audio_tail_does_not_define_video_sampling_bounds(tmp_path):
     folder = tmp_path / 'frames'
     folder.mkdir()
     content = intelligence.sample(video, [0, 1, 2, 2.9], folder, width=160)
-    actual_times = [float(item['text'].split()[1]) for item in content if item['type'] == 'text']
+    actual_times = [float(item['text'].split()[2].rstrip('초')) for item in content if item['type'] == 'text']
     assert max(actual_times) <= 1.875
     assert len([item for item in content if item['type'] == 'image_url']) == 4
 
@@ -72,7 +72,7 @@ def test_tail_recovery_is_bounded_and_never_sends_a_partial_or_stale_set(tmp_pat
     if failure == 'once':
         content = intelligence.sample(video, [0, .5, 1, 1.9], folder, width=160)
         assert len(tail_seeks) == 2 and tail_seeks[1] < tail_seeks[0]
-        assert content[-2]['text'] == f'原片时间 {tail_seeks[1]:.2f} 秒'
+        assert content[-2]['text'] == f'원본 시간 {tail_seeks[1]:.2f}초'
         assert (folder / '3.jpg').read_bytes().startswith(b'\xff\xd8')
         assert sum(item['type'] == 'image_url' for item in content) == 4
     else:
@@ -80,7 +80,7 @@ def test_tail_recovery_is_bounded_and_never_sends_a_partial_or_stale_set(tmp_pat
             intelligence.sample(video, [0, .5, 1, 1.9], folder, width=160)
         # local frame extraction has its own code (not a vision outage).
         assert caught.value.code == 'frame_extract_failed'
-        assert ('超时' in str(caught.value)) == (failure == 'timeout')
+        assert ('시간이 초과' in str(caught.value)) == (failure == 'timeout')
         assert len(tail_seeks) == (1 if failure == 'timeout' else 2)
         assert 'private-' not in str(caught.value)
         assert not (folder / '3.jpg').exists()
@@ -89,7 +89,7 @@ def test_tail_recovery_is_bounded_and_never_sends_a_partial_or_stale_set(tmp_pat
 @pytest.mark.parametrize('error', [
     subprocess.CalledProcessError(1, ['ffmpeg', 'private-input']),
     intelligence.VisionRequestError('provider_error', '视觉模型请求失败', http_status=500),
-    intelligence.VisionRequestError('timeout', '视觉模型请求超时'),
+    intelligence.VisionRequestError('timeout', "비전 모델 요청이 시간 초과"),
 ])
 def test_explicit_visual_screening_failure_stops_before_speech_production(client, source, monkeypatch, error):
     monkeypatch.setattr(analysis_preferences, 'load', lambda: analysis_preferences.AnalysisPreferences(
@@ -131,7 +131,7 @@ def test_explicit_visual_screening_failure_stops_before_speech_production(client
 
 @pytest.mark.parametrize('error', [
     intelligence.VisionRequestError('provider_error', '视觉模型请求失败', http_status=400),
-    intelligence.VisionRequestError('timeout', '视觉模型请求超时'),
+    intelligence.VisionRequestError('timeout', "비전 모델 요청이 시간 초과"),
     subprocess.CalledProcessError(1, ['ffmpeg', 'private-input']),
 ])
 def test_default_auto_screening_failure_continues_with_the_subtitle_route(client, source, monkeypatch, error):
@@ -159,15 +159,15 @@ def test_default_auto_screening_failure_continues_with_the_subtitle_route(client
     assert len(submitted) == 1 and submitted[0][0] == pid
     plan = submitted[0][1]
     assert plan['mode'] == 'fallback' and plan['recommended_analysis'] == 'subtitle' and plan['goal'] == 'content'
-    assert plan['reason'].startswith('快速画面判断未完成')
+    assert plan['reason'].startswith('빠른 화면 판단이 완료되지 않아')
     # S5 covering: a vision request failure records the fixed degrade reason and tells the user;
     # a local ffmpeg failure is not a vision outage and records nothing.
     if isinstance(error, intelligence.VisionRequestError):
         assert plan.get('degrade_reason') == 'vision_unavailable_subtitle_fallback'
-        assert '视觉服务暂不可用' in plan['reason']
+        assert '영상 분석 서비스를 일시적으로 사용할 수 없습니다' in plan['reason']
     else:
         assert 'degrade_reason' not in plan
-        assert '视觉服务暂不可用' not in plan['reason']
+        assert '영상 분석 서비스를 일시적으로 사용할 수 없습니다' not in plan['reason']
     assert 'local_evidence' in plan
     state = client.get('/studio/' + pid).json()
     assert state['analysis']['status'] != 'failed' and state['generation']['status'] != 'failed'
@@ -183,7 +183,7 @@ def test_manual_screening_failure_still_offers_an_unselected_plan(monkeypatch):
         analysis_mode='auto', allow_visual_screening=True))
     monkeypatch.setattr(intelligence, 'ready', lambda: True)
     monkeypatch.setattr(intelligence, '_probe', lambda _: {'duration': 45})
-    error = intelligence.VisionRequestError('timeout', '视觉模型请求超时')
+    error = intelligence.VisionRequestError('timeout', "비전 모델 요청이 시간 초과")
     def fail(*args, **kwargs):
         raise error
     monkeypatch.setattr(intelligence, 'sample', fail)
@@ -200,7 +200,7 @@ def test_forced_unconfigured_visual_stops_auto_but_default_auto_keeps_subtitles(
     monkeypatch.setattr(intelligence, '_probe', lambda _: {'duration': 45})
     monkeypatch.setattr(intelligence, 'vision_call', lambda *a, **k: pytest.fail('unconfigured model called'))
     video = tmp_path / 'public-game.mp4'
-    with pytest.raises(ValueError, match='视觉模型'):
+    with pytest.raises(ValueError, match='비전 모델'):
         planning.recommend(video, ImportOptions(auto_start=True))
     # A normal auto/text-only configuration still uses the existing subtitle route.
     mode = 'auto'

@@ -151,7 +151,7 @@ def test_local_presets_carry_a_context_hint():
 @pytest.mark.parametrize('settings, expected', [
     ({'llm_provider': 'openai', 'llm_provider_preset': 'ollama', 'openai_base_url': 'http://localhost:11434/v1'}, 'OLLAMA_CONTEXT_LENGTH'),
     ({'llm_provider': 'openai', 'connection_provider': 'lmstudio', 'openai_base_url': 'http://localhost:1234/v1'}, 'Context Length'),
-    ({'llm_provider': 'openai', 'connection_provider': 'compatible', 'openai_base_url': 'http://192.168.1.9:8000/v1'}, '本机或局域网模型'),
+    ({'llm_provider': 'openai', 'connection_provider': 'compatible', 'openai_base_url': 'http://192.168.1.9:8000/v1'}, '로컬 또는 LAN 모델'),
     ({'llm_provider': 'openai', 'connection_provider': 'deepseek', 'openai_base_url': 'https://api.deepseek.com'}, ''),
 ])
 def test_context_hint_for_the_active_model(settings, expected):

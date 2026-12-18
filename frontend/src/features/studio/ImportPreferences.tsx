@@ -13,17 +13,17 @@ export default function ImportPreferences({value, onChange, hideGoal=false, bili
   // Older plans can carry an exact target (e.g. 18s) between the preset durations.
   const durations = [...new Set([15, 30, 60, 90, 120, ...(value.duration ? [value.duration] : [])])].sort((a, b) => a - b)
   const languageOptions = [
-    { value: 'source', label: t("沿用素材语言（推荐）") },
+    { value: 'source', label: t("원본 언어 사용 (권장)") },
     ...outputLanguages.map(l => ({ value: l.code, label: l.native_name })),
   ]
   const showBilingual = value.language !== 'source' || bilingualSrtDetected || value.subtitle_mode === 'bilingual'
   return <div className="ac-rows studio-preferences">
-    {!hideGoal&&<Row label={t("制作方式")}>
-      <Select aria-label={t("制作方式")} size="small" style={{width:180}} value={value.goal} options={Object.entries(goalLabels).map(([key,label])=>({value:key,label:t(label)}))} onChange={goal=>patch({goal:goal as ImportOptions['goal']})} />
+    {!hideGoal&&<Row label={t("제작 방식")}>
+      <Select aria-label={t("제작 방식")} size="small" style={{width:180}} value={value.goal} options={Object.entries(goalLabels).map(([key,label])=>({value:key,label:t(label)}))} onChange={goal=>patch({goal:goal as ImportOptions['goal']})} />
     </Row>}
-    <Row label={t("文字语言")}>
+    <Row label={t("텍스트 언어")}>
       <Select
-        aria-label={t("文字语言")}
+        aria-label={t("텍스트 언어")}
         size="small"
         style={{width:180}}
         showSearch
@@ -49,11 +49,11 @@ export default function ImportPreferences({value, onChange, hideGoal=false, bili
         />
       </Row>
     )}
-    <Row label={t("每条期望时长")} hint={value.goal==='content'?t("内容切片按完整语义选段，具体起止可在编辑器调整。"):undefined}>
-      <Select aria-label={t("每条期望时长")} size="small" style={{width:180}} value={value.duration ?? ''} options={[{value:'',label:t("AI 根据内容匹配")},...durations.map(n=>({value:n,label:t('约 {{seconds}} 秒', { seconds: n })}))]} onChange={duration=>patch({duration:duration===''?null:Number(duration)})} />
+    <Row label={t("영상당 목표 길이")} hint={value.goal==='content'?t("완전한 의미 단위로 클립을 선택합니다. 편집기에서 시작과 끝을 조정할 수 있습니다."):undefined}>
+      <Select aria-label={t("영상당 목표 길이")} size="small" style={{width:180}} value={value.duration ?? ''} options={[{value:'',label:t("AI가 콘텐츠에 맞게 설정")},...durations.map(n=>({value:n,label:t('약 {{seconds}}초', { seconds: n })}))]} onChange={duration=>patch({duration:duration===''?null:Number(duration)})} />
     </Row>
-    <Row label={t("画幅")}>
-      <Select aria-label={t("画幅")} size="small" style={{width:180}} value={value.aspect ?? ''} options={[{value:'',label:t("AI 根据内容匹配")},{value:'original',label:t("保持原画幅")},{value:'portrait',label:t("9:16 竖屏")},{value:'landscape',label:t("16:9 横屏")}]} onChange={aspect=>patch({aspect:(aspect || null) as ImportOptions['aspect']})} />
+    <Row label={t("화면 비율")}>
+      <Select aria-label={t("화면 비율")} size="small" style={{width:180}} value={value.aspect ?? ''} options={[{value:'',label:t("AI가 콘텐츠에 맞게 설정")},{value:'original',label:t("保持原画幅")},{value:'portrait',label:t("9:16 세로")},{value:'landscape',label:t("16:9 가로")}]} onChange={aspect=>patch({aspect:(aspect || null) as ImportOptions['aspect']})} />
     </Row>
   </div>
 }

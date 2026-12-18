@@ -112,7 +112,7 @@ fi
 
 APP_VERSION="$(app_version)"
 
-# ---- updater tarball（签名并公证装订后再打，用户手装仍用下面的 DMG）----
+# ---- updater tarball(서명·공증·스테이플링 후에 만들며, 사용자가 직접 설치할 때는 아래 DMG를 그대로 사용) ----
 echo "==> Creating updater tarball"
 TAR_PATH="src-tauri/target/release/bundle/macos/AutoClip.Desktop_${APP_VERSION}_aarch64.app.tar.gz"
 rm -f "$TAR_PATH" "${TAR_PATH}.sig"

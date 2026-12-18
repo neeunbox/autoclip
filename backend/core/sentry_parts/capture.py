@@ -90,7 +90,7 @@ def _packaged_desktop_reporting(mode: str) -> bool:
 
 
 def init_sentry(mode: str = "web") -> bool:
-    """在 create_app 最早调用。返回是否真正启用。"""
+    """create_app에서 가장 먼저 호출한다. 실제로 활성화되었는지 여부를 반환한다."""
     s = _sentry()
     if s._initialized:
         return True
@@ -98,19 +98,19 @@ def init_sentry(mode: str = "web") -> bool:
     if not dsn:
         return False
     if not s._packaged_desktop_reporting(mode):
-        logger.info("非桌面正式版，跳过 Sentry")
+        logger.info("데스크톱 정식 버전이 아니므로 Sentry를 건너뜁니다")
         return False
     release = (os.getenv("AUTOCLIP_APP_VERSION") or os.getenv("SENTRY_RELEASE") or "").strip()
     build_environment = (os.getenv("AUTOCLIP_BUILD_ENVIRONMENT") or "").strip()
     if not s.crash_reports_enabled():
-        logger.info("崩溃报告已关闭，跳过 Sentry")
+        logger.info("크래시 리포트가 꺼져 있어 Sentry를 건너뜁니다")
         return False
     try:
         import sentry_sdk
         from sentry_sdk.integrations.fastapi import FastApiIntegration
         from sentry_sdk.integrations.logging import LoggingIntegration
     except ImportError:
-        logger.warning("未安装 sentry-sdk，崩溃上报不可用")
+        logger.warning("sentry-sdk가 설치되어 있지 않아 크래시 보고를 사용할 수 없습니다")
         return False
 
     sentry_sdk.init(
@@ -143,7 +143,7 @@ def init_sentry(mode: str = "web") -> bool:
         scope.set_tag("telemetry_test", "true")
     s._initialized = True
     s.sync_anonymous_user()
-    logger.info("Sentry 已启用（backend）")
+    logger.info("Sentry 활성화됨 (backend)")
     return True
 
 

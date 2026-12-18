@@ -169,7 +169,7 @@ def test_budget_timeout_projects_stage_phase_and_request_count():
     message, code, stage, phase, calls, upstream, secondary = _failure(
         {'error': '没有自动生成的成片，可选择备选片段继续生成', 'error_code': 'validation'},
         {
-            'error': '这次制作已超过时间上限，已停止。请重试；服务商一直很慢时可以换一个更快的模型。',
+            'error': '이번 제작이 시간 제한을 넘어 중지되었습니다. 다시 시도하세요. 서비스가 계속 느리면 더 빠른 모델로 바꿔 보세요.',
             'error_code': 'job_budget',
             'failure_stage': 'analyze',
             'phase': 'production',
@@ -182,7 +182,7 @@ def test_budget_timeout_projects_stage_phase_and_request_count():
     assert calls == 9
     assert upstream is None
     assert secondary == ([], [], [])
-    assert '时间上限' in message
+    assert "시간 제한" in message
 
 
 def test_same_code_keeps_the_generation_stage_and_a_same_run_receipt():

@@ -77,7 +77,7 @@ test('B2: returning users pasting >30m local_transcription URL see tip and 30m q
   assert.ok(partialBtn, 'expected 30-min quick button for returning user')
   partialBtn.onClick()
   assert.equal(partialClicks, 1)
-  const fullBtn = buttons.find((b) => b.children === '确认并开始下载')
+  const fullBtn = buttons.find((b) => b.children === '확인하고 다운로드 시작')
   assert.ok(fullBtn)
   fullBtn.onClick()
   assert.equal(confirmClicks, 1)
@@ -121,12 +121,12 @@ test('B1: StudioResults and HomePage wire partial/interrupted resume affordances
   const files = fs.readdirSync(localesDir).filter((f) => f.endsWith('.json'))
   assert.ok(files.length >= 13)
   const required = [
-    '继续渲染未完成版本',
-    '继续渲染剩余版本',
-    '还有 {{count}} 条未完成版本，已完成成片已保留。',
-    '上次重启中断的制作',
-    '正在恢复…',
-    '视频超过 30 分钟且需要本地转写，低配电脑耗时较长；可先处理前 30 分钟，或在设置中改用 base 模型 / 云端转写。',
+    '미완료 렌더링 이어서 하기',
+    '남은 렌더링 이어서 하기',
+    '미완료 버전이 {{count}}개 남아 있습니다. 완료된 클립은 보관됩니다.',
+    '재시작으로 중단된 작업',
+    '재개 중…',
+    '30분을 넘는 영상의 로컬 음성 인식은 저사양 PC에서 오래 걸릴 수 있습니다. 앞 30분만 먼저 처리하거나 설정에서 base 모델 또는 클라우드 전사로 전환해 보세요.',
   ]
   for (const f of files) {
     const data = JSON.parse(fs.readFileSync(path.join(localesDir, f), 'utf8'))

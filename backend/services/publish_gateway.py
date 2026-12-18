@@ -1,14 +1,14 @@
 """
-统一发布网关抽象（PublishGateway）与以「平台」为中心的连接器总览。
+통합 발행 게이트웨이 추상화(PublishGateway)와 「플랫폼」 중심의 커넥터 개요.
 
-收口全部 4 条真实发布通道（100% 保持既有 API 向后兼容）：
-- BilibiliGateway   : B 站一键直连（App 扫码 / Cookie）
-- BlueskyGateway    : Bluesky ATProto 5 秒直连（Handle + App Password）
-- ZernioGateway     : 海外聚合通道（推荐默认，getlate.dev，免费 2 账号含 TikTok）
-- UploadPostGateway : 海外聚合通道（兼容既有 Upload-Post API Key / Profile）
+실제 발행 채널 4개를 모두 통합합니다(기존 API와의 하위 호환을 100% 유지):
+- BilibiliGateway   : Bilibili 원클릭 직접 연결(앱 QR 스캔 / Cookie)
+- BlueskyGateway    : Bluesky ATProto 5초 직접 연결(Handle + App Password)
+- ZernioGateway     : 해외 통합 채널(기본 권장, getlate.dev, 무료 계정 2개에 TikTok 포함)
+- UploadPostGateway : 해외 통합 채널(기존 Upload-Post API Key / Profile과 호환)
 
-外加国内 4 平台（抖音 / 小红书 / 微信视频号 / 快手）的「本机零风控直达」能力，
-统一返回前端 <PlatformConnectors /> 与首页 PlatformPicker 绿点所需的平台状态清单。
+여기에 중국 내 4개 플랫폼(抖音 / 小红书 / 微信视频号 / 快手)의 「로컬 무위험 제어 직행」 기능을 더해,
+프런트엔드 <PlatformConnectors />와 홈 PlatformPicker의 녹색 점에 필요한 플랫폼 상태 목록을 통일해 반환합니다.
 """
 from __future__ import annotations
 
@@ -150,7 +150,7 @@ class ZernioGateway:
                 reconnect_platforms=reconnect,
             )
         except Exception as exc:  # noqa: BLE001
-            logger.warning("读取 Zernio 账号列表失败: %s", exc)
+            logger.warning("Zernio 계정 목록 읽기 실패: %s", exc)
             return GatewayStatus(id=self.id, configured=True, source=cfg.source, error=str(exc)[:300])
 
     def get_job(self, job_id: str) -> dict[str, Any] | None:
@@ -183,7 +183,7 @@ class UploadPostGateway:
                 account_label=str(selected.get("username") or cfg.user) if selected else cfg.user,
             )
         except Exception as exc:  # noqa: BLE001
-            logger.warning("读取 Upload-Post profile 列表失败: %s", exc)
+            logger.warning("Upload-Post profile 목록 읽기 실패: %s", exc)
             return GatewayStatus(id=self.id, configured=True, source=cfg.source, account_label=cfg.user, error=str(exc)[:300])
 
     def get_job(self, job_id: str) -> dict[str, Any] | None:
@@ -201,7 +201,7 @@ GATEWAYS: dict[str, PublishGateway] = {
 
 
 def get_connectors_overview(*, fetch_remote: bool = True) -> dict[str, Any]:
-    """聚合所有直连与海外网关状态，返回以「平台」为中心的统一连接器视图。"""
+    """모든 직접 연결과 해외 게이트웨이의 상태를 모아 「플랫폼」 중심의 통합 커넥터 뷰를 반환합니다."""
     bili_cfg = bili.load_config()
     bsky_cfg = bsky.load_config()
     zernio_cfg = zernio.load_config()

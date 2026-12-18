@@ -1,50 +1,50 @@
-# ModelGo 接入指南（AutoClip）
+# ModelGo 연결 안내(AutoClip)
 
 [English](MODELGO_SETUP.en.md) · **简体中文**
 
-**ModelGo** 是面向开发者、团队和企业的一站式 AI 模型聚合平台，通过一个 API Key 即可调用 Claude、GPT、Gemini、DeepSeek 等热门文本模型以及图片、语音、视频多模态模型，完整兼容 OpenAI 与 Anthropic 协议，服务可用性 99.99%，并提供 7×24 小时技术支持与逐笔账单/预算上限管理。
+**ModelGo**는 개발자, 팀, 기업을 위한 원스톱 AI 모델 통합 플랫폼입니다. API Key 하나로 Claude, GPT, Gemini, DeepSeek 같은 인기 텍스트 모델과 이미지·음성·영상 멀티모달 모델을 호출할 수 있고, OpenAI와 Anthropic 프로토콜을 완전히 지원합니다. 서비스 가용성은 99.99%이며, 연중무휴 24시간 기술 지원과 건별 청구서/예산 상한 관리를 제공합니다.
 
-> **AutoClip 专属福利**：通过 [ModelGo 专属链接](https://modelgo.ai/?utm_source=autoclip&utm_medium=sponsorship&utm_content=docs&campaign_id=autoclip&ad_group_id=docs) 注册即享 **6 折 DeepSeek V4.1 Flash**，首次充值最高可享 **25 美元奖励**。
-
----
-
-## 第一步：注册并创建 API Key
-
-1. 打开 [ModelGo 官网注册页](https://modelgo.ai/?utm_source=autoclip&utm_medium=sponsorship&utm_content=docs&campaign_id=autoclip&ad_group_id=docs) 注册账号并登录控制台。
-2. 在控制台完成首充（可享最高 25 美元赠金），并进入 **API Keys** 页面新建一把密钥（`sk-...`）。
-3. 妥善保存密钥，不要提交到公开仓库或截图外泄。
+> **AutoClip 전용 혜택**: [ModelGo 전용 링크](https://modelgo.ai/?utm_source=autoclip&utm_medium=sponsorship&utm_content=docs&campaign_id=autoclip&ad_group_id=docs)로 가입하면 **DeepSeek V4.1 Flash 40% 할인**을 받고, 첫 충전 때 최대 **25달러 보너스**를 받을 수 있습니다.
 
 ---
 
-## 第二步：在 AutoClip 中一键接入
+## 1단계: 가입하고 API Key 만들기
 
-### 方式 A：推荐位直接选择（`v1.6.3+` 开箱即用）
+1. [ModelGo 공식 가입 페이지](https://modelgo.ai/?utm_source=autoclip&utm_medium=sponsorship&utm_content=docs&campaign_id=autoclip&ad_group_id=docs)를 열어 계정을 만들고 콘솔에 로그인합니다.
+2. 콘솔에서 첫 충전을 하고(최대 25달러 보너스), **API Keys** 페이지에서 키(`sk-...`)를 새로 만듭니다.
+3. 키를 안전하게 보관하고, 공개 저장소에 커밋하거나 스크린숏으로 노출하지 마세요.
 
-1. 打开 AutoClip，首次启动弹窗中默认已选中 **ModelGo**；或前往 **设置 → AI 模型**，在「推荐」首位点击 **ModelGo**。
-2. 将上一步创建的 ModelGo API Key 粘贴到密钥输入框。
-3. 点击 **测试连接** / **一键配置模型**，AutoClip 会自动完成分析、视觉与封面生图模型匹配。
+---
 
-### 方式 B：手动填写 OpenAI 兼容接口（任意版本通用）
+## 2단계: AutoClip에서 원클릭 연결
 
-如果你使用较早版本客户端或需要自定义配置，在 **设置 → AI 模型 → 自定义 OpenAI 兼容接口** 中填写：
+### 방법 A: 추천 항목에서 바로 선택(`v1.6.3+`부터 바로 사용 가능)
 
-| 字段 | 填写值 |
+1. AutoClip을 열면 첫 실행 팝업에 **ModelGo**가 기본으로 선택되어 있습니다. 또는 **설정 → AI 모델**로 가서 「추천」 맨 앞의 **ModelGo**를 누릅니다.
+2. 앞 단계에서 만든 ModelGo API Key를 키 입력란에 붙여 넣습니다.
+3. **연결 테스트** / **원클릭 모델 설정**을 누르면 AutoClip이 분석, 비전, 표지 이미지 생성 모델을 자동으로 맞춥니다.
+
+### 방법 B: OpenAI 호환 인터페이스를 직접 입력(모든 버전 공통)
+
+예전 버전 클라이언트를 쓰거나 직접 설정이 필요하면 **설정 → AI 모델 → 사용자 지정 OpenAI 호환 인터페이스**에 다음을 입력합니다.
+
+| 필드 | 입력값 |
 | :--- | :--- |
-| **协议** | OpenAI 兼容（`openai-completions`） |
+| **프로토콜** | OpenAI 호환(`openai-completions`) |
 | **Base URL** | `https://api.modelgo.ai/v1` |
-| **API Key** | 你的 ModelGo API Key |
+| **API Key** | 내 ModelGo API Key |
 
 ---
 
-## 第三步：推荐模型对照
+## 3단계: 추천 모델 대조표
 
-以下模型均已在 ModelGo 模型广场提供，可按预算与速度自由切换：
+아래 모델은 모두 ModelGo 모델 마켓에 있으며, 예산과 속도에 따라 자유롭게 바꿀 수 있습니다.
 
-| 用途 | 推荐模型 ID | 说明 |
+| 용도 | 추천 모델 ID | 설명 |
 | :--- | :--- | :--- |
-| **高光分析与字幕成片（主力）** | `deepseek-flash`、`gemini-3.5-flash`、`qwen3.8-flash` | 性价比高、响应快（DeepSeek V4.1 Flash 享注册 6 折） |
-| **高精度深度理解** | `gpt-5.4-mini`、`claude-sonnet-5.5` | 适合长访谈、深度播客与高质量英文标题文案 |
-| **画面理解（视觉抽帧）** | `gemini-3.5-flash`、`gpt-5.4-mini`、`claude-sonnet-5.5` | 适合游戏直播、无字幕口播与多机位识别 |
-| **AI 封面生图** | `gpt-image-2`、`seedream-5.5`、`gemini-3.1-flash-image` | 通过标准 `/v1/images/generations` 接口直接出图 |
+| **하이라이트 분석과 자막 영상 제작(주력)** | `deepseek-flash`, `gemini-3.5-flash`, `qwen3.8-flash` | 가성비가 좋고 응답이 빠름(DeepSeek V4.1 Flash는 가입 시 40% 할인) |
+| **고정밀 심층 이해** | `gpt-5.4-mini`, `claude-sonnet-5.5` | 긴 인터뷰, 심층 팟캐스트, 고품질 영어 제목 문구에 적합 |
+| **화면 이해(비전 프레임 추출)** | `gemini-3.5-flash`, `gpt-5.4-mini`, `claude-sonnet-5.5` | 게임 방송, 자막 없는 말하기 영상, 다중 카메라 인식에 적합 |
+| **AI 표지 이미지 생성** | `gpt-image-2`, `seedream-5.5`, `gemini-3.1-flash-image` | 표준 `/v1/images/generations` 인터페이스로 바로 이미지 생성 |
 
-> 完整协议与最新模型清单请查阅 [ModelGo 官方快速开始文档](https://modelgo.ai/docs/quickstart/overview)。
+> 전체 프로토콜과 최신 모델 목록은 [ModelGo 공식 빠른 시작 문서](https://modelgo.ai/docs/quickstart/overview)를 보세요.

@@ -1,6 +1,6 @@
 """
-任务Repository
-提供任务相关的数据访问操作
+작업 Repository
+작업 관련 데이터 접근 작업을 제공한다
 """
 
 from typing import List, Optional
@@ -13,26 +13,26 @@ from ..models.task import Task, TaskStatus, TaskType
 logger = logging.getLogger(__name__)
 
 class TaskRepository(BaseRepository[Task]):
-    """任务Repository类"""
+    """작업 Repository 클래스"""
     
     def __init__(self, db: Session):
         super().__init__(Task, db)
     
     def find_all(self, skip: int = 0, limit: int = 100, **filters) -> List[Task]:
         """
-        获取所有任务，支持过滤和分页
+        모든 작업을 가져온다(필터링 및 페이지 지원)
         
         Args:
-            skip: 跳过的记录数
-            limit: 返回的记录数限制
-            **filters: 过滤条件
+            skip: 건너뛸 레코드 수
+            limit: 반환할 레코드 수 제한
+            **filters: 필터 조건
             
         Returns:
-            任务列表
+            작업 목록
         """
         query = self.db.query(self.model)
         
-        # 应用过滤条件
+        # 필터 조건을 적용한다
         for key, value in filters.items():
             if hasattr(self.model, key) and value is not None:
                 query = query.filter(getattr(self.model, key) == value)
@@ -41,39 +41,39 @@ class TaskRepository(BaseRepository[Task]):
     
     def get_by_project(self, project_id: str) -> List[Task]:
         """
-        获取项目的所有任务
+        프로젝트의 모든 작업을 가져온다
         
         Args:
-            project_id: 项目ID
+            project_id: 프로젝트 ID
             
         Returns:
-            任务列表
+            작업 목록
         """
         return self.find_by(project_id=project_id)
     
     def get_by_status(self, status: TaskStatus) -> List[Task]:
         """
-        根据状态获取任务列表
+        상태로 작업 목록을 가져온다
         
         Args:
-            status: 任务状态
+            status: 작업 상태
             
         Returns:
-            任务列表
+            작업 목록
         """
         return self.find_by(status=status)
     
     
     def get_by_project_and_status(self, project_id: str, status: TaskStatus) -> List[Task]:
         """
-        根据项目和状态获取任务列表
+        프로젝트와 상태로 작업 목록을 가져온다
         
         Args:
-            project_id: 项目ID
-            status: 任务状态
+            project_id: 프로젝트 ID
+            status: 작업 상태
             
         Returns:
-            任务列表
+            작업 목록
         """
         return self.find_by(project_id=project_id, status=status)
     
@@ -87,27 +87,27 @@ class TaskRepository(BaseRepository[Task]):
     
     def update_task_status(self, task_id: str, status: TaskStatus) -> Optional[Task]:
         """
-        更新任务状态
+        작업 상태를 갱신한다
         
         Args:
-            task_id: 任务ID
-            status: 新状态
+            task_id: 작업 ID
+            status: 새 상태
             
         Returns:
-            更新后的任务实例或None
+            갱신된 작업 인스턴스 또는 None
         """
         return self.update(task_id, status=status)
     
     def update_task_progress(self, task_id: str, progress: float) -> Optional[Task]:
         """
-        更新任务进度
+        작업 진행률을 갱신한다
         
         Args:
-            task_id: 任务ID
-            progress: 进度百分比
+            task_id: 작업 ID
+            progress: 진행률(%)
             
         Returns:
-            更新后的任务实例或None
+            갱신된 작업 인스턴스 또는 None
         """
         return self.update(task_id, progress=progress)
     
@@ -115,13 +115,13 @@ class TaskRepository(BaseRepository[Task]):
     
     def get_tasks_statistics(self, project_id: str = None) -> dict:
         """
-        获取任务统计信息
+        작업 통계 정보를 가져온다
         
         Args:
-            project_id: 项目ID，如果为None则统计所有项目
+            project_id: 프로젝트 ID. None이면 모든 프로젝트를 집계한다
             
         Returns:
-            统计信息字典
+            통계 정보 딕셔너리
         """
         query = self.db.query(self.model)
         if project_id:

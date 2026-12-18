@@ -1,5 +1,5 @@
 """
-文本处理工具
+텍스트 처리 도구
 """
 import json
 import logging
@@ -7,11 +7,11 @@ import re
 from typing import List, Dict, Any, Optional
 from pathlib import Path
 
-# 修复导入问题
+# 가져오기 문제 수정
 try:
     from ..core.shared_config import CHUNK_SIZE
 except ImportError:
-    # 如果相对导入失败，尝试绝对导入
+    # 상대 가져오기가 실패하면 절대 가져오기를 시도
     import sys
     from pathlib import Path
     backend_path = Path(__file__).parent.parent
@@ -24,19 +24,19 @@ import pysrt
 logger = logging.getLogger(__name__)
 
 class TextProcessor:
-    """文本处理工具类"""
+    """텍스트 처리 도구 클래스"""
     
     @staticmethod
     def chunk_text(text: str, chunk_size: int = CHUNK_SIZE) -> List[str]:
         """
-        将长文本按指定大小分块
+        긴 텍스트를 지정한 크기로 분할합니다
         
         Args:
-            text: 输入文本
-            chunk_size: 分块大小
+            text: 입력 텍스트
+            chunk_size: 블록 크기
             
         Returns:
-            文本块列表
+            텍스트 블록 리스트
         """
         if len(text) <= chunk_size:
             return [text]
@@ -44,21 +44,21 @@ class TextProcessor:
         chunks = []
         current_chunk = ""
         
-        # 按段落分割
+        # 문단 단위로 분할
         paragraphs = text.split('\n')
         
         for paragraph in paragraphs:
-            # 如果当前块加上新段落不超过限制，则添加
+            # 현재 블록에 새 문단을 더해도 제한을 넘지 않으면 추가
             if len(current_chunk) + len(paragraph) + 1 <= chunk_size:
                 current_chunk += paragraph + '\n'
             else:
-                # 如果当前块不为空，保存它
+                # 현재 블록이 비어 있지 않으면 저장
                 if current_chunk.strip():
                     chunks.append(current_chunk.strip())
                 
-                # 如果单个段落就超过限制，需要进一步分割
+                # 문단 하나만으로도 제한을 넘으면 더 분할해야 함
                 if len(paragraph) > chunk_size:
-                    # 按句子分割
+                    # 문장 단위로 분할
                     sentences = re.split(r'[。！？]', paragraph)
                     temp_chunk = ""
                     for sentence in sentences:
@@ -72,7 +72,7 @@ class TextProcessor:
                 else:
                     current_chunk = paragraph + '\n'
         
-        # 添加最后一个块
+        # 마지막 블록 추가
         if current_chunk.strip():
             chunks.append(current_chunk.strip())
         
@@ -80,7 +80,7 @@ class TextProcessor:
     
     @staticmethod
     def limit_srt_chunk_size(chunks: List[Dict], max_chars: int) -> List[Dict]:
-        """按设置限制模型输入字符数；保留完整字幕 cue 和绝对时间轴。"""
+        """설정에 따라 모델 입력 글자 수를 제한합니다. 완전한 자막 cue와 절대 타임라인은 유지합니다."""
         result = []
         for chunk in chunks:
             entries, length = [], 0
@@ -103,21 +103,21 @@ class TextProcessor:
 
     def chunk_srt_data(self, srt_data: List[Dict], interval_minutes: int = 30, pause_threshold_ms: int = 1000) -> List[Dict]:
         """
-        根据停顿时间，将SRT数据切分为大约相等时间长度的块。
-        这可以避免在对话中间断开。
+        멈춤 시간을 기준으로 SRT 데이터를 대략 같은 시간 길이의 블록으로 나눕니다.
+        이렇게 하면 대화 중간에서 끊기는 것을 피할 수 있습니다.
 
         Args:
-            srt_data: SRT数据列表
-            interval_minutes: 每个块的目标时间长度（分钟）
-            pause_threshold_ms: 识别为停顿的最小毫秒数
+            srt_data: SRT 데이터 리스트
+            interval_minutes: 각 블록의 목표 시간 길이(분)
+            pause_threshold_ms: 멈춤으로 인식하는 최소 밀리초
 
         Returns:
-            结构化的块列表，其中的 srt_entries 不包含临时处理字段。
+            구조화된 블록 리스트. 안의 srt_entries에는 임시 처리 필드가 포함되지 않습니다.
         """
         if not srt_data:
             return []
 
-        # 创建一个带有秒数的新列表，而不是修改原始数据
+        # 원본 데이터를 수정하지 않고 초 단위 값을 가진 새 리스트 생성
         srt_data_with_seconds = []
         for sub in srt_data:
             entry = sub.copy()
@@ -135,47 +135,47 @@ class TextProcessor:
         while current_chunk_start_index < len(srt_data_with_seconds):
             target_cut_time = last_cut_time + interval_seconds
             
-            # 寻找接近目标时间的最佳切分点
+            # 목표 시간에 가까운 최적의 분할 지점 찾기
             best_cut_index = -1
             
-            # 查找从当前块开始后的 90% 到 110% 目标时间内的一个停顿
+            # 현재 블록 시작 이후 목표 시간의 90%~110% 범위에서 멈춤 하나 찾기
             search_start_index = current_chunk_start_index
             while search_start_index < len(srt_data_with_seconds) and srt_data_with_seconds[search_start_index]['start_seconds'] < target_cut_time * 0.9:
                 search_start_index += 1
 
-            # 从搜索起点开始寻找超过阈值的停顿
+            # 탐색 시작점부터 임계값을 넘는 멈춤 찾기
             for i in range(search_start_index, len(srt_data_with_seconds) - 1):
                 current_sub = srt_data_with_seconds[i]
                 next_sub = srt_data_with_seconds[i+1]
                 
-                # 如果我们已经超出了目标时间的110%，就停止搜索
+                # 이미 목표 시간의 110%를 넘었다면 탐색 중지
                 if current_sub['start_seconds'] > target_cut_time * 1.1:
                     break
                 
-                # 计算两个字幕条目之间的停顿时间
+                # 두 자막 항목 사이의 멈춤 시간 계산
                 pause = next_sub['start_seconds'] - current_sub['end_seconds']
                 if pause * 1000 >= pause_threshold_ms:
-                    best_cut_index = i + 1  # 在停顿后切分
+                    best_cut_index = i + 1  # 멈춤 뒤에서 분할
                     break
             
-            # 如果没有找到合适的停顿点，就在目标时间点强制切分
+            # 적절한 멈춤 지점을 찾지 못하면 목표 시간 지점에서 강제로 분할
             if best_cut_index == -1:
-                # 寻找最接近目标时间的字幕条目
+                # 목표 시간에 가장 가까운 자막 항목 찾기
                 i = current_chunk_start_index
                 while i < len(srt_data_with_seconds) and srt_data_with_seconds[i]['start_seconds'] < target_cut_time:
                     i += 1
                 best_cut_index = i if i < len(srt_data_with_seconds) else len(srt_data_with_seconds)
 
-            # 如果切分点无效或过小，则将所有剩余部分作为一个块
+            # 분할 지점이 유효하지 않거나 너무 작으면 나머지 전부를 한 블록으로 처리
             if best_cut_index <= current_chunk_start_index:
                  best_cut_index = len(srt_data_with_seconds)
 
-            # 创建块
+            # 블록 생성
             chunk_entries_with_seconds = srt_data_with_seconds[current_chunk_start_index:best_cut_index]
             if not chunk_entries_with_seconds:
                 break
 
-            # 移除临时字段，得到干净的srt_entries
+            # 임시 필드를 제거해 깨끗한 srt_entries 얻기
             chunk_entries = []
             for entry in chunk_entries_with_seconds:
                 clean_entry = entry.copy()
@@ -216,20 +216,20 @@ class TextProcessor:
     @staticmethod
     def parse_srt(srt_path: Path) -> List[Dict]:
         """
-        解析SRT字幕文件
+        SRT 자막 파일을 파싱합니다
         
         Args:
-            srt_path: SRT文件路径
+            srt_path: SRT 파일 경로
             
         Returns:
-            字幕数据列表，每个元素包含时间戳和文本
+            자막 데이터 리스트, 각 요소는 타임스탬프와 텍스트를 포함
         """
         if not srt_path.exists():
-            logger.error(f"SRT文件不存在: {srt_path}")
+            logger.error(f"SRT 파일이 없습니다: {srt_path}")
             return []
         
         if srt_path.stat().st_size == 0:
-            logger.warning(f"SRT文件为空: {srt_path}")
+            logger.warning(f"SRT 파일이 비어 있습니다: {srt_path}")
             return []
 
         try:
@@ -262,40 +262,40 @@ class TextProcessor:
                 subtitles.append(entry)
 
             if not subtitles:
-                logger.warning(f"成功打开SRT文件但未能解析出任何字幕内容: {srt_path}")
+                logger.warning(f"SRT 파일은 열었지만 자막 내용을 하나도 파싱하지 못했습니다: {srt_path}")
             
             return subtitles
         except Exception as e:
-            logger.warning("使用pysrt解析SRT文件'%s'失败，返回空列表: %s", srt_path, type(e).__name__)
+            logger.warning("pysrt로 SRT 파일 '%s' 파싱에 실패해 빈 리스트를 반환합니다: %s", srt_path, type(e).__name__)
             return []
     
     @staticmethod
     def extract_text_by_time_range(text: str, srt_data: List[Dict], 
                                   start_time: str, end_time: str) -> str:
         """
-        根据时间范围从文本中提取对应内容
+        시간 범위에 따라 텍스트에서 해당 내용을 추출합니다
         
         Args:
-            text: 完整文本
-            srt_data: SRT字幕数据
-            start_time: 开始时间 (格式: "00:01:25")
-            end_time: 结束时间 (格式: "00:02:53")
+            text: 전체 텍스트
+            srt_data: SRT 자막 데이터
+            start_time: 시작 시간 (형식: "00:01:25")
+            end_time: 종료 시간 (형식: "00:02:53")
             
         Returns:
-            对应时间范围的文本内容
+            해당 시간 범위의 텍스트 내용
         """
-        # 找到时间范围内的字幕
+        # 시간 범위 안의 자막 찾기
         target_subtitles = []
         
         for sub in srt_data:
             sub_start = sub['start_time']
             sub_end = sub['end_time']
             
-            # 检查时间重叠
+            # 시간 겹침 확인
             if (sub_start <= end_time and sub_end >= start_time):
                 target_subtitles.append(sub)
         
-        # 提取对应的文本
+        # 해당 텍스트 추출
         extracted_text = ""
         for sub in target_subtitles:
             extracted_text += sub['text'] + " "
@@ -305,13 +305,13 @@ class TextProcessor:
     @staticmethod
     def time_to_seconds(time_str: str) -> float:
         """
-        将SRT时间字符串（HH:MM:SS,mmm）转换为秒数
+        SRT 시간 문자열(HH:MM:SS,mmm)을 초로 변환합니다
         
         Args:
-            time_str: 时间字符串
+            time_str: 시간 문자열
             
         Returns:
-            秒数
+            초
         """
         time_str = time_str.replace(',', '.')
         parts = time_str.split(':')
@@ -324,18 +324,18 @@ class TextProcessor:
             ms = int(s_parts[1]) if len(s_parts) > 1 else 0
             return h * 3600 + m * 60 + s + ms / 1000.0
         
-        raise ValueError(f"无效的时间格式: {time_str}")
+        raise ValueError(f"잘못된 시간 형식: {time_str}")
     
     @staticmethod
     def seconds_to_time(seconds: float) -> str:
         """
-        将秒数转换为时间字符串
+        초를 시간 문자열로 변환합니다
         
         Args:
-            seconds: 秒数
+            seconds: 초
             
         Returns:
-            时间字符串 (格式: "00:01:25")
+            시간 문자열 (형식: "00:01:25")
         """
         hours = int(seconds // 3600)
         minutes = int((seconds % 3600) // 60)

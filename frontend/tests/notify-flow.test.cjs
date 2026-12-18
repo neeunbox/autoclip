@@ -105,7 +105,7 @@ test('a granted notice is shown once, records a click, and a disabled flag does 
   const transport = {
     permission: () => 'granted',
     notify: copy => {
-      assert.equal(copy, '第一条成片已经做好')
+      assert.equal(copy, '첫 영상이 준비되었습니다')
       assert.equal(copy.includes('demo'), false)
       return { onclick: handler => { clicks = handler } }
     },

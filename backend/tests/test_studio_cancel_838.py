@@ -56,9 +56,9 @@ def test_cancel_project_stops_active_work_and_preserves_completed_exports(tmp_pa
 
     after = store.read(pid)
     assert after["analysis"]["status"] == "failed"
-    assert after["analysis"]["error"] == "已手动停止处理，可随时重试。"
+    assert after["analysis"]["error"] == "처리를 수동으로 중지했습니다. 언제든지 다시 시도할 수 있습니다."
     assert after["generation"]["status"] == "failed"
-    assert after["generation"]["error"] == "已手动停止处理，可随时重试。"
+    assert after["generation"]["error"] == "처리를 수동으로 중지했습니다. 언제든지 다시 시도할 수 있습니다."
     by_job = {j["job_id"]: j for j in after["jobs"]}
     assert by_job["j_done"]["status"] == "completed"
     assert by_job["j_run"]["status"] == "cancelled"

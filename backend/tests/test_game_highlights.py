@@ -340,7 +340,7 @@ def test_long_visual_scan_recovers_quiet_objective_and_skips_routine(monkeypatch
             return {"events": nominations.get(len(chapters), [])}
         if phase == "game_outcomes":
             import re
-            ids = re.findall(r"候选编号 ([\w-]+)", str(parts))
+            ids = re.findall(r"후보 번호 ([\w-]+)", str(parts))
             return {"reviews": [dict(id=i, frame=5, proof="Visible result", subject="Goal crossed",
                                      outcome="action_feedback" if i == pair.id else "milestone",
                                      standalone={"chapter-3-1": "routine", "chapter-5-1": "aftermath"}
@@ -374,7 +374,7 @@ def test_missing_dense_pair_still_needs_visual_confirmation(tmp_path, monkeypatc
         scenes, _ = games.analyze_game_chapters(tmp_path / "video", Preferences(), 900, "", None)
         assert len(scenes) == 1 and scenes[0].start < 850 < scenes[0].end
     else:
-        with pytest.raises(games.UserFacingError, match="独立成片"):
+        with pytest.raises(games.UserFacingError, match="독립 영상으로 만들"):
             games.analyze_game_chapters(tmp_path / "video", Preferences(), 900, "", None)
 
 
@@ -412,7 +412,7 @@ def test_retrospective_cue_can_only_add_a_visually_confirmed_win(monkeypatch, tm
     monkeypatch.setattr(intelligence, "sample", lambda *a, **kw: [])
     def inspect_group(phase, parts):
         import re
-        ids = re.findall(r"候选编号 ([\w-]+)", str(parts))
+        ids = re.findall(r"후보 번호 ([\w-]+)", str(parts))
         return {"reviews": [dict(id=i, frame=6, proof="Final results", subject="First place",
                                  final_for_player=(n == 0), outcome="match_win") for n,i in enumerate(ids)]}
     monkeypatch.setattr(intelligence, "vision_call_at", inspect_group)
@@ -459,8 +459,8 @@ def test_scout_milestone_must_show_the_named_rollover(monkeypatch, tmp_path):
             evidence = ("目标29 rollover，LEVEL从29回到00" if chapter == 1 else
                         "目标列表含29 rollover；LEVEL为A8，首次变为29，完成本段首次触达29级")
             return {"events": [{"before": 13, "after": 14, "evidence": evidence}]}
-        ids = [p["text"].split("候选编号 ")[1].split("，")[0] for p in parts
-               if p["type"] == "text" and p["text"].startswith("候选编号 ")]
+        ids = [p["text"].split("후보 번호 ")[1].split(",")[0] for p in parts
+               if p["type"] == "text" and p["text"].startswith("후보 번호 ")]
         return {"reviews": [{"id": ident, "outcome": "milestone", "standalone": "independent",
                              "frame": 5, "subject": "等级升到29" if ident.startswith("chapter-2") else "等级从29回到00",
                              "proof": "A8 → 29 → F0" if ident.startswith("chapter-2") else "29 → 00"}
@@ -554,8 +554,8 @@ def test_commentary_review_requires_distinct_consequence(tmp_path, monkeypatch):
               for i,(k,*_) in enumerate(cases)]
     monkeypatch.setattr(intelligence, "sample", lambda *a, **kw: [])
     def review(phase, parts):
-        ids = [p["text"].split()[1].split("，")[0] for p in parts
-               if p["type"] == "text" and p["text"].startswith("候选编号 ")]
+        ids = [p["text"].split()[2].split(",")[0] for p in parts
+               if p["type"] == "text" and p["text"].startswith("후보 번호 ")]
         return {"reviews": [dict(id=k, outcome=outcome, impact=impact, final_rank=rank,
                                  before_frame=before, after_frame=after, frame=5, subject=k,
                                  proof="Visible change", final_for_player=k=="champion")
@@ -724,9 +724,9 @@ def test_subtitle_drafts_caps_final_output_at_six(tmp_path, monkeypatch):
         intelligence,
         "vision_call_at",
         lambda phase, parts: {"reviews": [
-            {"id": p["text"].split()[1].split("，")[0], "outcome": "action_feedback", "impact": "recovery",
+            {"id": p["text"].split()[2].split(",")[0], "outcome": "action_feedback", "impact": "recovery",
              "before_frame": 2, "after_frame": 6, "frame": 6, "proof": "Clutch", "subject": "Clutch"}
-            for p in parts if p.get("type") == "text" and p["text"].startswith("候选编号 ")
+            for p in parts if p.get("type") == "text" and p["text"].startswith("후보 번호 ")
         ]},
     )
     drafts = games.subtitle_drafts(tmp_path / "video.mp4", Preferences(goal="highlight", duration=30), 2000, auto_frame_review=True)

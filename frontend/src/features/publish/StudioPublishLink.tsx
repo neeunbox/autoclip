@@ -15,14 +15,14 @@ export default function StudioPublishLink({ projectId, jobId, search }: { projec
       if (!active) return
       const job = workspace.jobs.find(item => item.job_id === jobId && item.status === 'completed')
       if (job) navigate(studioPublishPreviewPath(projectId, job.draft_id, jobId, outputVariantPublishTarget(search).uploadPost), { replace: true })
-      else setError(t('成片尚未完成或不存在，请返回项目重新导出'))
-    }).catch(err => { if (active) setError(readApiDetail(err, t('发布失败'))) })
+      else setError(t('영상이 미완료이거나 없습니다. 프로젝트에서 다시 내보내세요.'))
+    }).catch(err => { if (active) setError(readApiDetail(err, t('게시에 실패했습니다'))) })
     return () => { active = false }
   }, [projectId, jobId, search, navigate])
   return (
     <div className="ac-page">
-      <button className="ac-back" onClick={() => navigate(`/project/${projectId}`)}>{t('‹ 返回项目')}</button>
-      <p role={error ? 'alert' : 'status'}>{error || t('还在处理中')}</p>
+      <button className="ac-back" onClick={() => navigate(`/project/${projectId}`)}>{t('‹ 프로젝트로 돌아가기')}</button>
+      <p role={error ? 'alert' : 'status'}>{error || t('처리 중입니다')}</p>
     </div>
   )
 }

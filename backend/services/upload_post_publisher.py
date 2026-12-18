@@ -1,20 +1,20 @@
 """
-把本机渲好的成片交给 Upload-Post，发到 TikTok / Instagram / YouTube 等。
+이 PC에서 렌더링한 완성 영상을 Upload-Post에 넘겨 TikTok / Instagram / YouTube 등에 게시합니다.
 
-这条客户端是按 2026-09 的公开文档重写的，不沿用外部 PR 里的解析细节：
+이 클라이언트는 2026-09 공개 문서를 기준으로 다시 작성했으며, 외부 PR의 파싱 세부 사항은 따르지 않습니다.
 https://docs.upload-post.com/api/upload-video
 https://docs.upload-post.com/api/upload-status
 https://docs.upload-post.com/api/user-profiles
 
-线上核对（无效 key）：下面四个地址都返回 HTTP 401、正文 {"success": false, "message": "Invalid API key"}，
-鉴权头是 `Authorization: Apikey <key>`。
+온라인 확인(잘못된 key): 아래 네 주소 모두 HTTP 401과 본문 {"success": false, "message": "Invalid API key"}를 반환합니다.
+인증 헤더는 `Authorization: Apikey <key>`입니다.
 
     POST https://api.upload-post.com/api/upload
     GET  https://api.upload-post.com/api/uploadposts/me
     GET  https://api.upload-post.com/api/uploadposts/users
     GET  https://api.upload-post.com/api/uploadposts/status
 
-视频处理仍在本地。只有成片 mp4 会上传。B 站投稿不经过这里。
+영상 처리는 계속 로컬에서 합니다. 완성 영상 mp4만 업로드됩니다. Bilibili 투고는 여기를 거치지 않습니다.
 """
 from __future__ import annotations
 
@@ -48,8 +48,8 @@ CONFIG_FILENAME = "upload_post.json"
 YOUTUBE_TITLE_LIMIT = 100
 
 # OpenAPI VideoPlatformEnum（docs.upload-post.com/openapi.json）。
-# reddit 在枚举里，但上传页写明 platform[]=reddit 固定 503 reddit_unavailable，不放进可选列表。
-# 上传页示例仍写 twitter / mastodon / wordpress；模式里 X 的值是 x，后两个不在视频枚举中，不发送。
+# reddit은 열거형에 있지만 업로드 페이지에 platform[]=reddit이 항상 503 reddit_unavailable이라고 적혀 있어 선택 목록에 넣지 않습니다.
+# 업로드 페이지 예시에는 여전히 twitter / mastodon / wordpress가 적혀 있지만, 스키마에서 X의 값은 x이고 뒤의 둘은 영상 열거형에 없으므로 보내지 않습니다.
 PLATFORMS: list[str] = [
     "tiktok", "instagram", "youtube", "facebook", "linkedin", "x", "threads",
     "pinterest", "bluesky", "discord", "telegram", "google_business",
@@ -110,7 +110,7 @@ def config_path() -> Path:
 
 
 def load_config() -> UploadPostConfig:
-    """环境变量优先于数据目录里的 upload_post.json。user 也是环境变量优先。"""
+    """환경 변수가 데이터 폴더의 upload_post.json보다 우선합니다. user도 환경 변수가 우선입니다."""
     base_url = (os.getenv("UPLOAD_POST_API_BASE") or DEFAULT_API_BASE).rstrip("/")
     env_key = (os.getenv("UPLOAD_POST_API_KEY") or "").strip()
     env_user = (os.getenv("UPLOAD_POST_USER") or "").strip()
@@ -128,7 +128,7 @@ def load_config() -> UploadPostConfig:
 
 
 def save_config(api_key: str | None = None, user: str | None = None) -> UploadPostConfig:
-    """写入 upload_post.json。传 None 的字段保留原值。权限 0600。"""
+    """upload_post.json에 기록합니다. None을 넘긴 필드는 기존 값을 유지합니다. 권한은 0600입니다."""
     current = read_secret_json(config_path())
     if api_key is not None:
         current["api_key"] = api_key.strip()
@@ -150,9 +150,9 @@ def _require(config: UploadPostConfig | None) -> UploadPostConfig:
     cfg = config or load_config()
     if not cfg.configured:
         raise UploadPostError(
-            "没有配置 Upload-Post API Key：设置环境变量 UPLOAD_POST_API_KEY，"
-            "或 `autoclip publish --api-key <key> --user <profile> --save`。"
-            "Key 在 https://app.upload-post.com/api-keys 生成。"
+            "Upload-Post API Key가 설정되지 않았습니다. 환경 변수 UPLOAD_POST_API_KEY를 설정하거나 "
+            "`autoclip publish --api-key <key> --user <profile> --save`를 실행해 주세요. "
+            "Key는 https://app.upload-post.com/api-keys 에서 발급합니다."
         )
     return cfg
 
@@ -174,11 +174,11 @@ def _raise_for_response(resp: Any, what: str) -> dict[str, Any]:
     if resp.status_code < 200 or resp.status_code >= 300:
         msg = _payload_message(payload)
         if resp.status_code == 401:
-            msg = msg or "API Key 无效或已过期"
-        raise UploadPostError(f"{what}失败（HTTP {resp.status_code}）: {msg or payload}", resp.status_code, payload)
+            msg = msg or "API Key가 올바르지 않거나 만료되었습니다"
+        raise UploadPostError(f"{what} 실패(HTTP {resp.status_code}): {msg or payload}", resp.status_code, payload)
     if isinstance(payload, dict) and payload.get("success") is False:
         raise UploadPostError(
-            f"{what}失败: {_payload_message(payload) or payload}",
+            f"{what} 실패: {_payload_message(payload) or payload}",
             resp.status_code,
             payload,
         )
@@ -186,20 +186,20 @@ def _raise_for_response(resp: Any, what: str) -> dict[str, Any]:
 
 
 def verify_api_key(config: UploadPostConfig | None = None, session: requests.Session | None = None) -> dict[str, Any]:
-    """GET /api/uploadposts/me。无效 key 时线上返回 401 和 message=Invalid API key。"""
+    """GET /api/uploadposts/me. 잘못된 key이면 서버가 401과 message=Invalid API key를 반환합니다."""
     cfg = _require(config)
     resp = (session or requests.Session()).get(
         f"{cfg.base_url}/api/uploadposts/me", headers=_headers(cfg), timeout=30,
     )
-    data = _raise_for_response(resp, "校验 API Key")
+    data = _raise_for_response(resp, "API Key 확인")
     return {"ok": True, "email": data.get("email"), "plan": data.get("plan")}
 
 
 def split_social_accounts(accounts: Any) -> tuple[list[str], list[str]]:
-    """已连接的平台，和令牌过期、必须重连的平台。
+    """연결된 플랫폼과, 토큰이 만료되어 다시 연결해야 하는 플랫폼입니다.
 
-    文档：social_accounts 的值是带 display_name / username / handle 的对象才算连上；
-    空字符串、null、空对象只是占位。reauth_required=true 时发不出去。
+    문서: social_accounts의 값이 display_name / username / handle을 가진 객체여야 연결된 것으로 봅니다.
+    빈 문자열, null, 빈 객체는 자리 표시일 뿐입니다. reauth_required=true이면 게시할 수 없습니다.
     """
     connected: list[str] = []
     reconnect: list[str] = []
@@ -219,12 +219,12 @@ def split_social_accounts(accounts: Any) -> tuple[list[str], list[str]]:
 
 
 def list_profiles(config: UploadPostConfig | None = None, session: requests.Session | None = None) -> list[dict[str, Any]]:
-    """GET /api/uploadposts/users。"""
+    """GET /api/uploadposts/users."""
     cfg = _require(config)
     resp = (session or requests.Session()).get(
         f"{cfg.base_url}/api/uploadposts/users", headers=_headers(cfg), timeout=30,
     )
-    data = _raise_for_response(resp, "读取 profile 列表")
+    data = _raise_for_response(resp, "profile 목록 조회")
     out: list[dict[str, Any]] = []
     for profile in data.get("profiles") or []:
         if not isinstance(profile, dict):
@@ -264,8 +264,8 @@ PRIVATE_UNSUPPORTED_ERROR_CODE = "private_publish_unsupported"
 def _private_unsupported_message(unsupported: list[str]) -> str:
     names = ", ".join(unsupported)
     return (
-        f"{names} 不支持私密发布（仅自己可见）。为避免误将视频公开发布，"
-        f"已拦截本次提交：请先取消勾选 {names}，或明确改选「公开」后再发布。"
+        f"{names}은(는) 비공개 게시(나만 보기)를 지원하지 않습니다. 영상이 실수로 공개되지 않도록 "
+        f"이번 제출을 차단했습니다. 먼저 {names} 선택을 해제하거나 「공개」로 명확히 바꾼 뒤 게시해 주세요."
     )
 
 
@@ -318,13 +318,13 @@ def normalize_platforms(platforms: Sequence[str]) -> list[str]:
             if name == "twitter":
                 name = "x"
             if name == "reddit":
-                raise ValueError("Reddit 目前不能发视频：Upload-Post 会返回 reddit_unavailable")
+                raise ValueError("현재 Reddit에는 영상을 게시할 수 없습니다. Upload-Post가 reddit_unavailable을 반환합니다")
             if name not in PLATFORMS:
-                raise ValueError(f"不支持的平台: {name}（可选 {', '.join(PLATFORMS)}）")
+                raise ValueError(f"지원하지 않는 플랫폼: {name}(선택 가능: {', '.join(PLATFORMS)})")
             if name not in seen:
                 seen.append(name)
     if not seen:
-        raise ValueError("至少要指定一个平台")
+        raise ValueError("플랫폼을 하나 이상 지정해야 합니다")
     return seen
 
 
@@ -349,14 +349,14 @@ def _write_record(project_id: str, record: dict[str, Any]) -> Path:
 
 def cancel_scheduled(job_id: str, config: UploadPostConfig | None = None,
                      session: requests.Session | None = None) -> dict[str, Any]:
-    """DELETE /api/uploadposts/schedule/{job_id}。只取消还没发出去的排期。"""
+    """DELETE /api/uploadposts/schedule/{job_id}. 아직 게시되지 않은 예약만 취소합니다."""
     cfg = _require(config)
     resp = (session or requests.Session()).delete(
         f"{cfg.base_url}/api/uploadposts/schedule/{job_id}",
         headers=_headers(cfg),
         timeout=30,
     )
-    _raise_for_response(resp, "取消排期")
+    _raise_for_response(resp, "예약 취소")
     return {"ok": True, "job_id": job_id}
 
 
@@ -364,13 +364,13 @@ def cancel_record(project_id: str, request_id: str, config: UploadPostConfig | N
                   session: requests.Session | None = None) -> dict[str, Any]:
     path = records_dir(project_id) / f"{request_id}.json"
     if not path.exists():
-        raise UploadPostError("没有这条发布记录", 404)
+        raise UploadPostError("이 게시 기록이 없습니다", 404)
     try:
         record = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
-        raise UploadPostError(f"读不到这条发布记录: {e}") from e
+        raise UploadPostError(f"이 게시 기록을 읽을 수 없습니다: {e}") from e
     if not isinstance(record, dict):
-        raise UploadPostError("发布记录损坏了")
+        raise UploadPostError("게시 기록이 손상되었습니다")
     if record.get("provider") == "bilibili":
         from backend.services.bilibili_publisher import cancel_record as cancel_bilibili
         return cancel_bilibili(project_id, request_id, session=session)
@@ -378,10 +378,10 @@ def cancel_record(project_id: str, request_id: str, config: UploadPostConfig | N
         if record.get("status") == "cancelled":
             return {"ok": True, "request_id": request_id, "status": "cancelled"}
         if record.get("status") != "scheduled":
-            raise UploadPostError("只有还没发出的排期可以取消")
+            raise UploadPostError("아직 게시되지 않은 예약만 취소할 수 있습니다")
         post_id = str(record.get("post_id") or "").strip()
         if not post_id:
-            raise UploadPostError("这条排期没有远端编号，不能取消")
+            raise UploadPostError("이 예약에는 원격 번호가 없어 취소할 수 없습니다")
         from backend.services.zernio_publisher import cancel_post as cancel_zernio
         cancel_zernio(
             post_id,
@@ -393,10 +393,10 @@ def cancel_record(project_id: str, request_id: str, config: UploadPostConfig | N
         path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
         return {"ok": True, "request_id": request_id, "status": "cancelled"}
     if record.get("status") != "scheduled":
-        raise UploadPostError("只有还没发出的排期可以取消")
+        raise UploadPostError("아직 게시되지 않은 예약만 취소할 수 있습니다")
     job_id = str(record.get("job_id") or "").strip()
     if not job_id:
-        raise UploadPostError("这条排期没有远端编号，不能取消")
+        raise UploadPostError("이 예약에는 원격 번호가 없어 취소할 수 없습니다")
     cancel_scheduled(job_id, config=config, session=session)
     record["status"] = "cancelled"
     record["cancelled_at"] = datetime.now(timezone.utc).isoformat()
@@ -424,7 +424,7 @@ def _form_value(value: Any) -> Any:
 
 
 def build_form(req: PublishRequest, platforms: list[str], user: str, title: str, request_id: str) -> dict[str, Any]:
-    """multipart 字段（不含视频文件）。platform[] 用 list，requests 会编成重复字段。"""
+    """multipart 필드입니다(영상 파일 제외). platform[]은 list로 넘기면 requests가 반복 필드로 인코딩합니다."""
     form: dict[str, Any] = {
         "user": user,
         "platform[]": list(platforms),
@@ -439,7 +439,7 @@ def build_form(req: PublishRequest, platforms: list[str], user: str, title: str,
         form["scheduled_date"] = req.scheduled_date
         if req.timezone:
             form["timezone"] = req.timezone
-    # YouTube 标题上限 100。超长时只缩短 youtube_title，其它平台仍用完整标题。
+    # YouTube 제목 상한은 100자입니다. 넘으면 youtube_title만 줄이고 다른 플랫폼은 전체 제목을 그대로 씁니다.
     if "youtube" in platforms and len(title) > YOUTUBE_TITLE_LIMIT and "youtube_title" not in (req.extra or {}):
         form["youtube_title"] = title[:YOUTUBE_TITLE_LIMIT].rstrip()
     if is_private_request(req.visibility, req.extra):
@@ -456,7 +456,7 @@ def build_form(req: PublishRequest, platforms: list[str], user: str, title: str,
 
 def publish_clip(req: PublishRequest, config: UploadPostConfig | None = None,
                  session: requests.Session | None = None) -> dict[str, Any]:
-    """导出成片（命中缓存则不重渲）→ POST /api/upload（async_upload=true）→ 返回 request_id。"""
+    """완성 영상을 내보내고(캐시에 있으면 다시 렌더링하지 않음) → POST /api/upload(async_upload=true) → request_id를 반환합니다."""
     from backend.services.publish_export import ExportRequest, export_clip, load_clip_meta
 
     platforms = normalize_platforms(req.platforms)
@@ -465,8 +465,8 @@ def publish_clip(req: PublishRequest, config: UploadPostConfig | None = None,
     user = (req.user or cfg.user or "").strip()
     if not user:
         raise UploadPostError(
-            "没有指定 Upload-Post profile：传 user=…，或设置 UPLOAD_POST_USER / `autoclip publish --user <profile> --save`。"
-            "profile 在 https://app.upload-post.com/manage-users 创建并连接社交账号。"
+            "Upload-Post profile이 지정되지 않았습니다. user=…를 넘기거나 UPLOAD_POST_USER / `autoclip publish --user <profile> --save`를 설정해 주세요."
+            "profile은 https://app.upload-post.com/manage-users 에서 만들고 소셜 계정을 연결합니다."
         )
     preset = req.preset or pick_preset(platforms)
     if req.output_variant_id:
@@ -475,7 +475,7 @@ def publish_clip(req: PublishRequest, config: UploadPostConfig | None = None,
         clip = output_variant_meta(req.project_id, req.output_variant_id)
         blocked = incompatible_transport_platforms(clip['strategy_id'], platforms)
         if blocked:
-            raise UploadPostError(f"横版成片不能发布到 {', '.join(blocked)}，请选择竖版版本")
+            raise UploadPostError(f"가로 완성 영상은 {', '.join(blocked)}에 게시할 수 없습니다. 세로 버전을 선택해 주세요")
         export = {'ok': True, 'path': clip['video_path'], 'preset': clip['strategy_id'], 'warnings': clip['warnings']}
     else:
         clip = load_clip_meta(req.project_id, req.clip_id)
@@ -498,18 +498,18 @@ def publish_clip(req: PublishRequest, config: UploadPostConfig | None = None,
         audience = clip.get("audience_language") or platform_strategy(clip["strategy_id"]).audience_language
         if audience == "en" and foreign_for("en", title):
             # Never post a foreign-script title to an English-target platform; the publish page asks for one.
-            raise UploadPostError("这个平台的标题需要是英文，请在发布页填写英文标题后再发布")
+            raise UploadPostError("이 플랫폼의 제목은 영어여야 합니다. 게시 페이지에서 영어 제목을 입력한 뒤 게시해 주세요")
 
     video_path = Path(export["path"])
     if not video_path.exists() or video_path.stat().st_size == 0:
-        raise UploadPostError(f"成片不存在或为空: {video_path}")
+        raise UploadPostError(f"완성 영상이 없거나 비어 있습니다: {video_path}")
 
     request_id = str(uuid.uuid4())
     form = build_form(req, platforms, user, title, request_id)
     headers = _headers(cfg)
     headers["Idempotency-Key"] = request_id
 
-    logger.info("Upload-Post 提交: clip=%s platforms=%s user=%s preset=%s file=%s",
+    logger.info("Upload-Post 제출: clip=%s platforms=%s user=%s preset=%s file=%s",
                 req.clip_id, platforms, user, preset, video_path.name)
     upload_url = f"{cfg.base_url}/api/upload"
     with video_path.open("rb") as handle:
@@ -534,12 +534,12 @@ def publish_clip(req: PublishRequest, config: UploadPostConfig | None = None,
                         files=files,
                     )
             except httpx.ReadTimeout as error:
-                raise UploadPostError("等待 Upload-Post 响应超时，视频可能已提交，请先查看发布记录再决定是否重试") from error
+                raise UploadPostError("Upload-Post 응답 대기 시간이 초과되었습니다. 영상이 이미 제출되었을 수 있으니 게시 기록을 먼저 확인한 뒤 재시도 여부를 결정해 주세요") from error
             except httpx.TimeoutException as error:
-                raise UploadPostError("上传成片超时，请检查网络连接后重试") from error
+                raise UploadPostError("완성 영상 업로드 시간이 초과되었습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요") from error
             except httpx.RequestError as error:
-                raise UploadPostError(f"上传成片失败（{type(error).__name__}）") from error
-    data = _raise_for_response(resp, "提交发布")
+                raise UploadPostError(f"완성 영상 업로드 실패({type(error).__name__})") from error
+    data = _raise_for_response(resp, "게시 제출")
     record = {
         "request_id": data.get("request_id") or request_id,
         "job_id": data.get("job_id"),
@@ -574,7 +574,7 @@ def publish_clip(req: PublishRequest, config: UploadPostConfig | None = None,
         **({"studio_job_id": clip["studio_job_id"], "revision": clip["revision"]} if clip.get("source_type") == "studio" else {}),
         "export_warnings": export.get("warnings") or [],
         "status": record["status"],
-        "hint": "用 get_status(request_id) 查看各平台结果。处理中大约每 10 秒查一次。",
+        "hint": "get_status(request_id)로 플랫폼별 결과를 확인하세요. 처리 중에는 약 10초마다 조회하세요.",
     }
 
 
@@ -608,9 +608,9 @@ def _parse_results(rows: Any) -> list[dict[str, Any]]:
 def get_status(request_id: str | None = None, job_id: str | None = None,
                config: UploadPostConfig | None = None, session: requests.Session | None = None,
                project_id: str | None = None, *, timeout_sec: float = STATUS_REQUEST_TIMEOUT) -> dict[str, Any]:
-    """GET /api/uploadposts/status。终态是 completed / failed / not_found。"""
+    """GET /api/uploadposts/status. 최종 상태는 completed / failed / not_found입니다."""
     if not request_id and not job_id:
-        raise ValueError("request_id 或 job_id 必填一个")
+        raise ValueError("request_id 또는 job_id 중 하나는 필수입니다")
     cfg = _require(config)
     params = {"request_id": request_id} if request_id else {"job_id": job_id}
     resp = (session or requests.Session()).get(
@@ -619,9 +619,9 @@ def get_status(request_id: str | None = None, job_id: str | None = None,
     if resp.status_code == 404:
         return {
             "ok": False, "request_id": request_id, "job_id": job_id, "status": "not_found", "final": True,
-            "results": [], "message": "Upload-Post 没有这个请求（id 写错，或不是这个 API Key 提交的）",
+            "results": [], "message": "Upload-Post에 이 요청이 없습니다(id가 틀렸거나 이 API Key로 제출한 것이 아닙니다)",
         }
-    data = _raise_for_response(resp, "查询发布状态")
+    data = _raise_for_response(resp, "게시 상태 조회")
     results = _parse_results(data.get("results"))
     status = data.get("status") or "pending"
     out = {
@@ -651,7 +651,7 @@ def get_status(request_id: str | None = None, job_id: str | None = None,
 def wait_for_status(request_id: str, timeout_sec: float = 600, poll_sec: float = 10,
                     config: UploadPostConfig | None = None, project_id: str | None = None,
                     on_update=None) -> dict[str, Any]:
-    """文档建议 processing 阶段大约 10 秒查一次，终态就停。"""
+    """문서에서는 processing 단계에서 약 10초마다 조회하고, 최종 상태가 되면 멈추라고 권장합니다."""
     deadline = time.monotonic() + timeout_sec
     last = None
     while True:
@@ -665,9 +665,9 @@ def wait_for_status(request_id: str, timeout_sec: float = 600, poll_sec: float =
         except requests.Timeout as error:
             if last is not None and request_timeout < STATUS_REQUEST_TIMEOUT:
                 return last
-            raise UploadPostError("查询发布状态超时") from error
+            raise UploadPostError("게시 상태 조회 시간이 초과되었습니다") from error
         except requests.RequestException as error:
-            raise UploadPostError(f"查询发布状态失败（{type(error).__name__}）") from error
+            raise UploadPostError(f"게시 상태 조회 실패({type(error).__name__})") from error
         if on_update:
             on_update(last)
         remaining = deadline - time.monotonic()
@@ -697,7 +697,7 @@ def _run_job(job_id: str, req: PublishRequest) -> None:
         result = publish_clip(req)
         job.update(status="submitted", stage="submitted", request_id=result["request_id"], result=result)
     except Exception as exc:
-        logger.exception("Upload-Post 发布失败")
+        logger.exception("Upload-Post 게시 실패")
         job.update(status="failed", error=str(exc)[:500])
     _remember_job(job)
 

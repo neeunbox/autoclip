@@ -25,12 +25,13 @@ class ScoringBackend(Protocol):
 
 SCORING_CONTRACT = '''
 
-## 本次评分输出契约（覆盖上文输入/输出示例）
-你的任务是评估每个片段的内容价值，依据 transcript 原文、content 和 outline。
-返回 JSON 数组，每个输入片段对应一个对象，保留原 id 和 outline：
-[{"id":"原 id","outline":"原 outline","final_score":0.8,"recommend_reason":"基于原文的简短理由"}]
-final_score 必须是 0 到 1 的有限数值；没有足够内容依据时不要编造高分。
-不得只返回 id 到推荐理由的字典，不得省略分数，不要改变 id 或 outline。
+## 이번 채점 출력 계약(위의 입력/출력 예시보다 우선)
+당신의 임무는 transcript 원문, content, outline을 근거로 각 클립의 콘텐츠 가치를 평가하는 것입니다.
+JSON 배열을 반환하며, 입력 클립마다 객체 하나가 대응하고 원래 id와 outline을 유지합니다.
+[{"id":"원래 id","outline":"원래 outline","final_score":0.8,"recommend_reason":"원문에 근거한 짧은 이유"}]
+final_score는 0 이상 1 이하의 유한한 수여야 합니다. 내용상 근거가 부족하면 높은 점수를 지어내지 마세요.
+id와 추천 이유만 담은 딕셔너리를 반환하지 말고, 점수를 생략하지 말며, id나 outline을 바꾸지 마세요.
+모든 텍스트 값은 한국어로 작성합니다.
 '''
 
 

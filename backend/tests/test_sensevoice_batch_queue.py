@@ -140,5 +140,5 @@ def test_queued_sensevoice_transcribe_respects_bounded_wait_timeout(tmp_path, mo
     video, out_srt = _setup_ready_sensevoice(tmp_path, monkeypatch)
     monkeypatch.setattr(runtime, 'TRANSCRIBE_LOCK_WAIT_SECONDS', 0.08, raising=False)
     with runtime.operation():
-        with pytest.raises(SpeechRecognitionError, match='正在准备或转写'):
+        with pytest.raises(SpeechRecognitionError, match='준비 중이거나 전사 중'):
             runtime.transcribe(video, out_srt, language='zh')

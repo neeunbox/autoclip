@@ -72,7 +72,7 @@ def _queue_call(fn, *args, **kwargs):
             503,
             {
                 "code": "queue_io_failed",
-                "message": "批量队列无法读写；已有文件已保留",
+                "message": "일괄 대기열을 읽거나 쓸 수 없습니다. 기존 파일은 유지되었습니다",
             },
         ) from None
 
@@ -109,17 +109,17 @@ async def upload_import_queue_source(
         item = _queue_call(import_queue.get_item, item_id)
         extension = Path(video.filename or "").suffix.lower()
         if extension != item["extension"] or extension not in s.ALLOWED_VIDEO_EXTENSIONS:
-            raise HTTPException(422, "视频格式与队列条目不一致")
+            raise HTTPException(422, "영상 형식이 대기열 항목과 일치하지 않습니다")
         subtitle_bytes = None
         if subtitle is not None:
             if Path(subtitle.filename or "").suffix.lower() != ".srt":
-                raise HTTPException(422, "字幕文件仅支持 SRT")
+                raise HTTPException(422, "자막 파일은 SRT만 지원합니다")
             declared_subtitle_size = getattr(subtitle, "size", None)
             if isinstance(declared_subtitle_size, int) and declared_subtitle_size > s.QUEUE_SUBTITLE_MAX_BYTES:
-                raise HTTPException(422, "字幕文件为空或超过 2 MB")
+                raise HTTPException(422, "자막 파일이 비어 있거나 2 MB를 초과합니다")
             subtitle_bytes = await subtitle.read(s.QUEUE_SUBTITLE_MAX_BYTES + 1)
             if not subtitle_bytes or len(subtitle_bytes) > s.QUEUE_SUBTITLE_MAX_BYTES:
-                raise HTTPException(422, "字幕文件为空或超过 2 MB")
+                raise HTTPException(422, "자막 파일이 비어 있거나 2 MB를 초과합니다")
         directory = import_queue.item_directory(item_id)
         directory.mkdir(parents=True, exist_ok=True)
         disk = await run_in_threadpool(s.shutil.disk_usage, directory)
@@ -161,7 +161,7 @@ async def upload_import_queue_source(
                 descriptor = await run_in_threadpool(target.fileno)
                 await run_in_threadpool(os.fsync, descriptor)
             if not size:
-                raise HTTPException(422, "视频文件为空，请重新选择")
+                raise HTTPException(422, "영상 파일이 비어 있습니다. 다시 선택해 주세요")
             disk_after = await run_in_threadpool(s.shutil.disk_usage, directory)
             if disk_after.free < disk_reserve:
                 raise HTTPException(
@@ -209,11 +209,11 @@ async def upload_import_queue_subtitle(
     s = _studio()
     try:
         if Path(subtitle.filename or "").suffix.lower() != ".srt":
-            raise HTTPException(422, "字幕文件仅支持 SRT")
+            raise HTTPException(422, "자막 파일은 SRT만 지원합니다")
         item = _queue_call(import_queue.get_item, item_id)
         payload = await subtitle.read(s.QUEUE_SUBTITLE_MAX_BYTES + 1)
         if not payload or len(payload) > s.QUEUE_SUBTITLE_MAX_BYTES:
-            raise HTTPException(422, "字幕文件为空或超过 2 MB")
+            raise HTTPException(422, "자막 파일이 비어 있거나 2 MB를 초과합니다")
         queued = _queue_call(
             import_queue.commit_subtitle,
             item_id,

@@ -267,26 +267,26 @@ def window_size() -> WindowSize:
 
 
 PROMPT = (
-    '你是短视频主编，要从一段访谈/播客/演讲的完整字幕里，挑出所有值得单独发布成短视频的片段。\n'
-    'rows 每行是「行号|开始时间|文本」，已按时间排序（字幕常被切成半句）。\n'
-    '挑选标准：信息价值（独到见解、硬核信息）、情感共鸣（观点鲜明、引发强烈情绪）、传播潜力（金句、可讨论）、结构完整。\n'
-    '切点规则（最重要）：每个片段是一个完整的问答或完整的观点——从问题或观点的第一句开始，到当前回答或观点真正收束的那一行才结束；'
-    'end（含 end 行）必须是当前回答/观点的最后一句收尾行，严禁把主持人的下一个提问（即使没有问号，如「那个是哪一年…」「Do you expect…」）、'
-    '新话题起手句（如「另外还有一个…」「Another version of this…」）或没说完的半句话选进 end。\n'
-    '时长：每段 {min_sec}–{max_sec} 秒，最好 {target_lo}–{target_hi} 秒（片段实际结束于 end 行的结束时间，切勿把下一行选作 end）；'
-    '一个回答讲完就立刻收尾，绝不要为了凑时长带进下一个问题或下一段开头；太长就在自然收束句处拆开。\n'
+    '당신은 숏폼 영상 편집장입니다. 인터뷰/팟캐스트/강연의 전체 자막에서 단독 숏폼 영상으로 올릴 만한 구간을 모두 골라 주세요.\n'
+    'rows의 각 행은 「행 번호|시작 시간|텍스트」 형식이며 시간순으로 정렬되어 있습니다(자막이 문장 중간에서 끊기는 경우가 많습니다).\n'
+    '선정 기준: 정보 가치(독창적인 통찰, 알찬 정보), 감정적 공감(뚜렷한 관점, 강한 감정 유발), 확산 가능성(명언, 토론거리), 구조의 완결성.\n'
+    '컷 지점 규칙(가장 중요): 각 구간은 완결된 문답 또는 완결된 하나의 관점이어야 합니다. 질문이나 관점의 첫 문장에서 시작해 현재 답변이나 관점이 실제로 마무리되는 행에서 끝나야 합니다. '
+    'end(end 행 포함)는 현재 답변/관점의 마지막 마무리 문장이어야 하며, 진행자의 다음 질문(물음표가 없어도 마찬가지입니다. 예: 「그게 몇 년도였죠…」「Do you expect…」), '
+    '새 주제의 첫 문장(예: 「그리고 또 하나는…」「Another version of this…」), 끝나지 않은 반쪽 문장을 end에 포함하는 것을 엄격히 금지합니다.\n'
+    '길이: 구간마다 {min_sec}–{max_sec}초, 가능하면 {target_lo}–{target_hi}초(구간은 실제로 end 행의 종료 시각에 끝나므로 다음 행을 end로 고르지 마세요). '
+    '답변이 끝나면 바로 마무리하고, 길이를 채우려고 다음 질문이나 다음 대목의 시작을 끌어들이지 마세요. 너무 길면 자연스럽게 마무리되는 문장에서 나누세요.\n'
     '{long_rule}'
-    '数量：这段字幕里挑 {count_lo}–{count_hi} 个，宁缺毋滥，片段之间不要重叠。\n'
-    '每个片段给出：start / end（起止行号，含 end 行，end 即最后保留行）、title（无论原文是什么语言都用中文写爆款标题，≤20 字，忠于原文、不夸张不编造）、'
-    'reason（中文推荐理由，15–30 字，点出最核心的亮点）、score（0.0–1.0，综合爆款潜力，0.7 以上才算值得发）。\n'
-    '只返回 JSON：{{"clips":[{{"start":0,"end":0,"title":"...","reason":"...","score":0.0}}]}}'
+    '개수: 이 자막에서 {count_lo}–{count_hi}개를 고르되, 억지로 채우기보다 적게 고르는 편이 낫습니다. 구간끼리 겹치지 않게 하세요.\n'
+    '각 구간마다 다음을 제공하세요: start / end(시작·끝 행 번호, end 행 포함, end가 마지막으로 남기는 행), title(원문이 어떤 언어이든 한국어로 쓰는 인기 영상형 제목, 20자 이내, 원문에 충실하고 과장하거나 지어내지 않음), '
+    'reason(한국어 추천 이유, 15–30자, 가장 핵심적인 포인트를 짚을 것), score(0.0–1.0, 종합 흥행 잠재력, 0.7 이상이어야 올릴 만함).\n'
+    'JSON만 반환하세요: {{"clips":[{{"start":0,"end":0,"title":"...","reason":"...","score":0.0}}]}}'
 )
 
 
 MINIMAL_PROMPT = (
-    '从字幕行(行号|时间|文本)选 {count_lo}-{count_hi} 个片段（{min_sec}-{max_sec} 秒）。\n'
+    '자막 행(행 번호|시간|텍스트)에서 {count_lo}-{count_hi}개 구간({min_sec}-{max_sec}초)을 고르세요.\n'
     '{long_rule}'
-    '只输出严格 JSON，不要其他文字：{{"clips":[{{"start":0,"end":10,"title":"中文标题","reason":"核心亮点","score":0.8}}]}}'
+    '엄격한 JSON만 출력하고 다른 글은 쓰지 마세요: {{"clips":[{{"start":0,"end":10,"title":"한국어 제목","reason":"핵심 포인트","score":0.8}}]}}'
 )
 
 
@@ -377,7 +377,7 @@ def _parse(raw: Any, first: int, last: int, rows, profile: DurationProfile) -> l
     if items and not clips:
         raise ValueError('no valid clips in response')
     if clips and _window_is_cjk(rows, first, last) and sum(bool(CJK.search(c['title'])) for c in clips) < len(clips) / 2:
-        raise ValueError('title 与 reason 必须用中文写')
+        raise ValueError('title과 reason은 중국어로 써야 합니다')
     return clips
 
 
@@ -406,10 +406,10 @@ def _platform_rule(platform_min_sec: float | None, platform_min_label: str) -> s
     """One sentence naming a long-form platform's hard minimum. Empty when no long platform was requested."""
     if not platform_min_sec:
         return ''
-    label = platform_min_label or '长视频平台'
+    label = platform_min_label or '장편 영상 플랫폼'
     return (
-        f'平台时长：{label}要求至少一条片段不少于 {int(platform_min_sec)} 秒，且整段落在素材时长之内；'
-        '其余片段仍按上面的短视频时长挑选，不要把所有片段都拉到这个长度。\n'
+        f'플랫폼 길이: {label}에서는 최소 한 개 구간이 {int(platform_min_sec)}초 이상이어야 하며, 구간 전체가 원본 길이 안에 들어와야 합니다. '
+        '나머지 구간은 위의 숏폼 길이 기준으로 고르고, 모든 구간을 이 길이까지 늘리지 마세요.\n'
     )
 
 
@@ -435,7 +435,7 @@ def find_clips(srt_entries: list[dict[str, Any]], call, *, threshold: float, met
     rows = [{'start': to_seconds(e['start_time']), 'end': to_seconds(e['end_time']), 'text': str(e.get('text') or '').strip()}
             for e in srt_entries if str(e.get('text') or '').strip()]
     if not rows:
-        raise ClipFinderError('字幕为空')
+        raise ClipFinderError('자막이 비어 있음')
     from backend.core.job_budget import adapt_clip_job_for_duration, touch_clip_job_progress
     profile = short_video_profile(profile_from_srt(srt_entries))
     total = max(rows[-1]['end'] - rows[0]['start'], 1.0)
@@ -603,7 +603,7 @@ def find_clips(srt_entries: list[dict[str, Any]], call, *, threshold: float, met
                     return None
                 # Retry with ultra-compact prompt so smaller local/relay models reliably emit valid JSON.
                 active_prompt = minimal_prompt
-                payload = {**payload, 'previous_error': '上一次返回不合格。请严格按格式、行号和中文标题要求重新返回。'}
+                payload = {**payload, 'previous_error': '지난번 반환이 기준에 맞지 않았습니다. 형식, 행 번호, 한국어 제목 요건을 엄격히 지켜 다시 반환하세요.'}
             except (JobDurationExceeded, JobStopped, ProjectDeleted, ServiceRestarted):
                 raise
             except Exception as error:
@@ -655,7 +655,7 @@ def find_clips(srt_entries: list[dict[str, Any]], call, *, threshold: float, met
     if all(r is None for r in results):
         if transient_failures:
             raise transient_failures[0]
-        raise ClipFinderError('模型没有返回可用的片段')
+        raise ClipFinderError('모델이 쓸 수 있는 구간을 돌려주지 않음')
     picked = _dedupe([clip for result in results if result for clip in result], rows)
     items = []
     for n, clip in enumerate(picked, 1):
@@ -694,7 +694,7 @@ def find_clips(srt_entries: list[dict[str, Any]], call, *, threshold: float, met
         for name, data in (('step3_all_scored.json', refined), ('step4_titles.json', chosen)):
             (metadata_dir / name).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
     if not chosen:
-        raise ClipFinderError('没有片段通过评分筛选')
+        raise ClipFinderError('점수 필터를 통과한 구간이 없음')
     logger.info('Clip finder: %d %s windows, %d picked, %d kept', len(spans), window.kind, len(picked), len(chosen))
     return chosen
 

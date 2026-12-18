@@ -19,7 +19,7 @@ def load(name):
 
 
 def mark(ok):
-    return '✅ 通过' if ok is True else ('❌ 失败' if ok is False else '⏸ 未跑/无数据')
+    return '✅ 통과' if ok is True else ('❌ 실패' if ok is False else '⏸ 미실행/데이터 없음')
 
 
 inputs, env = load('inputs.json') or {}, load('env.json') or {}
@@ -44,59 +44,59 @@ rows = []
 def row(name, ok, evidence):
     rows.append((name, ok, evidence))
 
-row('安装包哈希（验收机上 Get-FileHash 与 box 一致）',
+row('설치 패키지 해시(검수기의 Get-FileHash가 box와 일치)',
     bool(hashes) and hashes.get('prev-setup.exe') == (inputs.get('prev') or {}).get('sha256') and hashes.get('candidate-setup.exe') == (inputs.get('candidate') or {}).get('sha256'),
     f"prev {hashes.get('prev-setup.exe', '?')[:12]}…, candidate {hashes.get('candidate-setup.exe', '?')[:12]}…")
-row(f'干净安装 {prev_v}（/S）', ip.get('ok'), f"exit={ip.get('exit_code')} 用时 {ip.get('seconds')}s 注册表版本 {(ip.get('after') or {}).get('Version')}")
+row(f'클린 설치 {prev_v}(/S)', ip.get('ok'), f"exit={ip.get('exit_code')} 소요 {ip.get('seconds')}s 레지스트리 버전 {(ip.get('after') or {}).get('Version')}")
 celery_prev = lp.get('celery_processes') or []
-row(f'启动 {prev_v}（交互桌面）', lp.get('ok'), f"mode={lp.get('mode')} session={lp.get('app_sessions')} 端口文件 {lp.get('port_file_seconds')}s 健康 {lp.get('healthy_seconds')}s；python 进程 {lp.get('python_processes')} 个，Celery 进程 {len(celery_prev)} 个")
-row('造数据（隐私关、假 key 连接、20 秒项目）', bool(seed.get('seed_project_id')) and seed.get('ai_models_put') == 200, f"版本 {seed.get('app_version')}，项目 {seed.get('seed_project_id')}")
-row(f'旧版运行中覆盖升级到 {cand_v}（+残留 python 占 _asyncio.pyd）', up.get('ok'),
-    f"exit={up.get('exit_code')} 用时 {up.get('seconds')}s 注册表 {(up.get('after') or {}).get('Version')}；升级前运行 {len(up.get('running_before') or [])} 个进程，升级后仍存活 {up.get('still_alive_from_before')}；残留锁进程被结束={up.get('lock_killed_by_installer')}；新文件 {up.get('marker_present')}；旧文件残留 {up.get('stale_files')}")
+row(f'{prev_v} 시작(대화형 데스크톱)', lp.get('ok'), f"mode={lp.get('mode')} session={lp.get('app_sessions')} 포트 파일 {lp.get('port_file_seconds')}s 헬스 {lp.get('healthy_seconds')}s; python 프로세스 {lp.get('python_processes')}개, Celery 프로세스 {len(celery_prev)}개")
+row('데이터 준비(프라이버시 끔, 가짜 key 연결, 20초 프로젝트)', bool(seed.get('seed_project_id')) and seed.get('ai_models_put') == 200, f"버전 {seed.get('app_version')}, 프로젝트 {seed.get('seed_project_id')}")
+row(f'구버전 실행 중 {cand_v}로 덮어쓰기 업그레이드(+ 잔존 python이 _asyncio.pyd 점유)', up.get('ok'),
+    f"exit={up.get('exit_code')} 소요 {up.get('seconds')}s 레지스트리 {(up.get('after') or {}).get('Version')}; 업그레이드 전 실행 중 프로세스 {len(up.get('running_before') or [])}개, 업그레이드 후에도 생존 {up.get('still_alive_from_before')}; 잔존 잠금 프로세스 종료됨={up.get('lock_killed_by_installer')}; 새 파일 {up.get('marker_present')}; 구 파일 잔존 {up.get('stale_files')}")
 celery = lc.get('celery_processes')
-row(f'启动 {cand_v}', lc.get('ok'), f"mode={lc.get('mode')} 端口文件 {lc.get('port_file_seconds')}s 健康 {lc.get('healthy_seconds')}s exe FileVersion {lc.get('exe_file_version')}")
+row(f'{cand_v} 시작', lc.get('ok'), f"mode={lc.get('mode')} 포트 파일 {lc.get('port_file_seconds')}s 헬스 {lc.get('healthy_seconds')}s exe FileVersion {lc.get('exe_file_version')}")
 cel_logs = [l for l in (ck.get('log_celery_lines') or []) if 'Celery' in l]
-row('进程里没有 Celery', (celery == [] and lc.get('ok')) if celery is not None else None,
-    f"候选版进程树：autoclip-desktop.exe + WebView2 + 1 个 python（-m backend.desktop_main），命令行含 celery 的 {len(celery or [])} 个；"
-    f"日志里唯一的 Celery 行来自升级前的 {prev_v}：{re.sub(r'^.*?(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d).*?(✅.*)$', r'\1 \2', cel_logs[-1])[:80] if cel_logs else '无'}")
-for key, label in [('reported_version_matches', f"后端上报版本 = {cand_v}（实际 {ck.get('app_version')}）"), ('backend_health_200', '/health 200'),
-                   ('settings_endpoint_200', '/api/v1/settings/ 200'), ('upgrade_kept_privacy_off', '升级后隐私设置保留'),
-                   ('upgrade_kept_model_connection_and_key', '升级后模型连接和 key 保留'), ('upgrade_kept_project', '升级后项目保留'),
-                   ('readiness_endpoint_200', '预检接口 /api/v1/studio/readiness 200'), ('readiness_not_ready_without_model', '无模型时 ready=false'),
-                   ('readiness_analysis_fix_entry', '分析模型缺失 → repair=settings_ai'), ('readiness_whisper_fix_entry', 'Whisper 未装 → repair=install_whisper'),
-                   ('readiness_ffmpeg_ok', '包内 FFmpeg 就绪'), ('updater_endpoint_embedded', 'exe 内嵌 updater 地址'),
-                   ('updater_manifest_readable', f"能读到 latest.json（{(ck.get('updater_fetch') or {}).get('version') or (ck.get('updater_fetch') or {}).get('error')}）"),
-                   ('no_project_stuck_processing', '项目列表无 processing'), ('no_key_settings_saved', '保存“有连接无 key”设置 200'),
-                   ('readiness_visual_optional_in_auto', 'auto 模式视觉为可选')]:
+row('프로세스에 Celery 없음', (celery == [] and lc.get('ok')) if celery is not None else None,
+    f"후보 버전 프로세스 트리: autoclip-desktop.exe + WebView2 + python 1개(-m backend.desktop_main), 명령줄에 celery가 있는 것 {len(celery or [])}개; "
+    f"로그의 유일한 Celery 줄은 업그레이드 전 {prev_v}에서 나온 것: {re.sub(r'^.*?(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d).*?(✅.*)$', r'\1 \2', cel_logs[-1])[:80] if cel_logs else '없음'}")
+for key, label in [('reported_version_matches', f"백엔드 보고 버전 = {cand_v}(실제 {ck.get('app_version')})"), ('backend_health_200', '/health 200'),
+                   ('settings_endpoint_200', '/api/v1/settings/ 200'), ('upgrade_kept_privacy_off', '업그레이드 후 프라이버시 설정 유지'),
+                   ('upgrade_kept_model_connection_and_key', '업그레이드 후 모델 연결과 key 유지'), ('upgrade_kept_project', '업그레이드 후 프로젝트 유지'),
+                   ('readiness_endpoint_200', '프리체크 API /api/v1/studio/readiness 200'), ('readiness_not_ready_without_model', '모델이 없으면 ready=false'),
+                   ('readiness_analysis_fix_entry', '분석 모델 없음 → repair=settings_ai'), ('readiness_whisper_fix_entry', 'Whisper 미설치 → repair=install_whisper'),
+                   ('readiness_ffmpeg_ok', '패키지 내 FFmpeg 준비됨'), ('updater_endpoint_embedded', 'exe에 내장된 updater 주소'),
+                   ('updater_manifest_readable', f"latest.json 읽기 가능({(ck.get('updater_fetch') or {}).get('version') or (ck.get('updater_fetch') or {}).get('error')})"),
+                   ('no_project_stuck_processing', '프로젝트 목록에 processing 없음'), ('no_key_settings_saved', '"연결은 있고 key는 없음" 설정 저장 200'),
+                   ('readiness_visual_optional_in_auto', 'auto 모드에서 비전은 선택 사항')]:
     row(label, A.get(key), '')
-for key, label in [('readiness_ready_with_loopback_model', '配好（loopback）模型后 ready=true'), ('screening_failed_with_500', '画面初筛收到 500'),
-                   ('fallback_generation_finished_ok', '初筛失败后仍出片（#1）'), ('fallback_route_subtitle', '回退后 route=subtitle（#1）'),
-                   ('http500_generation_failed', '分析 500 → 失败'), ('http500_failure_stage_present', '失败记录有 failure_stage（#3）'),
-                   ('http500_http_status_500', '失败记录 http_status=500（#3）'), ('http500_route_subtitle', '失败记录 route=subtitle（#3）'),
-                   ('unreachable_generation_failed', '服务不可达 → 失败'), ('unreachable_failure_stage_present', '不可达也有 failure_stage'),
-                   ('unreachable_no_http_status', '不可达时无 http_status'), ('project_index_terminal_not_processing', '失败/完成后项目列表为终态（#5）')]:
+for key, label in [('readiness_ready_with_loopback_model', '(loopback) 모델 설정 후 ready=true'), ('screening_failed_with_500', '화면 1차 선별에서 500 수신'),
+                   ('fallback_generation_finished_ok', '1차 선별 실패 후에도 출력됨(#1)'), ('fallback_route_subtitle', '폴백 후 route=subtitle(#1)'),
+                   ('http500_generation_failed', '분석 500 → 실패'), ('http500_failure_stage_present', '실패 기록에 failure_stage 있음(#3)'),
+                   ('http500_http_status_500', '실패 기록 http_status=500(#3)'), ('http500_route_subtitle', '실패 기록 route=subtitle(#3)'),
+                   ('unreachable_generation_failed', '서비스 접근 불가 → 실패'), ('unreachable_failure_stage_present', '접근 불가에도 failure_stage 있음'),
+                   ('unreachable_no_http_status', '접근 불가 시 http_status 없음'), ('project_index_terminal_not_processing', '실패/완료 후 프로젝트 목록이 종료 상태(#5)')]:
     row(label, F.get(key), '')
 for run in sm.get('runs') or []:
-    row(f"CI 同款 {run['name']}（{run.get('mode', 'ssh-session0')}）", run['exit_code'] == 0, f"exit={run['exit_code']} 用时 {run['seconds']}s")
+    row(f"CI 동일 {run['name']}({run.get('mode', 'ssh-session0')})", run['exit_code'] == 0, f"exit={run['exit_code']} 소요 {run['seconds']}s")
 
-print(f"# AutoClip {cand_v} Windows 自动验收（{prev_v} → {cand_v}）\n")
-print(f"- 机器：{env.get('os_caption')} {env.get('display_version')} build {env.get('os_build')} {env.get('os_arch')}，{env.get('ram_gb')} GB，{env.get('cpu')}，{env.get('manufacturer')} {env.get('model')}（虚拟机），WebView2 {env.get('webview2')}")
-print(f"- 候选包：{(inputs.get('candidate') or {}).get('file')} sha256 {(inputs.get('candidate') or {}).get('sha256')}")
-print(f"- 上一版：{(inputs.get('prev') or {}).get('file')} sha256 {(inputs.get('prev') or {}).get('sha256')}")
-print(f"- 仓库提交：{inputs.get('repo_commit')}；开始 {inputs.get('started_at')}\n")
-print('| 检查 | 结果 | 关键证据 |\n|---|---|---|')
+print(f"# AutoClip {cand_v} Windows 자동 검수({prev_v} → {cand_v})\n")
+print(f"- 기기: {env.get('os_caption')} {env.get('display_version')} build {env.get('os_build')} {env.get('os_arch')}，{env.get('ram_gb')} GB, {env.get('cpu')}, {env.get('manufacturer')} {env.get('model')}(가상 머신), WebView2  {env.get('webview2')}")
+print(f"- 후보 패키지: {(inputs.get('candidate') or {}).get('file')} sha256 {(inputs.get('candidate') or {}).get('sha256')}")
+print(f"- 이전 버전: {(inputs.get('prev') or {}).get('file')} sha256 {(inputs.get('prev') or {}).get('sha256')}")
+print(f"- 저장소 커밋: {inputs.get('repo_commit')}; 시작  {inputs.get('started_at')}\n")
+print('| 검사 | 결과 | 핵심 증거 |\n|---|---|---|')
 for name, ok, e in rows:
     print(f'| {name} | {mark(ok)} | {e} |')
 print()
 if fl.get('scenarios'):
-    print('## 失败/回退探针明细\n')
+    print('## 실패/폴백 프로브 상세\n')
     for s in fl['scenarios']:
-        print(f"- **{s['scenario']}**：{s['seconds']}s，generation={json.dumps(s['generation'], ensure_ascii=False)}，plan={json.dumps(s.get('plan'), ensure_ascii=False)}，fixture 调用={s.get('fixture_calls')}")
+        print(f"- **{s['scenario']}**：{s['seconds']}s，generation={json.dumps(s['generation'], ensure_ascii=False)}，plan={json.dumps(s.get('plan'), ensure_ascii=False)}, fixture 호출={s.get('fixture_calls')}")
         if s.get('generation_error'):
-            print(f"  - 错误文本：`{s['generation_error']}`")
+            print(f"  - 오류 문구: `{s['generation_error']}`")
 rd = (ck.get('readiness_no_model') or [None, None])[1]
 if rd:
-    print(f"\n## 预检（有连接无 key、无 Whisper）\n\n```json\n{json.dumps(rd, ensure_ascii=False, indent=2)}\n```")
+    print(f"\n## 프리체크(연결은 있고 key 없음, Whisper 없음)\n\n```json\n{json.dumps(rd, ensure_ascii=False, indent=2)}\n```")
 
 # ---------------------------------------------------------------- real-model scenarios (steps 10-14, --real)
 RM, WF, WM, WD, LO, LK, FN = (load('real/' + n) or {} for n in ('model.json', 'whisper-firstinstall.json', 'whisper-hfmirror.json',
@@ -109,41 +109,41 @@ def rrow(name, ok, evidence):
 if RM:
     RA = RM.get('assertions', {})
     sp = RM.get('spend') or {}
-    rrow('A1 保存真实模型连接 + 应用自带连接测试', RA.get('save_200') and RA.get('connection_test_with_typed_key') and RA.get('connection_test_after_save_stored_key'),
-         f"model={RM.get('model')} provider={RM.get('provider')}；PUT 200；测试（填 key）{RM.get('test_before_save', {}).get('body')}，保存后用已存 key {RM.get('test_after_save', {}).get('body')}")
-    rrow('A2 #266 留空 key 重存后 key 保留、测试仍通过', all(RA.get(k) for k in ('issue266_field_absent_key_kept', 'issue266_field_absent_test_passes', 'issue266_explicit_null_key_kept', 'issue266_explicit_null_test_passes')),
-         f"字段缺省：{ {k: v for k, v in (RM.get('resave_field_absent') or {}).items() if k != 'test_body'} }；显式 null：{ {k: v for k, v in (RM.get('resave_explicit_null') or {}).items() if k != 'test_body'} }")
-    rrow('A3 预检 analysis=configured', RA.get('readiness_analysis_ok'), f"ready={(RM.get('readiness_after') or {}).get('ready')}，checks={json.dumps((RM.get('readiness_after') or {}).get('checks'), ensure_ascii=False)}")
+    rrow('A1 실제 모델 연결 저장 + 앱 자체 연결 테스트', RA.get('save_200') and RA.get('connection_test_with_typed_key') and RA.get('connection_test_after_save_stored_key'),
+         f"model={RM.get('model')} provider={RM.get('provider')}; PUT 200; 테스트(key 입력) {RM.get('test_before_save', {}).get('body')}, 저장 후 저장된 key 사용 {RM.get('test_after_save', {}).get('body')}")
+    rrow('A2 #266 key를 비우고 다시 저장해도 key 유지, 테스트 계속 통과', all(RA.get(k) for k in ('issue266_field_absent_key_kept', 'issue266_field_absent_test_passes', 'issue266_explicit_null_key_kept', 'issue266_explicit_null_test_passes')),
+         f"필드 생략: { {k: v for k, v in (RM.get('resave_field_absent') or {}).items() if k != 'test_body'} }; 명시적 null: { {k: v for k, v in (RM.get('resave_explicit_null') or {}).items() if k != 'test_body'} }")
+    rrow('A3 프리체크 analysis=configured', RA.get('readiness_analysis_ok'), f"ready={(RM.get('readiness_after') or {}).get('ready')}，checks={json.dumps((RM.get('readiness_after') or {}).get('checks'), ensure_ascii=False)}")
 if WF:
-    rrow('A4a 装 Whisper 前无 SRT 导入被预检拦住（前端 submissionBlock 规则）', WF.get('frontend_block_before_install_no_srt') == 'transcription',
-         f"无 SRT → {WF.get('frontend_block_before_install_no_srt')}；带 SRT → {WF.get('frontend_block_before_install_with_srt')}；后端 /studio/import 本身不检查预检")
-    rrow('A4b 应用自己的路由安装 Whisper 运行时', (WF.get('runtime_status_after') or {}).get('status') == 'installed',
-         f"{WF.get('install_seconds')}s，{(WF.get('runtime_status_after') or {}).get('packages')}；装后（模型下载前）transcription={WF.get('transcription_after_install')}；模型下载后 transcription={((WF.get('readiness_after') or {}).get('checks') or {}).get('transcription')}")
+    rrow('A4a Whisper 설치 전 SRT 없는 가져오기가 프리체크에 막힘(프런트엔드 submissionBlock 규칙)', WF.get('frontend_block_before_install_no_srt') == 'transcription',
+         f"SRT 없음 → {WF.get('frontend_block_before_install_no_srt')}; SRT 있음 → {WF.get('frontend_block_before_install_with_srt')}; 백엔드 /studio/import 자체는 프리체크를 확인하지 않음")
+    rrow('A4b 앱 자체 라우트로 Whisper 런타임 설치', (WF.get('runtime_status_after') or {}).get('status') == 'installed',
+         f"{WF.get('install_seconds')}s, {(WF.get('runtime_status_after') or {}).get('packages')}; 설치 후(모델 다운로드 전) transcription={WF.get('transcription_after_install')}; 모델 다운로드 후 transcription={((WF.get('readiness_after') or {}).get('checks') or {}).get('transcription')}")
 if WD or WM:
-    rrow('A4c Whisper 模型下载（应用默认 huggingface.co）', False if WD else None,
-         f"直连：{(WD.get('model_download') or {}).get('status')}（{((WD.get('model_download') or {}).get('error') or '')[:60]}…）；下载接口却立即回「{((WD.get('model_download_post') or {}).get('body') or {}).get('message')}」")
-    rrow('A4c′ 绕过：HF_ENDPOINT=hf-mirror.com + HF_HUB_DISABLE_XET=1', (WM.get('model_download') or {}).get('status') == 'downloaded',
-         f"{(WM.get('model_download') or {}).get('status')}，{(WM.get('model_download') or {}).get('seconds')}s（只设 HF_ENDPOINT 时 xet CAS 401）")
+    rrow('A4c Whisper 모델 다운로드(앱 기본 huggingface.co)', False if WD else None,
+         f"직접 연결: {(WD.get('model_download') or {}).get('status')}（{((WD.get('model_download') or {}).get('error') or '')[:60]}…); 다운로드 API가 즉시 「{((WD.get('model_download_post') or {}).get('body') or {}).get('message')}」을 반환함")
+    rrow('A4c′ 우회: HF_ENDPOINT=hf-mirror.com + HF_HUB_DISABLE_XET=1', (WM.get('model_download') or {}).get('status') == 'downloaded',
+         f"{(WM.get('model_download') or {}).get('status')}，{(WM.get('model_download') or {}).get('seconds')}s(HF_ENDPOINT만 설정하면 xet CAS 401)")
 def gen_row(tag, d, label):
     if not d:
         return
     sp = d.get('spend') or {}
     rrow(label, d.get('ok'),
-         f"项目 {d.get('project_id')}；{d.get('seconds')}s；generation={(d.get('generation') or {}).get('status')} route={(d.get('generation') or {}).get('route')}；"
-         f"成片 {d.get('clip_count')} 条，时长 {d.get('clip_durations_sec')}s；模型调用 {sp.get('http_posts_to_endpoint_logged')} 次 / {sp.get('total_tokens_logged')} tokens；"
-         f"证据 {d.get('evidence_clip')}, {d.get('evidence_thumb')}" + (f"；错误 {d.get('generation_error')[:120]}" if d.get('generation_error') else ''))
-gen_row('local', LO, 'A4 本地视频（无字幕）→ Whisper → 出片 → 导出')
-gen_row('link', LK, f"A5 B 站链接导入 → 进度 → 出片（{LK.get('url', '')}）")
+         f"프로젝트 {d.get('project_id')}; {d.get('seconds')}s; generation={(d.get('generation') or {}).get('status')} route={(d.get('generation') or {}).get('route')}；"
+         f"완성본 {d.get('clip_count')}개, 길이 {d.get('clip_durations_sec')}s; 모델 호출 {sp.get('http_posts_to_endpoint_logged')}회 / {sp.get('total_tokens_logged')} tokens; "
+         f"증거 {d.get('evidence_clip')}, {d.get('evidence_thumb')}" + (f"; 오류  {d.get('generation_error')[:120]}" if d.get('generation_error') else ''))
+gen_row('local', LO, 'A4 로컬 영상(자막 없음) → Whisper → 출력 → 내보내기')
+gen_row('link', LK, f"A5 B 站 링크 가져오기 → 진행 → 출력({LK.get('url', '')})")
 if FN:
-    rrow('A6 项目列表无卡住的 processing', FN.get('ok'), f"{len(FN.get('projects') or [])} 个项目，状态 {sorted({p['status'] for p in FN.get('projects') or []})}；卡住的 WinQA 项目 {FN.get('stuck_winqa_projects')}")
+    rrow('A6 프로젝트 목록에 멈춘 processing 없음', FN.get('ok'), f"프로젝트 {len(FN.get('projects') or [])}개, 상태  {sorted({p['status'] for p in FN.get('projects') or []})}; 멈춘 WinQA 프로젝트  {FN.get('stuck_winqa_projects')}")
 if real_rows:
-    print(f"\n## 真实模型场景（provider={RM.get('provider')}，model={RM.get('model')}；第 10-14 步）\n")
-    print('| 场景 | 结果 | 关键证据 |\n|---|---|---|')
+    print(f"\n## 실제 모델 시나리오(provider={RM.get('provider')}, model={RM.get('model')}; 10-14단계)\n")
+    print('| 시나리오 | 결과 | 핵심 증거 |\n|---|---|---|')
     for name, ok, evidence in real_rows:
         print(f"| {name} | {mark(ok)} | {str(evidence).replace('|', '/')} |")
     calls = sum(((d.get('spend') or {}).get('http_posts_to_endpoint_logged') or 0) for d in (RM, LO, LK))
     toks = sum(((d.get('spend') or {}).get('total_tokens_logged') or 0) for d in (RM, LO, LK))
-    print(f"\n真实模型花费（按应用日志统计）：约 {calls} 次请求，{toks} tokens。")
+    print(f"\n실제 모델 비용(앱 로그 기준): 약 {calls}회 요청, {toks} tokens.")
 
 # Draft internal-acceptance rows: automated parts only; case rows stay pending (each needs UI / real model).
 now = __import__('datetime').datetime.now().astimezone().isoformat(timespec='seconds')
@@ -188,4 +188,4 @@ if RM:
     reg('1.5.6-issue266-key-kept', 'saving AI settings with the key field left empty keeps the stored key; connection test still passes (real model endpoint)',
         all(RM.get('assertions', {}).get(k) for k in ('issue266_field_absent_key_kept', 'issue266_field_absent_test_passes', 'issue266_explicit_null_key_kept', 'issue266_explicit_null_test_passes')), 'real/model.json')
 (ev / 'windows-rows.draft.json').write_text(json.dumps(draft, ensure_ascii=False, indent=2), encoding='utf-8')
-print(f"\n自动项全部通过：{auto_ok}。矩阵 10 个 case 全部保持 pending（需界面/真实模型）。草稿：{ev / 'windows-rows.draft.json'}")
+print(f"\n자동 항목 전체 통과: {auto_ok}. 매트릭스 10개 case는 모두 pending 유지(UI/실제 모델 필요). 초안: {ev / 'windows-rows.draft.json'}")

@@ -20,7 +20,7 @@ LANGS = ("zh", "zh-TW", "en", "ja", "ko", "es", "pt", "ru", "fr", "id", "tr", "v
 RETIRED = (
     "密钥无效或已过期，请到「设置 → 模型」检查密钥后重试。",
     "API Key 无效或已过期，请检查后重试",
-    "账户余额或令牌额度不足，请充值或更换令牌后再试。",
+    "账户잔액 또는 토큰 한도가 부족합니다. 충전하거나 토큰을 교체한 뒤 다시 시도하세요.",
     "当前令牌没有该模型权限或分组不对，请到服务商控制台勾选模型或更换分组。",
 )
 HISTORICAL_SENTRY = {
@@ -95,14 +95,14 @@ def test_one_sentence_per_code_and_no_retired_copies():
     required = failure_codes.studio_codes() | failure_codes.download_codes() | UPSTREAM_ERROR_TYPES
     assert required <= set(table)
     assert set(table) <= required
-    assert "更换令牌" in table["insufficient_quota"]
-    assert "服务商控制台" in table["permission_denied"] and "勾选模型" in table["permission_denied"]
+    assert "토큰을 교체" in table["insufficient_quota"]
+    assert "제공업체 콘솔" in table["permission_denied"] and "모델을 선택" in table["permission_denied"]
     for code in ("missing_resource", "disk", "corrupt", "frame_extract_failed", "source_unreadable"):
-        assert "模型" not in table[code] and "设置" not in table[code], code
+        assert "모델" not in table[code] and "설정" not in table[code], code
     assert table["invalid_key"] == table["llm_auth_invalid"] == table["authentication"]
     assert table["unexpected"] == table["unknown"]
-    assert "模型" not in table["unexpected"] and "设置" not in table["unexpected"] and "配置" not in table["unexpected"]
-    assert "模型" in table["provider_error"]
+    assert "모델" not in table["unexpected"] and "설정" not in table["unexpected"] and "구성" not in table["unexpected"]
+    assert "모델" in table["provider_error"]
     assert HINT_KEYS[UpstreamErrorType.INVALID_KEY] == table["invalid_key"]
     assert HINT_KEYS[UpstreamErrorType.INSUFFICIENT_QUOTA] == table["insufficient_quota"]
     assert HINT_KEYS[UpstreamErrorType.PERMISSION_DENIED] == table["permission_denied"]

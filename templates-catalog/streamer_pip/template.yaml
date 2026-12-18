@@ -1,6 +1,6 @@
 id: streamer_pip
 version: 2
-name: { zh: "画中画战局", en: "Clutch PiP" }
+name: { zh: "画中画战局", en: "Clutch PiP", locales: {ko: "PIP 전황"}}
 fit:
   formats: {gaming_stream: 1.0, live_replay: 1.0, vlog: 0.5}
   needs_face: false
@@ -42,7 +42,7 @@ caption_layout:
   burn_cover_title: true
   keep_punctuation: true
 meta:
-  desc: {zh: "100% 满屏沉浸游戏画面 + 360px 圆角大反应窗，适合动作竞技与高画质单机", en: "100% full-bleed vertical gameplay with a large 360px rounded floating reaction cam"}
+  desc: {zh: "100% 满屏沉浸游戏画面 + 360px 圆角大反应窗，适合动作竞技与高画质单机", en: "100% full-bleed vertical gameplay with a large 360px rounded floating reaction cam", locales: {ko: "100% 전체 화면 몰입형 게임 화면 + 360px 둥근 모서리 큰 리액션 창으로, 액션 경쟁 게임과 고화질 싱글 게임에 알맞습니다"}}
   tags: [gaming, livestream, split-screen, viral]
   category: gaming
   order: 42

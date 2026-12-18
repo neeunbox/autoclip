@@ -1,6 +1,6 @@
 """
-任务服务
-提供任务相关的业务逻辑操作
+작업 서비스
+작업 관련 비즈니스 로직 연산을 제공합니다
 """
 
 from typing import List, Optional, Dict, Any

@@ -83,7 +83,7 @@ async function mount(read) {
   const host = document.createElement('div')
   document.body.appendChild(host)
   const root = createRoot(host)
-  await act(async () => { root.render(h(AppSwitchRow, { label: '字幕', hint: '', read, write: async value => value })) })
+  await act(async () => { root.render(h(AppSwitchRow, { label: '자막', hint: '', read, write: async value => value })) })
   return {
     host,
     unmount: async () => {

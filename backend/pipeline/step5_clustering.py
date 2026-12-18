@@ -1,12 +1,12 @@
 """
-Step 5: 主题聚类 - 将相似内容聚类成合集
+Step 5: 주제 클러스터링 - 비슷한 콘텐츠를 묶어 컬렉션으로 만듭니다
 """
 import json
 import re
 from typing import List, Dict, Any, Optional
 from pathlib import Path
 
-# 导入依赖
+# 의존성 가져오기
 from ..utils.llm_client import LLMClient
 from ..core.shared_config import PROMPT_FILES, METADATA_DIR, MAX_CLIPS_PER_COLLECTION
 from backend.core.failure_logging import failure_logger, clips_failure_context
@@ -14,19 +14,19 @@ from backend.core.failure_logging import failure_logger, clips_failure_context
 logger = failure_logger(__name__)
 
 class ClusteringEngine:
-    """主题聚类引擎"""
+    """주제 클러스터링 엔진"""
     
     def __init__(self, metadata_dir: Optional[Path] = None, prompt_files: Dict = None):
         self.llm_client = LLMClient()
         from .settings import processing_int
         self.max_clips = processing_int("max_clips_per_collection", MAX_CLIPS_PER_COLLECTION, 1, 20)
         
-        # 加载提示词
+        # 프롬프트 로드
         prompt_files_to_use = prompt_files if prompt_files is not None else PROMPT_FILES
         with open(prompt_files_to_use['clustering'], 'r', encoding='utf-8') as f:
             self.clustering_prompt = f.read()
         
-        # 使用传入的metadata_dir或默认值
+        # 전달받은 metadata_dir 또는 기본값을 사용
         if metadata_dir is None:
             metadata_dir = METADATA_DIR
         self.metadata_dir = metadata_dir
@@ -34,17 +34,17 @@ class ClusteringEngine:
     @clips_failure_context("step5_clustering")
     def cluster_clips(self, clips_with_titles: List[Dict]) -> List[Dict]:
         """
-        对片段进行主题聚类
+        클립을 주제별로 클러스터링합니다
         
         Args:
-            clips_with_titles: 带标题的片段列表
+            clips_with_titles: 제목이 붙은 클립 리스트
             
         Returns:
-            合集数据列表
+            컬렉션 데이터 리스트
         """
-        logger.info("开始进行主题聚类...")
+        logger.info("주제 클러스터링을 시작합니다...")
         
-        # 准备聚类数据
+        # 클러스터링 데이터 준비
         clips_for_clustering = []
         for clip in clips_with_titles:
             clips_for_clustering.append({
@@ -54,58 +54,58 @@ class ClusteringEngine:
                 'score': clip.get('final_score', 0)
             })
         
-        # 首先进行基于关键词的预聚类
+        # 먼저 키워드 기반 사전 클러스터링 수행
         pre_clusters = self._pre_cluster_by_keywords(clips_for_clustering)
         
-        # 构建完整的提示词
-        full_prompt = self.clustering_prompt + "\n\n以下是视频切片列表：\n"
+        # 완전한 프롬프트 구성
+        full_prompt = self.clustering_prompt + "\n\n다음은 영상 클립 목록입니다:\n"
         for i, clip in enumerate(clips_for_clustering, 1):
-            full_prompt += f"{i}. 标题：{clip['title']}\n   摘要：{clip['summary']}\n   评分：{clip['score']:.2f}\n\n"
+            full_prompt += f"{i}. 제목: {clip['title']}\n   요약: {clip['summary']}\n   점수: {clip['score']:.2f}\n\n"
         
-        # 添加预聚类结果作为参考
+        # 사전 클러스터링 결과를 참고용으로 추가
         if pre_clusters:
-            full_prompt += "\n\n基于关键词的预聚类结果（仅供参考）：\n"
+            full_prompt += "\n\n키워드 기반 사전 클러스터링 결과(참고용):\n"
             for theme, clip_ids in pre_clusters.items():
                 full_prompt += f"{theme}: {', '.join(clip_ids)}\n"
         
         try:
-            # 调用大模型进行聚类
+            # 대형 모델을 호출해 클러스터링
             response = self.llm_client.call_with_retry(full_prompt)
             
-            # 解析JSON响应
+            # JSON 응답 파싱
             collections_data = self.llm_client.parse_json_response(response)
             
-            # 验证和清理合集数据
+            # 컬렉션 데이터 검증 및 정리
             validated_collections = self._validate_collections(collections_data, clips_with_titles)
             
-            # 如果LLM聚类结果不理想，使用预聚类结果
+            # LLM 클러스터링 결과가 만족스럽지 않으면 사전 클러스터링 결과를 사용
             if not validated_collections:
-                logger.warning("LLM聚类结果不理想，使用预聚类结果")
+                logger.warning("LLM 클러스터링 결과가 만족스럽지 않아 사전 클러스터링 결과를 사용합니다")
                 validated_collections = self._create_collections_from_pre_clusters(pre_clusters, clips_with_titles)
             
-            logger.info(f"主题聚类完成，共{len(validated_collections)}个合集")
+            logger.info(f"주제 클러스터링 완료, 총 {len(validated_collections)}개 컬렉션")
             return validated_collections
             
         except Exception as e:
-            logger.error("主题聚类失败: %s message_length=%s", type(e).__name__, len(str(e)))
-            # 使用预聚类结果作为备选
+            logger.error("주제 클러스터링 실패: %s message_length=%s", type(e).__name__, len(str(e)))
+            # 사전 클러스터링 결과를 대체안으로 사용
             if pre_clusters:
-                logger.info("使用预聚类结果作为备选方案")
+                logger.info("사전 클러스터링 결과를 대체안으로 사용합니다")
                 return self._create_collections_from_pre_clusters(pre_clusters, clips_with_titles)
-            # 返回默认聚类结果
+            # 기본 클러스터링 결과 반환
             return self._create_default_collections(clips_with_titles)
     
     def _pre_cluster_by_keywords(self, clips: List[Dict]) -> Dict[str, List[str]]:
         """
-        基于关键词进行预聚类
+        키워드 기반으로 사전 클러스터링합니다
         
         Args:
-            clips: 片段列表
+            clips: 클립 리스트
             
         Returns:
-            预聚类结果
+            사전 클러스터링 결과
         """
-        # 定义主题关键词
+        # 주제 키워드 정의
         theme_keywords = {
             '投资理财': ['投资', '理财', '股票', '基金', '炒股', '赚钱', '收益', '涨跌', '解套', '散户', 'A股', '北交所', '中免', '种业'],
             '职场成长': ['职场', '工作', '技能', '学习', '日语', '董秘', '逆袭', '教育', '大学生', '财商'],
@@ -120,71 +120,71 @@ class ClusteringEngine:
         pre_clusters = {theme: [] for theme in theme_keywords.keys()}
         
         for clip in clips:
-            # 合并标题和摘要进行关键词匹配
+            # 제목과 요약을 합쳐 키워드 매칭
             text = f"{clip['title']} {clip['summary']}".lower()
             
-            # 计算每个主题的匹配分数
+            # 각 주제의 매칭 점수 계산
             theme_scores = {}
             for theme, keywords in theme_keywords.items():
                 score = sum(1 for keyword in keywords if keyword in text)
                 if score > 0:
                     theme_scores[theme] = score
             
-            # 选择匹配分数最高的主题
+            # 매칭 점수가 가장 높은 주제 선택
             if theme_scores:
                 best_theme = max(theme_scores.keys(), key=lambda k: theme_scores[k])
                 pre_clusters[best_theme].append(clip['id'])
         
-        # 过滤掉空的主题
+        # 빈 주제 걸러내기
         return {theme: clip_ids for theme, clip_ids in pre_clusters.items() if len(clip_ids) >= 2}
     
     def _create_collections_from_pre_clusters(self, pre_clusters: Dict[str, List[str]], clips_with_titles: List[Dict]) -> List[Dict]:
         """
-        从预聚类结果创建合集
+        사전 클러스터링 결과로 컬렉션을 만듭니다
         
         Args:
-            pre_clusters: 预聚类结果
-            clips_with_titles: 片段数据
+            pre_clusters: 사전 클러스터링 결과
+            clips_with_titles: 클립 데이터
             
         Returns:
-            合集数据列表
+            컬렉션 데이터 리스트
         """
         collections = []
         collection_id = 1
         
-        # 主题标题映射
+        # 주제 제목 매핑
         theme_titles = {
-            '投资理财': '投资理财启示',
-            '职场成长': '职场成长记', 
-            '社会观察': '社会观察笔记',
-            '文化差异': '文化差异趣谈',
-            '直播互动': '直播互动现场',
-            '情感关系': '情感与关系',
-            '健康生活': '健康生活方式',
-            '创作平台': '创作与平台生态'
+            '投资理财': '투자·재테크 인사이트',
+            '职场成长': '직장 성장기', 
+            '社会观察': '사회 관찰 노트',
+            '文化差异': '문화 차이 이야기',
+            '直播互动': '라이브 소통 현장',
+            '情感关系': '감정과 관계',
+            '健康生活': '건강한 생활 방식',
+            '创作平台': '창작과 플랫폼 생태'
         }
         
-        # 主题简介映射
+        # 주제 소개 매핑
         theme_summaries = {
-            '投资理财': '通过生活化案例分享投资理念，兼具实用与共鸣。',
-            '职场成长': '探讨职业发展、技能提升与职场心态变化。',
-            '社会观察': '理性点评社会现象与网络乱象，观点鲜明。',
-            '文化差异': '从饮食到语言，展现跨文化交流的趣味视角。',
-            '直播互动': '还原真实直播间互动场景，展现主播临场反应。',
-            '情感关系': '解析恋爱心理、社交困惑与情感共鸣话题。',
-            '健康生活': '分享运动、饮食、心理调适等健康管理经验。',
-            '创作平台': '剖析内容创作困境与平台机制，适合创作者参考。'
+            '投资理财': '생활 밀착형 사례로 투자 관점을 나누는, 실용적이고 공감되는 모음.',
+            '职场成长': '커리어 발전, 역량 향상, 직장 마인드의 변화를 다룹니다.',
+            '社会观察': '사회 현상과 온라인 혼란을 이성적으로 짚는, 관점이 뚜렷한 모음.',
+            '文化差异': '음식부터 언어까지, 문화 교류의 재미있는 시각을 보여 줍니다.',
+            '直播互动': '실제 라이브 방송의 소통 장면과 진행자의 즉흥 반응을 담았습니다.',
+            '情感关系': '연애 심리, 사교의 고민, 감정 공감 주제를 풀어 봅니다.',
+            '健康生活': '운동, 식단, 마음 관리 등 건강 관리 경험을 나눕니다.',
+            '创作平台': '콘텐츠 창작의 어려움과 플랫폼 구조를 분석해 창작자에게 참고가 됩니다.'
         }
         
         for theme, clip_ids in pre_clusters.items():
-            # 限制每个合集的片段数量
+            # 컬렉션별 클립 개수 제한
             if len(clip_ids) > self.max_clips:
                 clip_ids = clip_ids[:self.max_clips]
             
             collections.append({
                 'id': str(collection_id),
                 'collection_title': theme_titles.get(theme, theme),
-                'collection_summary': theme_summaries.get(theme, f'{theme}相关精彩片段合集'),
+                'collection_summary': theme_summaries.get(theme, f'{theme} 관련 하이라이트 클립 모음'),
                 'clip_ids': clip_ids
             })
             collection_id += 1
@@ -193,30 +193,30 @@ class ClusteringEngine:
     
     def _validate_collections(self, collections_data: List[Dict], clips_with_titles: List[Dict]) -> List[Dict]:
         """
-        验证和清理合集数据
+        컬렉션 데이터를 검증하고 정리합니다
         
         Args:
-            collections_data: 原始合集数据
-            clips_with_titles: 片段数据
+            collections_data: 원본 컬렉션 데이터
+            clips_with_titles: 클립 데이터
             
         Returns:
-            验证后的合集数据
+            검증된 컬렉션 데이터
         """
         validated_collections = []
         
         for i, collection in enumerate(collections_data):
             try:
-                # 验证必需字段
+                # 필수 필드 검증
                 if not all(key in collection for key in ['collection_title', 'collection_summary', 'clips']):
-                    logger.warning(f"合集 {i} 缺少必需字段，跳过")
+                    logger.warning(f"컬렉션 {i}에 필수 필드가 없어 건너뜁니다")
                     continue
                 
-                # 验证片段列表
+                # 클립 리스트 검증
                 clip_titles = collection['clips']
                 valid_clip_ids = []
                 
                 for clip_title in clip_titles:
-                    # 根据标题找到对应的片段ID
+                    # 제목으로 해당 클립 ID 찾기
                     for clip in clips_with_titles:
                         if (clip.get('generated_title', clip['outline']) == clip_title or 
                             clip['outline'] == clip_title):
@@ -224,10 +224,10 @@ class ClusteringEngine:
                             break
                 
                 if len(valid_clip_ids) < 2:
-                    logger.warning(f"合集 {i} 有效片段少于2个，跳过")
+                    logger.warning(f"컬렉션 {i}의 유효한 클립이 2개 미만이라 건너뜁니다")
                     continue
                 
-                # 限制每个合集的片段数量
+                # 컬렉션별 클립 개수 제한
                 if len(valid_clip_ids) > self.max_clips:
                     valid_clip_ids = valid_clip_ids[:self.max_clips]
                 
@@ -241,24 +241,24 @@ class ClusteringEngine:
                 validated_collections.append(validated_collection)
                 
             except Exception as e:
-                logger.error("验证合集失败: %s message_length=%s", type(e).__name__, len(str(e)))
+                logger.error("컬렉션 검증 실패: %s message_length=%s", type(e).__name__, len(str(e)))
                 continue
         
         return validated_collections
     
     def _create_default_collections(self, clips_with_titles: List[Dict]) -> List[Dict]:
         """
-        创建默认合集（当聚类失败时）
+        기본 컬렉션을 만듭니다(클러스터링이 실패했을 때)
         
         Args:
-            clips_with_titles: 片段数据
+            clips_with_titles: 클립 데이터
             
         Returns:
-            默认合集数据
+            기본 컬렉션 데이터
         """
-        logger.info("创建默认合集...")
+        logger.info("기본 컬렉션을 만듭니다...")
         
-        # 按评分分组
+        # 점수별로 그룹화
         high_score = []
         medium_score = []
         
@@ -271,21 +271,21 @@ class ClusteringEngine:
         
         collections = []
         
-        # 创建高分合集
+        # 고득점 컬렉션 생성
         if len(high_score) >= 2:
             collections.append({
                 'id': '1',
-                'collection_title': '精选高分片段',
-                'collection_summary': '评分最高的精彩片段合集',
+                'collection_title': '엄선 고득점 클립',
+                'collection_summary': '점수가 가장 높은 하이라이트 클립 모음',
                 'clip_ids': [clip['id'] for clip in high_score[:self.max_clips]]
             })
         
-        # 创建中等分合集
+        # 중간 점수 컬렉션 생성
         if len(medium_score) >= 2:
             collections.append({
                 'id': '2',
-                'collection_title': '优质内容推荐',
-                'collection_summary': '精选优质内容片段',
+                'collection_title': '우수 콘텐츠 추천',
+                'collection_summary': '엄선한 우수 콘텐츠 클립',
                 'clip_ids': [clip['id'] for clip in medium_score[:self.max_clips]]
             })
         
@@ -293,54 +293,54 @@ class ClusteringEngine:
     
     def save_collections(self, collections_data: List[Dict], output_path: Optional[Path] = None) -> Path:
         """
-        保存合集数据
+        컬렉션 데이터를 저장합니다
         
         Args:
-            collections_data: 合集数据
-            output_path: 输出路径
+            collections_data: 컬렉션 데이터
+            output_path: 출력 경로
             
         Returns:
-            保存的文件路径
+            저장된 파일 경로
         """
         if output_path is None:
             output_path = self.metadata_dir / "collections.json"
         
-        # 确保目录存在
+        # 디렉터리가 존재하는지 확인
         output_path.parent.mkdir(parents=True, exist_ok=True)
         
-        # 保存数据
+        # 데이터 저장
         with open(output_path, 'w', encoding='utf-8') as f:
             json.dump(collections_data, f, ensure_ascii=False, indent=2)
         
-        logger.info("合集数据已保存 count=%s", len(collections_data))
+        logger.info("컬렉션 데이터를 저장했습니다 count=%s", len(collections_data))
         return output_path
     
 
 def run_step5_clustering(clips_with_titles_path: Path, output_path: Optional[Path] = None, metadata_dir: Optional[str] = None, prompt_files: Dict = None) -> List[Dict]:
     """
-    运行Step 5: 主题聚类
+    Step 5 실행: 주제 클러스터링
     
     Args:
-        clips_with_titles_path: 带标题的片段文件路径
-        output_path: 输出文件路径
-        prompt_files: 自定义提示词文件
+        clips_with_titles_path: 제목이 붙은 클립 파일 경로
+        output_path: 출력 파일 경로
+        prompt_files: 사용자 정의 프롬프트 파일
         
     Returns:
-        合集数据
+        컬렉션 데이터
     """
-    # 加载数据
+    # 데이터 로드
     with open(clips_with_titles_path, 'r', encoding='utf-8') as f:
         clips_with_titles = json.load(f)
     
-    # 创建聚类器
+    # 클러스터러 생성
     if metadata_dir is None:
         metadata_dir = METADATA_DIR
     clusterer = ClusteringEngine(metadata_dir=Path(metadata_dir), prompt_files=prompt_files)
     
-    # 进行聚类
+    # 클러스터링 수행
     collections_data = clusterer.cluster_clips(clips_with_titles)
     
-    # 保存结果
+    # 결과 저장
     if output_path is None:
         if metadata_dir is None:
             metadata_dir = METADATA_DIR

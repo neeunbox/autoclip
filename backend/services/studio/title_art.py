@@ -34,9 +34,9 @@ FONTS = Path(__file__).resolve().parents[2] / "assets" / "fonts"
 
 def _check_canvas(w: int, h: int, style: str | None = None) -> None:
     if w < 16 or h < 16 or w * h > 16777216:
-        raise UserFacingError("文字模板支持最大 1600 万像素画布，请使用 1080p 画幅")
+        raise UserFacingError("텍스트 템플릿은 최대 1,600만 픽셀 캔버스를 지원합니다. 1080p 화면비를 사용해 주세요")
     if style is not None and style not in STYLES:
-        raise UserFacingError("未知文字模板")
+        raise UserFacingError("알 수 없는 텍스트 템플릿입니다")
 
 
 def font_for(text: str, size: int, italic: bool = False):
@@ -90,7 +90,7 @@ def _fit_three_lines(
             return size, lines, font
         size -= 3
         if size < min_size:
-            raise UserFacingError("开头文字太长，请缩短或减少换行（最多三行）")
+            raise UserFacingError("오프닝 문구가 너무 깁니다. 줄이거나 줄바꿈을 줄여 주세요(최대 3줄)")
 
 
 def _artwork_v1(
@@ -793,7 +793,7 @@ def artwork(
         return _comic_v4_v5(text, w, h, scale, y, accent, punch=(version == 5))
     if version == 6:
         return _artwork_v6(text, style, w, h, scale, y, accent)
-    raise UserFacingError("不支持的文字模板版本")
+    raise UserFacingError("지원하지 않는 텍스트 템플릿 버전입니다")
 
 
 def png_bytes(text: str, style: str, w: int, h: int, **options) -> bytes:

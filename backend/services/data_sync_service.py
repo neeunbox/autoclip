@@ -50,7 +50,7 @@ class DataSyncService:
         try:
             projects_dir = data_dir / "projects"
             if not projects_dir.exists():
-                return {"success": False, "error": "项目目录不存在"}
+                return {"success": False, "error": "프로젝트 폴더가 없음"}
             synced_projects: List[str] = []
             failed_projects: List[Dict[str, Any]] = []
             for project_dir in projects_dir.iterdir():
@@ -65,7 +65,7 @@ class DataSyncService:
                                 {"project_id": project_id, "error": res.get("error")}
                             )
                     except Exception as exc:
-                        logger.error("同步项目 %s 失败: %s", project_id, exc)
+                        logger.error("프로젝트 %s 동기화 실패: %s", project_id, exc)
                         failed_projects.append(
                             {"project_id": project_id, "error": str(exc)}
                         )
@@ -77,7 +77,7 @@ class DataSyncService:
                 "total_failed": len(failed_projects),
             }
         except Exception as exc:
-            logger.error("同步所有项目失败: %s", exc)
+            logger.error("모든 프로젝트 동기화 실패: %s", exc)
             return {"success": False, "error": str(exc)}
 
     def sync_project_from_filesystem(

@@ -24,8 +24,8 @@ interface FeedbackDialogProps {
 }
 
 /**
- * 应用内反馈 — 设置页「反馈」与项目失败态共用。
- * 自动附带版本 / 系统 / 架构 / LLM provider & 模型 / 失败阶段与错误，用户只需写一句话。
+ * 앱 내 피드백 — 설정 페이지의 「피드백」과 프로젝트 실패 상태에서 함께 사용한다.
+ * 버전 / 시스템 / 아키텍처 / LLM provider & 模型 / 실패 단계와 오류가 자동으로 첨부되므로, 사용자는 한 문장만 쓰면 된다.
  */
 const FeedbackDialog: React.FC<FeedbackDialogProps> = ({ open, onClose, context }) => {
   useTranslation()
@@ -56,17 +56,17 @@ const FeedbackDialog: React.FC<FeedbackDialogProps> = ({ open, onClose, context 
 
   const handleSend = async () => {
     if (text.trim().length < 4) {
-      acToast.warning(t("再多写几个字，我们才好定位问题"))
+      acToast.warning(t("문제를 확인할 수 있도록 조금 더 자세히 적어 주세요"))
       return
     }
     setSending(true)
     try {
       const result = await submitFeedback({ category, text: text.trim(), contact: contact.trim() || undefined, context: fullContext })
       if (result.ok) {
-        acToast.success(t("已收到。这句话会先到 PostHog，再公开出现在 GitHub。"))
+        acToast.success(t("받았습니다. 이 내용은 먼저 PostHog로 전달된 뒤 GitHub에 공개됩니다."))
         onClose()
       } else {
-        acToast.info(t("没有直接送达，请在打开的 GitHub 页面再提交一次。"))
+        acToast.info(t("바로 전달되지 않았습니다. 열린 GitHub 페이지에서 한 번 더 제출해 주세요."))
         void openExternal(result.fallbackUrl)
       }
     } finally {
@@ -87,11 +87,11 @@ const FeedbackDialog: React.FC<FeedbackDialogProps> = ({ open, onClose, context 
     <Dialog
       open={open}
       onClose={handleClose}
-      title={context.source === 'failure' ? t("这次没出片，告诉我们哪里不对") : t("反馈")}
+      title={context.source === 'failure' ? t("클립이 생성되지 않았나요? 문제를 알려 주세요.") : t("피드백")}
       description={
         context.source === 'failure'
-          ? t("错误信息和运行环境会自动附上，你只需要补一句发生了什么。发送后正文和可选联系方式会先到 PostHog，再公开到 GitHub；邮箱不会公开。")
-          : t("一句话就够。运行环境会自动附上，不包含视频内容与 API 密钥。发送后正文和可选联系方式会先到 PostHog，再公开到 GitHub；邮箱不会公开。")
+          ? t("오류와 실행 환경은 자동 첨부됩니다. 상황을 설명해 주세요. 보내면 본문과 선택 연락처가 먼저 PostHog로 간 뒤 GitHub에 공개됩니다. 이메일은 공개되지 않습니다.")
+          : t("간단히 적어 주세요. 동영상 내용과 API 키를 제외한 실행 환경이 첨부됩니다. 보내면 본문과 선택 연락처가 먼저 PostHog로 간 뒤 GitHub에 공개됩니다. 이메일은 공개되지 않습니다.")
       }
       footer={
         <>
@@ -99,8 +99,8 @@ const FeedbackDialog: React.FC<FeedbackDialogProps> = ({ open, onClose, context 
             <Btn variant="text" size="sm" onClick={() => openExternal(category === 'bug' ? FEEDBACK_ISSUES_URL : FEEDBACK_DISCUSSIONS_URL)}>GitHub <Icon.External size={12} /></Btn>
           </div>
           <div className="right">
-            <Btn size="sm" onClick={handleClose}>{t("取消")}</Btn>
-            <Btn variant="cta" size="sm" style={{ height: 32, fontSize: 13, padding: '0 16px' }} loading={sending} onClick={handleSend}>{t("发送")}</Btn>
+            <Btn size="sm" onClick={handleClose}>{t("취소")}</Btn>
+            <Btn variant="cta" size="sm" style={{ height: 32, fontSize: 13, padding: '0 16px' }} loading={sending} onClick={handleSend}>{t("보내기")}</Btn>
           </div>
         </>
       }
@@ -108,13 +108,13 @@ const FeedbackDialog: React.FC<FeedbackDialogProps> = ({ open, onClose, context 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <Segmented
           size="sm"
-          ariaLabel={t("反馈类型")}
+          ariaLabel={t("피드백 유형")}
           value={category}
           onChange={setCategory}
           options={[
             { value: 'bug', label: t("出问题了") },
-            { value: 'idea', label: t("想要功能") },
-            { value: 'other', label: t("其他") },
+            { value: 'idea', label: t("기능 요청") },
+            { value: 'other', label: t("기타") },
           ]}
         />
         <textarea
@@ -122,10 +122,10 @@ const FeedbackDialog: React.FC<FeedbackDialogProps> = ({ open, onClose, context 
           autoFocus
           placeholder={
             category === 'bug'
-              ? t("发生了什么？做了哪一步、预期是什么、实际看到什么。")
+              ? t("수행한 단계, 예상 결과와 실제 결과를 적어 주세요.")
               : category === 'idea'
-                ? t("你想让 AutoClip 帮你做到什么？")
-                : t("想说什么都可以。")
+                ? t("AutoClip에 어떤 기능을 원하시나요?")
+                : t("자유롭게 의견을 남겨 주세요.")
           }
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -138,16 +138,16 @@ const FeedbackDialog: React.FC<FeedbackDialogProps> = ({ open, onClose, context 
         )}
         <input
           className="ac-input"
-          placeholder={t("联系方式（可选，邮箱，只经 PostHog 送达，不会公开）")}
+          placeholder={t("연락처(선택, 이메일. PostHog로만 전달되며 공개되지 않습니다)")}
           value={contact}
           onChange={(e) => setContact(e.target.value)}
         />
         <p className="ac-note">
-          {t("内容和联系方式会发送给开发者，用于回复和创建 GitHub Issue。")}
+          {t("내용과 연락처는 개발자에게 전송되며, 답장과 GitHub Issue 작성에 사용됩니다.")}
         </p>
-        <div className="ac-context" title={t("将随反馈一起发送的上下文")}>
+        <div className="ac-context" title={t("함께 전송될 정보")}>
           {ctxChips.map((c) => <span key={c}>{c}</span>)}
-          <span>{t("发送后会先到 PostHog，再公开到 GitHub；邮箱不会公开。")}</span>
+          <span>{t("보내면 먼저 PostHog로 간 뒤 GitHub에 공개됩니다. 이메일은 공개되지 않습니다.")}</span>
         </div>
       </div>
     </Dialog>

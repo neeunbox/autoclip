@@ -79,8 +79,8 @@ def test_sentry_initializes_without_catalog(unavailable_catalog, monkeypatch, tm
     monkeypatch.setattr(sentry_sdk, 'init', lambda **options: None)
     with caplog.at_level(logging.INFO):
         assert sentry_setup.init_sentry('desktop') is True
-    assert 'Sentry 已启用' in caplog.text
-    assert 'Sentry 初始化失败' not in caplog.text
+    assert 'Sentry 활성화됨' in caplog.text
+    assert 'Sentry 초기화 실패' not in caplog.text
 
 
 @pytest.mark.parametrize('contents', ['{', '[]', '\udcff'])

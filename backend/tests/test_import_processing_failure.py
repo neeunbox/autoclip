@@ -108,8 +108,8 @@ def test_missing_subtitle_failure_roundtrips_with_exc_type(
     assert "kind=missing-subtitle" in caplog.text
     assert type(meta["result"]) is ImportSubtitleUnavailable
     message = str(raised)
-    assert "没有字幕可分析" in message
-    assert "设置 → 默认模型 → 语音转字幕" in message
+    assert "분석할 자막이 없습니다" in message
+    assert "설정 → 기본 모델 → 음성을 자막으로" in message
     assert meta["status"] == "FAILURE"
     assert project_service.project.status == "failed"
     assert (
@@ -117,7 +117,7 @@ def test_missing_subtitle_failure_roundtrips_with_exc_type(
         == "whisper_not_installed"
     )
     assert (
-        "设置 → 默认模型 → 语音转字幕"
+        "설정 → 기본 모델 → 음성을 자막으로"
         in project_service.project.project_metadata["last_error"]
     )
 
@@ -138,8 +138,8 @@ def test_speech_error_roundtrips_as_structured_subtitle_failure(
 
     assert type(raised) is ImportSubtitleUnavailable
     assert type(meta["result"]) is ImportSubtitleUnavailable
-    assert "还没安装" in str(raised)
-    assert "设置 → 默认模型 → 语音转字幕" in str(raised)
+    assert "아직 설치되지 않았" in str(raised)
+    assert "설정 → 기본 모델 → 음성을 자막으로" in str(raised)
     assert meta["status"] == "FAILURE"
     assert project_service.project.status == "failed"
     assert (
@@ -250,8 +250,8 @@ def test_import_whisper_options_reach_the_recognizer(tmp_path, monkeypatch):
     assert srt_path is None
     assert speech_error is not None
     assert "unexpected keyword" not in speech_error
-    assert "未安装" in speech_error
-    assert "设置 → 默认模型 → 语音转字幕" in speech_error
+    assert "설치되지 않았" in speech_error
+    assert "설정 → 기본 모델 → 음성을 자막으로" in speech_error
     failure = mod.import_subtitle_failure(speech_error)
     assert failure.code == "whisper_not_installed"
 
@@ -312,7 +312,7 @@ def test_import_blank_whisper_result_is_transcription_empty(tmp_path, monkeypatc
     )
 
     assert srt_path is None
-    assert "未识别出任何语音" in speech_error
+    assert "음성을 인식하지 못했" in speech_error
     assert not list(tmp_path.glob("*.srt"))
     failure = mod.import_subtitle_failure(speech_error)
     assert failure.code == "transcription_empty"
@@ -344,7 +344,7 @@ def test_speech_api_key_is_missing_credential_without_changing_guidance(
     assert type(raised) is ImportMissingCredential
     assert type(meta["result"]) is ImportMissingCredential
     assert "请配置API Key" in str(raised)
-    assert "设置 → 默认模型 → 语音转字幕" in str(raised)
+    assert "설정 → 기본 모델 → 음성을 자막으로" in str(raised)
     assert (
         project_service.project.project_metadata["last_error_code"] == "subtitle_setup"
     )

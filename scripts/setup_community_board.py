@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""把 AutoClip 社区看板装到 GitHub 上。
+"""AutoClip 커뮤니티 보드를 GitHub에 설치한다.
 
-默认只打印将要改什么。加上 --apply 才会写：
+기본값은 바꿀 내용만 출력한다. --apply를 붙여야 실제로 기록한다:
 
-  - status:* 与 feature 标签
-  - 用户名下的公开 Project「AutoClip Roadmap」，Status 改成六列
+  - status:* 및 feature 라벨
+  - 사용자 계정 아래의 공개 Project 「AutoClip Roadmap」, Status를 여섯 열로 변경
 
-Discussion 分类没有公开的写入接口。脚本只对照现状并打印要在网页上新建或修改的分类。
+Discussion 카테고리에는 공개된 쓰기 API가 없다. 스크립트는 현재 상태와 비교해 웹에서 새로 만들거나 고쳐야 할 카테고리만 출력한다.
 
---seed-issues 会按 docs/community/roadmap-seed.json 把「新开 issue」的条目建成
-Issue 并放进 Project。已发版的历史只写进 Project 简介，不另开 Issue。
+--seed-issues는 docs/community/roadmap-seed.json에서 「새 issue」 항목을
+Issue로 만들어 Project에 넣는다. 이미 배포된 이력은 Project 소개에만 적고 별도 Issue를 열지 않는다.
 
-用法
+사용법
   python3 scripts/setup_community_board.py
   python3 scripts/setup_community_board.py --apply
   python3 scripts/setup_community_board.py --apply --seed-issues
@@ -82,7 +82,7 @@ def _gh_api(method: str, path: str, payload: dict | None = None) -> dict | list:
         timeout=60,
     )
     if proc.returncode != 0:
-        raise RuntimeError((proc.stderr or proc.stdout or f"{method} {path} 失败").strip())
+        raise RuntimeError((proc.stderr or proc.stdout or f"{method} {path} 실패").strip())
     if not proc.stdout.strip():
         return {}
     return json.loads(proc.stdout)
@@ -113,24 +113,24 @@ def project_readme(seed: dict) -> str:
 
 
 def apply_categories(repo: dict) -> None:
-    """GitHub 的公开 GraphQL 没有创建或修改 Discussion 分类的 mutation。这里只对照并打印清单。"""
+    """GitHub의 공개 GraphQL에는 Discussion 카테고리를 만들거나 수정하는 mutation이 없다. 여기서는 비교해서 목록만 출력한다."""
     plan = plan_categories(repo["discussionCategories"]["nodes"])
     if not plan["create"] and not plan["update"]:
-        print("分类已与设计一致。")
+        print("카테고리가 설계와 일치합니다.")
         return
-    print("Discussion 分类需要在仓库网页上改（Settings → Discussions，或讨论页的分类编辑）：")
+    print("Discussion 카테고리는 저장소 웹에서 고쳐야 합니다(Settings → Discussions 또는 토론 페이지의 카테고리 편집):")
     for spec in plan["create"]:
-        answerable = "，并设为可标记答案" if spec["is_answerable"] else ""
-        print(f"  新建 {spec['emoji']} {spec['name']}{answerable}")
+        answerable = ", 답변 표시 가능으로 설정" if spec["is_answerable"] else ""
+        print(f"  새로 만들기 {spec['emoji']} {spec['name']}{answerable}")
         print(f"    {spec['description']}")
     for spec in plan["update"]:
-        print(f"  更新 {spec['name']}")
+        print(f"  업데이트 {spec['name']}")
         if "emoji" in spec:
             print(f"    emoji {spec['emoji']}")
         if "description" in spec:
             print(f"    {spec['description']}")
         if "is_answerable" in spec:
-            print(f"    可标记答案：{spec['is_answerable']}")
+            print(f"    답변 표시 가능: {spec['is_answerable']}")
 
 
 def apply_labels(*, write: bool) -> None:
@@ -145,16 +145,16 @@ def apply_labels(*, write: bool) -> None:
         ],
     ]
     if not missing and all(_label_matches(existing.get(label["name"]), label) for label in wanted):
-        print("标签已齐。")
+        print("라벨이 모두 있습니다.")
         return
     for label in missing:
-        print(f"创建标签 {label['name']}")
+        print(f"라벨 생성 {label['name']}")
         if write:
             _gh_api("POST", f"repos/{REPO}/labels", label)
     for label in wanted:
         current = existing.get(label["name"])
         if current and not _label_matches(current, label):
-            print(f"更新标签 {label['name']}")
+            print(f"라벨 업데이트 {label['name']}")
             if write:
                 quoted = urllib.parse.quote(label["name"], safe="")
                 _gh_api("PATCH", f"repos/{REPO}/labels/{quoted}", label)
@@ -173,7 +173,7 @@ def ensure_project(repo: dict, seed: dict, *, write: bool) -> dict | None:
     projects = (repo["owner"].get("projectsV2") or {}).get("nodes") or []
     current = next((item for item in projects if item["title"] == PROJECT_TITLE), None)
     if current is None:
-        print(f"创建公开 Project「{PROJECT_TITLE}」")
+        print(f"공개 Project 「{PROJECT_TITLE}」 생성")
         if not write:
             return None
         created = gh_graphql(
@@ -190,7 +190,7 @@ def ensure_project(repo: dict, seed: dict, *, write: bool) -> dict | None:
         )["createProjectV2"]["projectV2"]
         current = created
     else:
-        print(f"已有 Project「{PROJECT_TITLE}」#{current['number']}")
+        print(f"이미 있는 Project 「{PROJECT_TITLE}」#{current['number']}")
     if not write:
         return current
     gh_graphql(
@@ -210,14 +210,14 @@ def ensure_project(repo: dict, seed: dict, *, write: bool) -> dict | None:
     status = field["field"]
     options = plan_status_options(status["options"])
     if options is None:
-        print("Status 六列已对齐。")
+        print("Status 여섯 열이 이미 맞춰져 있습니다.")
     else:
         extra = [opt["name"] for opt in status["options"] if opt["name"] not in {s["name"] for s in options}]
         if extra and field["items"]["totalCount"]:
-            print("Status 里有看板设计之外的列，而且 Project 已有卡片。为避免把卡片状态清掉，这次不改 Status。")
+            print("Status에 보드 설계에 없는 열이 있고 Project에 이미 카드가 있습니다. 카드 상태가 지워지지 않도록 이번에는 Status를 바꾸지 않습니다.")
         else:
             if extra:
-                print("将替换默认 Status 列：" + "、".join(extra))
+                print("기본 Status 열을 교체합니다: " + ", ".join(extra))
             gh_graphql(
                 """
                 mutation($input: UpdateProjectV2FieldInput!) {
@@ -226,13 +226,13 @@ def ensure_project(repo: dict, seed: dict, *, write: bool) -> dict | None:
                 """,
                 {"input": {"fieldId": status["id"], "singleSelectOptions": options}},
             )
-            print("Status 已写成六列。")
+            print("Status를 여섯 열로 기록했습니다.")
     return current
 
 
 def seed_issues(project: dict | None, seed: dict, *, write: bool) -> None:
     if project is None:
-        print("还没有 Project，跳过种子 Issue。先 --apply 创建看板。")
+        print("Project가 아직 없어 시드 Issue를 건너뜁니다. 먼저 --apply로 보드를 만드세요.")
         return
     field = gh_graphql(STATUS_FIELD_QUERY, {"id": project["id"]})["node"]["field"]
     option_ids = {opt["name"]: opt["id"] for opt in field["options"]}
@@ -242,12 +242,12 @@ def seed_issues(project: dict | None, seed: dict, *, write: bool) -> None:
         spec = STATUS_BY_ID[status_id]
         for item in items:
             if item.get("track") != "new-issue":
-                action = "加入已有 Issue" if item.get("issue") else "只记在文档里"
+                action = "기존 Issue에 추가" if item.get("issue") else "문서에만 기록"
                 print(f"{spec['name']} · {action} · {item['title']}")
                 if write and item.get("issue"):
                     _place_existing(project["id"], field["id"], option_ids[spec["name"]], int(item["issue"]), spec["label"])
                 continue
-            print(f"{spec['name']} · 新建 Issue · {item['title']}")
+            print(f"{spec['name']} · 새 Issue · {item['title']}")
             if not write:
                 continue
             created = _gh_api("POST", f"repos/{REPO}/issues", {
@@ -300,31 +300,31 @@ def _add_to_project(project_id: str, field_id: str, option_id: str, content_id: 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--apply", action="store_true", help="写入 GitHub。缺省只打印计划")
-    parser.add_argument("--seed-issues", action="store_true", help="按种子文件放卡片。需已有 Project")
+    parser.add_argument("--apply", action="store_true", help="GitHub에 기록합니다. 기본값은 계획만 출력")
+    parser.add_argument("--seed-issues", action="store_true", help="시드 파일에 따라 카드를 넣습니다. Project가 이미 있어야 함")
     args = parser.parse_args()
     seed = json.loads(SEED_PATH.read_text(encoding="utf-8"))
     repo = load_context()
-    print(f"仓库 {REPO} · 所有者 {repo['owner']['login']}（{repo['owner']['__typename']}）")
+    print(f"저장소 {REPO} · 소유자 {repo['owner']['login']}({repo['owner']['__typename']})")
     apply_categories(repo)
     try:
         apply_labels(write=args.apply)
     except RuntimeError as exc:
-        print(f"标签未改：{exc}")
+        print(f"라벨은 바뀌지 않았습니다: {exc}")
     project = None
     try:
         project = ensure_project(repo, seed, write=args.apply)
     except RuntimeError as exc:
-        print(f"Project 未改：{exc}")
-        print("若报错与 project 权限有关，在本机执行 `gh auth refresh -s project,read:project` 后再跑 --apply。")
+        print(f"Project는 바뀌지 않았습니다: {exc}")
+        print("오류가 project 권한과 관련 있다면 로컬에서 `gh auth refresh -s project,read:project`를 실행한 뒤 --apply를 다시 실행하세요.")
     if args.seed_issues:
         seed_issues(project, seed, write=args.apply)
     print("")
-    print("分类表单不会随 API 挂上。建好分类后，在仓库 Settings → Discussions 里为每个分类选表单：")
+    print("카테고리 양식은 API로 연결되지 않습니다. 카테고리를 만든 뒤 저장소 Settings → Discussions에서 각 카테고리에 양식을 선택하세요:")
     for spec in CATEGORIES:
         print(f"  {spec['name']:16} ← .github/DISCUSSION_TEMPLATE/{spec['slug']}.yml")
     if not args.apply:
-        print("\n这是预览。确认后运行：python3 scripts/setup_community_board.py --apply")
+        print("\n미리보기입니다. 확인 후 다음을 실행하세요:python3 scripts/setup_community_board.py --apply")
     return 0
 
 

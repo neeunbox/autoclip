@@ -212,7 +212,7 @@ def test_catalog_safe_extract_zip_converts_disk_full_oserror_to_catalog_error(tm
         raise OSError(errno.ENOSPC, "No space left on device")
 
     monkeypatch.setattr(catalog.shutil, "copyfileobj", boom_copy)
-    with pytest.raises(catalog.TemplateCatalogError, match="磁盘空间不足"):
+    with pytest.raises(catalog.TemplateCatalogError, match="디스크 공간이 부족"):
         catalog._safe_extract_zip(archive, tmp_path / "stage")
 
 

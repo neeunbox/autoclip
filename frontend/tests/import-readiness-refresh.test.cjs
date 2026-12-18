@@ -186,7 +186,7 @@ test('saving the first-run dialog makes the import page ready without a reload',
   tree = draw()
   assert.equal(probes.length, 1)
   assert.equal(tree.some(node => node.type === 'textarea'), false)
-  assert.equal(button(tree, '生成成片'), undefined)
+  assert.equal(button(tree, '영상 생성'), undefined)
   assert.ok(tree.some(node => node.type && node.type.name === 'ImportSetupCard'))
 
   const providers = loadTs('providers.ts', { '../../i18n': { t: text => text } })
@@ -253,7 +253,7 @@ test('saving the first-run dialog makes the import page ready without a reload',
   const setup = () => { cursor = 0; return flatten(FirstRun({})) }
   setup().filter(node => node?.type === 'button').at(-1).props.onClick()
   const save = setup().filter(node => node?.type === 'button').at(-1)
-  assert.equal(save.props.children, '一键配置模型')
+  assert.equal(save.props.children, '모델 자동 설정')
   save.props.onClick()
   await ticks()
 
@@ -263,7 +263,7 @@ test('saving the first-run dialog makes the import page ready without a reload',
   assert.equal(tree.some(node => node.props?.className === 'studio-readiness'), false)
   tree.find(node => node.type === 'textarea').props.onChange({ target: { value: 'https://youtube.com/watch?v=video' } })
   tree = draw()
-  await button(tree, '生成成片').props.onClick()
+  await button(tree, '영상 생성').props.onClick()
   assert.equal(imports.length, 1)
   assert.equal(imports[0].get('url'), 'https://youtube.com/watch?v=video')
   window.dispatchEvent(new Event(settingsReturn.SETTINGS_SAVED_EVENT))

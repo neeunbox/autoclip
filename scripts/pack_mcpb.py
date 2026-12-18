@@ -28,7 +28,7 @@ def main() -> int:
     parser.add_argument("--validate-only", action="store_true", help="run mcpb validate and stop")
     args = parser.parse_args()
     if shutil.which("npx") is None:
-        print("需要 Node.js 自带的 npx 才能运行 @anthropic-ai/mcpb", file=sys.stderr)
+        print("@anthropic-ai/mcpb를 실행하려면 Node.js에 포함된 npx가 필요합니다", file=sys.stderr)
         return 1
     _run(["npx", "--yes", MCPB_PACKAGE, "validate", str(BUNDLE)])
     if args.validate_only:
@@ -37,7 +37,7 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     _run(["npx", "--yes", MCPB_PACKAGE, "pack", str(BUNDLE), str(out)])
     print(f"packed {out}")
-    print("Smithery 发布需要维护者自己的登录或 API key。此脚本不会执行：")
+    print("Smithery 게시에는 유지관리자 본인의 로그인 또는 API key가 필요합니다. 이 스크립트는 실행하지 않습니다:")
     print(PUBLISH_COMMAND)
     return 0
 

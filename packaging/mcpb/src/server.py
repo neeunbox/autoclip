@@ -20,7 +20,7 @@ def main() -> int:
         from backend.mcp_server import main as mcp_main
     except ImportError as exc:
         print(
-            "找不到 PyPI 包 autoclip-mcp。请用 uv run --directory <mcpb 目录> src/server.py 启动。",
+            "PyPI 패키지 autoclip-mcp를 찾을 수 없습니다. uv run --directory <mcpb 디렉터리> src/server.py로 실행하세요.",
             file=sys.stderr,
         )
         raise SystemExit(1) from exc

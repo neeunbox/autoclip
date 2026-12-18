@@ -1486,7 +1486,7 @@ test('1.5.7 connection-test failure keeps closed error_code, integer status and 
 test('1.5.7 connection-test codes: 422 local validation, gemini-style results, transport', () => {
   const c = load('connectionTestCode')
   const r422 = (detail) => ({ response: { status: 422, data: { detail } } })
-  assert.equal(c.codeFromRequestError(r422('请填写 API Key')), 'empty_key')
+  assert.equal(c.codeFromRequestError(r422('API 키를 입력하세요')), 'empty_key')
   assert.equal(c.codeFromRequestError(r422('x'), { emptyKey: true }), 'empty_key')
   assert.equal(c.codeFromRequestError(r422('请填写接口地址，不要填控制台网址')), 'bad_base_url')
   assert.equal(c.codeFromRequestError(r422('field required')), 'invalid_request')

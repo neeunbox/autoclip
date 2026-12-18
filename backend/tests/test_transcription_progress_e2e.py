@@ -12,7 +12,7 @@ path end to end:
 
 and reads the result back through the two endpoints the UI polls while transcribing:
 `GET /api/v1/simple-progress/snapshot` (home card / project bar) and `GET /api/v1/studio/{id}`
-(Studio 「正在生成字幕 · N%」).
+(Studio 「자막 생성 중 · N%」).
 """
 from contextlib import contextmanager
 from pathlib import Path
@@ -120,16 +120,16 @@ def test_transcription_progress_reaches_the_project_bar_and_studio_through_run_c
     # (the acceptance run only ever showed 14 → 16).
     assert bar == sorted(bar) and len(set(bar)) == len(bar), bar
     assert bar[0] <= 11 and bar[-1] >= 24, bar
-    # Studio shows 「正在生成字幕 · N%」 with N = share of the audio transcribed.
+    # Studio shows 「자막 생성 중 · N%」 with N = share of the audio transcribed.
     assert [(message, percent) for _, _, message, percent in seen] == [
-        ('正在生成字幕', 0), ('正在生成字幕', 25), ('正在生成字幕', 50), ('正在生成字幕', 75), ('正在生成字幕', 100)]
+        ('자막 생성 중', 0), ('자막 생성 중', 25), ('자막 생성 중', 50), ('자막 생성 중', 75), ('자막 생성 중', 100)]
     # Afterwards Studio keeps the production wording and a project-scale percent.
     # clips_only stops at HIGHLIGHT; DONE is not shown as 100% while rendering is still ahead.
     from backend.services.simple_progress import compute_percent
     from backend.services.studio import store
     analysis = store.read('p')['analysis']
     kept = compute_percent('HIGHLIGHT', 100)
-    assert analysis['message'] == '正在制作可发布成片'
+    assert analysis['message'] == '게시용 영상 제작 중'
     assert analysis['percent'] == kept and analysis['progress_percent'] == kept
     assert analysis['progress_stage'] == 'HIGHLIGHT'
     assert kept < 100

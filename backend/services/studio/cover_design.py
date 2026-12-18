@@ -186,10 +186,10 @@ _guest_looks: dict[str, list[float] | None] = {}
 
 VISION_CANDIDATES = 6
 CHOOSE_PROMPT = (
-    '这是一段访谈视频里的 {n} 张候选画面，编号 1–{n}。{who}'
-    '请选出最适合做短视频封面的一张：必须是受访嘉宾本人（不是主持人、不是观众），正脸或清晰侧脸，'
-    '不模糊、不闭眼、表情自然有感染力。如果没有一张是嘉宾本人，best 返回 0。'
-    '只返回 JSON：{{"best":编号,"guest":[是嘉宾本人的编号]}}'
+    '인터뷰 영상의 후보 화면 {n}장입니다. 번호는 1–{n}입니다. {who}'
+    '숏폼 커버로 가장 알맞은 한 장을 고르세요. 인터뷰 대상 게스트 본인(진행자나 관객이 아님)이어야 하고, 정면이거나 선명한 측면 얼굴이어야 하며, '
+    '흐리지 않고 눈을 감지 않았으며 표정이 자연스럽고 호소력이 있어야 합니다. 게스트 본인인 사진이 한 장도 없으면 best에 0을 반환하세요. '
+    'JSON만 반환하세요: {{"best":번호,"guest":[게스트 본인인 번호]}}'
 )
 
 
@@ -294,12 +294,12 @@ def _choose_with_vision(candidates, guest: str, host: str) -> tuple[int, bool] |
         return None
     local_ep = is_local_url(base_url)
     selected_candidates = candidates[:_LOCAL_VISION_CANDIDATES] if local_ep else candidates
-    who = (f'受访嘉宾是 {guest}。' if guest else '') + (f'主持人是 {host}。' if host else '')
+    who = (f'인터뷰 게스트는 {guest}입니다. ' if guest else '') + (f'진행자는 {host}입니다. ' if host else '')
     content = [{'type': 'text', 'text': CHOOSE_PROMPT.format(n=len(selected_candidates), who=who)}]
     for index, (frame, *_rest) in enumerate(selected_candidates, 1):
         thumb_url = _thumb(frame, _LOCAL_THUMB_WIDTH) if local_ep else _thumb(frame)
         content += [
-            {'type': 'text', 'text': f'画面 {index}'},
+            {'type': 'text', 'text': f'화면 {index}'},
             {'type': 'image_url', 'image_url': {'url': thumb_url}},
         ]
     try:
@@ -432,7 +432,7 @@ def pick_frame(
         at, _ = frame_time(scene)
         if trace is not None:
             trace.update(
-                kind="video_frame", source_timestamp_sec=at, selection_reason="片段内备用时间点", candidates=[]
+                kind="video_frame", source_timestamp_sec=at, selection_reason="구간 안 예비 시점", candidates=[]
             )
         return extract_frame_jpeg(video, at_sec=at, max_width=1920), None, False
     if editorial and editorial["status"] == "planned":
@@ -447,21 +447,21 @@ def pick_frame(
     chosen = None if context is not None or local_revision is not None else _choose_with_vision(candidates, guest, host)
     if chosen is not None:
         index, is_guest = chosen
-        return selected(candidates[index], is_guest, "视觉选帧：对照该片段嘉宾和主持人")
+        return selected(candidates[index], is_guest, "시각 프레임 선택: 이 구간의 게스트와 진행자 대조")
     eligible = [c for c in candidates if c[3]] or [c for c in candidates if _camera_frame(c[0])] or candidates
     if cue:
         in_cue = [c for c in eligible if cue["start"] <= c[4] < cue["end"]]
         if in_cue:
-            return selected(max(in_cue, key=lambda c: c[2]), False, "批准标题对应原话时段的清晰镜头")
+            return selected(max(in_cue, key=lambda c: c[2]), False, "승인된 제목의 원래 발언 구간에서 선명한 장면")
     if answer is not None:
         # The sustained answer shot outranks momentary listener reactions and wide cutaways.
         after = [c for c in eligible if c[4] >= answer]
         if after:
-            return selected(after[(local_revision or 0) % len(after)], False, "提问后回答段中的清晰帧")
-        return selected(eligible[0], False, "按片段内可用镜头选择")
+            return selected(after[(local_revision or 0) % len(after)], False, "질문 뒤 답변 구간의 선명한 프레임")
+        return selected(eligible[0], False, "구간 안 쓸 수 있는 장면으로 선택")
     else:
         eligible.sort(key=lambda c: c[2], reverse=True)
-        return selected(eligible[(local_revision or 0) % len(eligible)], False, '按真实镜头与清晰度选择')
+        return selected(eligible[(local_revision or 0) % len(eligible)], False, '실제 장면과 선명도로 선택')
 
 
 def _crop(image, width: int, height: int, centre: float | None):

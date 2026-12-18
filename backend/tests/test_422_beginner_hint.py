@@ -37,7 +37,7 @@ def _messages(response):
 def test_overlong_key_says_key_too_long_in_chinese(client):
     key = "sk-" + secrets.token_hex(1600)
     response = client.put("/api/v1/settings/ai-models", json=_cfg(key))
-    assert _messages(response) == ["密钥太长，请检查是否粘贴错了"]
+    assert _messages(response) == ["키가 너무 깁니다. 잘못 붙여넣지 않았는지 확인하세요"]
     assert key[3:20] not in response.text
 
 
@@ -46,12 +46,12 @@ def test_object_level_error_drops_value_error_prefix(client):
     payload["connections"].append(dict(payload["connections"][0]))
     response = client.put("/api/v1/settings/ai-models", json=payload)
     messages = _messages(response)
-    assert messages == ["服务连接 ID 不能重复"]
+    assert messages == ["서비스 연결 ID는 중복될 수 없습니다"]
     assert "Value error" not in response.text.split('"input"')[0]
 
 
 def test_english_pydantic_message_becomes_chinese(client):
     response = client.put("/api/v1/settings/ai-models", json=_cfg(analysis_mode="nonsense"))
     for message in _messages(response):
-        assert re.search(r"[\u4e00-\u9fff]", message), message
+        assert re.search(r"[\uac00-\ud7a3]", message), message
         assert "Input should" not in message

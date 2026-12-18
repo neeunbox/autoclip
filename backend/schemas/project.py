@@ -70,7 +70,7 @@ class ProjectResponse(BaseSchema):
             datetime: lambda v: v.isoformat() if v else None
         }
     
-    # 失败态：最近一次失败任务的错误文本（带阶段与下一步提示），详情页 / 项目卡 / 应用内反馈直接展示
+    # 실패 상태: 가장 최근 실패한 작업의 오류 텍스트(단계와 다음 단계 안내 포함). 상세 페이지 / 프로젝트 카드 / 앱 내 피드백에 그대로 표시된다
     error_message: Optional[str] = Field(default=None, description="Latest failure message when status is failed")
     error_code: Optional[str] = Field(default=None, description="Stable failure code, e.g. llm_not_configured, whisper_not_installed, or timeline_empty")
 

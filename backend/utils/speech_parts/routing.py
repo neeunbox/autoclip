@@ -20,7 +20,7 @@ def _sr():
 
 
 def _stash_speech_api_key(config: SpeechRecognitionConfig, api_key: str) -> None:
-    """导入任务会把设置里的密钥一并传进来。接住它，避免在进到 Whisper 之前就 TypeError。"""
+    """가져오기 작업은 설정에 있는 키도 함께 넘겨 줍니다. 이를 받아 두어 Whisper에 들어가기 전에 TypeError가 나지 않게 합니다."""
     method = config.method
     if method == SpeechRecognitionMethod.OPENAI_API:
         config.openai_api_key = api_key
@@ -105,6 +105,11 @@ def _is_fallback_eligible_speech_error(exc: SpeechRecognitionError) -> bool:
         token in msg
         for token in (
             "已超过时间上限",
+            "시간 제한을 넘어",
+            "전사가 시간 초과",
+            "음성을 인식하지 못했습니다",
+            "음성을 찾지 못했습니다",
+            "오디오 트랙이 너무 길어",
             "转写超时",
             "未识别出任何语音",
             "未识别出可用人声",
@@ -129,7 +134,7 @@ def generate_subtitle_for_video(
     timeout: int = 0,
     api_key: Optional[str] = None,
 ) -> Path:
-    """为视频生成字幕文件的统一路由入口（支持 SenseVoice / 云端 ASR / 本地 Whisper 互为回退）。"""
+    """영상의 자막 파일을 만드는 통합 라우팅 진입점(SenseVoice / 클라우드 ASR / 로컬 Whisper가 서로 폴백으로 동작)."""
     from backend.pipeline.media_precheck import NO_AUDIO_MESSAGE, has_audio
     from backend.services.ai_model_settings import load as load_model_settings
     from backend.services.cloud_transcription import clear_asr_info, record_asr_info
@@ -257,7 +262,7 @@ def generate_subtitle_for_video(
                 config.method = priority_method
                 break
         else:
-            raise SpeechRecognitionError("没有可用的语音识别服务，请安装whisper或配置API密钥")
+            raise SpeechRecognitionError("사용 가능한 음성 인식 서비스가 없습니다. whisper를 설치하거나 API 키를 설정하세요")
 
     from backend.core import llm_usage
 
@@ -292,17 +297,17 @@ def generate_subtitle_for_video(
 
 
 def get_available_speech_recognition_methods() -> Dict[str, bool]:
-    """获取可用的语音识别方法"""
+    """사용 가능한 음성 인식 방법을 가져옵니다."""
     recognizer = _sr().SpeechRecognizer()
     available_methods = recognizer.get_available_methods()
     return {method.value: available for method, available in available_methods.items()}
 
 
 def get_supported_languages() -> List[str]:
-    """获取支持的语言列表"""
+    """지원하는 언어 목록을 가져옵니다."""
     return [lang.value for lang in LanguageCode]
 
 
 def get_whisper_models() -> List[str]:
-    """获取可用的Whisper模型列表"""
+    """사용 가능한 Whisper 모델 목록을 가져옵니다."""
     return ["tiny", "base", "small", "medium", "large"]

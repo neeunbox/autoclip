@@ -2,25 +2,25 @@ body:
   - type: markdown
     attributes:
       value: |
-        使用问题放这里。应用打不开、进度卡住、切片为空，并且你能提供版本和平台的，请改开 [Bug 报告](https://github.com/zhouxiaoka/autoclip/issues/new/choose)。
-        发帖前可以先看 [已知问题](https://github.com/zhouxiaoka/autoclip/issues/96)。
+        사용 질문은 여기에 올려 주세요. 앱이 열리지 않거나, 진행이 멈추거나, 클립이 비어 있고 버전과 플랫폼을 알려 줄 수 있다면 [Bug 보고](https://github.com/zhouxiaoka/autoclip/issues/new/choose)로 열어 주세요.
+        글을 올리기 전에 [알려진 문제](https://github.com/zhouxiaoka/autoclip/issues/96)를 먼저 확인해 보세요.
   - type: textarea
     id: question
     attributes:
-      label: 你的问题
-      placeholder: "本地 Ollama 已经在跑，设置里仍显示没有模型。"
+      label: 질문 내용
+      placeholder: "로컬 Ollama가 이미 실행 중인데 설정에는 여전히 모델이 없다고 나옵니다."
     validations:
       required: true
   - type: textarea
     id: tried
     attributes:
-      label: 你已经试过什么
+      label: 이미 시도해 본 것
     validations:
       required: false
   - type: input
     id: env
     attributes:
-      label: 版本 / 平台 / 模型
-      placeholder: "实际版本或 commit SHA · 平台 · 相关服务商与模型"
+      label: 버전 / 플랫폼 / 모델
+      placeholder: "실제 버전 또는 commit SHA · 플랫폼 · 관련 서비스 제공사와 모델"
     validations:
       required: false

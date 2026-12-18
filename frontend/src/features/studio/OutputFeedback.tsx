@@ -10,11 +10,11 @@ type Rating = 'ready' | 'needs_edit' | 'unusable'
 type Trigger = 'card_dislike' | 'post_download' | 'star_prompt'
 
 const ISSUE_LABELS: Record<OutputIssueTag, string> = {
-  text_overlap: '字幕/标题叠字',
-  cover_text: '封面文字有误',
-  bad_crop: '画面裁切不当',
-  bad_selection: '切片选段不准',
-  audio_sync: '字幕/音画问题',
+  text_overlap: '자막/제목 겹침',
+  cover_text: '썸네일 문구 오류',
+  bad_crop: '화면 크롭/구도 어색함',
+  bad_selection: '클립 구간 선택 아쉬움',
+  audio_sync: '자막/음성 싱크 문제',
 }
 
 /**
@@ -101,11 +101,11 @@ export default function OutputFeedback({
   }
 
   if (step === 'rate') {
-    return <Dialog open onClose={onDone} title={t('这条成片能直接用吗？')} className="studio-feedback-dialog">
-      <div className="studio-output-feedback-modal-actions" role="group" aria-label={t('这条成片能直接用吗？')}>
-        <Btn size="sm" variant="cta" onClick={() => chooseRating('ready')}>{t('能直接用')}</Btn>
-        <Btn size="sm" onClick={() => chooseRating('needs_edit')}>{t('改一下能用')}</Btn>
-        <Btn size="sm" onClick={() => chooseRating('unusable')}>{t('不能用')}</Btn>
+    return <Dialog open onClose={onDone} title={t('이 영상을 그대로 쓸 수 있나요?')} className="studio-feedback-dialog">
+      <div className="studio-output-feedback-modal-actions" role="group" aria-label={t('이 영상을 그대로 쓸 수 있나요?')}>
+        <Btn size="sm" variant="cta" onClick={() => chooseRating('ready')}>{t('바로 쓸 수 있음')}</Btn>
+        <Btn size="sm" onClick={() => chooseRating('needs_edit')}>{t('조금 고치면 됨')}</Btn>
+        <Btn size="sm" onClick={() => chooseRating('unusable')}>{t('쓸 수 없음')}</Btn>
       </div>
     </Dialog>
   }
@@ -115,13 +115,13 @@ export default function OutputFeedback({
     return <Dialog
       open
       onClose={onDone}
-      title={t('哪里不够理想？（可多选）')}
+      title={t('어떤 점이 아쉬웠나요? (복수 선택 가능)')}
       className="studio-feedback-dialog"
       footer={
         <div className="studio-output-feedback-foot">
-          <span className="studio-output-feedback-privacy">{t('仅提交文字与标签，不含视频与字幕内容')}</span>
+          <span className="studio-output-feedback-privacy">{t('태그와 메모만 전송되며 영상이나 자막은 포함되지 않습니다.')}</span>
           <div className="studio-output-feedback-foot-btns">
-            <Btn size="sm" variant="text" onClick={onDone}>{t('取消')}</Btn>
+            <Btn size="sm" variant="text" onClick={onDone}>{t('취소')}</Btn>
             <Btn size="sm" variant="cta" disabled={!canSubmit || submitting} onClick={() => void submitTags()}>
               {t('提交反馈')}
             </Btn>
@@ -129,7 +129,7 @@ export default function OutputFeedback({
         </div>
       }
     >
-      <div className="studio-output-feedback-pills" role="group" aria-label={t('哪里不够理想？（可多选）')}>
+      <div className="studio-output-feedback-pills" role="group" aria-label={t('어떤 점이 아쉬웠나요? (복수 선택 가능)')}>
         {OUTPUT_ISSUE_TAGS.map(tag => {
           const active = selected.includes(tag)
           return <button
@@ -149,34 +149,34 @@ export default function OutputFeedback({
         maxLength={240}
         value={note}
         onChange={e => setNote(e.target.value)}
-        placeholder={t('补充一句具体问题（选填）')}
-        aria-label={t('补充一句具体问题（选填）')}
+        placeholder={t('구체적인 내용을 남겨주세요 (선택)')}
+        aria-label={t('구체적인 내용을 남겨주세요 (선택)')}
       />
     </Dialog>
   }
 
   if (step === 'star') {
-    return <Dialog open onClose={onDone} title={t('成片满意吗？去 GitHub 点个 Star 支持开源')} className="studio-feedback-dialog">
+    return <Dialog open onClose={onDone} title={t('클립이 마음에 드셨나요? GitHub에서 Star를 눌러 오픈소스를 응원해 주세요.')} className="studio-feedback-dialog">
       <div className="studio-output-feedback-modal-actions" role="status" data-testid="output-star-prompt">
-        <Btn size="sm" variant="cta" onClick={openGitHubStar}>{t('去 GitHub 点个 Star')}</Btn>
-        <Btn size="sm" variant="text" onClick={onDone}>{t('关闭')}</Btn>
+        <Btn size="sm" variant="cta" onClick={openGitHubStar}>{t('GitHub에서 Star 누르기')}</Btn>
+        <Btn size="sm" variant="text" onClick={onDone}>{t('닫기')}</Btn>
       </div>
     </Dialog>
   }
 
   if (rating !== 'ready') {
-    return <Dialog open onClose={onDone} title={t('已收到反馈，将用于优化模板与剪辑策略')} className="studio-feedback-dialog">
+    return <Dialog open onClose={onDone} title={t('피드백이 접수되었습니다. 템플릿과 편집 품질 개선에 반영하겠습니다.')} className="studio-feedback-dialog">
       <div className="studio-output-feedback-modal-actions" role="status">
-        <Btn size="sm" variant="cta" onClick={onDone}>{t('关闭')}</Btn>
+        <Btn size="sm" variant="cta" onClick={onDone}>{t('닫기')}</Btn>
       </div>
     </Dialog>
   }
 
-  return <Dialog open onClose={onDone} title={t('谢谢反馈。如果觉得好用，欢迎去 GitHub 点个 Star 或分享成片案例。')} className="studio-feedback-dialog">
+  return <Dialog open onClose={onDone} title={t('피드백 감사합니다! 도움이 되셨다면 GitHub에서 Star를 누르거나 활용 사례를 공유해 주세요.')} className="studio-feedback-dialog">
     <div className="studio-output-feedback-modal-actions" role="status" data-testid="output-ready-followup">
-      <Btn size="sm" variant="cta" onClick={openGitHubStar}>{t('去 GitHub 点个 Star')}</Btn>
-      <Btn size="sm" onClick={() => { trackOutputShare(projectId, { share_target: 'use_case_discussion', ...variant }); void openExternalLink(USE_CASE_URL); onDone() }}>{t('分享使用案例')}</Btn>
-      <Btn size="sm" variant="text" onClick={onDone}>{t('关闭')}</Btn>
+      <Btn size="sm" variant="cta" onClick={openGitHubStar}>{t('GitHub에서 Star 누르기')}</Btn>
+      <Btn size="sm" onClick={() => { trackOutputShare(projectId, { share_target: 'use_case_discussion', ...variant }); void openExternalLink(USE_CASE_URL); onDone() }}>{t('사용 사례 공유')}</Btn>
+      <Btn size="sm" variant="text" onClick={onDone}>{t('닫기')}</Btn>
     </div>
   </Dialog>
 }

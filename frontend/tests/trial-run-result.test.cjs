@@ -19,9 +19,9 @@ test('trialLines three tones for pass / rate-warn / fail', () => {
     trial_json_ok: true,
   })
   assert.equal(pass.length, 3)
-  assert.equal(pass[0].label, '上下文 ✓')
-  assert.equal(pass[1].label, '速率 ✓')
-  assert.equal(pass[2].label, '输出格式 ✓')
+  assert.equal(pass[0].label, '컨텍스트 ✓')
+  assert.equal(pass[1].label, '속도 ✓')
+  assert.equal(pass[2].label, '출력 형식 ✓')
   assert.equal(pass.every(l => l.tone === 'ok'), true)
 
   const warn = trial.trialLines({
@@ -31,7 +31,7 @@ test('trialLines three tones for pass / rate-warn / fail', () => {
     trial_json_ok: true,
   })
   assert.equal(warn[1].tone, 'warn')
-  assert.match(warn[1].label, /速率 ⚠/)
+  assert.match(warn[1].label, /속도 ⚠/)
 
   const fail = trial.trialLines({
     probe_kind: 'trial',
@@ -41,8 +41,8 @@ test('trialLines three tones for pass / rate-warn / fail', () => {
   })
   assert.equal(fail[0].tone, 'fail')
   assert.equal(fail[2].tone, 'fail')
-  assert.equal(fail[0].label, '上下文 ✗')
-  assert.equal(fail[2].label, '输出格式 ✗')
+  assert.equal(fail[0].label, '컨텍스트 ✗')
+  assert.equal(fail[2].label, '출력 형식 ✗')
 })
 
 test('showTrialFailedBadge and estimate parts', () => {
@@ -63,8 +63,8 @@ test('showTrialFailedBadge and estimate parts', () => {
 test('applyValidation persists trial_* on connection for F5', () => {
   const providers = {
     PROVIDERS: {
-      dashscope: { name: '阿里云百炼' }, openai: { name: 'OpenAI' },
-      compatible: { name: '自定义' },
+      dashscope: { name: '알리바바 클라우드 바이롄' }, openai: { name: 'OpenAI' },
+      compatible: { name: '사용자 지정' },
     },
   }
   const i18n = { t: x => x }
@@ -137,7 +137,7 @@ test('trialFailureDetail maps closed-set failure reasons and suppresses passed/q
   const timeout = plain(trial.trialFailureDetail({
     ok: true, probe_kind: 'trial', trial_passed: false, trial_failure_reason: 'timeout',
   }))
-  assert.match(timeout.key, /超时/)
+  assert.match(timeout.key, /시간이 초과/)
 
   const httpWithStatus = plain(trial.trialFailureDetail({
     ok: true, probe_kind: 'trial', trial_passed: false, trial_failure_reason: 'http_error', trial_failure_status: 502,

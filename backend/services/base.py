@@ -1,6 +1,6 @@
 """
-基础服务类
-提供通用的业务逻辑操作
+기본 서비스 클래스
+공통 비즈니스 로직 연산을 제공합니다
 """
 
 from typing import Generic, TypeVar, Type, Optional, List, Dict, Any
