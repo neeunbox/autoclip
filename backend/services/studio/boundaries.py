@@ -515,63 +515,6 @@ def _snap_start(estimate: float, silences: SilenceFinder, *, inner: bool) -> flo
     return max(s, e - min(0.12, (e - s) / 2))
 
 
-def detect_leading_residual_tail(video, *, noise_db: int = -30, max_tail_sec: float = 0.65, min_valley_sec: float = 0.30) -> dict[str, float] | None:
-    """Detect an isolated residual tail (<0.65s) at t=0 followed by a clear silence valley (>=0.30s) within 1.5s."""
-    gaps = audio_silences(video, noise_db=noise_db, min_sec=min_valley_sec)(0.0, 2.0)
-    for s, e in gaps:
-        if 0.02 <= s <= max_tail_sec and (e - s) >= min_valley_sec and e <= 1.55:
-            return {
-                'tail_end': round(s, 3),
-                'silence_end': round(e, 3),
-                'valley_dur': round(e - s, 3),
-                'trim_start': round(max(s, e - 0.08), 3),
-            }
-    return None
-
-
-_DANGLING_TAIL_RE = re.compile(r'^(?:所以|然后|但是|不过|那么|那|而且|因为|可能你|你那时候|对吧|就是|其实)')
-
-
-def detect_trailing_residual_fragment(
-    video,
-    duration: float,
-    srt_cues: list[dict[str, float | str]],
-    *,
-    noise_db: int = -30,
-    min_valley_sec: float = 0.20,
-    max_fragment_sec: float = 2.6,
-) -> dict[str, float | str] | None:
-    """Tail Guard: detect a dangling incomplete trailing fragment after a clean sentence end & silence valley."""
-    if not srt_cues or duration < 6.0:
-        return None
-    last = srt_cues[-1]
-    l_start = float(last.get('start', duration))
-    l_end = float(last.get('end', duration))
-    l_txt = str(last.get('text') or '').strip()
-    frag_dur = max(0.0, duration - l_start)
-    if frag_dur > max_fragment_sec:
-        return None
-    is_dangling = (len(l_txt) <= 4) or bool(_DANGLING_TAIL_RE.search(l_txt))
-    if not is_dangling:
-        return None
-    prev_end = float(srt_cues[-2].get('end', 0.0)) if len(srt_cues) >= 2 else 0.0
-    # Confirm silence valley directly via ffmpeg silencedetect (ASR timestamps often omit inter-cue gaps!)
-    gaps = audio_silences(video, noise_db=noise_db, min_sec=min_valley_sec)(max(0.0, prev_end - 0.8), min(duration, l_end))
-    valley = next((g for g in gaps if g[0] >= prev_end - 0.8 and g[0] <= l_start + 1.2 and (g[1] - g[0]) >= min_valley_sec), None)
-    gap_before = l_start - prev_end
-    if valley is None and gap_before < 0.18:
-        return None
-    trim_end = round((valley[0] + min(0.28, (valley[1] - valley[0]) * 0.5)) if valley else (prev_end + min(0.25, gap_before * 0.5)), 3)
-    trim_end = max(prev_end - 0.2, min(duration - 0.1, trim_end))
-    return {
-        'dropped_text': l_txt,
-        'prev_end': round(prev_end, 3),
-        'frag_start': round(l_start, 3),
-        'frag_end': round(l_end, 3),
-        'trim_end': round(trim_end, 3),
-    }
-
-
 def _adaptive_voice_band_silences(
     video,
     lo: float,

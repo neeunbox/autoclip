@@ -297,6 +297,92 @@ class TestApiTokenAuthMiddleware:
         )
         assert status == 200
 
+    def test_header_auth_sets_hmac_media_cookie_that_only_authorizes_get_and_head(self, monkeypatch):
+        import hashlib
+        import hmac as hmac_module
+
+        token = "s3cr3t-token-value"
+        monkeypatch.setenv("AUTOCLIP_API_TOKEN", token)
+        app = ApiTokenAuthMiddleware(_make_ok_asgi_app())
+        expected = hmac_module.new(token.encode(), b"autoclip-media-cookie", hashlib.sha256).hexdigest()
+        peer = ("203.0.113.10", 1234)
+
+        status, headers, _ = _asgi_request(
+            app, headers={"X-AutoClip-Token": token}, client=peer
+        )
+        assert status == 200
+        cookie = headers["set-cookie"]
+        assert cookie.split(";")[0].split("=", 1)[1] == expected
+        assert token not in cookie
+        assert "HttpOnly" in cookie and "SameSite=Strict" in cookie and "Path=/api" in cookie
+        assert "Secure" not in cookie
+        _, https_headers, _ = _asgi_request(
+            app, headers={"X-AutoClip-Token": token, "X-Forwarded-Proto": "https"}, client=peer
+        )
+        assert "Secure" in https_headers["set-cookie"]
+
+        cookie_header = {"Cookie": f"theme=dark; autoclip_media={expected}"}
+        # The cookie alone opens preview reads, but not writes or websockets.
+        for method in ("GET", "HEAD"):
+            status, headers, _ = _asgi_request(app, method=method, headers=cookie_header, client=peer)
+            assert status == 200 and "set-cookie" not in headers
+        assert _asgi_request(app, method="POST", headers=cookie_header, client=peer)[0] == 401
+        assert _asgi_request(app, method="DELETE", headers=cookie_header, client=peer)[0] == 401
+        ws_code, _, _ = _asgi_request(app, headers=cookie_header, client=peer, scope_type="websocket")
+        assert ws_code == 1008
+        wrong = {"Cookie": "autoclip_media=" + "0" * len(expected)}
+        assert _asgi_request(app, headers=wrong, client=peer)[0] == 401
+        # A header-authenticated request with a stale cookie gets a fresh one.
+        _, stale, _ = _asgi_request(app, headers={**wrong, "X-AutoClip-Token": token}, client=peer)
+        assert stale["set-cookie"].startswith(f"autoclip_media={expected}")
+
+    def test_non_ascii_token_is_compared_as_utf8_bytes(self, monkeypatch):
+        token = "비밀-토큰"
+        monkeypatch.setenv("AUTOCLIP_API_TOKEN", token)
+        app = ApiTokenAuthMiddleware(_make_ok_asgi_app())
+        wire = token.encode("utf-8").decode("latin-1")  # how a client's UTF-8 header bytes reach the server
+        assert _asgi_request(app, headers={"X-AutoClip-Token": wire}, client=("203.0.113.10", 1))[0] == 200
+        assert _asgi_request(app, headers={"Authorization": f"Bearer {wire}"}, client=("203.0.113.10", 1))[0] == 200
+        other = "다른-토큰".encode("utf-8").decode("latin-1")
+        assert _asgi_request(app, headers={"X-AutoClip-Token": other}, client=("203.0.113.10", 1))[0] == 401
+
+    def test_settings_guard_shares_local_peer_and_token_rules(self, monkeypatch):
+        from fastapi import HTTPException
+        from starlette.requests import Request
+        from backend.core import settings_auth
+
+        def settings_request(peer, headers=()):
+            return Request({
+                "type": "http", "method": "GET", "path": "/api/v1/settings/", "query_string": b"",
+                "headers": [(k.lower().encode("latin-1"), v.encode("latin-1")) for k, v in headers],
+                "client": (peer, 1234),
+            })
+
+        def status_of(request):
+            try:
+                settings_auth.require_settings_access(request)
+            except HTTPException as error:
+                return error.status_code
+            return 200
+
+        monkeypatch.delenv("AUTOCLIP_API_TOKEN", raising=False)
+        monkeypatch.setenv("AUTOCLIP_ALLOW_UNAUTHENTICATED_LAN", "1")  # never opens settings to outside peers
+        monkeypatch.setenv("AUTOCLIP_IN_DOCKER", "1")
+        monkeypatch.setattr(api_auth, "_docker_bridge_gateway_ip", lambda: "172.18.0.1")
+        assert status_of(settings_request("172.18.0.1")) == 200  # Docker host gateway is "this PC"
+        assert status_of(settings_request("172.18.0.1", [("X-Forwarded-For", "203.0.113.9")])) == 403
+        assert status_of(settings_request("172.18.0.99")) == 403
+        assert status_of(settings_request("192.168.1.50")) == 403
+        assert status_of(settings_request("127.0.0.1", [("X-Real-IP", "203.0.113.9")])) == 403
+
+        monkeypatch.setenv("AUTOCLIP_API_TOKEN", "비밀-토큰")
+        wire = "비밀-토큰".encode("utf-8").decode("latin-1")
+        assert status_of(settings_request("203.0.113.9", [("X-AutoClip-Token", wire)])) == 200
+        assert status_of(settings_request("203.0.113.9", [("X-AutoClip-Token", "x")])) == 401
+        import hashlib, hmac as hmac_module
+        cookie = hmac_module.new("비밀-토큰".encode(), b"autoclip-media-cookie", hashlib.sha256).hexdigest()
+        assert status_of(settings_request("127.0.0.1", [("Cookie", f"autoclip_media={cookie}")])) == 401
+
     def test_health_static_and_options_exempt(self, monkeypatch):
         monkeypatch.setenv("AUTOCLIP_API_TOKEN", "s3cr3t-token-value")
         app = ApiTokenAuthMiddleware(_make_ok_asgi_app())
@@ -444,7 +530,7 @@ class TestLocalOriginGuardForwardedHost:
             method="POST",
             path="/api/v1/settings/",
             headers={
-                "Host": "autoclip.internal:8000",
+                "Host": "autoclip:8000",
                 "Origin": "https://evil.example",
                 "X-Forwarded-Host": "evil.example",
             },
@@ -513,3 +599,69 @@ class TestStaticSecurityAstContract:
 
         assert shell_true_hits == [], f"Forbidden shell=True calls found: {shell_true_hits}"
         assert extractall_hits == [], f"Forbidden .extractall() calls found: {extractall_hits}"
+
+
+@pytest.mark.parametrize("host, allowed", [
+    ("localhost:8000", True), ("127.0.0.1:8000", True), ("[::1]:8000", True), ("192.168.1.20:3000", True),
+    ("testserver", True), ("backend:8000", True), ("clips.example.org:8443", True),
+    ("evil.example.com", False), ("evil.example.com:8000", False), ("evil.example.com.", False),
+    ("127.0.0.1.evil.example.com", False),
+])
+def test_web_mode_rejects_rebound_domains_only_without_a_token(monkeypatch, host, allowed):
+    monkeypatch.delenv("AUTOCLIP_API_TOKEN", raising=False)
+    app = LocalOriginGuard(_make_ok_asgi_app(), origins=("https://clips.example.org:8443",), enforce_local_host=False)
+    assert (_asgi_request(app, headers={"Host": host})[0] == 200) is allowed
+    monkeypatch.setenv("AUTOCLIP_API_TOKEN", "t")  # the token check takes over
+    assert _asgi_request(app, headers={"Host": host})[0] == 200
+
+
+@pytest.mark.parametrize("field", ["file", "preview_file"])
+def test_oversized_clone_video_is_refused_instead_of_truncated(monkeypatch, tmp_path, field):
+    from backend.services.studio.templates import cloner
+
+    started = []
+    monkeypatch.setattr(templates_api, "_CLONE_VIDEO_MAX_BYTES", 10)
+    monkeypatch.setattr(cloner, "clone_jobs_root", lambda: tmp_path)
+    monkeypatch.setattr(cloner, "start_clone_job", lambda **kwargs: started.append(kwargs) or {"ok": True})
+    app = FastAPI()
+    app.include_router(templates_api.router)
+    client = TestClient(app)
+    small = {"file": ("a.mp4", b"x" * 10)}
+    assert client.post("/templates/clone", files={**small, field: ("b.mp4", b"x" * 11)}).status_code == 413
+    assert not started and not list(tmp_path.iterdir())
+    assert client.post("/templates/clone", files=small).status_code == 200
+    assert started[0]["reference_file"].read_bytes() == b"x" * 10
+
+
+def test_collection_and_clip_media_stay_inside_their_project(tmp_path):
+    from fastapi import HTTPException
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from backend.api.v1 import files as files_api
+    from backend.models import Base, Clip, Collection, Project
+
+    media = tmp_path / "a.mp4"
+    media.write_bytes(b"video")
+    engine = create_engine(f"sqlite:///{tmp_path / 'media.db'}")
+    Base.metadata.create_all(engine)
+    with sessionmaker(bind=engine)() as db:
+        db.add_all([Project(id="a", name="A"), Project(id="b", name="B")])
+        db.add(Collection(id="col", project_id="a", name="col", export_path=str(media)))
+        db.add(Clip(id="clip", project_id="a", title="clip", video_path=str(media), start_time=0, end_time=1, duration=1))
+        db.commit()
+        service = SimpleNamespace(get=lambda pid: object())
+
+        def download(pid, **ids):
+            return asyncio.run(projects_api.download_project_file(
+                pid, **{"clip_id": None, "collection_id": None, **ids}, db=db, project_service=service))
+
+        def play(pid):
+            return asyncio.run(files_api.get_project_collection_video(pid, "col", db))
+
+        calls = (play, lambda pid: download(pid, collection_id="col"), lambda pid: download(pid, clip_id="clip"))
+        for call in calls:
+            assert Path(call("a").path) == media
+            with pytest.raises(HTTPException) as error:
+                call("b")
+            assert error.value.status_code == 404
+    engine.dispose()

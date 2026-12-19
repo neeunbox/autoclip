@@ -71,11 +71,6 @@ def get_run_context() -> RunLogContext:
     return _RUN_CTX.get()
 
 
-def format_run_context(ctx: RunLogContext | None = None) -> str:
-    """Format the active (or provided) `RunLogContext` as a compact log prefix."""
-    return (ctx or _RUN_CTX.get()).format_prefix()
-
-
 @contextmanager
 def bind_run_context(
     *,

@@ -118,7 +118,8 @@ export default function HomePage() {
       deleteProject(id)
       acToast.success(t("프로젝트를 삭제했습니다"))
     } catch (error) {
-      acToast.error(t("프로젝트를 삭제하지 못했습니다"))
+      const busy = (error as { response?: { status?: number } })?.response?.status === 409
+      acToast.error(busy ? t("작업 중이라 삭제할 수 없습니다. 작업이 끝난 뒤 다시 시도해 주세요") : t("프로젝트를 삭제하지 못했습니다"))
       console.error('Delete project error:', error)
     }
   }

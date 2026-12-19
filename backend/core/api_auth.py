@@ -5,16 +5,23 @@ Policy:
   - ``OPTIONS`` CORS preflight requests pass through.
   - If ``AUTOCLIP_API_TOKEN`` is configured: every ``/api/*`` request (except health endpoints)
     must supply a matching ``Authorization: Bearer <token>`` or ``X-AutoClip-Token: <token>``
-    header (constant-time ``hmac.compare_digest``). Missing/invalid tokens receive ``401``.
+    header (constant-time ``hmac.compare_digest`` on bytes). Missing/invalid tokens receive ``401``.
+    A header-authenticated HTTP response also sets an ``HttpOnly`` media cookie (an HMAC of the
+    token, never the token itself) so ``<video>``/``<img>`` preview requests, which cannot send
+    headers, are accepted on ``GET``/``HEAD`` only. Writes and websockets always need the header.
   - If ``AUTOCLIP_API_TOKEN`` is unset:
     - Loopback peers (``127.0.0.1``, ``::1``, ``localhost``, ``testclient``, or any loopback IP)
       are allowed seamlessly (desktop app, local CLI, and TestClient suites).
     - Non-loopback peers fail closed with ``403`` unless ``AUTOCLIP_ALLOW_UNAUTHENTICATED_LAN=1``
       is explicitly opted into.
+
+``extract_presented_token``/``token_matches``/``is_local_request`` are shared with
+``settings_auth`` so both guards judge tokens and local peers identically.
 """
 from __future__ import annotations
 
 import functools
+import hashlib
 import hmac
 import ipaddress
 import os
@@ -25,6 +32,8 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost", "testclient"})
+_MEDIA_COOKIE_NAME = "autoclip_media"
+_MEDIA_COOKIE_CONTEXT = b"autoclip-media-cookie"
 _PUBLIC_API_PATHS = frozenset({
     "/api/v1/health",
     "/api/v1/health/",
@@ -122,11 +131,60 @@ def _is_docker_host_loopback(scope: Scope) -> bool:
     return peer == gateway_ip
 
 
-def _extract_presented_token(scope: Scope) -> str:
-    auth = _header(scope, b"authorization")
-    if auth.lower().startswith("bearer "):
+def is_local_request(scope: Scope) -> bool:
+    """Return True when the request comes from this PC (loopback or Docker host gateway) and was not proxied from outside."""
+    return (is_loopback_client(scope) or _is_docker_host_loopback(scope)) and not _has_non_loopback_forwarded_client(scope)
+
+
+def _raw_header(scope: Scope, name: bytes) -> bytes:
+    for key, value in scope.get("headers") or ():
+        if key == name:
+            return bytes(value).strip()
+    return b""
+
+
+def extract_presented_token(scope: Scope) -> bytes:
+    """Return the raw header token bytes (HTTP headers are latin-1 on the wire, clients may send UTF-8)."""
+    auth = _raw_header(scope, b"authorization")
+    if auth[:7].lower() == b"bearer ":
         return auth[7:].strip()
-    return _header(scope, b"x-autoclip-token")
+    return _raw_header(scope, b"x-autoclip-token")
+
+
+def token_matches(scope: Scope, expected: str) -> bool:
+    """Constant-time comparison of the header token with ``expected`` as bytes (non-ASCII safe)."""
+    presented = extract_presented_token(scope)
+    return bool(presented) and hmac.compare_digest(presented, expected.encode("utf-8"))
+
+
+def _media_cookie_value(token: str) -> bytes:
+    return hmac.new(token.encode("utf-8"), _MEDIA_COOKIE_CONTEXT, hashlib.sha256).hexdigest().encode("ascii")
+
+
+def _media_cookie_matches(scope: Scope, expected: bytes) -> bool:
+    for part in _raw_header(scope, b"cookie").split(b";"):
+        name, separator, value = part.strip().partition(b"=")
+        if separator and name == _MEDIA_COOKIE_NAME.encode("ascii") and hmac.compare_digest(value.strip(), expected):
+            return True
+    return False
+
+
+def _is_https(scope: Scope) -> bool:
+    forwarded = _header(scope, b"x-forwarded-proto").split(",", 1)[0].strip().lower()
+    return scope.get("scheme") == "https" or forwarded == "https"
+
+
+def _with_media_cookie(scope: Scope, send: Send, value: bytes) -> Send:
+    cookie = f"{_MEDIA_COOKIE_NAME}={value.decode('ascii')}; HttpOnly; SameSite=Strict; Path=/api"
+    if _is_https(scope):
+        cookie += "; Secure"
+
+    async def send_with_cookie(message) -> None:
+        if message["type"] == "http.response.start":
+            message = {**message, "headers": [*(message.get("headers") or ()), (b"set-cookie", cookie.encode("ascii"))]}
+        await send(message)
+
+    return send_with_cookie
 
 
 class ApiTokenAuthMiddleware:
@@ -151,8 +209,18 @@ class ApiTokenAuthMiddleware:
 
         configured_token = (os.getenv("AUTOCLIP_API_TOKEN") or "").strip()
         if configured_token:
-            presented = _extract_presented_token(scope)
-            if not presented or not hmac.compare_digest(presented, configured_token):
+            is_http = scope["type"] == "http"
+            cookie_value = _media_cookie_value(configured_token)
+            if token_matches(scope, configured_token):
+                if is_http and not _media_cookie_matches(scope, cookie_value):
+                    send = _with_media_cookie(scope, send, cookie_value)
+            elif (
+                is_http
+                and str(scope.get("method") or "GET").upper() in ("GET", "HEAD")
+                and _media_cookie_matches(scope, cookie_value)
+            ):
+                pass  # media preview: cookie proves an earlier header-authenticated session
+            else:
                 await self._reject(
                     scope,
                     receive,
@@ -165,7 +233,7 @@ class ApiTokenAuthMiddleware:
             await self.app(scope, receive, send)
             return
 
-        if (is_loopback_client(scope) or _is_docker_host_loopback(scope)) and not _has_non_loopback_forwarded_client(scope):
+        if is_local_request(scope):
             await self.app(scope, receive, send)
             return
 

@@ -54,6 +54,7 @@
   "프로젝트를 불러오지 못했습니다": "Gagal memuat proyek",
   "프로젝트를 삭제했습니다": "Proyek dihapus",
   "프로젝트를 삭제하지 못했습니다": "Gagal menghapus proyek",
+  "작업 중이라 삭제할 수 없습니다. 작업이 끝난 뒤 다시 시도해 주세요": "Proyek masih diproses sehingga tidak dapat dihapus. Coba lagi setelah selesai",
   "已开始重试处理项目": "Percobaan ulang dimulai",
   "가져오는 중입니다. 완료 후 상세 정보를 확인하세요.": "Sedang mengimpor proyek. Harap tunggu sebelum membuka detail.",
   "링크를 붙여 넣으면 AI가 클립을 만듭니다": "Tempel tautan. Biarkan AI menemukan klipnya.",

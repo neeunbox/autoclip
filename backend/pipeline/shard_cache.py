@@ -215,7 +215,7 @@ def _write_generation(metadata_dir: Path) -> int:
             generations = [uuid.uuid4().int]
         generation = (max(generations) if generations else 0) + 1
     target.parent.mkdir(parents=True, exist_ok=True)
-    temp = target.with_name(f".{target.name}.{uuid.uuid4().hex}.tmp")
+    temp = target.with_name(f".{uuid.uuid4().hex[:12]}.tmp")
     fd: int | None = None
     try:
         fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -330,7 +330,8 @@ def store(
         payload = json.dumps(envelope, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         if len(payload.encode("utf-8")) > MAX_CACHE_BYTES:
             return False
-        temp = target.with_name(f".{target.name}.{uuid.uuid4().hex}.tmp")
+        # Short name: the 64-char hash twice overflows the Windows 260-char path limit.
+        temp = target.with_name(f".{uuid.uuid4().hex[:12]}.tmp")
         fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as stream:
             fd = None

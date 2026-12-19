@@ -54,6 +54,7 @@
   "프로젝트를 불러오지 못했습니다": "Projekte konnten nicht geladen werden",
   "프로젝트를 삭제했습니다": "Projekt gelöscht",
   "프로젝트를 삭제하지 못했습니다": "Projekt konnte nicht gelöscht werden",
+  "작업 중이라 삭제할 수 없습니다. 작업이 끝난 뒤 다시 시도해 주세요": "Das Projekt wird noch verarbeitet und kann nicht gelöscht werden. Versuche es nach Abschluss erneut",
   "已开始重试处理项目": "Wiederholung gestartet",
   "가져오는 중입니다. 완료 후 상세 정보를 확인하세요.": "Projekt wird importiert. Bitte warte, bevor du Details öffnest.",
   "링크를 붙여 넣으면 AI가 클립을 만듭니다": "Link einfügen, AI findet die Clips.",

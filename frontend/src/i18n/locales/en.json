@@ -54,6 +54,7 @@
   "프로젝트를 불러오지 못했습니다": "Could not load projects",
   "프로젝트를 삭제했습니다": "Project deleted",
   "프로젝트를 삭제하지 못했습니다": "Could not delete project",
+  "작업 중이라 삭제할 수 없습니다. 작업이 끝난 뒤 다시 시도해 주세요": "This project is still being processed and can't be deleted. Try again after it finishes",
   "已开始重试处理项目": "Retry started",
   "가져오는 중입니다. 완료 후 상세 정보를 확인하세요.": "Importing project. Please wait before opening details.",
   "링크를 붙여 넣으면 AI가 클립을 만듭니다": "Paste a link. Let AI find the clips.",

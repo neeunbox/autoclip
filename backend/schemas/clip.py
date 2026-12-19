@@ -68,13 +68,3 @@ class ClipListResponse(BaseSchema):
     """Schema for clip list response."""
     items: List[ClipResponse] = Field(description="List of clips")
     pagination: PaginationResponse = Field(description="Pagination information")
-
-
-class ClipFilter(BaseSchema):
-    """Schema for clip filtering."""
-    project_id: Optional[str] = Field(default=None, description="Filter by project ID")
-    status: Optional[ClipStatus] = Field(default=None, description="Filter by status")
-    min_score: Optional[float] = Field(default=None, ge=0, description="Minimum score")
-    max_score: Optional[float] = Field(default=None, le=10, description="Maximum score")
-    tags: Optional[List[str]] = Field(default=None, description="Filter by tags")
-    search: Optional[str] = Field(default=None, description="Search in title and content")

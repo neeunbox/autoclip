@@ -190,3 +190,21 @@ def test_unified_records_global_list_sync_retry_cancel_and_batch_schedule(tmp_pa
 def test_dead_models_bilibili_removed():
     repo_root = Path(__file__).resolve().parents[2]
     assert not (repo_root / "backend" / "models" / "bilibili.py").exists()
+
+
+def test_interrupted_publish_record_write_keeps_the_previous_record(tmp_path, monkeypatch):
+    import os
+    from backend.services.publish_common import write_json_atomic
+
+    path = tmp_path / "record.json"
+    write_json_atomic(path, {"status": "scheduled"})
+
+    def crash(source, target):
+        raise OSError("power loss")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "replace", crash)
+        with pytest.raises(OSError):
+            write_json_atomic(path, {"status": "cancelled"})
+    assert json.loads(path.read_text(encoding="utf-8")) == {"status": "scheduled"}
+    assert [p.name for p in tmp_path.iterdir()] == ["record.json"]

@@ -3,19 +3,22 @@
 Policy (GitHub #1240):
 - When ``AUTOCLIP_API_TOKEN`` is set: every request must present a matching token via
   ``Authorization: Bearer <token>`` or ``X-AutoClip-Token: <token>`` (constant-time comparison).
-  Missing or mismatched tokens return HTTP 401.
-- When ``AUTOCLIP_API_TOKEN`` is unset: only loopback requests (``127.0.0.1``, ``::1``,
-  ``::ffff:127.0.0.1``, ``localhost``, or in-process ASGI ``testclient`` without non-loopback
-  forwarding headers) are permitted. Non-loopback requests return HTTP 403.
+  Missing or mismatched tokens return HTTP 401. The media cookie accepted for ``GET`` previews by
+  ``api_auth`` is never accepted here.
+- When ``AUTOCLIP_API_TOKEN`` is unset: only requests from this PC (loopback, the Docker host
+  gateway, or in-process ASGI ``testclient``, without non-loopback forwarding headers) are
+  permitted. Other requests return HTTP 403 even with ``AUTOCLIP_ALLOW_UNAUTHENTICATED_LAN=1``.
+  Token and local-peer checks live in ``api_auth`` and are shared with the global middleware.
 """
 from __future__ import annotations
 
-import hmac
 import ipaddress
 import logging
 import os
 
 from fastapi import HTTPException, Request
+
+from backend.core.api_auth import is_local_request, token_matches
 
 logger = logging.getLogger(__name__)
 
@@ -43,38 +46,11 @@ def is_loopback_host(host: str | None) -> bool:
         return False
 
 
-def _request_is_loopback(request: Request) -> bool:
-    # If a local reverse proxy forwards external traffic, the leftmost X-Forwarded-For hop
-    # reveals the remote client and must NOT be treated as loopback.
-    xff = (request.headers.get("x-forwarded-for") or "").strip()
-    if xff:
-        first_hop = xff.split(",", 1)[0].strip()
-        if first_hop and not is_loopback_host(first_hop):
-            return False
-
-    x_real_ip = (request.headers.get("x-real-ip") or "").strip()
-    if x_real_ip and not is_loopback_host(x_real_ip):
-        return False
-
-    client_host = request.client.host if request.client else ""
-    if client_host == "testclient":
-        return True
-    return is_loopback_host(client_host)
-
-
-def _extract_request_token(request: Request) -> str:
-    auth = (request.headers.get("authorization") or "").strip()
-    if auth.lower().startswith("bearer "):
-        return auth[7:].strip()
-    return (request.headers.get("x-autoclip-token") or "").strip()
-
-
 def require_settings_access(request: Request) -> None:
-    """FastAPI dependency enforcing token auth or loopback-only access on /api/v1/settings/*."""
+    """FastAPI dependency enforcing token auth or local-only access on /api/v1/settings/*."""
     expected = configured_api_token()
     if expected:
-        provided = _extract_request_token(request)
-        if not provided or not hmac.compare_digest(provided.encode("utf-8"), expected.encode("utf-8")):
+        if not token_matches(request.scope, expected):
             raise HTTPException(
                 status_code=401,
                 detail="인증되지 않음: 유효한 AUTOCLIP_API_TOKEN을 제공하세요(Authorization: Bearer 또는 X-AutoClip-Token)",
@@ -82,7 +58,7 @@ def require_settings_access(request: Request) -> None:
             )
         return
 
-    if not _request_is_loopback(request):
+    if not is_local_request(request.scope):
         raise HTTPException(
             status_code=403,
             detail="로컬 PC가 아닌 주소에서의 설정 인터페이스 접근은 금지되어 있습니다: 서버에서 AUTOCLIP_API_TOKEN 환경 변수를 설정한 뒤 다시 시도하세요",

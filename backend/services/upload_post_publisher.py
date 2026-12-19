@@ -34,6 +34,7 @@ import requests
 
 from backend.services.platform_strategy import default_strategy_for_transport
 from backend.services.publish_common import (
+    write_json_atomic,
     PublishJobStore,
     clear_secret_json,
     publisher_user_agent,
@@ -343,7 +344,7 @@ def records_dir(project_id: str) -> Path:
 
 def _write_record(project_id: str, record: dict[str, Any]) -> Path:
     path = records_dir(project_id) / f"{record['request_id']}.json"
-    path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json_atomic(path, record)
     return path
 
 
@@ -390,7 +391,7 @@ def cancel_record(project_id: str, request_id: str, config: UploadPostConfig | N
         )
         record["status"] = "cancelled"
         record["cancelled_at"] = datetime.now(timezone.utc).isoformat()
-        path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+        write_json_atomic(path, record)
         return {"ok": True, "request_id": request_id, "status": "cancelled"}
     if record.get("status") != "scheduled":
         raise UploadPostError("아직 게시되지 않은 예약만 취소할 수 있습니다")
@@ -400,7 +401,7 @@ def cancel_record(project_id: str, request_id: str, config: UploadPostConfig | N
     cancel_scheduled(job_id, config=config, session=session)
     record["status"] = "cancelled"
     record["cancelled_at"] = datetime.now(timezone.utc).isoformat()
-    path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json_atomic(path, record)
     return {"ok": True, "request_id": request_id, "status": "cancelled"}
 
 
@@ -642,7 +643,7 @@ def get_status(request_id: str | None = None, job_id: str | None = None,
             try:
                 record = json.loads(path.read_text(encoding="utf-8"))
                 record.update(status=status, results=results, last_update=out["last_update"])
-                path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+                write_json_atomic(path, record)
             except (OSError, ValueError):
                 pass
     return out

@@ -94,16 +94,6 @@ class ConfigurationError(ServiceError):
         super().__init__(message, ErrorCode.CONFIG_INVALID, details, cause)
 
 
-class FileOperationError(ServiceError):
-    """파일 작업 관련 오류"""
-    
-    def __init__(self, message: str, file_path: Optional[str] = None, details: Optional[Dict[str, Any]] = None, cause: Optional[Exception] = None):
-        if file_path:
-            details = details or {}
-            details["file_path"] = file_path
-        super().__init__(message, ErrorCode.FILE_NOT_FOUND, details, cause)
-
-
 class ProcessingError(ServiceError):
     """처리 관련 오류"""
     
@@ -112,36 +102,6 @@ class ProcessingError(ServiceError):
             details = details or {}
             details["step_name"] = step_name
         super().__init__(message, ErrorCode.PROCESSING_FAILED, details, cause)
-
-
-class TaskError(ServiceError):
-    """작업 관련 오류"""
-    
-    def __init__(self, message: str, task_id: Optional[str] = None, details: Optional[Dict[str, Any]] = None, cause: Optional[Exception] = None):
-        if task_id:
-            details = details or {}
-            details["task_id"] = task_id
-        super().__init__(message, ErrorCode.TASK_NOT_FOUND, details, cause)
-
-
-class ProjectError(ServiceError):
-    """프로젝트 관련 오류"""
-    
-    def __init__(self, message: str, project_id: Optional[str] = None, details: Optional[Dict[str, Any]] = None, cause: Optional[Exception] = None):
-        if project_id:
-            details = details or {}
-            details["project_id"] = project_id
-        super().__init__(message, ErrorCode.PROJECT_NOT_FOUND, details, cause)
-
-
-class ConcurrentError(ServiceError):
-    """동시성 관련 오류"""
-    
-    def __init__(self, message: str, resource: Optional[str] = None, details: Optional[Dict[str, Any]] = None, cause: Optional[Exception] = None):
-        if resource:
-            details = details or {}
-            details["resource"] = resource
-        super().__init__(message, ErrorCode.CONCURRENT_ACCESS, details, cause)
 
 
 class SystemError(ServiceError):
@@ -172,5 +132,3 @@ def create_error_response(error: ServiceError) -> Dict[str, Any]:
         "success": False,
         "error": error.to_dict()
     }
-
-

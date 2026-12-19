@@ -234,12 +234,6 @@ def _scrim_filter(width: int, height: int, scrim_spec) -> str:
     )
 
 
-def _editorial_scrim(width: int, height: int) -> str:
-    """Backwards-compatible helper for the default editorial scrim."""
-    from backend.services.studio.templates.spec import ScrimSpec
-    return _scrim_filter(width, height, ScrimSpec(enabled=True))
-
-
 def composite_tail(
     base_label: str,
     overlay_index: int,

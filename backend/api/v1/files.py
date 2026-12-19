@@ -1,12 +1,8 @@
 """File upload and media streaming API routes."""
 import logging
 from pathlib import Path
-import shutil
-import tempfile
-from typing import List
-import uuid
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
@@ -33,35 +29,6 @@ def _require_video_path(raw_path: str | None, label: str) -> Path:
     if not raw_path or not Path(raw_path).exists():
         raise HTTPException(status_code=404, detail=f"{label} 파일이 존재하지 않습니다")
     return Path(raw_path)
-
-
-@router.post("/upload")
-async def upload_files(files: List[UploadFile] = File(...), project_id: str = Query(...), db: Session = Depends(get_db)):
-    try:
-        project = _require_project(db, project_id)
-        storage = StorageService(project_id)
-        uploaded = []
-        for up in files:
-            ext = Path(up.filename).suffix if up.filename else ""
-            safe_name = f"{uuid.uuid4()}{ext}"
-            low = (up.filename or "").lower()
-            ftype = "subtitle" if low.endswith((".srt", ".vtt")) else ("video" if low.endswith((".mp4", ".avi", ".mov", ".mkv")) else "raw")
-            tmp_path = Path(tempfile.gettempdir()) / safe_name
-            with open(tmp_path, "wb") as buf:
-                shutil.copyfileobj(up.file, buf)
-            saved = storage.save_file(tmp_path, safe_name, ftype)
-            tmp_path.unlink(missing_ok=True)
-            if ftype == "video":
-                project.video_path = saved
-            elif ftype == "subtitle":
-                project.subtitle_path = saved
-            uploaded.append({"original_name": up.filename, "saved_path": saved, "file_type": ftype, "file_size": up.size})
-        db.commit()
-        return {"success": True, "project_id": project_id, "uploaded_files": uploaded, "message": f"파일 {len(uploaded)}개를 업로드했습니다"}
-    except HTTPException:
-        raise
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"파일 업로드 실패: {exc}")
 
 
 @router.get("/clips/{clip_id}/content")
@@ -119,7 +86,7 @@ async def download_collection_file(collection_id: str, db: Session = Depends(get
 @router.get("/projects/{project_id}/collections/{collection_id}")
 async def get_project_collection_video(project_id: str, collection_id: str, db: Session = Depends(get_db)):
     _require_project(db, project_id)
-    col = db.query(Collection).filter(Collection.id == collection_id).first()
+    col = db.query(Collection).filter(Collection.id == collection_id, Collection.project_id == project_id).first()
     if not col:
         raise HTTPException(status_code=404, detail="모음이 존재하지 않습니다")
     path = _require_video_path(col.export_path, "모음")

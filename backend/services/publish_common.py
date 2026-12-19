@@ -31,9 +31,21 @@ def read_secret_json(path: Path) -> dict[str, Any]:
         return {}
 
 
+def write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
+    """Replace ``path`` in one step, so a crash mid-write never leaves broken JSON."""
+    from backend.pipeline.shard_cache import _replace_with_retry
+
+    temp = path.with_name(f".{uuid.uuid4().hex[:12]}.tmp")
+    try:
+        temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        _replace_with_retry(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
 def write_secret_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json_atomic(path, payload)
     try:
         os.chmod(path, 0o600)
     except OSError:
@@ -77,9 +89,7 @@ class PublishJobStore:
         with self.lock:
             self.jobs[stored["job_id"]] = stored
             try:
-                self._job_path(stored["job_id"]).write_text(
-                    json.dumps(stored, ensure_ascii=False), encoding="utf-8"
-                )
+                write_json_atomic(self._job_path(stored["job_id"]), stored)
             except OSError:
                 if not suppress_disk_error:
                     raise

@@ -8,13 +8,17 @@
 2. Origin이 있는 쓰기 요청(POST/PUT/PATCH/DELETE)은 허용된 출처에서 오거나 요청 Host와 동일 출처여야 한다.
    form / multipart 같은 "단순 요청"은 프리플라이트를 일으키지 않으므로 CORS만으로는 막을 수 없다.
 3. 데스크톱 모드는 Host가 127.0.0.1 / localhost인 요청만 받아 DNS 리바인딩을 막는다.
+   웹 모드는 AUTOCLIP_API_TOKEN이 없을 때만 Host를 검사한다. localhost류, IP 주소 그대로인 Host, 점이 없는 이름
+   (도커 서비스명 등), AUTOCLIP_ALLOWED_ORIGINS에 등록된 호스트만 받고, 그 밖의 도메인은 거절한다.
 
 CLI, curl, Tauri의 reqwest는 Origin을 붙이지 않으므로 그대로 허용한다.
 Docker를 LAN IP나 사용자 지정 도메인으로 접속할 때는 AUTOCLIP_ALLOWED_ORIGINS로 출처를 추가한다(쉼표 구분).
+토큰 없이 도메인으로 접속하면 그 도메인도 AUTOCLIP_ALLOWED_ORIGINS에 등록해야 한다.
 """
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import logging
 import os
 from collections.abc import Iterable
@@ -60,6 +64,29 @@ def _hostname(host: str) -> str:
     return host.rsplit(":", 1)[0] if ":" in host else host
 
 
+def _bare_host(host: str) -> str:
+    """Host 헤더에서 포트와 끝의 점을 뺀 이름(`[::1]:8000`, `evil.example.com.:80` 포함)."""
+    host = host.strip().lower()
+    if host.startswith("["):
+        name = host[1:].split("]", 1)[0]
+    else:
+        name = host.rsplit(":", 1)[0] if host.count(":") == 1 else host
+    return name.rstrip(".")
+
+
+def _web_host_allowed(host: str, origins: Iterable[str]) -> bool:
+    """웹 모드 DNS 리바인딩 방어: 리바인딩에는 도메인이 필요하므로 IP, 점 없는 이름, 등록된 도메인만 받는다."""
+    name = _bare_host(host)
+    if name == "localhost" or name.endswith(".localhost") or "." not in name:
+        return True
+    try:
+        ipaddress.ip_address(name)
+        return True
+    except ValueError:
+        pass
+    return name in {(urlsplit(o).hostname or "").rstrip(".") for o in origins}
+
+
 def is_same_origin(origin: str, host: str) -> bool:
     """Origin의 host:port가 요청 Host와 일치한다(Docker에서 :8000으로 직접 접속하거나 리버스 프록시가 Host를 유지하는 경우)."""
     if not origin or not host:
@@ -81,6 +108,14 @@ class LocalOriginGuard:
 
         host = _header(scope, b"host")
         if self.enforce_local_host and host and _hostname(host) not in LOCAL_HOSTNAMES:
+            await self._reject(scope, receive, send, "host_not_allowed")
+            return
+        if (
+            not self.enforce_local_host
+            and host
+            and not (os.getenv("AUTOCLIP_API_TOKEN") or "").strip()
+            and not _web_host_allowed(host, self.origins)
+        ):
             await self._reject(scope, receive, send, "host_not_allowed")
             return
 

@@ -38,7 +38,7 @@ docker compose ps
 | API 문서 | [http://localhost:8000/docs](http://localhost:8000/docs) |
 | 상태 확인 | [http://localhost:8000/api/v1/health/](http://localhost:8000/api/v1/health/) |
 
-기본 구성은 `autoclip` 메인 컨테이너 하나만 실행하며, 내장 SQLite로 여러 작업의 일괄 대기열 저장, 중단 후 이어 실행, 크기가 제한된 스레드 풀 예약을 처리합니다(외부 Redis, Celery, Flower에 더 이상 의존하지 않음). 포트는 기본적으로 `127.0.0.1`에 묶여(`${AUTOCLIP_BIND_HOST:-127.0.0.1}`) 클라우드 서버가 기본 상태로 공개 인터넷에 노출되지 않게 합니다. 내부망이나 원격 접속이 필요하면 `.env`에서 `AUTOCLIP_BIND_HOST=0.0.0.0`을 명시하고 강력한 무작위 `AUTOCLIP_API_TOKEN`을 설정하세요(Token이 없으면 이 PC가 아닌 곳에서 `/api/v1/settings/*`에 접근할 때 `403`을 돌려줍니다. 설정한 뒤에는 `Authorization: Bearer <token>` 또는 `X-AutoClip-Token`으로 인증해야 합니다).
+기본 구성은 `autoclip` 메인 컨테이너 하나만 실행하며, 내장 SQLite로 여러 작업의 일괄 대기열 저장, 중단 후 이어 실행, 크기가 제한된 스레드 풀 예약을 처리합니다(외부 Redis, Celery, Flower에 더 이상 의존하지 않음). 포트는 기본적으로 `127.0.0.1`에 묶여(`${AUTOCLIP_BIND_HOST:-127.0.0.1}`) 클라우드 서버가 기본 상태로 공개 인터넷에 노출되지 않게 합니다. 내부망이나 원격 접속이 필요하면 `.env`에서 `AUTOCLIP_BIND_HOST=0.0.0.0`을 명시하고 강력한 무작위 `AUTOCLIP_API_TOKEN`을 설정하세요(Token이 없으면 이 PC가 아닌 곳에서 `/api/v1/settings/*`에 접근할 때 `403`을 돌려줍니다. 설정한 뒤에는 `Authorization: Bearer <token>` 또는 `X-AutoClip-Token`으로 인증해야 합니다). Token 없이 도메인 주소로 접속하면 그 주소를 `AUTOCLIP_ALLOWED_ORIGINS`에 등록해야 합니다(`localhost`와 IP 주소는 등록하지 않아도 됩니다).
 
 운영 이미지는 백엔드가 패키징된 프런트엔드와 API를 함께 제공하며, 컨테이너 안에서 8000을 듣습니다. 호스트의 3000과 8000은 모두 이 포트로 연결됩니다. 페이지는 같은 출처의 `/api/v1`을 쓰므로 호스트 포트를 바꿔도 프런트엔드를 다시 빌드할 필요가 없습니다. 대기열 준비 상태는 `curl -f http://localhost:8000/api/v1/studio/readiness`로 확인할 수 있습니다.
 

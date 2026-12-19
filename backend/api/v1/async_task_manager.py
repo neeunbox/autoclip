@@ -138,7 +138,7 @@ async def create_download_project(
 
     db = SessionLocal()
     try:
-        thumbnail_data = fetch_thumbnail_data_uri(thumbnail_url)
+        thumbnail_data = await asyncio.to_thread(fetch_thumbnail_data_uri, thumbnail_url)
         project = ProjectService(db).create_project(
             ProjectCreate(
                 name=request.project_name,

@@ -21,17 +21,14 @@ aiofiles==25.1.0
 
 # --- data / persistence ---
 sqlalchemy==2.0.52
-alembic==1.19.2
 pydantic==2.13.5
 pydantic-settings==2.15.0
 
 # --- http clients ---
 requests==2.34.2
-aiohttp==3.14.3
 
 # --- auth / crypto ---
 python-jose[cryptography]==3.5.0
-passlib[bcrypt]==1.7.4
 cryptography==50.0.1
 
 # --- media / utilities ---
@@ -44,7 +41,7 @@ yt-dlp[default]==2026.8.19
 pysrt==1.1.2
 webrtcvad-wheels==2.0.14
 psutil==7.2.2
-pytz==2026.3.post1
+tzdata==2026.6
 
 # --- LLM provider SDKs ---
 # Required for the AI clipping pipeline. These used to live only in

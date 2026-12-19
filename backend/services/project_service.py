@@ -23,6 +23,10 @@ from ..schemas.task import TaskStatus
 logger = logging.getLogger(__name__)
 
 
+class ProjectBusyError(Exception):
+    """프로젝트에 실행 중인 작업이 있어 삭제할 수 없습니다."""
+
+
 def _input_metadata(source_url):
     """Record link versus local file without changing how the video is imported."""
     if isinstance(source_url, str) and source_url.strip():
@@ -416,31 +420,22 @@ class ProjectService(BaseService[Project, ProjectCreate, ProjectUpdate, ProjectR
                 return False
             
             logger.info(f"프로젝트 {project_id} 삭제 시작: {project.name}")
+            # 실행 중인지 먼저 확인한다. 실행 중이면 취소 표시를 남기지 않고 그대로 거절한다.
+            running_tasks = self.db.query(Task).filter(
+                Task.project_id == project_id,
+                Task.status == TaskStatus.RUNNING
+            ).count()
+            if project.status not in ["completed", "failed"]:
+                if running_tasks > 0:
+                    logger.warning(f"프로젝트 {project_id}에 실행 중인 작업이 {running_tasks}개 있어 삭제할 수 없습니다")
+                    raise ProjectBusyError(project_id)
+            elif running_tasks > 0:
+                # 완료되었거나 실패한 프로젝트는 작업 상태만 기록하고 삭제는 막지 않음
+                logger.info(f"프로젝트 {project_id}는 완료되었지만 실행 중으로 표시된 작업이 {running_tasks}개 남아 있어 함께 삭제합니다")
+
             # Studio에는 취소 API가 없음: 삭제가 UI에서 유일한 중단 수단임. 먼저 취소한 뒤 DB를 삭제해야 하며, 그렇지 않으면 렌더링이 파일을 다시 써 버림(RC156 #12).
             from backend.core.project_cancellation import cancel as cancel_project
             cancel_project(project_id)
-
-            # 실행 중인 작업이 있는지 확인(완료 상태가 아닌 프로젝트만 확인)
-            if project.status not in ["completed", "failed"]:
-                running_tasks = self.db.query(Task).filter(
-                    Task.project_id == project_id,
-                    Task.status == TaskStatus.RUNNING
-                ).count()
-                
-                if running_tasks > 0:
-                    from backend.core.project_cancellation import restore as restore_project
-                    restore_project(project_id)
-                    logger.warning(f"프로젝트 {project_id}에 실행 중인 작업이 {running_tasks}개 있어 삭제할 수 없습니다")
-                    return False
-            else:
-                # 완료되었거나 실패한 프로젝트는 작업 상태만 기록하고 삭제는 막지 않음
-                running_tasks = self.db.query(Task).filter(
-                    Task.project_id == project_id,
-                    Task.status == TaskStatus.RUNNING
-                ).count()
-                
-                if running_tasks > 0:
-                    logger.info(f"프로젝트 {project_id}는 완료되었지만 실행 중으로 표시된 작업이 {running_tasks}개 남아 있어 함께 삭제합니다")
             
             # 트랜잭션 시작(아직 시작되지 않은 경우)
             if not self.db.in_transaction():
@@ -500,6 +495,8 @@ class ProjectService(BaseService[Project, ProjectCreate, ProjectUpdate, ProjectR
                 logger.error(f"프로젝트 {project_id} 삭제 중 데이터베이스 작업 실패: {str(e)}")
                 return False
 
+        except ProjectBusyError:
+            raise
         except Exception as e:
             from backend.core.project_cancellation import restore as restore_project
             restore_project(project_id)

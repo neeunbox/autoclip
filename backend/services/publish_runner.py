@@ -14,6 +14,7 @@ from typing import Any, Callable
 import uuid
 
 from backend.core.path_utils import get_data_directory
+from backend.services.publish_common import write_json_atomic
 
 logger = logging.getLogger(__name__)
 
@@ -83,7 +84,7 @@ class PublishJobRunner:
                     data["error"] = data.get("error") or INTERRUPTED_MESSAGE
                     data["retryable"] = True
                     try:
-                        path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+                        write_json_atomic(path, data)
                         marked.append(job_id)
                     except OSError:
                         continue
@@ -108,11 +109,11 @@ class PublishJobRunner:
             "failed": 0,
             "results": [],
         }
-        path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        write_json_atomic(path, state)
 
         def _run_batch() -> None:
             state["status"] = "running"
-            path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+            write_json_atomic(path, state)
             for item in items:
                 try:
                     res = dispatcher(item)
@@ -122,7 +123,7 @@ class PublishJobRunner:
                     state["results"].append({"ok": False, "item": item, "error": str(exc)[:300]})
                     state["failed"] += 1
                 try:
-                    path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+                    write_json_atomic(path, state)
                 except OSError:
                     pass
             if state["failed"] == 0:
@@ -132,7 +133,7 @@ class PublishJobRunner:
             else:
                 state["status"] = "failed"
             try:
-                path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+                write_json_atomic(path, state)
             except OSError:
                 pass
 

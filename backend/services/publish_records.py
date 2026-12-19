@@ -11,6 +11,7 @@ from typing import Any
 from backend.core.path_utils import get_project_directory, get_projects_directory
 from backend.services.publish_capabilities import PublishValidationError, validate_publish_request
 from backend.services.publish_runner import get_publish_runner
+from backend.services.publish_common import write_json_atomic
 
 logger = logging.getLogger(__name__)
 
@@ -262,7 +263,7 @@ def sync_records(
                 if remote.get("results"):
                     raw["results"] = remote["results"]
                 raw["last_synced_at"] = _now_iso()
-                path.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
+                write_json_atomic(path, raw)
                 synced.append(normalize_record(raw, project_id=pid))
             elif channel == "zernio" and raw.get("post_id"):
                 remote = zernio.get_post_status(str(raw["post_id"]))
@@ -270,7 +271,7 @@ def sync_records(
                 if remote.get("results"):
                     raw["results"] = remote["results"]
                 raw["last_synced_at"] = _now_iso()
-                path.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
+                write_json_atomic(path, raw)
                 synced.append(normalize_record(raw, project_id=pid))
         except Exception as exc:  # noqa: BLE001
             logger.debug("Publish record sync skipped for %s (%s)", rid, type(exc).__name__)
@@ -304,7 +305,7 @@ def cancel_unified_record(record_id: str, *, project_id: str | None = None) -> d
         zernio.cancel_post(post_id, expected_key_hash=raw.get("api_key_hash") or None)
         raw["status"] = "cancelled"
         raw["cancelled_at"] = _now_iso()
-        path.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
+        write_json_atomic(path, raw)
         return {"ok": True, "record_id": record_id, "status": "cancelled"}
     if channel == "upload_post":
         from backend.services import upload_post_publisher as up
@@ -362,12 +363,12 @@ def retry_record(
         if (latest[2] if latest else raw).get("retried_at"):
             raise PublishValidationError("already_retried", "이미 다시 시도한 발행 기록입니다", status_code=409)
         raw["retried_at"] = _now_iso()
-        path.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
+        write_json_atomic(path, raw)
     try:
         return _start_retry(channel, norm, raw, pid, record_id, target_platforms)
     except Exception:
         raw.pop("retried_at", None)
-        path.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
+        write_json_atomic(path, raw)
         raise
 
 

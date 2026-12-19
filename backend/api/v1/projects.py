@@ -8,7 +8,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Form
 from sqlalchemy.orm import Session
 from backend.core.database import get_db
-from backend.services.project_service import ProjectService
+from backend.services.project_service import ProjectService, ProjectBusyError
 from backend.schemas.project import (
     ProjectCreate, ProjectUpdate, ProjectResponse, ProjectListResponse, ProjectFilter,
     ProjectType, ProjectStatus
@@ -95,16 +95,10 @@ async def upload_files(
 
             # 영상 파일 저장
             video_path = raw_dir / "input.mp4"
-            if staged is not None:
-                import shutil
-                shutil.move(str(staged), str(video_path))
-            else:
-                with open(video_path, "wb") as f:
-                    content = await video_file.read()
-                    f.write(content)
+            import shutil
+            shutil.move(str(staged), str(video_path))
         except BaseException:
-            if staged is not None:
-                staged.unlink(missing_ok=True)
+            staged.unlink(missing_ok=True)
             raise
         
         # 프로젝트의 영상 경로 업데이트
@@ -348,12 +342,16 @@ def delete_project(
 ):
     """Delete a project and all its related files."""
     try:
+        if project_service.get(project_id) is None:
+            raise HTTPException(status_code=404, detail="Project not found")
         success = project_service.delete_project_with_files(project_id)
         if not success:
-            raise HTTPException(status_code=404, detail="Project not found")
+            raise HTTPException(status_code=500, detail="프로젝트 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요")
         return {"message": "Project and all related files deleted successfully"}
     except HTTPException:
         raise
+    except ProjectBusyError:
+        raise HTTPException(status_code=409, detail="작업 중이라 삭제할 수 없습니다. 작업이 끝난 뒤 다시 시도해 주세요")
     except Exception as e:
         logger.exception("프로젝트 삭제 실패: %s", project_id)
         raise HTTPException(status_code=500, detail="프로젝트 삭제에 실패했습니다. 잠시 후 다시 시도해 주세요")
@@ -518,7 +516,7 @@ async def retry_processing(
                         }
                     elif 'youtube.com' in source_url or 'youtu.be' in source_url:
                         # YouTube 영상 다시 다운로드
-                        from .youtube import process_youtube_download_task, YouTubeDownloadRequest
+                        from .youtube import process_youtube_download_task, YouTubeDownloadRequest, YouTubeDownloadTask, download_tasks
                         import uuid
                         
                         # 다운로드 요청 생성
@@ -530,6 +528,19 @@ async def retry_processing(
                         
                         # 새 작업 ID 생성
                         download_task_id = str(uuid.uuid4())
+                        
+                        # 작업 기록 생성
+                        download_tasks[download_task_id] = YouTubeDownloadTask(
+                            id=download_task_id,
+                            url=source_url,
+                            project_name=project.name,
+                            video_category=project.project_metadata.get('category', 'general'),
+                            status="pending",
+                            progress=0.0,
+                            project_id=project_id,
+                            created_at=str(uuid.uuid1().time),
+                            updated_at=str(uuid.uuid1().time)
+                        )
                         
                         # 다운로드 작업 비동기 시작
                         from .async_task_manager import task_manager
@@ -928,7 +939,7 @@ async def download_project_file(
         if collection_id:
             # 모음 영상 다운로드
             from ...models.collection import Collection
-            collection = db.query(Collection).filter(Collection.id == collection_id).first()
+            collection = db.query(Collection).filter(Collection.id == collection_id, Collection.project_id == project_id).first()
             if not collection:
                 raise HTTPException(status_code=404, detail="모음이 존재하지 않습니다")
             
@@ -957,7 +968,7 @@ async def download_project_file(
         elif clip_id:
             # 클립 영상 다운로드
             from ...models.clip import Clip
-            clip = db.query(Clip).filter(Clip.id == clip_id).first()
+            clip = db.query(Clip).filter(Clip.id == clip_id, Clip.project_id == project_id).first()
             if not clip:
                 raise HTTPException(status_code=404, detail="클립이 존재하지 않습니다")
             

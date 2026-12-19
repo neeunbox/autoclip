@@ -26,6 +26,7 @@ from zoneinfo import ZoneInfo
 import requests
 
 from backend.services.publish_common import (
+    write_json_atomic,
     PublishJobStore,
     clear_secret_json,
     read_secret_json,
@@ -734,7 +735,7 @@ def upload_video(
 def _write_record(project_id: str, record: dict[str, Any]) -> None:
     from backend.services.upload_post_publisher import records_dir
     path = records_dir(project_id) / f"{record['request_id']}.json"
-    path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json_atomic(path, record)
 
 
 def publish_clip(req: BilibiliPublishRequest, session: requests.Session | None = None) -> dict[str, Any]:
@@ -843,7 +844,7 @@ def cancel_record(project_id: str, request_id: str, session: requests.Session | 
         raise _api_error(data.get("code"), data.get("message"), "예약 취소")
     record["status"] = "cancelled"
     record["cancelled_at"] = datetime.now(timezone.utc).isoformat()
-    path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json_atomic(path, record)
     return {"ok": True, "request_id": request_id, "status": "cancelled"}
 
 

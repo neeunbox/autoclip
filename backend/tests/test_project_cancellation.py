@@ -244,7 +244,7 @@ def test_delete_project_with_files_cancels_and_clears_directory(tmp_path, monkey
     engine.dispose()
 
 
-def test_delete_restore_when_blocked_by_running_task(tmp_path):
+def test_delete_restore_when_blocked_by_running_task(tmp_path, monkeypatch):
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
     from backend.models import Base, Project, Task
@@ -260,10 +260,38 @@ def test_delete_restore_when_blocked_by_running_task(tmp_path):
         db.add(Project(id='p-busy', name='Busy', status=ProjectStatus.PROCESSING, video_path=str(folder / 'raw' / 'input.mp4')))
         db.add(Task(id='t1', project_id='p-busy', name='가져오기 처리', task_type=TaskType.VIDEO_PROCESSING, status=TaskStatus.RUNNING))
         db.commit()
-        assert ProjectService(db).delete_project_with_files('p-busy') is False
-        assert not cancel.is_cancelled('p-busy')  # cancelled briefly then restored
+        from backend.services.project_service import ProjectBusyError
+        calls = []
+        real_cancel = cancel.cancel
+        monkeypatch.setattr(cancel, 'cancel', lambda pid: calls.append(pid) or real_cancel(pid))
+        with pytest.raises(ProjectBusyError):
+            ProjectService(db).delete_project_with_files('p-busy')
+        assert calls == []  # a running project is rejected before any cancel is requested
+        assert not cancel.is_cancelled('p-busy')
         assert folder.exists()
     engine.dispose()
+
+
+def test_delete_api_separates_busy_missing_and_internal_errors(tmp_path):
+    from fastapi import HTTPException
+    from backend.api.v1 import projects
+    from backend.services.project_service import ProjectBusyError
+
+    def service(found, outcome):
+        def delete(pid):
+            if isinstance(outcome, Exception):
+                raise outcome
+            return outcome
+        return SimpleNamespace(get=lambda pid: object() if found else None, delete_project_with_files=delete)
+
+    with pytest.raises(HTTPException) as busy:
+        projects.delete_project('p', service(True, ProjectBusyError('p')))
+    with pytest.raises(HTTPException) as missing:
+        projects.delete_project('p', service(False, True))
+    with pytest.raises(HTTPException) as broken:
+        projects.delete_project('p', service(True, False))
+    assert (busy.value.status_code, missing.value.status_code, broken.value.status_code) == (409, 404, 500)
+    assert projects.delete_project('p', service(True, True))['message']
 
 
 def test_delete_during_render_stops_the_job_and_removes_the_directory(tmp_path, monkeypatch):

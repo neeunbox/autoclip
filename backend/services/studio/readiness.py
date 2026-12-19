@@ -396,12 +396,6 @@ def _gate_settings():
     return settings or ai_models.ModelSettings()
 
 
-def transcription_gate_code() -> str | None:
-    """The gate code when ASR is not ready in a way the install prompt handles, else None."""
-    code = transcription_check().get('code')
-    return code if code in GATE_CODES else None
-
-
 def _mark_quota_exhausted(settings) -> None:
     """Stamp quota_exhausted_at on the analysis connection (best effort)."""
     try:
@@ -465,4 +459,3 @@ def maybe_mark_quota_from_failure(error=None, *, upstream_error_type: str | None
             upstream = 'insufficient_quota'
     if upstream == 'insufficient_quota' or getattr(error, 'code', None) == 'insufficient_quota':
         mark_analysis_quota_exhausted()
-

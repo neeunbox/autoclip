@@ -4,7 +4,6 @@
 """
 
 import logging
-import asyncio
 from typing import Dict, Any, Optional
 from datetime import datetime
 from pathlib import Path
@@ -19,9 +18,6 @@ logger = logging.getLogger(__name__)
 class AutoPipelineService:
     """자동화 파이프라인 시작 서비스"""
     
-    def __init__(self):
-        self.processing_projects = set()
-    
     async def auto_start_pipeline(self, project_id: str) -> Dict[str, Any]:
         """
         프로젝트 파이프라인 처리를 자동으로 시작
@@ -34,14 +30,6 @@ class AutoPipelineService:
         """
         try:
             logger.info(f"프로젝트 파이프라인 자동 시작: {project_id}")
-            
-            # 프로젝트가 이미 처리 중인지 확인
-            if project_id in self.processing_projects:
-                logger.warning(f"프로젝트 {project_id}는 이미 처리 중이므로 건너뜁니다")
-                return {"status": "skipped", "message": "프로젝트가 이미 처리 중입니다"}
-            
-            # 프로젝트를 처리 중으로 표시
-            self.processing_projects.add(project_id)
             
             # 프로젝트 정보 가져오기
             db = SessionLocal()
@@ -129,9 +117,6 @@ class AutoPipelineService:
                 
         except Exception as e:
             logger.error(f"파이프라인 자동 시작 실패: {e}")
-            # 처리 중 표시 제거
-            self.processing_projects.discard(project_id)
-            
             # 프로젝트 상태를 실패로 업데이트
             await self._mark_project_failed(project_id, str(e))
             
@@ -201,83 +186,10 @@ class AutoPipelineService:
                     project.updated_at = datetime.utcnow()
                     db.commit()
                     logger.info(f"프로젝트 {project_id}를 실패로 표시했습니다")
-                    
-                    # 처리 중 프로젝트 집합에서 제거
-                    self.processing_projects.discard(project_id)
-                    logger.info(f"프로젝트 {project_id}를 처리 중 집합에서 제거했습니다")
             finally:
                 db.close()
         except Exception as e:
             logger.error(f"프로젝트 실패 상태 표시 중 오류: {e}")
-    
-    async def check_and_restart_failed_pipelines(self):
-        """실패한 파이프라인을 확인하고 재시작"""
-        try:
-            db = SessionLocal()
-            try:
-                # 실패한 프로젝트 찾기
-                failed_projects = db.query(Project).filter(
-                    Project.status == ProjectStatus.FAILED
-                ).all()
-                
-                for project in failed_projects:
-                    logger.info(f"실패한 프로젝트 확인: {project.id}")
-                    
-                    # 완료되지 않은 작업이 있는지 확인
-                    incomplete_tasks = db.query(Task).filter(
-                        Task.project_id == project.id,
-                        Task.status.in_([TaskStatus.PENDING, TaskStatus.RUNNING])
-                    ).all()
-                    
-                    if not incomplete_tasks:
-                        logger.info(f"프로젝트 {project.id}에 미완료 작업이 없어 재시작을 시도합니다")
-                        await self.auto_start_pipeline(project.id)
-                    else:
-                        logger.info(f"프로젝트 {project.id}에 아직 미완료 작업이 있어 재시작을 건너뜁니다")
-                        
-            finally:
-                db.close()
-                
-        except Exception as e:
-            logger.error(f"실패한 파이프라인 확인 중 오류: {e}")
-    
-    async def auto_start_all_pending_pipelines(self):
-        """대기 중인 모든 파이프라인 자동 시작"""
-        try:
-            db = SessionLocal()
-            try:
-                # 대기 중인 모든 프로젝트 찾기
-                pending_projects = db.query(Project).filter(
-                    Project.status == ProjectStatus.PENDING
-                ).all()
-                
-                logger.info(f"대기 중인 프로젝트 {len(pending_projects)}개를 찾았습니다")
-                
-                for project in pending_projects:
-                    try:
-                        logger.info(f"프로젝트 파이프라인 자동 시작: {project.id}")
-                        result = await self.auto_start_pipeline(project.id)
-                        logger.info(f"프로젝트 {project.id} 시작 결과: {result}")
-                        
-                        # 너무 많은 프로젝트가 동시에 시작되지 않도록 방지
-                        await asyncio.sleep(1)
-                        
-                    except Exception as e:
-                        logger.error(f"프로젝트 {project.id} 자동 시작 실패: {e}")
-                        continue
-                        
-            finally:
-                db.close()
-                
-        except Exception as e:
-            logger.error(f"대기 중인 모든 파이프라인 자동 시작 중 오류: {e}")
-    
-    def get_processing_status(self) -> Dict[str, Any]:
-        """처리 상태 가져오기"""
-        return {
-            "processing_projects": list(self.processing_projects),
-            "total_processing": len(self.processing_projects)
-        }
 
 # 전역 인스턴스
 auto_pipeline_service = AutoPipelineService()

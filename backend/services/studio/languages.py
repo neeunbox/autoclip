@@ -365,11 +365,6 @@ def wrap_mode_for(code: str | None) -> WrapMode:
     return spec.wrap_mode if spec else 'word_space'
 
 
-def font_hints_for(code: str | None) -> tuple[str, ...]:
-    spec = get_language_spec(code)
-    return spec.font_hints if spec else _LATIN_FONTS
-
-
 def prompt_language_label(code: str | None) -> str:
     spec = get_language_spec(code)
     if spec is None:

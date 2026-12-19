@@ -65,14 +65,3 @@ class CollectionListResponse(BaseSchema):
     """Schema for collection list response."""
     items: List[CollectionResponse] = Field(description="List of collections")
     pagination: PaginationResponse = Field(description="Pagination information")
-
-
-
-
-class CollectionFilter(BaseSchema):
-    """Schema for collection filtering."""
-    project_id: Optional[str] = Field(default=None, description="Filter by project ID")
-    status: Optional[CollectionStatus] = Field(default=None, description="Filter by status")
-    theme: Optional[str] = Field(default=None, description="Filter by theme")
-    tags: Optional[List[str]] = Field(default=None, description="Filter by tags")
-    search: Optional[str] = Field(default=None, description="Search in name and description")

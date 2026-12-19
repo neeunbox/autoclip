@@ -163,10 +163,6 @@ def cover_sizes() -> dict[str, tuple[int, int]]:
 
 def loudness_targets() -> dict[str, tuple[float, float, float]]:
     return {s.id: s.loudness_target for s in _STRATEGIES}
-
-
-def platform_aliases() -> dict[str, str]:
-    return {alias: target for alias, target in _ALIASES.items() if alias != target}
 LEGACY_PRESET_STRATEGIES = {
     "douyin": "douyin", "xiaohongshu": "xiaohongshu", "shorts": "youtube_shorts",
     "bilibili": "bilibili", "original": "original",

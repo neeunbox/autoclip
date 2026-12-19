@@ -770,3 +770,12 @@ def test_text_json_forwards_the_pinned_route(monkeypatch):
     monkeypatch.setattr(llm_client, "LLMClient", FakeClient)
     assert intelligence.text_json("fixture", {"rows": 1}, _route=route) == {"ok": True}
     assert seen == {"prompt": seen["prompt"], "data": {"rows": 1}, "route": route}
+
+
+def test_temp_name_is_never_longer_than_the_final_name(tmp_path, monkeypatch):
+    """A temp name longer than the final one overflows the Windows path limit first."""
+    names = []
+    real_replace = shard_cache.os.replace
+    monkeypatch.setattr(shard_cache.os, "replace", lambda s, t: names.append((s.name, t.name)) or real_replace(s, t))
+    assert shard_cache.store(tmp_path, _key(), {"ok": True, "items": [1]}, validate=_validate)
+    assert names and all(len(temp) <= len(final) for temp, final in names)

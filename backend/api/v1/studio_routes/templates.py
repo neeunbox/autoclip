@@ -99,6 +99,21 @@ def template_clone_readiness():
     return cloner.vision_readiness()
 
 
+_CLONE_VIDEO_MAX_BYTES = 52 * 1024 * 1024
+
+
+async def _read_clone_video(upload: UploadFile | None) -> bytes:
+    if upload is None:
+        return b""
+    try:
+        data = await upload.read(_CLONE_VIDEO_MAX_BYTES + 1)
+    finally:
+        await upload.close()
+    if len(data) > _CLONE_VIDEO_MAX_BYTES:
+        raise HTTPException(413, "영상 파일이 너무 큽니다. 52MB 이하 파일을 사용해 주세요")
+    return data
+
+
 @router.post("/templates/clone")
 async def start_template_clone(
     reference_url: str = Form(default=""),
@@ -121,24 +136,21 @@ async def start_template_clone(
             raise HTTPException(422, str(error)) from None
     ref_path = None
     prev_path = None
-    if file is not None:
-        raw = await file.read(52 * 1024 * 1024)
-        await file.close()
-        if raw:
-            tmp_dir = cloner.clone_jobs_root() / f"_upload_{uuid.uuid4().hex[:8]}"
-            tmp_dir.mkdir(parents=True, exist_ok=True)
-            ref_path = tmp_dir / "upload.mp4"
-            ref_path.write_bytes(raw)
-    if preview_file is not None:
-        praw = await preview_file.read(52 * 1024 * 1024)
-        await preview_file.close()
-        if praw:
-            pdir = cloner.clone_jobs_root() / f"_preview_{uuid.uuid4().hex[:8]}"
-            pdir.mkdir(parents=True, exist_ok=True)
-            prev_path = pdir / "preview_src.mp4"
-            prev_path.write_bytes(praw)
-    if not ref_url and ref_path is None and not prompt_hint.strip():
+    # Both uploads are checked before anything is written, so a refusal leaves no folder behind.
+    raw = await _read_clone_video(file)
+    praw = await _read_clone_video(preview_file)
+    if not ref_url and not raw and not prompt_hint.strip():
         raise HTTPException(422, "참고 영상 링크를 붙여넣거나, 로컬 영상을 업로드하거나, 스타일 설명을 입력해 주세요")
+    if raw:
+        tmp_dir = cloner.clone_jobs_root() / f"_upload_{uuid.uuid4().hex[:8]}"
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+        ref_path = tmp_dir / "upload.mp4"
+        ref_path.write_bytes(raw)
+    if praw:
+        pdir = cloner.clone_jobs_root() / f"_preview_{uuid.uuid4().hex[:8]}"
+        pdir.mkdir(parents=True, exist_ok=True)
+        prev_path = pdir / "preview_src.mp4"
+        prev_path.write_bytes(praw)
     try:
         return cloner.start_clone_job(
             reference_url=ref_url,

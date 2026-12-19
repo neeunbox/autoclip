@@ -141,14 +141,14 @@ def test_non_loopback_rejected_without_token_and_allowed_with_valid_token(tmp_pa
     assert r_real_ip.status_code == 403
 
     # Direct non-loopback peer IP in dependency -> 403
-    fake_req = SimpleNamespace(headers={}, client=SimpleNamespace(host="192.168.1.50"))
+    fake_req = SimpleNamespace(scope={"type": "http", "headers": [], "client": ("192.168.1.50", 0)})
     with pytest.raises(Exception) as exc_info:
         settings_auth.require_settings_access(fake_req)  # type: ignore[arg-type]
     assert getattr(exc_info.value, "status_code", None) == 403
 
     # Direct loopback peer IP (desktop Tauri 127.0.0.1 / ::1) -> allowed
     for loop_host in ("127.0.0.1", "::1", "::ffff:127.0.0.1"):
-        loop_req = SimpleNamespace(headers={}, client=SimpleNamespace(host=loop_host))
+        loop_req = SimpleNamespace(scope={"type": "http", "headers": [], "client": (loop_host, 0)})
         settings_auth.require_settings_access(loop_req)  # type: ignore[arg-type]
 
     # 2. Token configured: missing or wrong token -> 401; Bearer or X-AutoClip-Token -> 200
